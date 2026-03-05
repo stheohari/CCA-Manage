@@ -6,8 +6,164 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background-color: var(--background);
 
   footer {
     margin-top: auto;
+  }
+}
+
+// mobile-only header
+header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  height: 70px;
+  padding: 10px 15px;
+  position: sticky;
+  top: 0;
+  background-color: white;
+  box-shadow: 0px 0px 10px rgba(var(--UOS-purple-rgb), 0.1);
+
+  #nav-toggle {
+    padding: 0px;
+    border: none;
+
+    i {
+      display: flex;
+      font-size: 40px;
+      height: 40px;
+      color: var(--UOS-purple);
+    }
+  }
+}
+
+// CCAmanage logo
+.site-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0;
+  text-decoration: none;
+
+  .site-title {
+    display: flex;
+    font-size: 1.75rem;
+    color: var(--UOS-purple);
+  }
+}
+
+// navigation menu
+#nav-menu {
+  background-color: white;
+  box-shadow: 0px 5px 10px rgba(var(--UOS-purple-rgb), 0.1);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  // sidebar for larger screens
+  @media (min-width: 768px) {
+    width: 220px;
+    height: 100vh;
+    padding: 15px 10px;
+    position: fixed;
+    display: flex;
+  }
+
+  // dropdown for smaller screens
+  @media (max-width: 767.9px) {
+    width: 100%;
+    max-height: 0;
+    position: fixed;
+    top: 70px; // needs to be same height as header
+    padding: 0 10px; // aligns menu with header
+    overflow: hidden; // gives the dropdown menu a background
+
+    &.animate-menu {
+      transition: max-height 0.3s ease-in-out, padding 0.3s ease-in-out;
+    }
+
+    &.open {
+      max-height: 500px;
+    }
+  }
+
+  hr {
+    border-color: var(--UOS-purple);
+    margin: 15px 0px;
+  }
+
+  // nav button styling
+  .nav-pills {
+    display: flex;
+    flex-direction: column;
+    row-gap: 0.5rem;
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--UOS-purple);
+
+      &:hover {
+        background-color: rgba(var(--UOS-purple-rgb), 0.2);
+      }
+
+      &.active {
+        background-color: var(--UOS-purple);
+        color: white;
+      }
+    }
+  }
+
+  // nav menu footer (sign out, terms, privacy, etc.)
+  #nav-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .sign-out {
+      color: var(--UOS-purple);
+      padding: 4px 8px;
+      border-radius: 5px;
+      transition: all 0.2s ease;
+      
+      &:hover {
+        background-color: rgba(var(--UOS-purple-rgb), 0.2);
+      }
+
+      @media (max-width: 767.9px) {
+        margin-top: 10px;
+      }
+    }
+
+    .footnotes {
+      font-size: 0.75rem;
+      color: var(--muted-text);
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      @media (max-width: 767.9px) {
+        margin-bottom: 10px;
+      }
+    }
+  }
+}
+
+// stop content from hiding behind sidebar
+main {
+  @media (min-width: 768px) {
+    margin-left: 220px;
   }
 }
