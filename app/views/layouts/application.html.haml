@@ -105,5 +105,21 @@
           .alert{ class: "alert-#{ message_type == 'notice' ? 'success' : 'danger' }" }= message
 
     %main
+      .notification-icon.dropdown
+        = link_to '#', class: 'dropdown-toggle', id: 'notification-dropdown', role: 'button', data: { bs_toggle: 'dropdown', bs_display: 'static' }, aria: { expanded: 'false' } do
+          %i.bi-bell-fill
+      
+        %ul.dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'notification-dropdown' } }
+
+          -# need to add dynamic notification logic here
+
+          -# when there's no notifications, show this
+          %li.no-new-notif
+            No new notifications to display.
+
+          %li
+            = link_to '/', class: 'dropdown-item dropdown-inner-button' do
+              Go to X
+        
       .container-fluid
         = yield

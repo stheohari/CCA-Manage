@@ -1,3 +1,12 @@
+@keyframes ringBell {
+  0% { transform: rotate(0); }
+  20% { transform: rotate(15deg); }
+  40% { transform: rotate(-10deg); }
+  60% { transform: rotate(5deg); }
+  80% { transform: rotate(-5deg); }
+  100% { transform: rotate(0); }
+}
+
 html {
   min-height: 100%
 }
@@ -165,5 +174,86 @@ header {
 main {
   @media (min-width: 768px) {
     margin-left: 220px;
+  }
+}
+
+.notification-icon {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  z-index: 100;
+
+  .dropdown-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    font-size: 1.75rem;
+    color: var(--UOS-purple);
+    background-color: white;
+    box-shadow: 0px 5px 10px rgba(var(--UOS-purple-rgb), 0.1);
+
+    &::after {
+      display: none;  // gets rid of dropdown icon
+    }
+
+    // animation
+    
+    transition: all 0.25s;
+    transform: translateY(0px);
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0px 5px 10px rgba(var(--UOS-purple-rgb), 0.25);
+      i {
+        animation: ringBell 0.5s ease-in-out;
+      }
+    }
+  }
+
+  .dropdown-menu {
+    min-width: 400px;
+    border: none;
+    border-radius: 10px;
+    margin-top: 10px !important;
+    box-shadow: 0px 5px 10px rgba(var(--UOS-purple-rgb), 0.1);
+
+    // for animation
+    display: block;
+    right: 0;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: all 0.25s;
+    
+    &.show {
+      visibility: visible;
+      opacity: 1;
+      transform: translateY(10px);
+    }
+
+    .no-new-notif {
+      text-align: center;
+      font-size: 1.1rem;
+      margin-top: 5px;
+    }
+    
+    .dropdown-inner-button {
+      width: 25%;
+      border-radius: 5px;
+      margin: 10px 0 5px 0px;
+      justify-self: center;
+      text-align: center;
+      background-color: rgba(var(--UOS-purple-rgb), 0.2);
+      color: var(--UOS-purple);
+      transition: all 0.2s ease-in-out;
+    
+      &:hover {
+        background-color: var(--UOS-purple);
+        color: white;
+      }
+    }
   }
 }
