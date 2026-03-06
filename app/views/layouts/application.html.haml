@@ -29,6 +29,11 @@
           %span.fw-bolder CCA
           %span manage
       
+      -# needs to link to notifs page, mobile view too small to show notifications dropdown
+      .notification-icon
+        = link_to '/', class: 'dropdown-toggle' do
+          %i.bi-bell-fill
+
       -# hamburger button
       %button#nav-toggle.btn{ type: "button" }
         %i.bi.bi-list
@@ -105,7 +110,7 @@
           .alert{ class: "alert-#{ message_type == 'notice' ? 'success' : 'danger' }" }= message
 
     %main
-      .notification-icon.dropdown
+      .notification-icon.dropdown.d-none.d-md-block
         = link_to '#', class: 'dropdown-toggle', id: 'notification-dropdown', role: 'button', data: { bs_toggle: 'dropdown', bs_display: 'static' }, aria: { expanded: 'false' } do
           %i.bi-bell-fill
       
@@ -119,7 +124,7 @@
 
           %li
             = link_to '/', class: 'dropdown-item dropdown-inner-button' do
-              Go to X
+              Go to Notifications
         
       .container-fluid
         = yield

@@ -102,7 +102,7 @@ header {
 
   hr {
     border-color: var(--UOS-purple);
-    margin: 15px 0px;
+    margin: 10px 0px 20px 0px;
   }
 
   // nav button styling
@@ -177,6 +177,7 @@ main {
   }
 }
 
+// notification bell icon in corner
 .notification-icon {
   position: fixed;
   top: 15px;
@@ -200,16 +201,24 @@ main {
     }
 
     // animation
-    
     transition: all 0.25s;
-    transform: translateY(0px);
+    
+    &:hover i {
+      animation: ringBell 0.5s ease-in-out;
+    }
 
-    &:hover {
-      transform: translateY(-2px);
-      box-shadow: 0px 5px 10px rgba(var(--UOS-purple-rgb), 0.25);
-      i {
-        animation: ringBell 0.5s ease-in-out;
+    // desktop animation
+    @media (min-width: 768px) {
+      transform: translateY(0px);
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0px 5px 10px rgba(var(--UOS-purple-rgb), 0.15);
       }
+    }
+
+    // phone animation
+    @media (max-width: 767.9px) {
+      box-shadow: none;
     }
   }
 
@@ -217,21 +226,17 @@ main {
     min-width: 400px;
     border: none;
     border-radius: 10px;
-    margin-top: 10px !important;
     box-shadow: 0px 5px 10px rgba(var(--UOS-purple-rgb), 0.1);
 
-    // for animation
-    display: block;
-    right: 0;
-    visibility: hidden;
-    opacity: 0;
-    transform: translateY(-10px);
-    transition: all 0.25s;
-    
-    &.show {
-      visibility: visible;
-      opacity: 1;
-      transform: translateY(10px);
+    // adds triangle to notif dropdown menu
+    &::before {
+      content: '';
+      position: absolute;
+      top: -10px;
+      right: 15px;
+      border-left: 10px solid transparent;
+      border-right: 10px solid transparent;
+      border-bottom: 10px solid white;
     }
 
     .no-new-notif {
@@ -241,19 +246,39 @@ main {
     }
     
     .dropdown-inner-button {
-      width: 25%;
+      width: auto;
       border-radius: 5px;
       margin: 10px 0 5px 0px;
       justify-self: center;
       text-align: center;
-      background-color: rgba(var(--UOS-purple-rgb), 0.2);
-      color: var(--UOS-purple);
+      background-color: var(--UOS-purple);
+      color: white;
       transition: all 0.2s ease-in-out;
     
       &:hover {
-        background-color: var(--UOS-purple);
-        color: white;
+        background-color: rgba(var(--UOS-purple-rgb), 0.25);
+        color: var(--UOS-purple);
       }
     }
+
+    // for animation
+    display: block;
+    right: 0;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.2s;
+    
+    &.show {
+      visibility: visible;
+      opacity: 1;
+      transform: translateY(20px);
+    }
+  }
+
+  // adjust notification icon placement on mobile header
+  @media (max-width: 767.9px) {
+    top: 10px;
+    right: 60px;
   }
 }
