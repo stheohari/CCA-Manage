@@ -22,22 +22,106 @@
 Some of the above pieces of software depend on additional system packages or additional system 
 software.
 
-### macOS requirements (WIP)
+### macOS requirements
 
-Our environment requires packages from Homebrew. See [here](https://docs.brew.sh/Installation) 
-for installation instructions.
+#### 1. Install Homebrew
 
-Homebrew can then be used to install `mise`, a package for installing both Ruby and NodeJS.
+Homebrew is the package manager for macOS. If you don't have it, install it by running:
+```zsh
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+See the [Homebrew docs](https://docs.brew.sh/Installation) for more details.
 
-- openssl@3
-- readline
-- libyaml
-- gmp
-- autoconf
+#### 2. Install system dependencies
 
-These can be installed with the command:
 ```zsh
 brew install openssl@3 readline libyaml gmp autoconf
+```
+
+#### 3. Install mise (Ruby & NodeJS version manager)
+
+```zsh
+brew install mise
+```
+
+Then activate mise in your shell. Add the following to your `~/.zshrc`:
+```zsh
+eval "$(mise activate zsh)"
+```
+
+Reload your shell:
+```zsh
+source ~/.zshrc
+```
+
+#### 4. Install Ruby and NodeJS
+
+```zsh
+mise install ruby@3.4.5
+mise use ruby@3.4.5
+mise install node@22.19.0
+mise use node@22.19.0
+```
+
+Verify the versions:
+```zsh
+ruby --version   # should show 3.4.5
+node --version   # should show v22.19.0
+```
+
+#### 5. Install Bundler
+
+```zsh
+gem install bundler -v 2.7.2
+```
+
+#### 6. Install Yarn
+
+```zsh
+brew install yarn
+```
+
+Verify: `yarn --version` should show `1.22.22` or above.
+
+#### 7. Install PostgreSQL 16
+
+```zsh
+brew install postgresql@16
+```
+
+Add PostgreSQL to your PATH by adding this to `~/.zshrc`:
+```zsh
+export PATH="/opt/homebrew/opt/postgresql@16/bin:$PATH"
+```
+
+Start the PostgreSQL service:
+```zsh
+brew services start postgresql@16
+```
+
+#### 8. Install Google Chrome
+
+Download and install [Google Chrome](https://www.google.com/chrome/) (required for running the test suite).
+
+#### 9. Create the database config
+
+From the project folder:
+```zsh
+cp config/database-sample.yml config/database.yml
+```
+
+#### 10. Run the setup script
+
+```zsh
+bin/setup --skip-server
+```
+
+This will install all Ruby gems, create the development and test databases, and clean temporary files.
+
+#### 11. Install JavaScript dependencies
+
+```zsh
+yarn install
 ```
 
 #### Ubuntu/Debian requirements
@@ -92,28 +176,3 @@ This will launch the project on [http://localhost:3000](http://localhost:3000/),
 ## Running the test suite
 
 - WIP
-
-# README
-
-This README would normally document whatever steps are necessary to get the
-application up and running.
-
-Things you may want to cover:
-
-* ~~Ruby version~~
-
-* System dependencies
-
-* Configuration
-
-* Database creation
-
-* Database initialization
-
-* How to run the test suite
-
-* Services (job queues, cache servers, search engines, etc.)
-
-* Deployment instructions
-
-* ...
