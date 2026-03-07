@@ -13,7 +13,7 @@
   - bundler, version `2.7.2`
   - Ruby On Rails, version `8.0.2.1`
 - NodeJS, version `22.19.0`
-- PostgreSQL, verson `16`
+- PostgreSQL, version `16`
 - Yarn, version `1.22.22` or above
 - Google Chrome (for tests)
 
@@ -124,7 +124,133 @@ This will install all Ruby gems, create the development and test databases, and 
 yarn install
 ```
 
-#### Ubuntu/Debian requirements
+### Windows requirements
+
+Windows setup uses WSL 2 (Windows Subsystem for Linux), which gives you a real Linux environment inside Windows.
+
+#### 1. Install WSL 2
+
+Open **PowerShell as Administrator** and run:
+```powershell
+wsl --install -d Ubuntu-24.04
+```
+
+Restart your computer when prompted. After reboot, Ubuntu will open and ask you to create a username and password.
+
+#### 2. Update packages
+
+Inside your WSL terminal:
+```bash
+sudo apt update && sudo apt upgrade -y
+```
+
+#### 3. Install system dependencies
+
+```bash
+sudo apt install -y curl wget ca-certificates gnupg zlib1g-dev build-essential autoconf libssl-dev libreadline-dev libyaml-dev libxml2-dev libxslt1-dev libcurl4-openssl-dev software-properties-common libffi-dev libgmp-dev rustc libpq-dev
+```
+
+#### 4. Install mise (Ruby & NodeJS version manager)
+
+```bash
+curl https://mise.run | sh
+```
+
+Add mise to your shell. Append the following to `~/.bashrc`:
+```bash
+eval "$(~/.local/bin/mise activate bash)"
+```
+
+Reload your shell:
+```bash
+source ~/.bashrc
+```
+
+#### 5. Install Ruby and NodeJS
+
+```bash
+mise install ruby@3.4.5
+mise use -g ruby@3.4.5
+mise install node@22.19.0
+mise use -g node@22.19.0
+```
+
+Verify the versions:
+```bash
+ruby --version   # should show 3.4.5
+node --version   # should show v22.19.0
+```
+
+#### 6. Install Bundler
+
+```bash
+gem install bundler -v 2.7.2
+```
+
+#### 7. Install Yarn
+
+```bash
+npm install -g yarn
+```
+
+Verify: `yarn --version` should show `1.22.22` or above.
+
+#### 8. Install PostgreSQL 16
+
+```bash
+sudo apt install -y postgresql-16 postgresql-client-16
+```
+
+Start the PostgreSQL service:
+```bash
+sudo service postgresql start
+```
+
+Create a PostgreSQL user matching your WSL username:
+```bash
+sudo -u postgres createuser --superuser $(whoami)
+```
+
+> **Tip:** To start PostgreSQL automatically when WSL opens, add `sudo service postgresql start` to your `~/.bashrc`.
+
+#### 9. Install Google Chrome
+
+Download and install Chrome inside WSL (needed for the test suite):
+```bash
+wget -q -O /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+sudo apt install -y /tmp/chrome.deb
+```
+
+If it fails, run `sudo apt --fix-broken install -y` and try again.
+
+#### 10. Clone the project and set up
+
+Clone the repo into your WSL home directory (not `/mnt/c/`, as the Windows filesystem is slow):
+```bash
+cd ~
+git clone <repository-url>
+cd project
+```
+
+Create the database config:
+```bash
+cp config/database-sample.yml config/database.yml
+```
+
+Run the setup script:
+```bash
+bin/setup --skip-server
+```
+
+#### 11. Install JavaScript dependencies
+
+```bash
+yarn install
+```
+
+> **Note:** Use a WSL terminal (Ubuntu) for all commands. VS Code has excellent WSL support — install the [WSL extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-wsl) and open the project with `code .` from your WSL terminal.
+
+### Ubuntu/Debian requirements
 
 Our environment requires the following packages:
 - curl
@@ -175,4 +301,19 @@ This will launch the project on [http://localhost:3000](http://localhost:3000/),
 
 ## Running the test suite
 
-- WIP
+To run the full test suite:
+```bash
+bundle exec rspec
+```
+
+To run a specific test file:
+```bash
+bundle exec rspec spec/path/to/file_spec.rb
+```
+
+To run a specific test by line number:
+```bash
+bundle exec rspec spec/path/to/file_spec.rb:42
+```
+
+Tests use headless Chrome, so make sure Google Chrome is installed.
