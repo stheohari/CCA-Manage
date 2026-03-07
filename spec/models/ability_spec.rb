@@ -4,12 +4,16 @@ require 'rails_helper'
 
 # These specs verify the CanCanCan permissions defined in Ability (T-05).
 #
-# They depend on models from T-02/T-03. Until those are merged, these tests
-# will not run. Once models exist, uncomment and adapt as needed.
+# IMPORTANT: These tests depend on models (T-02/T-03) and factories (T-07)
+# that do not exist yet. All examples are marked pending until those are merged.
+# Once models and factories are available, remove the `pending` call below.
 #
 # To run: bundle exec rspec spec/models/ability_spec.rb
 
 RSpec.describe Ability, type: :model do
+  # Remove this line once User, Cca, PurchaseRequest, etc. models and factories exist
+  before { skip 'Waiting for models (T-02/T-03) and factories (T-07)' }
+
   subject(:ability) { Ability.new(user) }
 
   # ------------------------------------------------------------------
