@@ -29,7 +29,7 @@ class Ability
 
     # Own notifications
     can :read,   Notification, user_id: user.id
-    can :update, Notification, user_id: user.id  # mark read
+    can :update, Notification, user_id: user.id # mark read
 
     # ---------------------------------------------------------------
     # Students (REQ-03, Section 3.1)

@@ -42,10 +42,10 @@ module Project
       g.system_tests         :rspec
       g.integration_tool     :rspec
       g.test_framework       :rspec,
-                             request_specs:   false,
-                             view_specs:       false,
-                             routing_specs:    false,
-                             helper_specs:     false,
+                             request_specs: false,
+                             view_specs: false,
+                             routing_specs: false,
+                             helper_specs: false,
                              controller_specs: false
     end
   end

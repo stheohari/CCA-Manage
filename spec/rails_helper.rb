@@ -34,7 +34,7 @@ rescue ActiveRecord::PendingMigrationError => e
   exit 1
 end
 RSpec.configure do |config|
-# Allows us to call FactoryBot methods without doing FactoryBot._
+  # Allows us to call FactoryBot methods without doing FactoryBot._
   config.include FactoryBot::Syntax::Methods
   # Let's us use the capybara stuf in our specs
   config.include Capybara::DSL
