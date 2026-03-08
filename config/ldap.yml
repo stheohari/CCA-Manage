@@ -7,8 +7,10 @@ unishef: &unishef
   attribute: sAMAccountName
 
   # Check the "AD LDAP - epiGenesys" note in LastPass for username and password
-  username:
-  password:
+  # Credentials are linked on Blackboard, under the "Guide - Authenticating
+  # University Users" document
+  username: CN=SoftwareHutLDAP,OU=ServiceAccounts,OU=Resources,DC=shefuniad,DC=shef,DC=ac,DC=uk
+  password: iNH6BonXXk2VN8bW!2EQ
 
 development:
   <<: *unishef
