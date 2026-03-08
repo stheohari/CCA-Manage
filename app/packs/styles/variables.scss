@@ -1,2 +1,10 @@
 @import "~bootstrap/scss/functions";
 @import "~bootstrap/scss/variables";
+
+:root {
+    --UOS-purple: #440099;
+    --UOS-purple-rgb: 68, 0, 153;  // for when wanting to use it at lower opacity
+
+    --background: #F2EEFA;
+    --muted-text: #A193B6;
+}
