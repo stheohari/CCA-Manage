@@ -31,9 +31,9 @@ defaults: &defaults
     - staff_visiting
     # - staff_retired
     # - external
-    # - student_pg_research
-    # - student_pg_taught
-    # - student_undergraduate
+    - student_pg_research
+    - student_pg_taught
+    - student_undergraduate
     # - applicant_pg_research
     # - applicant_pg_taught
     # - applicant_undergraduate
@@ -48,9 +48,9 @@ defaults: &defaults
     - staff_visiting
     # - staff_retired
     # - external
-    # - student_pg_research
-    # - student_pg_taught
-    # - student_undergraduate
+    - student_pg_research
+    - student_pg_taught
+    - student_undergraduate
     # - applicant_pg_research
     # - applicant_pg_taught
     # - applicant_undergraduate
