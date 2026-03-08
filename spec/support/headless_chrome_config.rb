@@ -30,13 +30,13 @@ Capybara.javascript_driver = :headless_chrome
 
 if ENV['SELENIUM_HOST']
   RSpec.configure do |config|
-    config.before(:each, js: true) do
+    config.before(:each, :js) do
       if ENV['SELENIUM_HOST']
         Capybara.app_host = "http://#{Capybara.current_session.server.host}:#{Capybara.current_session.server.port}"
       end
     end
 
-    config.after(:each, js: true) do
+    config.after(:each, :js) do
       Capybara.reset_sessions!
       Capybara.use_default_driver
       Capybara.app_host = nil
@@ -44,10 +44,10 @@ if ENV['SELENIUM_HOST']
   end
 
   Capybara.configure do |config|
-    if RUBY_PLATFORM.match(/linux/)
-      config.server_host = `/sbin/ip route|awk '/scope/ { print $9 }'`.chomp
-    else
-      config.server_host = '127.0.0.1'
-    end
+    config.server_host = if RUBY_PLATFORM.match(/linux/)
+                           `/sbin/ip route|awk '/scope/ { print $9 }'`.chomp
+                         else
+                           '127.0.0.1'
+                         end
   end
 end

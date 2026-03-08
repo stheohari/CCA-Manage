@@ -34,58 +34,44 @@ class Ability
     # ---------------------------------------------------------------
     # Students (REQ-03, Section 3.1)
     # ---------------------------------------------------------------
-    if user.student?
-      student_permissions(user)
-    end
+    student_permissions(user) if user.student?
 
     # ---------------------------------------------------------------
     # Academic Lead (REQ-07, REQ-08, REQ-30)
     # ---------------------------------------------------------------
-    if user.academic_lead?
-      academic_lead_permissions(user)
-    end
+    academic_lead_permissions(user) if user.academic_lead?
 
     # ---------------------------------------------------------------
     # Academic Coordinator (Section 3.2)
     # ---------------------------------------------------------------
-    if user.academic_coordinator?
-      academic_coordinator_permissions
-    end
+    academic_coordinator_permissions if user.academic_coordinator?
 
     # ---------------------------------------------------------------
     # Safety Coordinator (Section 3.3 — no tiered access)
     # ---------------------------------------------------------------
-    if user.safety_coordinator?
-      safety_coordinator_permissions
-    end
+    safety_coordinator_permissions if user.safety_coordinator?
 
     # ---------------------------------------------------------------
     # Finance Coordinator (Section 3.3)
     # ---------------------------------------------------------------
-    if user.finance_coordinator?
-      finance_coordinator_permissions
-    end
+    finance_coordinator_permissions if user.finance_coordinator?
 
     # ---------------------------------------------------------------
     # CCA Technician (Section 3.3)
     # ---------------------------------------------------------------
-    if user.cca_technician?
-      cca_technician_permissions
-    end
+    cca_technician_permissions if user.cca_technician?
 
     # ---------------------------------------------------------------
     # System Administrator (Section 3.3)
     # ---------------------------------------------------------------
-    if user.system_admin?
-      system_admin_permissions
-    end
+    system_admin_permissions if user.system_admin?
 
     # ---------------------------------------------------------------
     # Global Manager — stretch goal (Section 3.4, REQ-40)
     # ---------------------------------------------------------------
-    if user.global_manager?
-      global_manager_permissions
-    end
+    return unless user.global_manager?
+
+    global_manager_permissions
   end
 
   private
@@ -125,9 +111,9 @@ class Ability
     end
 
     # Elevated roles: take over another student's request (REQ-22)
-    if user.cca_role.in?(%w[finance_officer safety_officer project_lead]) && user.finance_trained?
-      can :takeover, PurchaseRequest, cca_id: cca_id
-    end
+    return unless user.cca_role.in?(%w[finance_officer safety_officer project_lead]) && user.finance_trained?
+
+    can :takeover, PurchaseRequest, cca_id: cca_id
   end
 
   # =================================================================
