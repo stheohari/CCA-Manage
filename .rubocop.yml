@@ -1,8 +1,11 @@
 # This allows us to load the relevant RuboCop extensions when we call "rubocop",
 # without having to manually pass them in.
-require:
+plugins:
   - rubocop-capybara
   - rubocop-factory_bot
   - rubocop-rails
   - rubocop-rspec
   - rubocop-rspec_rails
+
+AllCops:
+  NewCops: enable
