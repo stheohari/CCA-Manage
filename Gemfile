@@ -57,6 +57,15 @@ gem 'sanitize_email'
 gem 'sentry-ruby'
 gem 'sentry-rails'
 
+# For the sake of keeping code clean and consistent, we have RuboCop
+# The extensions are recommended by RuboCop,
+gem 'rubocop'
+gem 'rubocop-capybara'
+gem 'rubocop-factory_bot'
+gem 'rubocop-rails'
+gem 'rubocop-rspec'
+gem 'rubocop-rspec_rails'
+
 group :development, :test do
   gem 'factory_bot_rails'
 end
