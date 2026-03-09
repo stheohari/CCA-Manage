@@ -21,25 +21,25 @@
     = javascript_pack_tag 'application'
 
   %body
-    -# mobile-only header
-    %header.d-md-none
-      = link_to '/', class: 'site-logo' do
-        = image_pack_tag 'images/UOS_logo.png', height: 30
-        .site-title
-          %span.fw-bolder CCA
-          %span manage
-      
-      -# needs to link to notifs page, mobile view too small to show notifications dropdown
-      .notification-icon
-        = link_to '/', class: 'dropdown-toggle' do
-          %i.bi-bell-fill
+    - unless devise_controller?
+      -# mobile-only header
+      %header.d-md-none
+        = link_to '/', class: 'site-logo' do
+          = image_pack_tag 'images/UOS_logo.png', height: 30
+          .site-title
+            %span.fw-bolder CCA
+            %span manage
+        
+        -# needs to link to notifs page, mobile view too small to show notifications dropdown
+        .notification-icon
+          = link_to '/', class: 'dropdown-toggle' do
+            %i.bi-bell-fill
 
-      -# hamburger button
-      %button#nav-toggle.btn{ type: "button" }
-        %i.bi.bi-list
+        -# hamburger button
+        %button#nav-toggle.btn{ type: "button" }
+          %i.bi.bi-list
 
-    -# nav menu
-    - if user_signed_in?
+      -# nav menu
       #nav-menu
         #nav-content
           = link_to '/', class: 'site-logo d-none d-md-flex' do
@@ -110,22 +110,28 @@
           - next unless message_type == 'alert' || message_type == 'notice'
           .alert{ class: "alert-#{ message_type == 'notice' ? 'success' : 'danger' }" }= message
 
-    %main
-      .notification-icon.dropdown.d-none.d-md-block
-        = link_to '#', class: 'dropdown-toggle', id: 'notification-dropdown', role: 'button', data: { bs_toggle: 'dropdown', bs_display: 'static' }, aria: { expanded: 'false' } do
-          %i.bi-bell-fill
-      
-        %ul.dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'notification-dropdown' } }
-
-          -# need to add dynamic notification logic here
-
-          -# when there's no notifications, show this
-          %li.no-new-notif
-            No new notifications to display.
-
-          %li
-            = link_to '/', class: 'dropdown-item dropdown-inner-button' do
-              Go to Notifications
+    - unless devise_controller?
+      %main.offset-main
+        .notification-icon.dropdown.d-none.d-md-block
+          = link_to '#', class: 'dropdown-toggle', id: 'notification-dropdown', role: 'button', data: { bs_toggle: 'dropdown', bs_display: 'static' }, aria: { expanded: 'false' } do
+            %i.bi-bell-fill
         
-      .container-fluid
-        = yield
+          %ul.dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'notification-dropdown' } }
+
+            -# need to add dynamic notification logic here
+
+            -# when there's no notifications, show this
+            %li.no-new-notif
+              No new notifications to display.
+
+            %li
+              = link_to '/', class: 'dropdown-item dropdown-inner-button' do
+                Go to Notifications
+          
+        .container-fluid
+          = yield
+    
+    - if devise_controller?
+      %main
+        .container-fluid
+          = yield
