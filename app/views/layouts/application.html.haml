@@ -39,58 +39,59 @@
         %i.bi.bi-list
 
     -# nav menu
-    #nav-menu
-      #nav-content
-        = link_to '/', class: 'site-logo d-none d-md-flex' do
-          = image_pack_tag 'images/UOS_logo.png', height: 35
-          .site-title
-            %span.fw-bolder CCA
-            %span manage
-        
-        %hr.d-none.d-md-block
+    - if user_signed_in?
+      #nav-menu
+        #nav-content
+          = link_to '/', class: 'site-logo d-none d-md-flex' do
+            = image_pack_tag 'images/UOS_logo.png', height: 35
+            .site-title
+              %span.fw-bolder CCA
+              %span manage
 
-        -# actual nav links
-        %ul.nav.nav-pills
-          %li.nav-item
-            -#!!!!!! 'active' class will become dynamic later
-            = link_to '/', class: 'nav-link active' do
-              %i.bi-house
-              Dashboard
+          %hr.d-none.d-md-block
 
-          -# only for approval staff and students with finance training, implement later with can?
-          %li.nav-item
-            = link_to '/', class: 'nav-link' do
-              %i.bi-journal-text
-              Your Requests
-              -# Your Requests for student 
-              -# Review Requests for approval staff
+          -# actual nav links
+          %ul.nav.nav-pills
+            %li.nav-item
+              -#!!!!!! 'active' class will become dynamic later
+              = link_to '/', class: 'nav-link active' do
+                %i.bi-house
+                Dashboard
 
-          -# only for students with finance training, implement later with can?
-          %li.nav-item
-            = link_to '/', class: 'nav-link' do
-              %i.bi-cart-plus
-              Submit Request
+            -# only for approval staff and students with finance training, implement later with can?
+            %li.nav-item
+              = link_to '/', class: 'nav-link' do
+                %i.bi-journal-text
+                Your Requests
+                -# Your Requests for student
+                -# Review Requests for approval staff
 
-          -# only for students and academic leads, implement later with can?
-          %li.nav-item
-            = link_to '/', class: 'nav-link' do
-              %i.bi-basket
-              Team Purchases
+            -# only for students with finance training, implement later with can?
+            %li.nav-item
+              = link_to '/', class: 'nav-link' do
+                %i.bi-cart-plus
+                Submit Request
 
-          -# only for students and academic leads, implement later with can?
-          %li.nav-item
-            = link_to '/', class: 'nav-link' do
-              %i.bi-people
-              Team Info
+            -# only for students and academic leads, implement later with can?
+            %li.nav-item
+              = link_to '/', class: 'nav-link' do
+                %i.bi-basket
+                Team Purchases
 
-          %li.nav-item
-            = link_to '/', class: 'nav-link' do
-              %i.bi-shop
-              Global Purchases
+            -# only for students and academic leads, implement later with can?
+            %li.nav-item
+              = link_to '/', class: 'nav-link' do
+                %i.bi-people
+                Team Info
+
+            %li.nav-item
+              = link_to '/', class: 'nav-link' do
+                %i.bi-shop
+                Global Purchases
 
       #nav-footer
         .sign-out
-          = link_to '/' do
+          = link_to destroy_user_session_path, method: :delete do
             %i.bi-box-arrow-right
             Sign Out
         .footnotes
