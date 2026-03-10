@@ -61,6 +61,7 @@
       }
     }
     
+    // search section
     .search {
       @media (max-width: 767.9px) {
         width: 100%;
@@ -86,12 +87,39 @@
       }
     }
 
+    // filter section
     .filter {
       gap: 1.5rem;
     }
 
+    // sort section
     .sort {
       margin-left: auto;
+
+      #sort-dropdown-toggle {
+        text-decoration: none;
+        color: var(--UOS-purple);
+        transition: all 0.15s ease-in-out;
+
+        // looks weird on mobile, fix -----------------------
+        &:hover {
+          color: rgba(var(--UOS-purple-rgb), 0.5);
+        }
+      }
+
+      ul {
+        border: none;
+        border-radius: 5px;
+        padding: 10px;
+
+        li {
+          margin-bottom: 3px;
+
+          :last-child {
+            margin-bottom: 0;
+          }
+        }
+      }
     }
   }
 }
