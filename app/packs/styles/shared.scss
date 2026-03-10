@@ -1,0 +1,97 @@
+// if anything needs to have top and bottom lines surrounding it
+.bordered {
+  border-top: 2px solid var(--UOS-purple);
+  border-bottom: 2px solid var(--UOS-purple);
+}
+
+// main container for top-of-page partials
+.top-container {
+  display: flex;
+  color: var(--UOS-purple);
+
+  @media (max-width: 767.9px) {
+    flex-direction: column;
+  }
+
+  // for the page title and additional info
+  .title-container {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin: 5px 0px;
+
+    .title {
+      font-size: 26px;
+      font-weight: bold;
+      margin: 0;
+
+      @media (max-width: 767.9px) {
+        font-size: 32px;
+      }
+    }
+
+    span {
+      margin: 0;
+      color: var(--muted-text);
+    }
+
+    @media (max-width: 767.9px) {
+      flex-direction: column;
+      gap: 0;
+      margin-top: 0;
+      margin-bottom: 7px;
+    }
+  }
+
+  // for the search, filters, and sorts section
+  .filter-container {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-weight: bold;
+
+    @media (max-width: 767.9px) {
+      gap: 0.25rem;
+      // border around whole container only appears on larger screens
+      &.bordered {
+        border: none;
+      }
+    }
+    
+    .search {
+      @media (max-width: 767.9px) {
+        width: 100%;
+      }
+
+      @media (min-width: 768px) {
+        // border around search only appears on smaller screens
+        &.bordered {
+          border: none;
+        }
+      }
+
+      .search-bar {
+        // --------------------------------
+        // temporary css to fake a search bar
+        background-color: white;
+        color: var(--muted-text);
+        margin: 6px 0px;
+        padding: 0px 10px;
+        border-radius: 5px;
+        font-weight: normal;
+        // ---------------------------------
+      }
+    }
+
+    .filter {
+      gap: 1.5rem;
+    }
+
+    .sort {
+      margin-left: auto;
+    }
+  }
+}

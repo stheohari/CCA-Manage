@@ -1,0 +1,31 @@
+-# locals: (searches: [], filters: [], sorts: [])
+
+-# passing things between does work (the local stuff ^)
+
+-# search bar not implemented
+-# individual filter dropdowns (large screens) not implemented
+-# combined filter dropdown (small screens) not implemented
+-# sort dropdown not implemented
+
+.top-container
+  .filter-container.bordered
+    - if searches.any?
+      .search.bordered
+        .search-bar
+          PLACEHOLDER SEARCH BAR
+  
+    - if filters.any?
+      -# on large screens, each filter has its own dropdown
+      .filter.d-none.d-md-flex
+        - filters.each do |filter|
+          .filter-dropdown
+            = filter
+          
+      -# on small screens, one dropdown covers all filters
+      .filter-icon.d-md-none
+        %i.bi-filter
+        Filter
+
+    - if sorts.any?
+      .sort 
+        Sort: PLACEHOLDER
