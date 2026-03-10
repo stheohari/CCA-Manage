@@ -8,15 +8,6 @@ class ApplicationController < ActionController::Base
   # may be worth enabling caching for performance.
   before_action :update_headers_to_disable_caching
 
-  # Enforcing SSO Authentication for the CCA Management System (REQ-01 and
-  # REQ-02)
-  # The system must authenticate all users via university SSO (MUSE credentials)
-  # using the epiCAS gem.
-  # The system must be completely inaccessible without a valid login. All pages,
-  # including API endpoints, must redirect unauthenticated users to the login
-  # page.
-  before_action :authenticate_user!
-
   private
     def update_headers_to_disable_caching
       response.headers['Cache-Control'] = 'no-cache, no-cache="set-cookie", no-store, private, proxy-revalidate'
