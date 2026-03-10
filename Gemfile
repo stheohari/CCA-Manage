@@ -47,12 +47,6 @@ gem 'shakapacker', '9.5.0'
 gem 'devise'
 gem 'cancancan'
 
-# Use of MUSE Login (REQ-01)
-# The system must authenticate all users via university SSO (MUSE credentials)
-# using the epiCAS gem. epiCas is a private gem so the uni VPN is required to
-# install.
-gem 'epi_cas', git: 'git@git.shefcompsci.org.uk:gems/epi_cas.git'
-
 gem 'whenever'
 gem 'delayed_job'
 gem 'delayed_job_active_record'
