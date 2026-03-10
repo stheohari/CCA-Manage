@@ -10,7 +10,7 @@ defaults: &defaults
   return_deactivated_account: false
 
   # The title of your application, shown in the title of the log out page
-  app_title:  'Application'
+  app_title:  'CCA Manage'
 
   # The title of the CAS service, shown in the log out link on the log out page: "Log out of #{@cas_title}"
   cas_title:  'Online Services'
