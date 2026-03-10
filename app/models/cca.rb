@@ -1,0 +1,2 @@
+class Cca < ApplicationRecord
+end
