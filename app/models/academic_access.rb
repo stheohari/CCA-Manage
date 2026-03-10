@@ -1,0 +1,2 @@
+class AcademicAccess < ApplicationRecord
+end

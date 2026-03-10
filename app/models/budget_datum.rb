@@ -1,0 +1,2 @@
+class BudgetDatum < ApplicationRecord
+end

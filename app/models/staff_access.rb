@@ -1,0 +1,2 @@
+class StaffAccess < ApplicationRecord
+end
