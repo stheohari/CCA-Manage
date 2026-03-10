@@ -1,0 +1,2 @@
+class ApprovalStep < ApplicationRecord
+end

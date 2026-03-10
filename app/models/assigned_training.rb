@@ -1,0 +1,2 @@
+class AssignedTraining < ApplicationRecord
+end
