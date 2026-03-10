@@ -46,8 +46,6 @@
           .site-title
             %span.fw-bolder CCA
             %span manage
-        
-        %hr.d-none.d-md-block
 
         -# actual nav links
         %ul.nav.nav-pills
@@ -109,7 +107,7 @@
           - next unless message_type == 'alert' || message_type == 'notice'
           .alert{ class: "alert-#{ message_type == 'notice' ? 'success' : 'danger' }" }= message
 
-    %main
+    %main.offset-main
       .notification-icon.dropdown.d-none.d-md-block
         = link_to '#', class: 'dropdown-toggle', id: 'notification-dropdown', role: 'button', data: { bs_toggle: 'dropdown', bs_display: 'static' }, aria: { expanded: 'false' } do
           %i.bi-bell-fill
@@ -126,5 +124,5 @@
             = link_to '/', class: 'dropdown-item dropdown-inner-button' do
               Go to Notifications
         
-      .container-fluid
+      .container-fluid.p-3
         = yield
