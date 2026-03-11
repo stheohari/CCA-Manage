@@ -24,6 +24,9 @@ document.addEventListener('turbo:load', () => {
 
   // runs whenever the window is resized
   new ResizeObserver(() => {
+    // if turbo is doing turbo things
+    if (filterContainer.offsetWidth === 0) return;
+
     // smaller resolutions always squash filters
     if (window.innerWidth < 768) {
       headerContainer.classList.add('is-loaded');

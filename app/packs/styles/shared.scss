@@ -9,7 +9,6 @@
   @media (min-width: 768px) {
     visibility: hidden;
     opacity: 0;
-    transition: opacity 0.15s ease-in;
 
     &.is-loaded {
       visibility: visible;
@@ -149,7 +148,7 @@
       #sort-dropdown-toggle {
         text-decoration: none;
         color: var(--UOS-purple);
-        transition: all 0.15s ease-in-out;
+        transition: color 0.15s ease-in-out;
 
         // looks weird on small screens, fix -----------------------------------
         &:hover {
