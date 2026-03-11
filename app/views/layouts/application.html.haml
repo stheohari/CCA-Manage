@@ -21,77 +21,76 @@
     = javascript_pack_tag 'application'
 
   %body
-    - unless devise_controller?
-      -# mobile-only header
-      %header.d-md-none
-        = link_to '/', class: 'site-logo' do
-          = image_pack_tag 'images/UOS_logo.png', height: 30
+    -# mobile-only header
+    %header.d-md-none
+      = link_to '/', class: 'site-logo' do
+        = image_pack_tag 'images/UOS_logo.png', height: 30
+        .site-title
+          %span.fw-bolder CCA
+          %span manage
+      
+      -# needs to link to notifs page, mobile view too small to show notifications dropdown
+      .notification-icon
+        = link_to '/', class: 'dropdown-toggle' do
+          %i.bi-bell-fill
+
+      -# hamburger button
+      %button#nav-toggle.btn{ type: "button" }
+        %i.bi.bi-list
+
+    -# nav menu
+    #nav-menu
+      #nav-content
+        = link_to '/', class: 'site-logo d-none d-md-flex' do
+          = image_pack_tag 'images/UOS_logo.png', height: 35
           .site-title
             %span.fw-bolder CCA
             %span manage
         
-        -# needs to link to notifs page, mobile view too small to show notifications dropdown
-        .notification-icon
-          = link_to '/', class: 'dropdown-toggle' do
-            %i.bi-bell-fill
+        %hr.d-none.d-md-block
 
-        -# hamburger button
-        %button#nav-toggle.btn{ type: "button" }
-          %i.bi.bi-list
+        -# actual nav links
+        %ul.nav.nav-pills
+          %li.nav-item
+            -#!!!!!! 'active' class will become dynamic later
+            = link_to '/', class: 'nav-link active' do
+              %i.bi-house
+              Dashboard
 
-      -# nav menu
-      #nav-menu
-        #nav-content
-          = link_to '/', class: 'site-logo d-none d-md-flex' do
-            = image_pack_tag 'images/UOS_logo.png', height: 35
-            .site-title
-              %span.fw-bolder CCA
-              %span manage
+          -# only for approval staff and students with finance training, implement later with can?
+          %li.nav-item
+            = link_to '/', class: 'nav-link' do
+              %i.bi-journal-text
+              Your Requests
+              -# Your Requests for student 
+              -# Review Requests for approval staff
 
-          %hr.d-none.d-md-block
+          -# only for students with finance training, implement later with can?
+          %li.nav-item
+            = link_to '/', class: 'nav-link' do
+              %i.bi-cart-plus
+              Submit Request
 
-          -# actual nav links
-          %ul.nav.nav-pills
-            %li.nav-item
-              -#!!!!!! 'active' class will become dynamic later
-              = link_to '/', class: 'nav-link active' do
-                %i.bi-house
-                Dashboard
+          -# only for students and academic leads, implement later with can?
+          %li.nav-item
+            = link_to '/', class: 'nav-link' do
+              %i.bi-basket
+              Team Purchases
 
-            -# only for approval staff and students with finance training, implement later with can?
-            %li.nav-item
-              = link_to '/', class: 'nav-link' do
-                %i.bi-journal-text
-                Your Requests
-                -# Your Requests for student
-                -# Review Requests for approval staff
+          -# only for students and academic leads, implement later with can?
+          %li.nav-item
+            = link_to '/', class: 'nav-link' do
+              %i.bi-people
+              Team Info
 
-            -# only for students with finance training, implement later with can?
-            %li.nav-item
-              = link_to '/', class: 'nav-link' do
-                %i.bi-cart-plus
-                Submit Request
-
-            -# only for students and academic leads, implement later with can?
-            %li.nav-item
-              = link_to '/', class: 'nav-link' do
-                %i.bi-basket
-                Team Purchases
-
-            -# only for students and academic leads, implement later with can?
-            %li.nav-item
-              = link_to '/', class: 'nav-link' do
-                %i.bi-people
-                Team Info
-
-            %li.nav-item
-              = link_to '/', class: 'nav-link' do
-                %i.bi-shop
-                Global Purchases
+          %li.nav-item
+            = link_to '/', class: 'nav-link' do
+              %i.bi-shop
+              Global Purchases
 
       #nav-footer
         .sign-out
-          = link_to destroy_user_session_path, method: :delete do
+          = link_to '/' do
             %i.bi-box-arrow-right
             Sign Out
         .footnotes
@@ -110,28 +109,22 @@
           - next unless message_type == 'alert' || message_type == 'notice'
           .alert{ class: "alert-#{ message_type == 'notice' ? 'success' : 'danger' }" }= message
 
-    - unless devise_controller?
-      %main.offset-main
-        .notification-icon.dropdown.d-none.d-md-block
-          = link_to '#', class: 'dropdown-toggle', id: 'notification-dropdown', role: 'button', data: { bs_toggle: 'dropdown', bs_display: 'static' }, aria: { expanded: 'false' } do
-            %i.bi-bell-fill
+    %main
+      .notification-icon.dropdown.d-none.d-md-block
+        = link_to '#', class: 'dropdown-toggle', id: 'notification-dropdown', role: 'button', data: { bs_toggle: 'dropdown', bs_display: 'static' }, aria: { expanded: 'false' } do
+          %i.bi-bell-fill
+      
+        %ul.dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'notification-dropdown' } }
+
+          -# need to add dynamic notification logic here
+
+          -# when there's no notifications, show this
+          %li.no-new-notif
+            No new notifications to display.
+
+          %li
+            = link_to '/', class: 'dropdown-item dropdown-inner-button' do
+              Go to Notifications
         
-          %ul.dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'notification-dropdown' } }
-
-            -# need to add dynamic notification logic here
-
-            -# when there's no notifications, show this
-            %li.no-new-notif
-              No new notifications to display.
-
-            %li
-              = link_to '/', class: 'dropdown-item dropdown-inner-button' do
-                Go to Notifications
-          
-        .container-fluid
-          = yield
-    
-    - if devise_controller?
-      %main
-        .container-fluid
-          = yield
+      .container-fluid
+        = yield

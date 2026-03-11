@@ -4,27 +4,14 @@
 #
 # Table name: users
 #
-#  id                     :bigint           not null, primary key
-#  account_type           :string
-#  current_sign_in_at     :datetime
-#  current_sign_in_ip     :string
-#  dn                     :string
-#  email                  :string           default(""), not null
-#  encrypted_password     :string           default(""), not null
-#  givenname              :string
-#  last_sign_in_at        :datetime
-#  last_sign_in_ip        :string
-#  mail                   :string
-#  ou                     :string
-#  remember_created_at    :datetime
-#  reset_password_sent_at :datetime
-#  reset_password_token   :string
-#  sign_in_count          :integer          default(0), not null
-#  sn                     :string
-#  uid                    :string
-#  username               :string
-#  created_at             :datetime         not null
-#  updated_at             :datetime         not null
+#  id         :bigint           not null, primary key
+#  email      :string
+#  first_name :string
+#  surname    :string
+#  user_type  :string
+#  username   :string
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
 #
 # Indexes
 #
@@ -32,8 +19,6 @@
 #  index_users_on_reset_password_token  (reset_password_token) UNIQUE
 #  index_users_on_username              (username)
 
-# TODO: remove excess columns
-#  we added a bunch when trying to get the
 class User < ApplicationRecord
   include EpiCas::DeviseHelper
   # Overriding this method prevents us from getting all the default fields

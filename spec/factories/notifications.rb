@@ -1,0 +1,16 @@
+# == Schema Information
+#
+# Table name: notifications
+#
+#  id         :bigint           not null, primary key
+#  cleared    :boolean          default(FALSE)
+#  message    :string
+#  title      :string
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#
+FactoryBot.define do
+  factory :notification do
+    
+  end
+end
