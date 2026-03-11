@@ -28,32 +28,37 @@
 #  index_users_on_reset_password_token  (reset_password_token) UNIQUE
 #  index_users_on_username              (username)
 
-# We need "uid" and "mail" keys for epiCAS to be able to authenticate, even if
-# we don't then use them/rename them for our use
+# User model. Builds on the ActiveRecord and Devise parent classes, with it
+# providing methods to only import the values that we actually care about.
 class User < ApplicationRecord
   include EpiCas::DeviseHelper
+
+  # We need "uid" and "mail" keys for epiCAS to be able to authenticate, even if
+  # we don't then use them/rename them for our use
+
   # Overriding this method prevents us from getting all the default fields
   # that we don't want/need. This is significantly less clean than the provided
   # method in epiCAS, but we only need specific values
   def update_ldap_info(ldap_info)
     ldap_info.each do |key, value|
-      if self.respond_to?(:"#{key}=") || %w[givenname sn].include?(key)
-        case key
-        when 'givenname'
-          self.send :'first_name=', value
-        when 'sn'
-          self.send :'surname=', value
-        else
-          # type code here
-          self.send :"#{key}=", value
-        end
+      # Check that the LDAP key corresponds to a database column, or, will be
+      # renamed to a column in the database
+      next unless self.respond_to?(:"#{key}=") || %w[givenname sn].include?(key)
+
+      case key
+      when 'givenname'
+        send :'first_name=', value
+      when 'sn'
+        send :'surname=', value
+      else
+        send :"#{key}=", value
       end
     end
   end
 
-  # Shortcut for getting a user's full name
+  # Shortcut for getting a user's full name, rather than having to do the
+  # concatenation every time
   def full_name
-    surname = sn.nil? ? '' : sn
-    givenname.to_s + surname.to_s
+    self.first_name.to_s + self.surname.to_s
   end
 end
