@@ -47,6 +47,16 @@ module Project
                              routing_specs:    false,
                              helper_specs:     false,
                              controller_specs: false
+
+      # Settings for demo server
+      config.action_mailer.smtp_settings = {
+        address:              'mailhost.shef.ac.uk',
+        port:                 587,
+        enable_starttls_auto: true,
+        openssl_verify_mode:  OpenSSL::SSL::VERIFY_PEER,
+        openssl_verify_depth: 3,
+        ca_file:              '/etc/ssl/certs/ca-certificates.crt'
+      }
     end
   end
 end
