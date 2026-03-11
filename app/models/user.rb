@@ -36,17 +36,29 @@
 #  we added a bunch when trying to get the
 class User < ApplicationRecord
   include EpiCas::DeviseHelper
-  # Removed as we're using epiCAS and MUSE accounts
-  # :registerable, :recoverable
+  # Overriding this method prevents us from getting all the default fields
+  # that we don't want/need. This is significantly less clean than the provided
+  # method in epiCAS, but we only need specific values
+  def update_ldap_info(ldap_info)
+    ldap_info.each do |key, value|
+      next if (key in %w[uid mail givenname sn]) && respond_to?(:"#{key}=")
 
-  def generate_attributes_from_ldap_info
-    # self.first_name = self.givenname
-    # self.surname = self.sn
-    self.email = mail
-    super
-    save
+      # Sets the value of the key - stolen from the epiCAS source code
+      self.send :"#{key}=", value
+      case key
+      when 'uid'
+        self.send :'username=', value
+      when 'mail'
+        self.send :'email=', value
+      when 'givenname'
+        self.send :'first_name=', value
+      when 'sn'
+        self.send :'surname=', value
+      end
+    end
   end
 
+  # Shortcut for getting a user's full name
   def full_name
     surname = sn.nil? ? '' : sn
     givenname.to_s + surname.to_s
