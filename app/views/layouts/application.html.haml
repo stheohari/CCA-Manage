@@ -32,17 +32,17 @@
       -# needs to link to notifs page, mobile view too small to show notifications dropdown
       .notification-icon
         = link_to '/', class: 'dropdown-toggle' do
-          %i.bi-bell-fill
+          = bootstrap_icon 'bell-fill'
 
       -# hamburger button
       %button#nav-toggle.btn{ type: "button" }
-        %i.bi.bi-list
+        = bootstrap_icon 'list'
 
     -# nav menu
     #nav-menu
       #nav-content
         = link_to '/', class: 'site-logo d-none d-md-flex' do
-          = image_pack_tag 'images/UOS_logo.png', height: 35
+          = image_pack_tag 'images/UOS_logo.png', height: 30
           .site-title
             %span.fw-bolder CCA
             %span manage
@@ -52,13 +52,13 @@
           %li.nav-item
             -#!!!!!! 'active' class will become dynamic later
             = link_to '/', class: 'nav-link active' do
-              %i.bi-house
+              = bootstrap_icon 'house'
               Dashboard
 
           -# only for approval staff and students with finance training, implement later with can?
           %li.nav-item
             = link_to '/', class: 'nav-link' do
-              %i.bi-journal-text
+              = bootstrap_icon 'journal-text'
               Your Requests
               -# Your Requests for student 
               -# Review Requests for approval staff
@@ -66,30 +66,30 @@
           -# only for students with finance training, implement later with can?
           %li.nav-item
             = link_to '/', class: 'nav-link' do
-              %i.bi-cart-plus
+              = bootstrap_icon 'cart-plus'
               Submit Request
 
           -# only for students and academic leads, implement later with can?
           %li.nav-item
             = link_to '/', class: 'nav-link' do
-              %i.bi-basket
+              = bootstrap_icon 'basket'
               Team Purchases
 
           -# only for students and academic leads, implement later with can?
           %li.nav-item
             = link_to '/', class: 'nav-link' do
-              %i.bi-people
+              = bootstrap_icon 'people'
               Team Info
 
           %li.nav-item
             = link_to '/', class: 'nav-link' do
-              %i.bi-shop
+              = bootstrap_icon 'shop'
               Global Purchases
 
       #nav-footer
         .sign-out
           = link_to '/' do
-            %i.bi-box-arrow-right
+            = bootstrap_icon 'box-arrow-right'
             Sign Out
         .footnotes
           = link_to '/' do
@@ -110,7 +110,7 @@
     %main.offset-main
       .notification-icon.dropdown.d-none.d-md-block
         = link_to '#', class: 'dropdown-toggle', id: 'notification-dropdown', role: 'button', data: { bs_toggle: 'dropdown', bs_display: 'static' }, aria: { expanded: 'false' } do
-          %i.bi-bell-fill
+          = bootstrap_icon 'bell-fill'
       
         %ul.dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'notification-dropdown' } }
 
@@ -124,5 +124,5 @@
             = link_to '/', class: 'dropdown-item dropdown-inner-button' do
               Go to Notifications
         
-      .container-fluid.p-3
+      .container-fluid.px-3.py-2.py-md-3
         = yield

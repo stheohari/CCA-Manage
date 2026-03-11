@@ -4,7 +4,21 @@
   border-bottom: 2px solid var(--UOS-purple);
 }
 
-// main container for top-of-page partials
+// main container for all top-of-page partials
+.page-header-container {
+  @media (min-width: 768px) {
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.15s ease-in;
+
+    &.is-loaded {
+      visibility: visible;
+      opacity: 1;
+    }
+  }
+}
+
+// container for individual top-of-page partials
 .top-container {
   display: flex;
   color: var(--UOS-purple);
@@ -19,12 +33,23 @@
     flex-direction: row;
     align-items: baseline;
     gap: 0.5rem;
-    margin: 5px 0px;
+    margin: 5px 0;
+    min-width: 0;
+    flex: 1;
+
+    @media (max-width: 767.9px) {
+      flex-direction: column;
+      gap: 0;
+      margin-top: 0;
+      margin-bottom: 7px;
+    }
 
     .title {
       font-size: 26px;
       font-weight: bold;
       margin: 0;
+      white-space: nowrap;
+      flex-shrink: 0;
 
       @media (max-width: 767.9px) {
         font-size: 32px;
@@ -34,13 +59,15 @@
     span {
       margin: 0;
       color: var(--muted-text);
-    }
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      margin-right: 45px;
 
-    @media (max-width: 767.9px) {
-      flex-direction: column;
-      gap: 0;
-      margin-top: 0;
-      margin-bottom: 7px;
+      @media (max-width: 767.9px) {
+        white-space: wrap;
+      }
     }
   }
 
@@ -55,7 +82,6 @@
 
     @media (max-width: 767.9px) {
       gap: 0.25rem;
-      // border around whole container only appears on larger screens
       &.bordered {
         border: none;
       }
@@ -66,30 +92,54 @@
       @media (max-width: 767.9px) {
         width: 100%;
       }
-
       @media (min-width: 768px) {
-        // border around search only appears on smaller screens
         &.bordered {
           border: none;
         }
       }
 
       .search-bar {
-        // --------------------------------
         // temporary css to fake a search bar
         background-color: white;
         color: var(--muted-text);
-        margin: 6px 0px;
-        padding: 0px 10px;
+        margin: 6px 0;
+        padding: 0 10px;
         border-radius: 5px;
         font-weight: normal;
-        // ---------------------------------
       }
     }
 
     // filter section
-    .filter {
+    #split-filters {
+      display: flex;
       gap: 1.5rem;
+
+      @media (max-width: 767.9px) {
+        display: none;
+      }
+    }
+
+    #merged-filters {
+      display: none;
+      align-items: flex-end;
+
+      @media (max-width: 767.9px) {
+        display: flex;
+      }
+
+      svg {
+        height: 20px;
+        width: 20px;
+      }
+    }
+
+    &.is-squashed {
+      #split-filters {
+        display: none;
+      }
+      #merged-filters {
+        display: flex;
+      }
     }
 
     // sort section
@@ -101,7 +151,7 @@
         color: var(--UOS-purple);
         transition: all 0.15s ease-in-out;
 
-        // looks weird on mobile, fix -----------------------
+        // looks weird on small screens, fix -----------------------------------
         &:hover {
           color: rgba(var(--UOS-purple-rgb), 0.5);
         }
@@ -114,8 +164,8 @@
 
         li {
           margin-bottom: 3px;
-
-          :last-child {
+          
+          &:last-child {
             margin-bottom: 0;
           }
         }

@@ -2,28 +2,28 @@
 
 -# passing things between does work (the local stuff ^)
 -# search bar not implemented
--# individual filter dropdowns (large screens) not implemented
--# combined filter dropdown (small screens) not implemented
--# sort dropdown exists, but sort functionality itself is not implemented (including sort options being clickable)
+-# individual filter dropdowns not implemented
+-# combined filter dropdown not implemented
+-# sort dropdown exists, but sorting functionality itself is not implemented (including sort options being clickable)
 
 .top-container
   .filter-container.bordered
     - if searches.any?
-      .search.bordered
+      .search.bordered#search
         .search-bar
           PLACEHOLDER SEARCH BAR
   
     - if filters.any?
-      -# on large screens, each filter has its own dropdown
-      .filter.d-none.d-md-flex
+      -# on large screens/when filters don't wrap, each filter has its own dropdown
+      .filter#split-filters
         - filters.each do |filter|
           .filter-dropdown
             = filter
           
-      -# on small screens, one dropdown covers all filters
-      .filter-icon.d-md-none
-        %i.bi-filter
-        Filter
+      -# on small screens/when filters wrap, one dropdown covers all filters
+      .filter-icon#merged-filters
+        = bootstrap_icon 'filter'
+        Filters
 
     - if sorts.any?
       .sort.dropdown
@@ -33,4 +33,3 @@
           - sorts.each do |sort|
             %li
               = sort
-
