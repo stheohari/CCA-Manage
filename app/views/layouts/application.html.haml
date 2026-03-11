@@ -90,7 +90,7 @@
 
       #nav-footer
         .sign-out
-          = link_to '/' do
+          = link_to destroy_user_session_path, method: :delete do
             %i.bi-box-arrow-right
             Sign Out
         .footnotes

@@ -17,7 +17,9 @@ class AddLdapInfoAndCleanUpUsers < ActiveRecord::Migration[8.0]
     add_index :users, :email
 
     # Cache the ldap attributes
-    missing_columns = %w(uid mail ou dn sn givenname account_type) - existing_columns
+    # Got rid of most of the attributes as we don't want, require uid and mail
+    # for epiCAS to work
+    missing_columns = %w(uid mail) - existing_columns
     missing_columns.each do |column_name|
       add_column :users, column_name, :string
     end
