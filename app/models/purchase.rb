@@ -6,6 +6,7 @@
 #  brief_description   :string
 #  purpose             :string
 #  risk_assessment_url :string
+#  status              :string           default("draft"), not null
 #  technical_file_url  :string
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
@@ -21,6 +22,7 @@
 #  index_purchases_on_budget_id         (budget_id)
 #  index_purchases_on_cca_id            (cca_id)
 #  index_purchases_on_requestor_id      (requestor_id)
+#  index_purchases_on_status            (status)
 #  index_purchases_on_supplier_id       (supplier_id)
 #
 # Foreign Keys
@@ -32,4 +34,20 @@
 #  fk_rails_...  (supplier_id => suppliers.id)
 #
 class Purchase < ApplicationRecord
+  # T-05: Workflow states used by Ability for permission checks.
+  STATUSES = %w[
+    draft submitted safety_review finance_review
+    more_info_required revised approved
+    unable_to_order ordered declined withdrawn escalated
+  ].freeze
+
+  # Statuses where a student can still edit their request (REQ-20)
+  def self.editable_statuses
+    %w[draft submitted safety_review finance_review more_info_required revised]
+  end
+
+  # Statuses where a student can withdraw their request (REQ-21)
+  def self.withdrawable_statuses
+    %w[draft submitted safety_review finance_review more_info_required revised approved]
+  end
 end

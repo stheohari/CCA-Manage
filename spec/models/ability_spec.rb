@@ -3,24 +3,41 @@
 require 'rails_helper'
 
 # These specs verify the CanCanCan permissions defined in Ability (T-05).
-#
-# IMPORTANT: These tests depend on models (T-02/T-03) and factories (T-07)
-# that do not exist yet. All examples are marked pending until those are merged.
-# Once models and factories are available, remove the `pending` call below.
-#
 # To run: bundle exec rspec spec/models/ability_spec.rb
 
 RSpec.describe Ability, type: :model do
-  # Remove this line once User, Cca, PurchaseRequest, etc. models and factories exist
-  before { skip 'Waiting for models (T-02/T-03) and factories (T-07)' }
-
   subject(:ability) { Ability.new(user) }
 
-  # ------------------------------------------------------------------
-  # Helpers — replace with factory_bot factories once T-07 seeds exist
-  # ------------------------------------------------------------------
   let(:cca)       { create(:cca) }
   let(:other_cca) { create(:cca) }
+
+  # Ensure required TeamRole records exist (FK constraint on academic_accesses)
+  before do
+    %w[member finance_officer safety_officer project_lead].each do |role|
+      TeamRole.find_or_create_by!(role_name: role) { |r| r.role_type = 'student' }
+    end
+    TeamRole.find_or_create_by!(role_name: 'academic_lead') { |r| r.role_type = 'academic' }
+  end
+
+  # --- Test helpers ---
+
+  def create_student(cca:, role: 'member', finance_trained: false)
+    user = create(:user, :student)
+    AcademicAccess.create!(user_id: user.id, cca_id: cca.id, role_name_id: role)
+    if finance_trained
+      mod = TrainingModule.find_or_create_by!(title: 'Finance') { |m| m.description = 'Finance training' }
+      AssignedTraining.create!(training_id: mod.id, user_id: user.id, completed_at: Time.current)
+    end
+    user
+  end
+
+  def create_academic_lead(ccas:)
+    user = create(:user, :academic_lead)
+    ccas.each do |c|
+      AcademicAccess.create!(user_id: user.id, cca_id: c.id, role_name_id: 'academic_lead')
+    end
+    user
+  end
 
   # ================================================================
   # Unauthenticated user
@@ -48,13 +65,16 @@ RSpec.describe Ability, type: :model do
     end
 
     it 'can read own notifications' do
-      notification = create(:notification, user: user)
+      notification = create(:notification)
+      UserNotification.create!(receiver_id: user.id, notification_id: notification.id)
       is_expected.to be_able_to(:read, notification)
     end
 
     it 'cannot read other users notifications' do
-      other_notification = create(:notification, user: create(:user))
-      is_expected.not_to be_able_to(:read, other_notification)
+      other_user = create(:user)
+      notification = create(:notification)
+      UserNotification.create!(receiver_id: other_user.id, notification_id: notification.id)
+      is_expected.not_to be_able_to(:read, notification)
     end
   end
 
@@ -62,25 +82,25 @@ RSpec.describe Ability, type: :model do
   # Student — base permissions
   # ================================================================
   describe 'student (no finance training)' do
-    let(:user) { create(:user, :student, cca: cca, finance_trained: false) }
+    let(:user) { create_student(cca: cca, finance_trained: false) }
 
     it 'can read own CCA purchases' do
-      request = create(:purchase_request, cca: cca)
-      is_expected.to be_able_to(:read, request)
+      purchase = create(:purchase, cca_id: cca.id)
+      is_expected.to be_able_to(:read, purchase)
     end
 
     it 'cannot read other CCA full purchases' do
-      request = create(:purchase_request, cca: other_cca)
-      is_expected.not_to be_able_to(:read, request)
+      purchase = create(:purchase, cca_id: other_cca.id)
+      is_expected.not_to be_able_to(:read, purchase)
     end
 
     it 'can view own CCA members' do
-      membership = create(:membership, cca: cca)
-      is_expected.to be_able_to(:read, membership)
+      access = AcademicAccess.find_by(cca_id: cca.id, user_id: user.id)
+      is_expected.to be_able_to(:read, access)
     end
 
     it 'cannot create purchase requests without finance training' do
-      is_expected.not_to be_able_to(:create, PurchaseRequest.new(cca: cca))
+      is_expected.not_to be_able_to(:create, Purchase.new(cca_id: cca.id))
     end
   end
 
@@ -88,29 +108,29 @@ RSpec.describe Ability, type: :model do
   # Student — with finance training
   # ================================================================
   describe 'student (finance trained)' do
-    let(:user) { create(:user, :student, cca: cca, finance_trained: true) }
+    let(:user) { create_student(cca: cca, finance_trained: true) }
 
     it 'can create purchase requests for own CCA' do
-      is_expected.to be_able_to(:create, PurchaseRequest.new(cca_id: cca.id))
+      is_expected.to be_able_to(:create, Purchase.new(cca_id: cca.id))
     end
 
     it 'cannot create purchase requests for another CCA' do
-      is_expected.not_to be_able_to(:create, PurchaseRequest.new(cca_id: other_cca.id))
+      is_expected.not_to be_able_to(:create, Purchase.new(cca_id: other_cca.id))
     end
 
     it 'can edit own request before ordered' do
-      request = create(:purchase_request, requestor: user, cca: cca, status: :safety_review)
-      is_expected.to be_able_to(:update, request)
+      purchase = create(:purchase, requestor_id: user.id, cca_id: cca.id, status: 'safety_review')
+      is_expected.to be_able_to(:update, purchase)
     end
 
     it 'cannot edit own request after ordered' do
-      request = create(:purchase_request, requestor: user, cca: cca, status: :ordered)
-      is_expected.not_to be_able_to(:update, request)
+      purchase = create(:purchase, requestor_id: user.id, cca_id: cca.id, status: 'ordered')
+      is_expected.not_to be_able_to(:update, purchase)
     end
 
     it 'can withdraw own request before ordered' do
-      request = create(:purchase_request, requestor: user, cca: cca, status: :finance_review)
-      is_expected.to be_able_to(:withdraw, request)
+      purchase = create(:purchase, requestor_id: user.id, cca_id: cca.id, status: 'finance_review')
+      is_expected.to be_able_to(:withdraw, purchase)
     end
   end
 
@@ -118,21 +138,21 @@ RSpec.describe Ability, type: :model do
   # Student — Finance Officer
   # ================================================================
   describe 'student finance officer' do
-    let(:user) { create(:user, :student, cca: cca, cca_role: 'finance_officer', finance_trained: true) }
+    let(:user) { create_student(cca: cca, role: 'finance_officer', finance_trained: true) }
 
     it 'can view own CCA budget' do
-      budget_code = create(:budget_code, cca: cca)
-      is_expected.to be_able_to(:read, budget_code)
+      budget = create(:budget, cca_id: cca.id)
+      is_expected.to be_able_to(:read, budget)
     end
 
     it 'cannot view other CCA budget' do
-      budget_code = create(:budget_code, cca: other_cca)
-      is_expected.not_to be_able_to(:read, budget_code)
+      budget = create(:budget, cca_id: other_cca.id)
+      is_expected.not_to be_able_to(:read, budget)
     end
 
     it 'can take over another students request in same CCA' do
-      request = create(:purchase_request, cca: cca)
-      is_expected.to be_able_to(:takeover, request)
+      purchase = create(:purchase, cca_id: cca.id)
+      is_expected.to be_able_to(:takeover, purchase)
     end
   end
 
@@ -140,26 +160,26 @@ RSpec.describe Ability, type: :model do
   # Academic Lead
   # ================================================================
   describe 'academic lead' do
-    let(:user) { create(:user, :academic_lead, led_ccas: [cca]) }
+    let(:user) { create_academic_lead(ccas: [cca]) }
 
     it 'can read assigned CCA purchases' do
-      request = create(:purchase_request, cca: cca)
-      is_expected.to be_able_to(:read, request)
+      purchase = create(:purchase, cca_id: cca.id)
+      is_expected.to be_able_to(:read, purchase)
     end
 
     it 'cannot read unassigned CCA purchases' do
-      request = create(:purchase_request, cca: other_cca)
-      is_expected.not_to be_able_to(:read, request)
+      purchase = create(:purchase, cca_id: other_cca.id)
+      is_expected.not_to be_able_to(:read, purchase)
     end
 
     it 'can view assigned CCA budget' do
-      budget_code = create(:budget_code, cca: cca)
-      is_expected.to be_able_to(:read, budget_code)
+      budget = create(:budget, cca_id: cca.id)
+      is_expected.to be_able_to(:read, budget)
     end
 
     it 'has no approval abilities' do
-      request = create(:purchase_request, cca: cca, status: :safety_review)
-      is_expected.not_to be_able_to(:approve, request)
+      purchase = create(:purchase, cca_id: cca.id, status: 'safety_review')
+      is_expected.not_to be_able_to(:approve, purchase)
     end
   end
 
@@ -175,12 +195,12 @@ RSpec.describe Ability, type: :model do
     end
 
     it 'can read all purchase requests' do
-      is_expected.to be_able_to(:read, create(:purchase_request, cca: cca))
+      is_expected.to be_able_to(:read, create(:purchase, cca_id: cca.id))
     end
 
     it 'has no approval abilities' do
-      request = create(:purchase_request, cca: cca, status: :safety_review)
-      is_expected.not_to be_able_to(:approve, request)
+      purchase = create(:purchase, cca_id: cca.id, status: 'safety_review')
+      is_expected.not_to be_able_to(:approve, purchase)
     end
   end
 
@@ -191,27 +211,27 @@ RSpec.describe Ability, type: :model do
     let(:user) { create(:user, :safety_coordinator) }
 
     it 'can approve requests at safety review stage' do
-      request = create(:purchase_request, status: :safety_review)
-      is_expected.to be_able_to(:approve, request)
+      purchase = create(:purchase, status: 'safety_review')
+      is_expected.to be_able_to(:approve, purchase)
     end
 
     it 'cannot approve requests at finance review stage' do
-      request = create(:purchase_request, status: :finance_review)
-      is_expected.not_to be_able_to(:approve, request)
+      purchase = create(:purchase, status: 'finance_review')
+      is_expected.not_to be_able_to(:approve, purchase)
     end
 
     it 'can decline requests at safety review stage' do
-      request = create(:purchase_request, status: :safety_review)
-      is_expected.to be_able_to(:decline, request)
+      purchase = create(:purchase, status: 'safety_review')
+      is_expected.to be_able_to(:decline, purchase)
     end
 
     it 'can request more info at safety stage' do
-      request = create(:purchase_request, status: :safety_review)
-      is_expected.to be_able_to(:request_more_info, request)
+      purchase = create(:purchase, status: 'safety_review')
+      is_expected.to be_able_to(:request_more_info, purchase)
     end
 
     it 'can mark safety training' do
-      is_expected.to be_able_to(:mark_safety_training, TrainingRecord.new)
+      is_expected.to be_able_to(:mark_safety_training, AssignedTraining.new)
     end
 
     it 'can view analytics dashboard' do
@@ -226,17 +246,17 @@ RSpec.describe Ability, type: :model do
     let(:user) { create(:user, :finance_coordinator) }
 
     it 'can approve requests at finance review stage' do
-      request = create(:purchase_request, status: :finance_review)
-      is_expected.to be_able_to(:approve, request)
+      purchase = create(:purchase, status: 'finance_review')
+      is_expected.to be_able_to(:approve, purchase)
     end
 
     it 'cannot approve requests at safety review stage' do
-      request = create(:purchase_request, status: :safety_review)
-      is_expected.not_to be_able_to(:approve, request)
+      purchase = create(:purchase, status: 'safety_review')
+      is_expected.not_to be_able_to(:approve, purchase)
     end
 
     it 'can manage budget codes without coordinator approval' do
-      is_expected.to be_able_to(:manage, BudgetCode)
+      is_expected.to be_able_to(:manage, Budget)
     end
 
     it 'can import suppliers via CSV' do
@@ -255,27 +275,27 @@ RSpec.describe Ability, type: :model do
     let(:user) { create(:user, :cca_technician) }
 
     it 'can mark approved requests as ordered' do
-      request = create(:purchase_request, status: :approved)
-      is_expected.to be_able_to(:mark_ordered, request)
+      purchase = create(:purchase, status: 'approved')
+      is_expected.to be_able_to(:mark_ordered, purchase)
     end
 
     it 'can mark approved requests as unable to order' do
-      request = create(:purchase_request, status: :approved)
-      is_expected.to be_able_to(:mark_unable_to_order, request)
+      purchase = create(:purchase, status: 'approved')
+      is_expected.to be_able_to(:mark_unable_to_order, purchase)
     end
 
     it 'cannot mark non-approved requests as ordered' do
-      request = create(:purchase_request, status: :safety_review)
-      is_expected.not_to be_able_to(:mark_ordered, request)
+      purchase = create(:purchase, status: 'safety_review')
+      is_expected.not_to be_able_to(:mark_ordered, purchase)
     end
 
     it 'can manage memberships' do
-      is_expected.to be_able_to(:manage, Membership)
+      is_expected.to be_able_to(:manage, AcademicAccess)
     end
 
     it 'can mark training completion' do
-      is_expected.to be_able_to(:mark_finance_training, TrainingRecord.new)
-      is_expected.to be_able_to(:mark_safety_training, TrainingRecord.new)
+      is_expected.to be_able_to(:mark_finance_training, AssignedTraining.new)
+      is_expected.to be_able_to(:mark_safety_training, AssignedTraining.new)
     end
   end
 
@@ -286,7 +306,7 @@ RSpec.describe Ability, type: :model do
     let(:user) { create(:user, :system_admin) }
 
     it 'can manage memberships' do
-      is_expected.to be_able_to(:manage, Membership)
+      is_expected.to be_able_to(:manage, AcademicAccess)
     end
 
     it 'can assign roles to users' do
@@ -294,16 +314,16 @@ RSpec.describe Ability, type: :model do
     end
 
     it 'can manage training types' do
-      is_expected.to be_able_to(:manage, TrainingType)
+      is_expected.to be_able_to(:manage, TrainingModule)
     end
 
     it 'can mark finance training' do
-      is_expected.to be_able_to(:mark_finance_training, TrainingRecord.new)
+      is_expected.to be_able_to(:mark_finance_training, AssignedTraining.new)
     end
 
     it 'has no approval abilities' do
-      request = create(:purchase_request, status: :safety_review)
-      is_expected.not_to be_able_to(:approve, request)
+      purchase = create(:purchase, status: 'safety_review')
+      is_expected.not_to be_able_to(:approve, purchase)
     end
   end
 
@@ -323,12 +343,12 @@ RSpec.describe Ability, type: :model do
 
     it 'can read all CCAs and purchases' do
       is_expected.to be_able_to(:read, cca)
-      is_expected.to be_able_to(:read, create(:purchase_request, cca: cca))
+      is_expected.to be_able_to(:read, create(:purchase, cca_id: cca.id))
     end
 
     it 'cannot approve anything' do
-      request = create(:purchase_request, status: :safety_review)
-      is_expected.not_to be_able_to(:approve, request)
+      purchase = create(:purchase, status: 'safety_review')
+      is_expected.not_to be_able_to(:approve, purchase)
     end
   end
 end

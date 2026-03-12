@@ -10,6 +10,7 @@
 #
 FactoryBot.define do
   factory :training_module do
-    
+    title { 'Finance' }
+    description { 'Mandatory finance training' }
   end
 end

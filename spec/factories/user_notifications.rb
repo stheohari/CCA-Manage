@@ -19,6 +19,7 @@
 #
 FactoryBot.define do
   factory :user_notification do
-    
+    receiver_id { association(:user).id }
+    notification_id { association(:notification).id }
   end
 end

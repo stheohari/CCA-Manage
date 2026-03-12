@@ -32,6 +32,7 @@
 # providing methods to only import the values that we actually care about.
 class User < ApplicationRecord
   include EpiCas::DeviseHelper
+  include T05Permissions
 
   # We need "uid" and "mail" keys for epiCAS to be able to authenticate, even if
   # we don't then use them/rename them for our use
@@ -59,6 +60,6 @@ class User < ApplicationRecord
   # Shortcut for getting a user's full name, rather than having to do the
   # concatenation every time
   def full_name
-    self.first_name.to_s + self.surname.to_s
+    "#{first_name} #{surname}"
   end
 end

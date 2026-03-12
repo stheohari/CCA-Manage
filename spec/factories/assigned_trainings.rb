@@ -28,6 +28,9 @@
 #
 FactoryBot.define do
   factory :assigned_training do
-    
+    training_id { association(:training_module).id }
+    user_id { association(:user).id }
+    completed_at { nil }
+    invalidated_at { nil }
   end
 end

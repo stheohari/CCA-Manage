@@ -23,6 +23,8 @@
 #
 FactoryBot.define do
   factory :budget do
-    
+    sequence(:cost_code) { |n| n.to_s.rjust(6, '0') }
+    budget_type { 'cost_centre' }
+    cca_id { association(:cca).id }
   end
 end
