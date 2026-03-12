@@ -1,0 +1,174 @@
+// if anything needs to have top and bottom lines surrounding it
+.bordered {
+  border-top: 2px solid var(--UOS-purple);
+  border-bottom: 2px solid var(--UOS-purple);
+}
+
+// main container for all top-of-page partials
+.page-header-container {
+  @media (min-width: 768px) {
+    visibility: hidden;
+    opacity: 0;
+
+    &.is-loaded {
+      visibility: visible;
+      opacity: 1;
+    }
+  }
+}
+
+// container for individual top-of-page partials
+.top-container {
+  display: flex;
+  color: var(--UOS-purple);
+
+  @media (max-width: 767.9px) {
+    flex-direction: column;
+  }
+
+  // for the page title and additional info
+  .title-container {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin: 5px 0;
+    min-width: 0;
+    flex: 1;
+
+    @media (max-width: 767.9px) {
+      flex-direction: column;
+      gap: 0;
+      margin-top: 0;
+      margin-bottom: 7px;
+    }
+
+    .title {
+      font-size: 26px;
+      font-weight: bold;
+      margin: 0;
+      white-space: nowrap;
+      flex-shrink: 0;
+
+      @media (max-width: 767.9px) {
+        font-size: 32px;
+      }
+    }
+
+    span {
+      margin: 0;
+      color: var(--muted-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      margin-right: 45px;
+
+      @media (max-width: 767.9px) {
+        white-space: wrap;
+      }
+    }
+  }
+
+  // for the search, filters, and sorts section
+  .filter-container {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-weight: bold;
+
+    @media (max-width: 767.9px) {
+      gap: 0.25rem;
+      &.bordered {
+        border: none;
+      }
+    }
+    
+    // search section
+    .search {
+      @media (max-width: 767.9px) {
+        width: 100%;
+      }
+      @media (min-width: 768px) {
+        &.bordered {
+          border: none;
+        }
+      }
+
+      .search-bar {
+        // temporary css to fake a search bar
+        background-color: white;
+        color: var(--muted-text);
+        margin: 6px 0;
+        padding: 0 10px;
+        border-radius: 5px;
+        font-weight: normal;
+      }
+    }
+
+    // filter section
+    #split-filters {
+      display: flex;
+      gap: 1.5rem;
+
+      @media (max-width: 767.9px) {
+        display: none;
+      }
+    }
+
+    #merged-filters {
+      display: none;
+      align-items: flex-end;
+
+      @media (max-width: 767.9px) {
+        display: flex;
+      }
+
+      svg {
+        height: 20px;
+        width: 20px;
+      }
+    }
+
+    &.is-squashed {
+      #split-filters {
+        display: none;
+      }
+      #merged-filters {
+        display: flex;
+      }
+    }
+
+    // sort section
+    .sort {
+      margin-left: auto;
+
+      #sort-dropdown-toggle {
+        text-decoration: none;
+        color: var(--UOS-purple);
+        transition: color 0.15s ease-in-out;
+
+        // looks weird on small screens, fix -----------------------------------
+        &:hover {
+          color: rgba(var(--UOS-purple-rgb), 0.5);
+        }
+      }
+
+      ul {
+        border: none;
+        border-radius: 5px;
+        padding: 10px;
+
+        li {
+          margin-bottom: 3px;
+          
+          &:last-child {
+            margin-bottom: 0;
+          }
+        }
+      }
+    }
+  }
+}
