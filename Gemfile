@@ -59,6 +59,7 @@ gem 'sentry-rails'
 
 group :development, :test do
   gem 'factory_bot_rails'
+  gem 'rubocop', require: false
 end
 
 group :development do
