@@ -105,6 +105,11 @@ GEM
     bindex (0.8.1)
     bootsnap (1.18.6)
       msgpack (~> 1.2)
+    bootstrap-icons (1.0.15)
+      nokogiri (~> 1)
+    bootstrap-icons-helper (2.0.3)
+      bootstrap-icons (~> 1)
+      rails (>= 7.1)
     brakeman (7.1.0)
       racc
     builder (3.3.0)
@@ -382,6 +387,9 @@ GEM
     thor (1.4.0)
     tilt (2.6.1)
     timeout (0.4.3)
+    turbo-rails (2.0.23)
+      actionpack (>= 7.1.0)
+      railties (>= 7.1.0)
     tzinfo (2.0.6)
       concurrent-ruby (~> 1.0)
     uri (1.0.4)
@@ -418,6 +426,7 @@ DEPENDENCIES
   base64
   bcrypt_pbkdf (>= 1.0, < 2.0)
   bootsnap
+  bootstrap-icons-helper
   brakeman
   bundler-audit
   cancancan
@@ -456,6 +465,7 @@ DEPENDENCIES
   shakapacker (= 9.5.0)
   simple_form
   simplecov
+  turbo-rails
   tzinfo-data
   web-console
   whenever
