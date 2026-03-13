@@ -22,4 +22,5 @@
 #  fk_rails_...  (purchase_id => purchases.id)
 #
 class PurchaseLog < ApplicationRecord
+  belongs_to :purchase
 end

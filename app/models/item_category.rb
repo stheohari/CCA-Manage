@@ -2,10 +2,11 @@
 #
 # Table name: item_categories
 #
-#  category   :string           not null, primary key
-#  created_at :datetime         not null
-#  updated_at :datetime         not null
-#  item_id    :bigint           not null, primary key
+#  category     :string           not null, primary key
+#  discarded_at :datetime
+#  created_at   :datetime         not null
+#  updated_at   :datetime         not null
+#  item_id      :bigint           not null, primary key
 #
 # Indexes
 #
@@ -17,4 +18,21 @@
 #  fk_rails_...  (item_id => items.id)
 #
 class ItemCategory < ApplicationRecord
+  include ItemCategoryLogChanges
+  belongs_to :item
+
+  scope :active, -> { where(discarded_at: nil) }
+  scope :discarded, -> { where.not(discarded_at: nil) }
+
+  def destroy
+    run_callbacks(:destroy) do
+      update_columns(revoked_at: Time.current)
+    end
+  end
+
+  def destroy!
+    run_callbacks(:destroy) do
+      update_columns(revoked_at: Time.current)
+    end
+  end
 end
