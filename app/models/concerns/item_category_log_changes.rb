@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module LogChanges
+module ItemCategoryLogChanges
   extend ActiveSupport::Concern
 
   included do

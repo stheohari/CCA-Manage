@@ -18,6 +18,7 @@
 #  fk_rails_...  (item_id => items.id)
 #
 class ItemCategory < ApplicationRecord
+  include ItemCategoryLogChanges
   belongs_to :item
 
   scope :active, -> { where(discarded_at: nil) }

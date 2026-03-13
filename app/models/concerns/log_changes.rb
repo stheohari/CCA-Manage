@@ -4,7 +4,6 @@ module LogChanges
   extend ActiveSupport::Concern
 
   included do
-    # 1. Create a virtual attribute to hold the user ID doing the updating
     attr_accessor :log_creator_id
     after_update :create_change_logs
   end

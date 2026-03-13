@@ -23,6 +23,7 @@
 #  fk_rails_...  (purchase_id => purchases.id)
 #
 class Item < ApplicationRecord
+  include ItemLogChanges
   include LogChanges
 
   belongs_to :purchase
