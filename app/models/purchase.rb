@@ -55,10 +55,8 @@ class Purchase < ApplicationRecord
 
   belongs_to :cca
   belongs_to :budget
-  belongs_to :requestor, class_name: 'User', foreign_key: :user_id
-
-  has_one :supplier
-  has_one :budget
+  belongs_to :supplier
+  belongs_to :requestor, class_name: 'User'
 
   has_many :approval_steps
   has_many :purchase_logs
