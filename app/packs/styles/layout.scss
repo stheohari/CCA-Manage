@@ -7,6 +7,17 @@
   100% { transform: rotate(0); }
 }
 
+@keyframes slideDownFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 html {
   min-height: 100%
 }
@@ -169,6 +180,13 @@ header {
   }
 }
 
+.center-main {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 85vh;
+}
+
 // notification bell icon in corner
 .notification-icon {
   position: fixed;
@@ -272,6 +290,25 @@ header {
       visibility: visible;
       opacity: 1;
       transform: translateY(20px);
+    }
+  }
+}
+
+.flash-messages {
+  position: absolute;
+  top: 15px;
+  display: flex;
+  justify-content: center;
+  width: 100vw;
+  z-index: 1000;
+
+  .alert-container {
+    display: flex;
+    justify-content: center;
+    
+    .alert {
+      animation: slideDownFadeIn 0.25s ease;
+      box-shadow: 0 5px 10px rgba(var(--UOS-purple-rgb), 0.1);
     }
   }
 }
