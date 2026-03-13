@@ -22,4 +22,5 @@
 #  fk_rails_...  (supplier_id => suppliers.id)
 #
 class SupplierLog < ApplicationRecord
+  belongs_to :supplier
 end

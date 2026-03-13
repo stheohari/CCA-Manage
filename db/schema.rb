@@ -10,14 +10,14 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_11_192737) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_12_235008) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
-  create_table "academic_accesses", primary_key: ["user_id", "cca_id", "role_name_id"], force: :cascade do |t|
-    t.bigint "user_id", null: false
-    t.bigint "cca_id", null: false
-    t.string "role_name_id", null: false
+  create_table "academic_accesses", force: :cascade do |t|
+    t.bigint "user_id"
+    t.bigint "cca_id"
+    t.string "role_name_id"
     t.datetime "revoked_at", precision: nil
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -45,13 +45,12 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_11_192737) do
     t.bigint "training_id", null: false
     t.bigint "user_id", null: false
     t.datetime "completed_at", precision: nil, default: -> { "CURRENT_TIMESTAMP" }
-    t.datetime "invalidated_at", precision: nil
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "marker_id"
     t.bigint "creator_id"
+    t.datetime "discarded_at", precision: nil
     t.index ["creator_id"], name: "index_assigned_trainings_on_creator_id"
-    t.index ["invalidated_at"], name: "index_assigned_trainings_on_invalidated_at"
     t.index ["marker_id"], name: "index_assigned_trainings_on_marker_id"
     t.index ["training_id"], name: "index_assigned_trainings_on_training_id"
     t.index ["user_id"], name: "index_assigned_trainings_on_user_id"
@@ -59,6 +58,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_11_192737) do
 
   create_table "budget_data", force: :cascade do |t|
     t.decimal "budget"
+    t.string "comment"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "budget_id"
@@ -71,23 +71,23 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_11_192737) do
     t.string "cost_code"
     t.string "budget_type"
     t.string "purpose"
-    t.datetime "removed_at", precision: nil
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "cca_id"
+    t.datetime "discarded_at", precision: nil
+    t.bigint "budget_data_id"
+    t.index ["budget_data_id"], name: "index_budgets_on_budget_data_id"
     t.index ["cca_id"], name: "index_budgets_on_cca_id"
     t.index ["cost_code"], name: "index_budgets_on_cost_code", unique: true
-    t.index ["removed_at"], name: "index_budgets_on_removed_at"
   end
 
   create_table "ccas", force: :cascade do |t|
     t.string "title"
     t.string "description"
     t.string "risk_assessment_url"
-    t.datetime "removed_at", precision: nil
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["removed_at"], name: "index_ccas_on_removed_at"
+    t.datetime "discarded_at", precision: nil
   end
 
   create_table "delayed_jobs", force: :cascade do |t|
@@ -110,6 +110,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_11_192737) do
     t.string "category", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "discarded_at", precision: nil
     t.index ["category"], name: "index_item_categories_on_category"
     t.index ["item_id"], name: "index_item_categories_on_item_id"
   end
@@ -121,11 +122,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_11_192737) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "item_id"
-    t.bigint "purchase_id"
     t.bigint "creator_id"
     t.index ["creator_id"], name: "index_item_logs_on_creator_id"
     t.index ["item_id"], name: "index_item_logs_on_item_id"
-    t.index ["purchase_id"], name: "index_item_logs_on_purchase_id"
   end
 
   create_table "items", force: :cascade do |t|
@@ -135,13 +134,11 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_11_192737) do
     t.decimal "quantity"
     t.decimal "unit_cost"
     t.boolean "vat_included"
-    t.string "currency", default: "GBP"
-    t.datetime "removed_at", precision: nil
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "purchase_id"
+    t.datetime "discarded_at", precision: nil
     t.index ["purchase_id"], name: "index_items_on_purchase_id"
-    t.index ["removed_at"], name: "index_items_on_removed_at"
   end
 
   create_table "notifications", force: :cascade do |t|
@@ -194,9 +191,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_11_192737) do
     t.index ["updated_at"], name: "index_sessions_on_updated_at"
   end
 
-  create_table "staff_accesses", primary_key: ["role", "user_id"], force: :cascade do |t|
-    t.string "role", null: false
-    t.bigint "user_id", null: false
+  create_table "staff_accesses", force: :cascade do |t|
+    t.string "role"
+    t.bigint "user_id"
     t.datetime "revoked_at", precision: nil
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -221,10 +218,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_11_192737) do
     t.string "supplier_name"
     t.string "supplier_code"
     t.boolean "trusted"
-    t.datetime "deleted_at", precision: nil
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["deleted_at"], name: "index_suppliers_on_deleted_at"
+    t.datetime "discarded_at", precision: nil
     t.index ["trusted"], name: "index_suppliers_on_trusted"
   end
 
@@ -232,6 +228,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_11_192737) do
     t.string "role_type"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "discarded_at", precision: nil
   end
 
   create_table "training_modules", force: :cascade do |t|
@@ -239,6 +236,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_11_192737) do
     t.string "description"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "discarded_at", precision: nil
   end
 
   create_table "user_notifications", primary_key: ["receiver_id", "notification_id"], force: :cascade do |t|
@@ -246,6 +244,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_11_192737) do
     t.bigint "notification_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "discarded_at", precision: nil
     t.index ["notification_id"], name: "index_user_notifications_on_notification_id"
     t.index ["receiver_id"], name: "index_user_notifications_on_receiver_id"
   end
@@ -258,14 +257,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_11_192737) do
     t.string "user_type"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.integer "sign_in_count", default: 0, null: false
-    t.datetime "current_sign_in_at"
-    t.datetime "last_sign_in_at"
-    t.string "current_sign_in_ip"
-    t.string "last_sign_in_ip"
-    t.string "uid"
-    t.string "mail"
-    t.index ["email"], name: "index_users_on_email"
+    t.datetime "discarded_at", precision: nil
   end
 
   add_foreign_key "academic_accesses", "ccas"
@@ -279,10 +271,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_11_192737) do
   add_foreign_key "assigned_trainings", "users", column: "marker_id"
   add_foreign_key "budget_data", "budgets"
   add_foreign_key "budget_data", "users", column: "changer_id"
+  add_foreign_key "budgets", "budget_data", column: "budget_data_id"
   add_foreign_key "budgets", "ccas"
   add_foreign_key "item_categories", "items"
   add_foreign_key "item_logs", "items"
-  add_foreign_key "item_logs", "purchases"
   add_foreign_key "item_logs", "users", column: "creator_id"
   add_foreign_key "items", "purchases"
   add_foreign_key "purchase_logs", "purchases"
