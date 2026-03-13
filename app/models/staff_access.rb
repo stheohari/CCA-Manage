@@ -19,4 +19,9 @@
 #  fk_rails_...  (user_id => users.id)
 #
 class StaffAccess < ApplicationRecord
+  self.primary_key = [:role, :user_id]
+
+  belongs_to :user
+
+  scope :active, -> { where(revoked_at: nil) }
 end

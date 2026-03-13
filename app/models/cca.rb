@@ -15,4 +15,9 @@
 #  index_ccas_on_removed_at  (removed_at)
 #
 class Cca < ApplicationRecord
+  has_many :memberships, dependent: :restrict_with_error
+  has_many :active_members, -> { where(memberships: { revoked_at: nil }) },
+           through: :memberships, source: :user
+
+  scope :active, -> { where(removed_at: nil) }
 end

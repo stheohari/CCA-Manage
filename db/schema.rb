@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_11_192737) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_12_202816) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -144,6 +144,21 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_11_192737) do
     t.index ["removed_at"], name: "index_items_on_removed_at"
   end
 
+  create_table "memberships", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "cca_id", null: false
+    t.string "role_name_id"
+    t.bigint "assigned_by_id"
+    t.datetime "revoked_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["assigned_by_id"], name: "index_memberships_on_assigned_by_id"
+    t.index ["cca_id"], name: "index_memberships_on_cca_id"
+    t.index ["revoked_at"], name: "index_memberships_on_revoked_at"
+    t.index ["user_id"], name: "index_memberships_on_active_user", unique: true, where: "(revoked_at IS NULL)"
+    t.index ["user_id"], name: "index_memberships_on_user_id"
+  end
+
   create_table "notifications", force: :cascade do |t|
     t.string "title"
     t.string "message"
@@ -176,10 +191,12 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_11_192737) do
     t.bigint "approval_step_id"
     t.bigint "supplier_id"
     t.bigint "budget_id"
+    t.string "status", default: "draft", null: false
     t.index ["approval_step_id"], name: "index_purchases_on_approval_step_id"
     t.index ["budget_id"], name: "index_purchases_on_budget_id"
     t.index ["cca_id"], name: "index_purchases_on_cca_id"
     t.index ["requestor_id"], name: "index_purchases_on_requestor_id"
+    t.index ["status"], name: "index_purchases_on_status"
     t.index ["supplier_id"], name: "index_purchases_on_supplier_id"
   end
 
@@ -285,6 +302,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_11_192737) do
   add_foreign_key "item_logs", "purchases"
   add_foreign_key "item_logs", "users", column: "creator_id"
   add_foreign_key "items", "purchases"
+  add_foreign_key "memberships", "ccas"
+  add_foreign_key "memberships", "team_roles", column: "role_name_id", primary_key: "role_name"
+  add_foreign_key "memberships", "users"
+  add_foreign_key "memberships", "users", column: "assigned_by_id"
   add_foreign_key "purchase_logs", "purchases"
   add_foreign_key "purchase_logs", "users", column: "creator_id"
   add_foreign_key "purchases", "approval_steps"

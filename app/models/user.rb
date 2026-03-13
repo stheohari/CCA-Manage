@@ -33,6 +33,80 @@
 class User < ApplicationRecord
   include EpiCas::DeviseHelper
 
+  # --- Associations ---
+  has_many :memberships, dependent: :restrict_with_error
+  has_many :staff_accesses, dependent: :restrict_with_error
+  has_many :academic_accesses, dependent: :restrict_with_error
+  has_many :assigned_trainings, dependent: :restrict_with_error
+
+  # --- User type ---
+  def student?
+    user_type == 'student'
+  end
+
+  # --- Active membership ---
+  def active_membership
+    @active_membership ||= memberships.where(revoked_at: nil).first
+  end
+
+  def cca_id
+    active_membership&.cca_id
+  end
+
+  def cca_role
+    active_membership&.role_name_id
+  end
+
+  def cca
+    active_membership&.cca
+  end
+
+  # --- Training ---
+  def finance_trained?
+    assigned_trainings
+      .joins('INNER JOIN training_modules ON training_modules.id = assigned_trainings.training_id')
+      .where(training_modules: { title: 'Finance' })
+      .where.not(completed_at: nil)
+      .where(invalidated_at: nil)
+      .exists?
+  end
+
+  # --- Academic access ---
+  def academic_lead?
+    academic_accesses.where(revoked_at: nil, role_name_id: 'academic_lead').exists?
+  end
+
+  def academic_coordinator?
+    staff_accesses.where(revoked_at: nil, role: 'academic_coordinator').exists?
+  end
+
+  def led_cca_ids
+    academic_accesses.where(revoked_at: nil, role_name_id: 'academic_lead').pluck(:cca_id)
+  end
+
+  # --- Staff access ---
+  def safety_coordinator?
+    has_active_staff_role?('safety_coordinator')
+  end
+
+  def finance_coordinator?
+    has_active_staff_role?('finance_coordinator')
+  end
+
+  def cca_technician?
+    has_active_staff_role?('cca_technician')
+  end
+
+  def system_admin?
+    has_active_staff_role?('system_admin')
+  end
+
+  def global_manager?
+    has_active_staff_role?('global_manager')
+  end
+
+  # --- LDAP ---
+
   # We need "uid" and "mail" keys for epiCAS to be able to authenticate, even if
   # we don't then use them/rename them for our use
 
@@ -60,5 +134,11 @@ class User < ApplicationRecord
   # concatenation every time
   def full_name
     self.first_name.to_s + self.surname.to_s
+  end
+
+  private
+
+  def has_active_staff_role?(role)
+    staff_accesses.where(revoked_at: nil, role: role).exists?
   end
 end

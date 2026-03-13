@@ -27,6 +27,8 @@
 #
 FactoryBot.define do
   factory :academic_access do
-    
+    association :user
+    association :cca
+    role_name_id { 'academic_lead' }
   end
 end
