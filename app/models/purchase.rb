@@ -54,8 +54,8 @@ class Purchase < ApplicationRecord
   include LogChanges
 
   belongs_to :cca
-  belongs_to :budget
-  belongs_to :supplier
+  belongs_to :budget, optional: true
+  belongs_to :supplier, optional: true
   belongs_to :requestor, class_name: 'User'
 
   has_many :approval_steps
