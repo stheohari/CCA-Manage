@@ -3,7 +3,7 @@
 # Table name: suppliers
 #
 #  id            :bigint           not null, primary key
-#  deleted_at    :datetime
+#  discarded_at  :datetime
 #  supplier_code :string
 #  supplier_name :string
 #  trusted       :boolean
@@ -12,8 +12,22 @@
 #
 # Indexes
 #
-#  index_suppliers_on_deleted_at  (deleted_at)
-#  index_suppliers_on_trusted     (trusted)
+#  index_suppliers_on_trusted  (trusted)
 #
 class Supplier < ApplicationRecord
+  include LogChanges
+
+  has_many :purchases
+  has_many :supplier_logs
+
+  scope :active,  -> { where(discarded_at: nil) }
+  scope :discarded, -> { where.not(discarded_at: nil) }
+
+  def destroy
+    update_columns(discarded_at: Time.current)
+  end
+
+  def destroy!
+    update_columns(discarded_at: Time.current)
+  end
 end

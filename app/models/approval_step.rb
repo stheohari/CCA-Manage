@@ -21,4 +21,6 @@
 #  fk_rails_...  (reviewer_id => users.id)
 #
 class ApprovalStep < ApplicationRecord
+  belongs_to :purchase
+  belongs_to :reviewer, class_name: 'User', foreign_key: :user_id
 end

@@ -34,4 +34,17 @@
 #  fk_rails_...  (supplier_id => suppliers.id)
 #
 class Purchase < ApplicationRecord
+  include LogChanges
+
+  belongs_to :cca
+  belongs_to :budget
+  belongs_to :requestor, class_name: 'User', foreign_key: :user_id
+
+  has_one :supplier
+  has_one :budget
+
+  has_many :approval_steps
+  has_many :purchase_logs
+  has_many :items
+  has_many :item_logs
 end

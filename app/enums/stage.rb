@@ -1,0 +1,43 @@
+# class stage enum for stages of purchase request process
+# Requestor -> MEE Safety Review -> MEE Finance Review -> Order Approved -> Order Placed
+# frozen_string_literal: true
+
+class Stage
+  VALUES = %w[requested mee_safety_review mee_finance_review order_approved order_placed].freeze
+
+  def self.values
+    VALUES
+  end
+
+  def self.valid?(value)
+    VALUES.include?(value)
+  end
+
+  def self.from_symbol(sym)
+    str = sym.to_s
+    valid?(str) ? str : nil
+  end
+
+  def self.to_symbol(value)
+    valid?(value) ? value.to_sym : nil
+  end
+
+  def self.humanise(value)
+    nil unless valid?(value)
+
+    case value
+    when 'requested'
+      'Requested'
+    when 'mee_safety_review'
+      'MEE Safety Review'
+    when 'mee_finance_review'
+      'MEE Finance Review'
+    when 'order_approved'
+      'Order Approved'
+    when 'order_placed'
+      'Order Placed'
+    else
+      error "Invalid value for humanisation: #{value}"
+    end
+  end
+end

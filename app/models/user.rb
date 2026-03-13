@@ -1,5 +1,4 @@
 # frozen_string_literal: true
-
 # == Schema Information
 #
 # Table name: users
@@ -38,6 +37,27 @@ class User < ApplicationRecord
   has_many :staff_accesses, dependent: :restrict_with_error
   has_many :academic_accesses, dependent: :restrict_with_error
   has_many :assigned_trainings, dependent: :restrict_with_error
+
+  has_many :ccas, through: :academic_accesses
+  has_many :training_modules, through: :assigned_trainings
+
+  has_many :user_notifications, inverse_of: :receiver
+  has_many :notifications, through: :user_notifications
+
+  has_many :purchases, inverse_of: :requestor
+
+  has_many :approval_steps, inverse_of: :reviewer
+
+  scope :active,  -> { where(discarded_at: nil) }
+  scope :discarded, -> { where.not(discarded_at: nil) }
+
+  def destroy
+    update_columns(discarded_at: Time.current)
+  end
+
+  def destroy!
+    update_columns(discarded_at: Time.current)
+  end
 
   # --- User type ---
   def student?
@@ -105,8 +125,6 @@ class User < ApplicationRecord
     has_active_staff_role?('global_manager')
   end
 
-  # --- LDAP ---
-
   # We need "uid" and "mail" keys for epiCAS to be able to authenticate, even if
   # we don't then use them/rename them for our use
 
@@ -115,8 +133,6 @@ class User < ApplicationRecord
   # method in epiCAS, but we only need specific values
   def update_ldap_info(ldap_info)
     ldap_info.each do |key, value|
-      # Check that the LDAP key corresponds to a database column, or, will be
-      # renamed to a column in the database
       next unless self.respond_to?(:"#{key}=") || %w[givenname sn].include?(key)
 
       case key
@@ -130,8 +146,6 @@ class User < ApplicationRecord
     end
   end
 
-  # Shortcut for getting a user's full name, rather than having to do the
-  # concatenation every time
   def full_name
     self.first_name.to_s + self.surname.to_s
   end
