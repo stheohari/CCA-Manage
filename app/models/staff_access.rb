@@ -20,8 +20,6 @@
 #  fk_rails_...  (user_id => users.id)
 #
 class StaffAccess < ApplicationRecord
-  self.primary_key = [:role, :user_id]
-
   include TrackableHistory
 
   belongs_to :user

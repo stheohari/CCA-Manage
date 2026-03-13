@@ -2,7 +2,7 @@
 # Finance Team, Safety Team, Admin Team, Finance Coord, Safety Coord, Read-only overview
 # frozen_string_literal: true
 
-class RoleMEE
+class RoleMee
   VALUES = %w[finance_team safety_team admin_team finance_coordinator safety_coordinator read_only_reviewer].freeze
 
   def self.values
