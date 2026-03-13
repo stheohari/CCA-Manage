@@ -68,6 +68,10 @@ header {
     display: flex;
     font-size: 1.75rem;
     color: var(--UOS-purple);
+
+    &.larger {
+      font-size: 3rem;
+    }
   }
 }
 
@@ -301,14 +305,11 @@ header {
   justify-content: center;
   width: 100vw;
   z-index: 1000;
-
-  .alert-container {
-    display: flex;
-    justify-content: center;
+  pointer-events: none;
     
-    .alert {
-      animation: slideDownFadeIn 0.25s ease;
-      box-shadow: 0 5px 10px rgba(var(--UOS-purple-rgb), 0.1);
-    }
+  .alert {
+    pointer-events: auto;
+    animation: slideDownFadeIn 0.25s ease;
+    box-shadow: 0 5px 10px rgba(var(--UOS-purple-rgb), 0.1);
   }
 }

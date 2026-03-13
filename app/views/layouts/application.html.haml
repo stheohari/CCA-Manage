@@ -106,10 +106,9 @@
       .container-fluid.flash-messages
         - flash.each do |message_type, message|
           - next unless message_type == 'alert' || message_type == 'notice'
-          .alert-container
-            .alert{ class: "alert-#{ message_type == 'notice' ? 'success' : 'danger' }" }
-              = message
-              %button.btn-close{ type: 'button', data: { bs_dismiss: 'alert' } }
+          .alert{ class: "alert-#{ message_type == 'notice' ? 'success' : 'danger' }" }
+            = message
+            %button.btn-close.ms-1.m-auto{ type: 'button', data: { bs_dismiss: 'alert' } }
 
     - unless devise_controller?
       %main.offset-main
@@ -135,4 +134,9 @@
     - if devise_controller?
       %main.center-main
         .container-fluid
+          .site-logo.mb-3
+            = image_pack_tag 'images/UOS_logo.png', height: 55
+            .site-title.larger
+              %span.fw-bolder CCA
+              %span manage
           = yield
