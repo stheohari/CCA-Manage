@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_12_163155) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_12_235008) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -75,6 +75,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_12_163155) do
     t.datetime "updated_at", null: false
     t.bigint "cca_id"
     t.datetime "discarded_at", precision: nil
+    t.bigint "budget_data_id"
+    t.index ["budget_data_id"], name: "index_budgets_on_budget_data_id"
     t.index ["cca_id"], name: "index_budgets_on_cca_id"
     t.index ["cost_code"], name: "index_budgets_on_cost_code", unique: true
   end
@@ -267,6 +269,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_12_163155) do
   add_foreign_key "assigned_trainings", "users", column: "marker_id"
   add_foreign_key "budget_data", "budgets"
   add_foreign_key "budget_data", "users", column: "changer_id"
+  add_foreign_key "budgets", "budget_data", column: "budget_data_id"
   add_foreign_key "budgets", "ccas"
   add_foreign_key "item_categories", "items"
   add_foreign_key "item_logs", "items"
