@@ -3,7 +3,7 @@ allows sidebar menu to be collapsible on smaller resolutions,
 and stops dropdown menu from animating when resizing the window
 */
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('turbo:load', () => {
   const toggleBtn = document.getElementById('nav-toggle');
   const navMenu = document.getElementById('nav-menu');
 

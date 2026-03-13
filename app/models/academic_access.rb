@@ -2,13 +2,14 @@
 #
 # Table name: academic_accesses
 #
+#  id             :bigint           not null, primary key
 #  revoked_at     :datetime
 #  created_at     :datetime         not null
 #  updated_at     :datetime         not null
 #  assigned_by_id :bigint
-#  cca_id         :bigint           not null, primary key
-#  role_name_id   :string           not null, primary key
-#  user_id        :bigint           not null, primary key
+#  cca_id         :bigint
+#  role_name_id   :string
+#  user_id        :bigint
 #
 # Indexes
 #
@@ -26,4 +27,20 @@
 #  fk_rails_...  (user_id => users.id)
 #
 class AcademicAccess < ApplicationRecord
+  include TrackableHistory
+
+  scope :active,  -> { where(revoked_at: nil) }
+  scope :revoked, -> { where.not(revoked_at: nil) }
+
+  def destroy
+    update_columns(revoked_at: Time.current)
+  end
+
+  def destroy!
+    update_columns(revoked_at: Time.current)
+  end
+
+  belongs_to :user
+  belongs_to :cca
+  has_one :role_name, class_name: 'TeamRole'
 end

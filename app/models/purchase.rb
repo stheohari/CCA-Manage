@@ -50,4 +50,18 @@ class Purchase < ApplicationRecord
   def self.withdrawable_statuses
     %w[draft submitted safety_review finance_review more_info_required revised approved]
   end
+
+  include LogChanges
+
+  belongs_to :cca
+  belongs_to :budget
+  belongs_to :requestor, class_name: 'User', foreign_key: :user_id
+
+  has_one :supplier
+  has_one :budget
+
+  has_many :approval_steps
+  has_many :purchase_logs
+  has_many :items
+  has_many :item_logs
 end

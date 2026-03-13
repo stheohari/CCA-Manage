@@ -63,8 +63,12 @@ gem 'sanitize_email'
 gem 'sentry-ruby'
 gem 'sentry-rails'
 
+gem 'turbo-rails'
+gem 'bootstrap-icons-helper'
+
 group :development, :test do
   gem 'factory_bot_rails'
+  gem 'rubocop', require: false
 end
 
 group :development do
