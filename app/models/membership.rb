@@ -29,6 +29,8 @@
 #  fk_rails_...  (user_id => users.id)
 #
 class Membership < ApplicationRecord
+  include TrackableHistory
+
   MAIN_ROLES = %w[finance_officer safety_officer project_lead].freeze
 
   belongs_to :user

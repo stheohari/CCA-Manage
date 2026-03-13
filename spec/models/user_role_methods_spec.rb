@@ -73,7 +73,7 @@ RSpec.describe User, type: :model do
     it 'returns true with completed, non-invalidated finance training' do
       user = create(:user)
       finance_mod = create(:training_module, :finance)
-      AssignedTraining.create!(user_id: user.id, training_id: finance_mod.id, completed_at: 1.day.ago)
+      AssignedTraining.create!(user_id: user.id, training_module: finance_mod, completed_at: 1.day.ago)
       expect(user.finance_trained?).to be true
     end
 
@@ -85,7 +85,7 @@ RSpec.describe User, type: :model do
       user = create(:user)
       finance_mod = create(:training_module, :finance)
       # DB default sets completed_at to CURRENT_TIMESTAMP, so create then clear it
-      at = AssignedTraining.create!(user_id: user.id, training_id: finance_mod.id)
+      at = AssignedTraining.create!(user_id: user.id, training_module: finance_mod)
       at.update_column(:completed_at, nil)
       expect(user.finance_trained?).to be false
     end
@@ -93,8 +93,8 @@ RSpec.describe User, type: :model do
     it 'returns false when training is invalidated' do
       user = create(:user)
       finance_mod = create(:training_module, :finance)
-      AssignedTraining.create!(user_id: user.id, training_id: finance_mod.id,
-                               completed_at: 2.days.ago, invalidated_at: 1.day.ago)
+      AssignedTraining.create!(user_id: user.id, training_module: finance_mod,
+                               completed_at: 2.days.ago, discarded_at: 1.day.ago)
       expect(user.finance_trained?).to be false
     end
   end

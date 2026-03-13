@@ -87,7 +87,7 @@ class User < ApplicationRecord
       .joins('INNER JOIN training_modules ON training_modules.id = assigned_trainings.training_id')
       .where(training_modules: { title: 'Finance' })
       .where.not(completed_at: nil)
-      .where(invalidated_at: nil)
+      .where(discarded_at: nil)
       .exists?
   end
 
