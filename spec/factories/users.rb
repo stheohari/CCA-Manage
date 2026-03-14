@@ -32,7 +32,7 @@ FactoryBot.define do
     surname { 'User' }
 
     trait :student do
-      user_type { 'student' }
+      user_type { 'academic' }
     end
 
     trait :academic_lead do
@@ -41,37 +41,37 @@ FactoryBot.define do
 
     trait :academic_coordinator do
       after(:create) do |user|
-        StaffAccess.create!(user_id: user.id, role: 'academic_coordinator')
+        StaffAccess.create!(user_id: user.id, role: RoleMee::READ_ONLY_REVIEWER, assigned_by_id: user.id)
       end
     end
 
     trait :global_manager do
       after(:create) do |user|
-        StaffAccess.create!(user_id: user.id, role: 'global_manager')
+        StaffAccess.create!(user_id: user.id, role: RoleMee::READ_ONLY_REVIEWER, assigned_by_id: user.id)
       end
     end
 
     trait :safety_coordinator do
       after(:create) do |user|
-        StaffAccess.create!(user_id: user.id, role: 'safety_coordinator')
+        StaffAccess.create!(user_id: user.id, role: RoleMee::SAFETY_COORDINATOR, assigned_by_id: user.id)
       end
     end
 
     trait :finance_coordinator do
       after(:create) do |user|
-        StaffAccess.create!(user_id: user.id, role: 'finance_coordinator')
+        StaffAccess.create!(user_id: user.id, role: RoleMee::FINANCE_COORDINATOR, assigned_by_id: user.id)
       end
     end
 
     trait :cca_technician do
       after(:create) do |user|
-        StaffAccess.create!(user_id: user.id, role: 'cca_technician')
+        StaffAccess.create!(user_id: user.id, role: RoleMee::ADMIN_TEAM, assigned_by_id: user.id)
       end
     end
 
     trait :system_admin do
       after(:create) do |user|
-        StaffAccess.create!(user_id: user.id, role: 'system_admin')
+        StaffAccess.create!(user_id: user.id, role: RoleMee::ADMIN_TEAM, assigned_by_id: user.id)
       end
     end
   end

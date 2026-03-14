@@ -3,20 +3,27 @@
 # Table name: training_modules
 #
 #  id           :bigint           not null, primary key
-#  description  :string           not null
+#  description  :string
 #  discarded_at :datetime
-#  title        :string           not null
+#  title        :string
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
 #
 FactoryBot.define do
   factory :training_module do
-    title { 'Safety' }
-    description { 'Training module' }
+    sequence(:title) { |n| "Training Module #{n}" }
+    description { 'A training module description' }
 
     trait :finance do
       title { 'Finance' }
-      description { 'Mandatory finance training' }
+    end
+
+    trait :safety do
+      title { 'Safety' }
+    end
+
+    trait :discarded do
+      discarded_at { Time.current }
     end
   end
 end
