@@ -22,26 +22,42 @@ RSpec.describe T05Permissions, type: :model do
       expect(user.academic_lead?).to be false
     end
 
-    it 'academic_lead? returns true for academic_lead user_type' do
-      user.update!(user_type: 'academic_lead')
+    it 'academic_lead? returns true when user has active academic_lead AcademicAccess' do
+      AcademicAccess.create!(user_id: user.id, cca_id: cca.id, role_name_id: 'academic_lead')
       expect(user.academic_lead?).to be true
       expect(user.student?).to be false
     end
 
-    it 'academic_coordinator? returns true for academic_coordinator user_type' do
-      user.update!(user_type: 'academic_coordinator')
+    it 'academic_lead? returns false when academic_lead access is revoked' do
+      AcademicAccess.create!(user_id: user.id, cca_id: cca.id, role_name_id: 'academic_lead', revoked_at: Time.current)
+      expect(user.academic_lead?).to be false
+    end
+
+    it 'academic_coordinator? returns true with active StaffAccess' do
+      StaffAccess.create!(user_id: user.id, role: 'academic_coordinator')
       expect(user.academic_coordinator?).to be true
     end
 
-    it 'global_manager? returns true for global_manager user_type' do
-      user.update!(user_type: 'global_manager')
+    it 'academic_coordinator? returns false when revoked' do
+      StaffAccess.create!(user_id: user.id, role: 'academic_coordinator', revoked_at: Time.current)
+      expect(user.academic_coordinator?).to be false
+    end
+
+    it 'global_manager? returns true with active StaffAccess' do
+      StaffAccess.create!(user_id: user.id, role: 'global_manager')
       expect(user.global_manager?).to be true
     end
 
-    it 'returns false for nil user_type' do
-      user.update!(user_type: nil)
+    it 'global_manager? returns false when revoked' do
+      StaffAccess.create!(user_id: user.id, role: 'global_manager', revoked_at: Time.current)
+      expect(user.global_manager?).to be false
+    end
+
+    it 'returns false when no access exists' do
       expect(user.student?).to be false
       expect(user.academic_lead?).to be false
+      expect(user.academic_coordinator?).to be false
+      expect(user.global_manager?).to be false
     end
   end
 
@@ -146,10 +162,10 @@ RSpec.describe T05Permissions, type: :model do
       expect(user.finance_trained?).to be false
     end
 
-    it 'returns false when training invalidated' do
+    it 'returns false when training discarded' do
       AssignedTraining.create!(
         training_id: finance_module.id, user_id: user.id,
-        completed_at: Time.current, invalidated_at: Time.current
+        completed_at: Time.current, discarded_at: Time.current
       )
       expect(user.finance_trained?).to be false
     end

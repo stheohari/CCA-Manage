@@ -24,15 +24,19 @@ FactoryBot.define do
     end
 
     trait :academic_lead do
-      user_type { 'academic_lead' }
+      user_type { 'academic' }
     end
 
     trait :academic_coordinator do
-      user_type { 'academic_coordinator' }
+      after(:create) do |user|
+        StaffAccess.create!(user_id: user.id, role: 'academic_coordinator')
+      end
     end
 
     trait :global_manager do
-      user_type { 'global_manager' }
+      after(:create) do |user|
+        StaffAccess.create!(user_id: user.id, role: 'global_manager')
+      end
     end
 
     trait :safety_coordinator do

@@ -25,12 +25,8 @@ class Ability
     can :read, :global_purchases
 
     # Own notifications (linked via user_notifications join table)
-    can :read, Notification do |notification|
-      UserNotification.exists?(receiver_id: user.id, notification_id: notification.id)
-    end
-    can :update, Notification do |notification|
-      UserNotification.exists?(receiver_id: user.id, notification_id: notification.id)
-    end
+    can :read,   Notification, user_notifications: { receiver_id: user.id }
+    can :update, Notification, user_notifications: { receiver_id: user.id }
 
     # ---------------------------------------------------------------
     # Students (REQ-03, Section 3.1)

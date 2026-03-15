@@ -14,15 +14,15 @@ module T05Permissions
   end
 
   def academic_lead?
-    user_type == 'academic_lead'
+    academic_accesses.where(revoked_at: nil, role_name_id: 'academic_lead').exists?
   end
 
   def academic_coordinator?
-    user_type == 'academic_coordinator'
+    staff_accesses.where(revoked_at: nil, role: 'academic_coordinator').exists?
   end
 
   def global_manager?
-    user_type == 'global_manager'
+    active_staff_role?('global_manager')
   end
 
   # Staff role predicates (from staff_accesses table)
@@ -72,7 +72,7 @@ module T05Permissions
   def finance_trained?
     AssignedTraining
       .joins('INNER JOIN training_modules ON training_modules.id = assigned_trainings.training_id')
-      .where(user_id: id, invalidated_at: nil)
+      .where(user_id: id, discarded_at: nil)
       .where.not(completed_at: nil)
       .where(training_modules: { title: FINANCE_TRAINING_TITLE })
       .exists?
