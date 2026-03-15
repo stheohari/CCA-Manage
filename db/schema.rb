@@ -10,32 +10,33 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_12_235008) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_15_223822) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
   create_table "academic_accesses", force: :cascade do |t|
-    t.bigint "user_id"
-    t.bigint "cca_id"
-    t.string "role_name_id"
+    t.bigint "user_id", null: false
+    t.bigint "cca_id", null: false
     t.datetime "revoked_at", precision: nil
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "assigned_by_id"
+    t.bigint "assigned_by_id", null: false
+    t.bigint "team_role_id", null: false
     t.index ["assigned_by_id"], name: "index_academic_accesses_on_assigned_by_id"
     t.index ["cca_id"], name: "index_academic_accesses_on_cca_id"
     t.index ["revoked_at"], name: "index_academic_accesses_on_revoked_at"
-    t.index ["role_name_id"], name: "index_academic_accesses_on_role_name_id"
     t.index ["user_id"], name: "index_academic_accesses_on_user_id"
   end
 
   create_table "approval_steps", force: :cascade do |t|
-    t.string "stage"
-    t.string "reviewer_action"
+    t.string "stage", null: false
+    t.string "reviewer_action", null: false
     t.string "comment"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "reviewer_id"
+    t.bigint "reviewer_id", null: false
+    t.bigint "purchase_id", null: false
+    t.index ["purchase_id"], name: "index_approval_steps_on_purchase_id"
     t.index ["reviewer_action"], name: "index_approval_steps_on_reviewer_action"
     t.index ["reviewer_id"], name: "index_approval_steps_on_reviewer_id"
     t.index ["stage"], name: "index_approval_steps_on_stage"
@@ -44,11 +45,11 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_12_235008) do
   create_table "assigned_trainings", primary_key: ["training_id", "user_id"], force: :cascade do |t|
     t.bigint "training_id", null: false
     t.bigint "user_id", null: false
-    t.datetime "completed_at", precision: nil, default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "completed_at", precision: nil, default: -> { "CURRENT_TIMESTAMP" }, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "marker_id"
-    t.bigint "creator_id"
+    t.bigint "marker_id", null: false
+    t.bigint "creator_id", null: false
     t.datetime "discarded_at", precision: nil
     t.index ["creator_id"], name: "index_assigned_trainings_on_creator_id"
     t.index ["marker_id"], name: "index_assigned_trainings_on_marker_id"
@@ -57,23 +58,23 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_12_235008) do
   end
 
   create_table "budget_data", force: :cascade do |t|
-    t.decimal "budget"
+    t.decimal "value", null: false
     t.string "comment"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "budget_id"
+    t.bigint "budget_id", null: false
     t.bigint "changer_id"
     t.index ["budget_id"], name: "index_budget_data_on_budget_id"
     t.index ["changer_id"], name: "index_budget_data_on_changer_id"
   end
 
   create_table "budgets", force: :cascade do |t|
-    t.string "cost_code"
-    t.string "budget_type"
+    t.string "cost_code", null: false
+    t.string "budget_type", null: false
     t.string "purpose"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "cca_id"
+    t.bigint "cca_id", null: false
     t.datetime "discarded_at", precision: nil
     t.bigint "budget_data_id"
     t.index ["budget_data_id"], name: "index_budgets_on_budget_data_id"
@@ -82,9 +83,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_12_235008) do
   end
 
   create_table "ccas", force: :cascade do |t|
-    t.string "title"
-    t.string "description"
-    t.string "risk_assessment_url"
+    t.string "title", null: false
+    t.string "description", null: false
+    t.string "risk_assessment_url", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "discarded_at", precision: nil
@@ -116,63 +117,63 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_12_235008) do
   end
 
   create_table "item_logs", force: :cascade do |t|
-    t.string "field_changed"
-    t.string "old_value"
-    t.string "new_value"
+    t.string "field_changed", null: false
+    t.string "old_value", null: false
+    t.string "new_value", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "item_id"
-    t.bigint "creator_id"
+    t.bigint "item_id", null: false
+    t.bigint "creator_id", null: false
     t.index ["creator_id"], name: "index_item_logs_on_creator_id"
     t.index ["item_id"], name: "index_item_logs_on_item_id"
   end
 
   create_table "items", force: :cascade do |t|
-    t.string "product_code"
-    t.string "description"
-    t.string "product_url"
-    t.decimal "quantity"
-    t.decimal "unit_cost"
-    t.boolean "vat_included"
+    t.string "product_code", null: false
+    t.string "description", null: false
+    t.string "product_url", null: false
+    t.decimal "quantity", null: false
+    t.decimal "unit_cost", null: false
+    t.boolean "vat_included", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "purchase_id"
+    t.bigint "purchase_id", null: false
     t.datetime "discarded_at", precision: nil
     t.index ["purchase_id"], name: "index_items_on_purchase_id"
   end
 
   create_table "notifications", force: :cascade do |t|
-    t.string "title"
-    t.string "message"
+    t.string "title", null: false
+    t.string "message", null: false
     t.boolean "cleared", default: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
   end
 
   create_table "purchase_logs", force: :cascade do |t|
-    t.string "field_changed"
-    t.string "old_value"
-    t.string "new_value"
+    t.string "field_changed", null: false
+    t.string "old_value", null: false
+    t.string "new_value", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "purchase_id"
-    t.bigint "creator_id"
+    t.bigint "purchase_id", null: false
+    t.bigint "creator_id", null: false
     t.index ["creator_id"], name: "index_purchase_logs_on_creator_id"
     t.index ["purchase_id"], name: "index_purchase_logs_on_purchase_id"
   end
 
   create_table "purchases", force: :cascade do |t|
-    t.string "brief_description"
-    t.string "purpose"
+    t.string "brief_description", null: false
+    t.string "purpose", null: false
     t.string "risk_assessment_url"
     t.string "technical_file_url"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "requestor_id"
-    t.bigint "cca_id"
+    t.bigint "requestor_id", null: false
+    t.bigint "cca_id", null: false
     t.bigint "approval_step_id"
-    t.bigint "supplier_id"
-    t.bigint "budget_id"
+    t.bigint "supplier_id", null: false
+    t.bigint "budget_id", null: false
     t.index ["approval_step_id"], name: "index_purchases_on_approval_step_id"
     t.index ["budget_id"], name: "index_purchases_on_budget_id"
     t.index ["cca_id"], name: "index_purchases_on_cca_id"
@@ -192,48 +193,52 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_12_235008) do
   end
 
   create_table "staff_accesses", force: :cascade do |t|
-    t.string "role"
-    t.bigint "user_id"
+    t.string "role", null: false
+    t.bigint "user_id", null: false
     t.datetime "revoked_at", precision: nil
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "assigned_by_id", null: false
+    t.index ["assigned_by_id"], name: "index_staff_accesses_on_assigned_by_id"
     t.index ["revoked_at"], name: "index_staff_accesses_on_revoked_at"
     t.index ["role"], name: "index_staff_accesses_on_role"
     t.index ["user_id"], name: "index_staff_accesses_on_user_id"
   end
 
   create_table "supplier_logs", force: :cascade do |t|
-    t.string "field_changed"
-    t.string "old_value"
-    t.string "new_value"
+    t.string "field_changed", null: false
+    t.string "old_value", null: false
+    t.string "new_value", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "supplier_id"
-    t.bigint "creator_id"
+    t.bigint "supplier_id", null: false
+    t.bigint "creator_id", null: false
     t.index ["creator_id"], name: "index_supplier_logs_on_creator_id"
     t.index ["supplier_id"], name: "index_supplier_logs_on_supplier_id"
   end
 
   create_table "suppliers", force: :cascade do |t|
-    t.string "supplier_name"
-    t.string "supplier_code"
-    t.boolean "trusted"
+    t.string "supplier_name", null: false
+    t.string "supplier_code", null: false
+    t.boolean "trusted", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "discarded_at", precision: nil
+    t.index ["supplier_code"], name: "index_suppliers_on_supplier_code", unique: true
     t.index ["trusted"], name: "index_suppliers_on_trusted"
   end
 
-  create_table "team_roles", primary_key: "role_name", id: :string, force: :cascade do |t|
-    t.string "role_type"
+  create_table "team_roles", force: :cascade do |t|
+    t.string "role_type", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "discarded_at", precision: nil
+    t.string "role_name", null: false
   end
 
   create_table "training_modules", force: :cascade do |t|
-    t.string "title"
-    t.string "description"
+    t.string "title", null: false
+    t.string "description", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "discarded_at", precision: nil
@@ -250,20 +255,29 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_12_235008) do
   end
 
   create_table "users", force: :cascade do |t|
-    t.string "username"
-    t.string "first_name"
-    t.string "surname"
-    t.string "email"
-    t.string "user_type"
+    t.string "username", null: false
+    t.string "first_name", null: false
+    t.string "surname", null: false
+    t.string "email", null: false
+    t.string "user_type", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "discarded_at", precision: nil
+    t.integer "sign_in_count", default: 0, null: false
+    t.datetime "current_sign_in_at"
+    t.datetime "last_sign_in_at"
+    t.string "current_sign_in_ip"
+    t.string "last_sign_in_ip"
+    t.string "uid"
+    t.string "mail"
+    t.index ["email"], name: "index_users_on_email"
+    t.index ["username"], name: "index_users_on_username", unique: true
   end
 
   add_foreign_key "academic_accesses", "ccas"
-  add_foreign_key "academic_accesses", "team_roles", column: "role_name_id", primary_key: "role_name"
   add_foreign_key "academic_accesses", "users"
   add_foreign_key "academic_accesses", "users", column: "assigned_by_id"
+  add_foreign_key "approval_steps", "purchases"
   add_foreign_key "approval_steps", "users", column: "reviewer_id"
   add_foreign_key "assigned_trainings", "training_modules", column: "training_id"
   add_foreign_key "assigned_trainings", "users"
@@ -285,6 +299,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_12_235008) do
   add_foreign_key "purchases", "suppliers"
   add_foreign_key "purchases", "users", column: "requestor_id"
   add_foreign_key "staff_accesses", "users"
+  add_foreign_key "staff_accesses", "users", column: "assigned_by_id"
   add_foreign_key "supplier_logs", "suppliers"
   add_foreign_key "supplier_logs", "users", column: "creator_id"
   add_foreign_key "user_notifications", "notifications"

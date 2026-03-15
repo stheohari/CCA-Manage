@@ -2,21 +2,24 @@
 #
 # Table name: staff_accesses
 #
-#  id         :bigint           not null, primary key
-#  revoked_at :datetime
-#  role       :string
-#  created_at :datetime         not null
-#  updated_at :datetime         not null
-#  user_id    :bigint
+#  id             :bigint           not null, primary key
+#  revoked_at     :datetime
+#  role           :string           not null
+#  created_at     :datetime         not null
+#  updated_at     :datetime         not null
+#  assigned_by_id :bigint           not null
+#  user_id        :bigint           not null
 #
 # Indexes
 #
-#  index_staff_accesses_on_revoked_at  (revoked_at)
-#  index_staff_accesses_on_role        (role)
-#  index_staff_accesses_on_user_id     (user_id)
+#  index_staff_accesses_on_assigned_by_id  (assigned_by_id)
+#  index_staff_accesses_on_revoked_at      (revoked_at)
+#  index_staff_accesses_on_role            (role)
+#  index_staff_accesses_on_user_id         (user_id)
 #
 # Foreign Keys
 #
+#  fk_rails_...  (assigned_by_id => users.id)
 #  fk_rails_...  (user_id => users.id)
 #
 FactoryBot.define do

@@ -2,12 +2,12 @@
 #
 # Table name: assigned_trainings
 #
-#  completed_at :datetime
+#  completed_at :datetime         not null
 #  discarded_at :datetime
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
-#  creator_id   :bigint
-#  marker_id    :bigint
+#  creator_id   :bigint           not null
+#  marker_id    :bigint           not null
 #  training_id  :bigint           not null, primary key
 #  user_id      :bigint           not null, primary key
 #

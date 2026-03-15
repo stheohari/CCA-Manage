@@ -3,14 +3,14 @@
 # Table name: budgets
 #
 #  id             :bigint           not null, primary key
-#  budget_type    :string
-#  cost_code      :string
+#  budget_type    :string           not null
+#  cost_code      :string           not null
 #  discarded_at   :datetime
 #  purpose        :string
 #  created_at     :datetime         not null
 #  updated_at     :datetime         not null
 #  budget_data_id :bigint
-#  cca_id         :bigint
+#  cca_id         :bigint           not null
 #
 # Indexes
 #

@@ -4,15 +4,16 @@
 #
 #  id            :bigint           not null, primary key
 #  discarded_at  :datetime
-#  supplier_code :string
-#  supplier_name :string
-#  trusted       :boolean
+#  supplier_code :string           not null
+#  supplier_name :string           not null
+#  trusted       :boolean          not null
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
 #
 # Indexes
 #
-#  index_suppliers_on_trusted  (trusted)
+#  index_suppliers_on_supplier_code  (supplier_code) UNIQUE
+#  index_suppliers_on_trusted        (trusted)
 #
 class Supplier < ApplicationRecord
   include LogChanges
