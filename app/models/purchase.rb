@@ -34,14 +34,29 @@
 #  fk_rails_...  (supplier_id => suppliers.id)
 #
 class Purchase < ApplicationRecord
+  # T-05: Workflow states used by Ability for permission checks.
+  STATUSES = %w[
+    draft submitted safety_review finance_review
+    more_info_required revised approved
+    unable_to_order ordered declined withdrawn escalated
+  ].freeze
+
+  # Statuses where a student can still edit their request (REQ-20)
+  def self.editable_statuses
+    %w[draft submitted safety_review finance_review more_info_required revised]
+  end
+
+  # Statuses where a student can withdraw their request (REQ-21)
+  def self.withdrawable_statuses
+    %w[draft submitted safety_review finance_review more_info_required revised approved]
+  end
+
   include LogChanges
 
   belongs_to :cca
-  belongs_to :budget
-  belongs_to :requestor, class_name: 'User', foreign_key: :user_id
-
-  has_one :supplier
-  has_one :budget
+  belongs_to :budget, optional: true
+  belongs_to :supplier, optional: true
+  belongs_to :requestor, class_name: 'User'
 
   has_many :approval_steps
   has_many :purchase_logs

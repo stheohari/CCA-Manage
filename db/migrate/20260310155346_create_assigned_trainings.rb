@@ -3,8 +3,8 @@ class CreateAssignedTrainings < ActiveRecord::Migration[8.0]
     create_table :assigned_trainings, primary_key: [:training_id, :user_id] do |t|
       t.references :training, foreign_key: false
       t.references :user, foreign_key: false
-      t.timestamp :completed_at, default: -> { 'CURRENT_TIMESTAMP' }
-      t.timestamp :invalidated_at, null: true
+      t.datetime :completed_at
+      t.datetime :invalidated_at
 
       t.timestamps
     end

@@ -16,6 +16,7 @@ FactoryBot.define do
 
     trait :finance do
       title { 'Finance' }
+      description { 'Mandatory finance training' }
     end
   end
 end

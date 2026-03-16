@@ -31,6 +31,7 @@
 # providing methods to only import the values that we actually care about.
 class User < ApplicationRecord
   include EpiCas::DeviseHelper
+  include T05Permissions
 
   # --- Associations ---
   has_many :memberships, dependent: :restrict_with_error
@@ -147,7 +148,7 @@ class User < ApplicationRecord
   end
 
   def full_name
-    self.first_name.to_s + self.surname.to_s
+    "#{first_name} #{surname}"
   end
 
   private
