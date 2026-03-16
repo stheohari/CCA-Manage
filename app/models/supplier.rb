@@ -30,4 +30,18 @@ class Supplier < ApplicationRecord
   def destroy!
     update_columns(discarded_at: Time.current)
   end
+
+  private
+  def mass_import(file_path)
+    return false unless is_readable_file_path?(file_path)
+
+    items = []
+    CSV.foreach(file_path, headers: true) do |row|
+      items << row.to_h
+    end
+
+    import(items)
+
+    true
+  end
 end
