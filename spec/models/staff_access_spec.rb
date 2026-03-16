@@ -2,12 +2,11 @@
 #
 # Table name: staff_accesses
 #
-#  id         :bigint           not null, primary key
 #  revoked_at :datetime
-#  role       :string
+#  role       :string           not null, primary key
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
-#  user_id    :bigint
+#  user_id    :bigint           not null, primary key
 #
 # Indexes
 #
@@ -44,6 +43,6 @@ RSpec.describe StaffAccess, type: :model do
     count = StaffAccess.count
     staffAccess = StaffAccess.create!(role: "admin_team", revoked_at: nil, user_id: user.id)
     staffAccess.update!(role: "finance_team")
-    expect(StaffAccess.count).to eq(count + 2)
+    expect(StaffAccess.count).to eq(count + 1)
   end
 end
