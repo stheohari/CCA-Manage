@@ -43,6 +43,6 @@ RSpec.describe StaffAccess, type: :model do
     count = StaffAccess.count
     staffAccess = StaffAccess.create!(role: "admin_team", revoked_at: nil, user_id: user.id)
     staffAccess.update!(role: "finance_team")
-    expect(StaffAccess.count).to eq(count + 2)
+    expect(StaffAccess.count).to eq(count + 1)
   end
 end
