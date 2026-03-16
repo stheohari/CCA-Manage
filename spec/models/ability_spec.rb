@@ -23,7 +23,7 @@ RSpec.describe Ability, type: :model do
 
   def create_student(cca:, role: 'member', finance_trained: false)
     user = create(:user, :student)
-    AcademicAccess.create!(user_id: user.id, cca_id: cca.id, role_name_id: role)
+    Membership.create!(user_id: user.id, cca_id: cca.id, role_name_id: role == 'member' ? nil : role)
     if finance_trained
       mod = TrainingModule.find_or_create_by!(title: 'Finance') { |m| m.description = 'Finance training' }
       AssignedTraining.create!(training_id: mod.id, user_id: user.id, completed_at: Time.current)
