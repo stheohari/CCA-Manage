@@ -6,6 +6,7 @@
 #  id                 :bigint           not null, primary key
 #  current_sign_in_at :datetime
 #  current_sign_in_ip :string
+#  discarded_at       :datetime
 #  email              :string
 #  first_name         :string
 #  last_sign_in_at    :datetime
