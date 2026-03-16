@@ -95,7 +95,7 @@ RSpec.describe Ability, type: :model do
     end
 
     it 'can view own CCA members' do
-      access = AcademicAccess.find_by(cca_id: cca.id, user_id: user.id)
+      access = AcademicAccess.create!(user_id: user.id, cca_id: cca.id, role_name_id: 'member')
       is_expected.to be_able_to(:read, access)
     end
 
