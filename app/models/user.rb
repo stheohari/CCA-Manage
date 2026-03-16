@@ -41,9 +41,12 @@ class User < ApplicationRecord
   # method in epiCAS, but we only need specific values
   def update_ldap_info(ldap_info)
     ldap_info.each do |key, value|
+      # Convert the key to a string, so that we can match it properly
+      key = key.to_s
+
       # Check that the LDAP key corresponds to a database column, or, will be
       # renamed to a column in the database
-      next unless self.respond_to?(:"#{key}=") || %w[givenname sn].include?(key)
+      next unless respond_to?(:"#{key}=") || %w[givenname sn].include?(key)
 
       case key
       when 'givenname'
