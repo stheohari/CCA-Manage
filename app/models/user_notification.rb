@@ -23,7 +23,7 @@ class UserNotification < ApplicationRecord
   scope :active,  -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
-  belongs_to :receiver, class_name: 'User', foreign_key: 'user_id'
+  belongs_to :receiver, class_name: 'User'
   belongs_to :notification
 
   def destroy

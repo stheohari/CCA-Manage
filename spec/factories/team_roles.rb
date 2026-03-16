@@ -10,6 +10,7 @@
 #
 FactoryBot.define do
   factory :team_role do
-    
+    role_name { 'member' }
+    role_type { 'student' }
   end
 end

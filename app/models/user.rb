@@ -31,6 +31,7 @@
 # providing methods to only import the values that we actually care about.
 class User < ApplicationRecord
   include EpiCas::DeviseHelper
+  include T05Permissions
 
   has_many :staff_accesses
 
@@ -84,6 +85,6 @@ class User < ApplicationRecord
   # Shortcut for getting a user's full name, rather than having to do the
   # concatenation every time
   def full_name
-    self.first_name.to_s + self.surname.to_s
+    "#{first_name} #{surname}"
   end
 end
