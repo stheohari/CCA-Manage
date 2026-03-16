@@ -170,7 +170,7 @@ RSpec.describe User, type: :model do
   describe '#full_name' do
     it 'concatenates first_name and surname' do
       user = build(:user, first_name: 'Anna', surname: 'Smith')
-      expect(user.full_name).to eq('AnnaSmith')
+      expect(user.full_name).to eq('Anna Smith')
     end
   end
 end
