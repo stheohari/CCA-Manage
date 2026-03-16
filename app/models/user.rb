@@ -65,23 +65,6 @@ class User < ApplicationRecord
     user_type == 'student'
   end
 
-  # --- Active membership ---
-  def active_membership
-    @active_membership ||= memberships.where(revoked_at: nil).first
-  end
-
-  def cca_id
-    active_membership&.cca_id
-  end
-
-  def cca_role
-    active_membership&.role_name_id
-  end
-
-  def cca
-    active_membership&.cca
-  end
-
   # --- Training ---
   def finance_trained?
     assigned_trainings
