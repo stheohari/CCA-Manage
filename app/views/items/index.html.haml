@@ -1,0 +1,40 @@
+.page-header-container
+  = render 'shared/page_header', title: 'Global CCA Purchases', small_text: 'Purchases successfully made by all CCAs.'
+  = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts
+
+%table.table
+  %thead
+    %tr
+      %th
+        Supplier
+      %th
+        Trusted?
+      %th
+        Product Purchased
+      %th
+        Product Categories
+      %th
+        Unit Cost
+      %th
+        Purchaser
+      %th
+        Link
+  %tbody
+    - @items.each do |item|
+      - purchase = item.purchase
+      - supplier = purchase.supplier
+      %tr
+        %td
+          = supplier.supplier_name
+        %td
+          = supplier.trusted
+        %td
+          = item.product_code
+        %td
+          incomplete
+        %td
+          = item.unit_cost
+        %td
+          = purchase.cca.title
+        %td
+          LINK

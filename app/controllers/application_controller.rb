@@ -1,4 +1,6 @@
 class ApplicationController < ActionController::Base
+  include Pagy::Method
+
   # Prevent CSRF attacks by raising an exception.
   # For APIs, you may want to use :null_session instead.
   protect_from_forgery with: :exception
@@ -16,8 +18,6 @@ class ApplicationController < ActionController::Base
   # including API endpoints, must redirect unauthenticated users to the login
   # page.
   before_action :authenticate_user!
-
-  include Pagy::Backend
 
   private
     def update_headers_to_disable_caching

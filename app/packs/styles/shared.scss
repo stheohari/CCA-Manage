@@ -98,13 +98,11 @@
       }
 
       .search-bar {
-        // temporary css to fake a search bar
-        background-color: white;
-        color: var(--muted-text);
         margin: 6px 0;
-        padding: 0 10px;
-        border-radius: 5px;
-        font-weight: normal;
+
+        input {
+          padding: 2px 10px;
+        }
       }
     }
 
