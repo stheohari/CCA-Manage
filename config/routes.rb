@@ -5,6 +5,8 @@ Rails.application.routes.draw do
 
   resources :items, only: %i[ index ]
 
+  resources :cca, only: %i[ show ]
+
   # Defines the root path route ("/")
   root "pages#home"
 end

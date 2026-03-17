@@ -48,11 +48,21 @@
               %span.fw-bolder CCA
               %span manage
 
+          -# dropdown for academic leads to switch CCAs
+          - if @led_ccas
+            .dropdown
+              %a.dropdown-toggle#cca-dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown'}, aria: { expanded: 'false' } } 
+                CCA:
+                = @cca
+              %ul.dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'cca-dropdown-toggle' } }
+                - @led_ccas.each do |cca|
+                  %li
+                    = cca.title
+
           -# actual nav links
           %ul.nav.nav-pills
             %li.nav-item
-              -#!!!!!! 'active' class will become dynamic later
-              = link_to '/', class: 'nav-link active' do
+              = link_to root_path, class: is_nav_link_active(root_path) do
                 = bootstrap_icon 'house'
                 Dashboard
 
@@ -61,26 +71,31 @@
               = link_to '/', class: 'nav-link' do
                 = bootstrap_icon 'journal-text'
                 Your Requests
-                -# Your Requests for student 
-                -# Review Requests for approval staff
+                -# - if current_user.student?
+                -#   Your Requests
+                -# - unless current_user.student?
+                -#   Review Requests
 
             -# only for students with finance training, implement later with can?
+            -# - if current_user.finance_trained?
             %li.nav-item
               = link_to '/', class: 'nav-link' do
                 = bootstrap_icon 'cart-plus'
                 Submit Request
 
-            -# only for students and academic leads, implement later with can?
+            -# only for students and academic leads
+            -# - if @cca.present? && can?(:read, Purchase, cca_id: @cca.id)
             %li.nav-item
               = link_to '/', class: 'nav-link' do
                 = bootstrap_icon 'basket'
                 Team Purchases
 
-            -# only for students and academic leads, implement later with can?
-            %li.nav-item
-              = link_to '/', class: 'nav-link' do
-                = bootstrap_icon 'people'
-                Team Info
+            -# only for students and academic leads
+            - if @cca.present? && can?(:read, Cca, cca_id: @cca.id)
+              %li.nav-item
+                = link_to cca_path(@cca), class: is_nav_link_active(cca_path) do
+                  = bootstrap_icon 'people'
+                  Team Overview
 
             %li.nav-item
               = link_to items_path, class: 'nav-link' do
