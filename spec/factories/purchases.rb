@@ -6,7 +6,6 @@
 #  brief_description   :string           not null
 #  purpose             :string           not null
 #  risk_assessment_url :string
-#  status              :string           default("draft"), not null
 #  technical_file_url  :string
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
