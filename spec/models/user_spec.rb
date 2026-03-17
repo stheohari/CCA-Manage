@@ -27,5 +27,31 @@
 require 'rails_helper'
 
 RSpec.describe User, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+
+
+  it 'makes sure the association between user and role works correctly' do
+    cca = Cca.create!(
+      title: "CCA 1",
+      description: "This is a CCA",
+      risk_assessment_url: "does not matter"
+    )
+    user = User.create!(
+      email: "b@sheffield.ac.uk", first_name: "Bob",
+      surname: "Smith", user_type: "staff",
+      username: "aca24bs"
+    )
+    team_role = TeamRole.create!(
+      role_name: "Big boss",
+      role_type: "safety"
+    )
+    access = AcademicAccess.create!(
+      assigned_by_id: user.id,
+      cca_id: cca.id,
+      team_role_id: team_role.id,
+      user_id: user.id
+    )
+    expect(user.team_roles.length).to eq(1)
+  end
 end
+
+
