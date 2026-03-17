@@ -2,7 +2,16 @@
 # frozen_string_literal: true
 
 class Category
-  VALUES = %w[electrical mechanical wiring material system circuits software other].freeze
+  VALUES = [
+    ELECTRICAL = 'electrical',
+    MECHANICAL = 'mechanical',
+    WIRING = 'wiring',
+    MATERIAL = 'material',
+    SYSTEM = 'system',
+    CIRCUITS = 'circuits',
+    SOFTWARE = 'software',
+    OTHER = 'other'
+  ].freeze
 
   def self.all
     VALUES

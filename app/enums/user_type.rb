@@ -2,7 +2,13 @@
 # frozen_string_literal: true
 
 class UserType
-  VALUES = %w[staff academic none].freeze
+  # student and academic staff are both covered under ACADEMIC, only mee / admin stored as STAFF,
+  #     NONE is for users not relevant to the system who can still log in due to MUSE SSO
+  VALUES = [
+    STAFF = 'staff',
+    ACADEMIC = 'academic',
+    NONE = 'none'
+  ].freeze
 
   def self.values
     VALUES

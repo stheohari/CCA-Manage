@@ -11,6 +11,7 @@
 #
 FactoryBot.define do
   factory :notification do
-    
+    title { 'Test notification' }
+    message { 'Test message' }
   end
 end

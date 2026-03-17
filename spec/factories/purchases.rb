@@ -33,6 +33,10 @@
 #
 FactoryBot.define do
   factory :purchase do
-    
+    brief_description { 'Test purchase' }
+    purpose { 'Testing' }
+    status { 'draft' }
+    cca_id { association(:cca).id }
+    requestor_id { association(:user).id }
   end
 end

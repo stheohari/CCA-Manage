@@ -1,9 +1,12 @@
 module ApplicationHelper
-  # commented temporarily whilst routes are still being set up
-  # def is_nav_button_active(path)
-  #   if current_page?(path)
-  #     'nav-link d-flex align-items-center gap-2 active'
-  #   else
-  #     'nav-link d-flex align-items-center gap-2'
-  # end
+
+  # highlights nav button linking to current page
+  def is_nav_link_active(path)
+    if current_page?(path)
+      'nav-link active'
+    else
+      'nav-link'
+    end
+  end
+
 end
