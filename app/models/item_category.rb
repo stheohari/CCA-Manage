@@ -26,13 +26,13 @@ class ItemCategory < ApplicationRecord
 
   def destroy
     run_callbacks(:destroy) do
-      update_columns(revoked_at: Time.current)
+      update_columns(discarded_at: Time.current)
     end
   end
 
   def destroy!
     run_callbacks(:destroy) do
-      update_columns(revoked_at: Time.current)
+      update_columns(discarded_at: Time.current)
     end
   end
 end

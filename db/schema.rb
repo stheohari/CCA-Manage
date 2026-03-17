@@ -45,7 +45,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_15_223822) do
   create_table "assigned_trainings", primary_key: ["training_id", "user_id"], force: :cascade do |t|
     t.bigint "training_id", null: false
     t.bigint "user_id", null: false
-    t.datetime "completed_at", precision: nil
+    t.datetime "completed_at", precision: nil, default: -> { "CURRENT_TIMESTAMP" }, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "marker_id", null: false
@@ -174,6 +174,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_15_223822) do
     t.bigint "approval_step_id"
     t.bigint "supplier_id", null: false
     t.bigint "budget_id", null: false
+    t.string "status", default: "draft", null: false
     t.index ["approval_step_id"], name: "index_purchases_on_approval_step_id"
     t.index ["budget_id"], name: "index_purchases_on_budget_id"
     t.index ["cca_id"], name: "index_purchases_on_cca_id"
@@ -271,7 +272,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_15_223822) do
     t.string "last_sign_in_ip"
     t.string "uid"
     t.string "mail"
-    t.datetime "discarded_at", precision: nil
     t.index ["email"], name: "index_users_on_email"
     t.index ["username"], name: "index_users_on_username", unique: true
   end
