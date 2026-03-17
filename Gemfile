@@ -53,6 +53,13 @@ gem 'cancancan'
 # install.
 gem 'epi_cas', git: 'git@git.shefcompsci.org.uk:gems/epi_cas.git'
 
+# Search
+gem 'ransack'
+
+# CSV handling
+gem 'activerecord-import'
+gem 'smarter_csv'
+
 gem 'whenever'
 gem 'delayed_job'
 gem 'delayed_job_active_record'
