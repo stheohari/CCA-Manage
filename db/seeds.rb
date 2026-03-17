@@ -179,3 +179,19 @@ item_categories_data = [
 ]
 
 ItemCategory.insert_all!(item_categories_data)
+
+# ─── Team member accounts (real MUSE usernames) ───
+TeamRole.find_or_create_by!(role_name: 'member')
+
+estella = User.find_or_create_by!(username: 'acb23ep') do |u|
+  u.first_name = 'Estella'
+  u.surname = 'Surname'
+  u.email = 'acb23ep@sheffield.ac.uk'
+  u.user_type = 'student'
+end
+
+AcademicAccess.find_or_create_by!(
+  user_id: estella.id,
+  cca_id: comp_sci.id,
+  role_name_id: 'member'
+)
