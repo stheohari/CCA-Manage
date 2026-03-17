@@ -51,6 +51,16 @@ class Purchase < ApplicationRecord
     %w[draft submitted safety_review finance_review more_info_required revised approved]
   end
 
+  # Searchable attributes of the purchases table
+  def self.ransackable_attributes(auth_object = nil)
+    %w[brief_description purpose status updated_at created_at]
+  end
+
+  # Allow searching through associated tables
+  def self.ransackable_associations(auth_object = nil)
+    %w[cca budget supplier requestor]
+  end
+
   include LogChanges
 
   belongs_to :cca
