@@ -25,25 +25,26 @@ User.delete_all
 
 
 #Users
-alice = User.create!(username: "Alice128", first_name: "Alice", surname: "Smith", email: "alicesmith1@Sheffield.com", user_type: "none")
+
+alice = User.create!(username: "Alice128", first_name: "Alice", surname: "Smith", email: "alicesmith1@Sheffield.com", user_type: "academic")
 bob = User.create!(username: "Bob123", first_name: "Bob", surname: "Johnson", email: "bob@example.com", user_type: "staff") 
 charlie = User.create!(username: "Charlie456", first_name: "Charlie", surname: "Brown", email: "charlie@example.com", user_type: "academic")
 david = User.create!(username: "David789", first_name: "David", surname: "Wilson", email: "david@example.com", user_type: "staff")
-eve = User.create!(username: "Eve321", first_name: "Eve", surname: "Davis", email: "eve@example.com", user_type: "none")
+eve = User.create!(username: "Eve321", first_name: "Eve", surname: "Davis", email: "eve@example.com", user_type: "academic")
 frank = User.create!(username: "Frank654", first_name: "Frank", surname: "Miller", email: "frank@example.com", user_type: "staff")
 george = User.create!(username: "George987", first_name: "George", surname: "Garcia", email: "george@example.com", user_type: "staff")
 harry = User.create!(username: "Harry111", first_name: "Harry", surname: "Martinez", email: "harry@example.com", user_type: "staff")
 isobel = User.create!(username: "Isobel222", first_name: "Isobel", surname: "Philpott", email: "isobel@example.com", user_type: "staff")
-jacob = User.create!(username: "Jacob333", first_name: "Jacob", surname: "Anderson", email: "jacob@example.com", user_type: "none")
-kate = User.create!(username: "Kate444", first_name: "Kate", surname: "Thomas", email: "kate@example.com", user_type: "none")
-lisa = User.create!(username: "Lisa555", first_name: "Lisa", surname: "Taylor", email: "lisa@example.com", user_type: "none")
+jacob = User.create!(username: "Jacob333", first_name: "Jacob", surname: "Anderson", email: "jacob@example.com", user_type: "academic")
+kate = User.create!(username: "Kate444", first_name: "Kate", surname: "Thomas", email: "kate@example.com", user_type: "academic")
+lisa = User.create!(username: "Lisa555", first_name: "Lisa", surname: "Taylor", email: "lisa@example.com", user_type: "academic")
 michael = User.create!(username: "Michael666", first_name: "Michael", surname: "Moore", email: "michael@example.com", user_type: "academic")
 nancy = User.create!(username: "Nancy777", first_name: "Nancy", surname: "Jackson", email: "nancy@example.com", user_type: "academic")
-oscar = User.create!(username: "Oscar888", first_name: "Oscar", surname: "White", email: "oscar@example.com", user_type: "none")
-paul = User.create!(username: "Paul999", first_name: "Paul", surname: "Harris", email: "paul@example.com", user_type: "none")
-quincy = User.create!(username: "Quincy000", first_name: "Quincy", surname: "Martin", email: "quincy@example.com", user_type: "none")
-rachel = User.create!(username: "Rachel111", first_name: "Rachel", surname: "Thompson", email: "rachel@example.com", user_type: "none")
-
+oscar = User.create!(username: "Oscar888", first_name: "Oscar", surname: "White", email: "oscar@example.com", user_type: "academic")
+paul = User.create!(username: "Paul999", first_name: "Paul", surname: "Harris", email: "paul@example.com", user_type: "academic")
+quincy = User.create!(username: "Quincy000", first_name: "Quincy", surname: "Martin", email: "quincy@example.com", user_type: "academic")
+rachel = User.create!(username: "Rachel111", first_name: "Rachel", surname: "Thompson", email: "rachel@example.com", user_type: "academic")
+steve = User.create!(username: "Steve222", first_name: "Steve", surname: "Garcia", email: "steve@example.com", user_type: "none")
 
 #CCAs
 comp_sci = Cca.create!(title: "Computer Science", description: "Department of Computer Science", risk_assessment_url: "http://example.com/risk_assessment_cs.pdf", created_at: Time.now)
@@ -51,9 +52,9 @@ math = Cca.create!(title: "Mathematics", description: "Department of Mathematics
 physics = Cca.create!(title: "Physics", description: "Department of Physics", risk_assessment_url: "http://example.com/risk_assessment_physics.pdf", created_at: Time.now)
 
 #Suppliers
-tech_supplier = Supplier.create!(supplier_name: "Tech Supplies Inc.", trusted: true, created_at: Time.now)
-office_essentials = Supplier.create!(supplier_name: "Office Essentials Ltd.", trusted: false, created_at: Time.now)
-lab_equipment = Supplier.create!(supplier_name: "Lab Equipment Co.", trusted: true, created_at: Time.now)
+tech_supplier = Supplier.create!(supplier_name: "Tech Supplies Inc.", supplier_code: "TS001", trusted: true, created_at: Time.now)
+office_essentials = Supplier.create!(supplier_name: "Office Essentials Ltd.", supplier_code: "OE002", trusted: false, created_at: Time.now)
+lab_equipment = Supplier.create!(supplier_name: "Lab Equipment Co.", supplier_code: "LE003", trusted: true, created_at: Time.now)
 
 #TrainingModules
 
@@ -68,12 +69,12 @@ budget_update = Notification.create!(title: "Budget Update", message: "Your budg
 
 #TeamRoles
 team_roles = [
-  { role_name: "Project Lead", role_type: "Project_Lead", created_at: Time.now, updated_at: Time.now },
-  { role_name: "Student", role_type: "Student", created_at: Time.now, updated_at: Time.now },
-  { role_name: "Finance Officer", role_type: "Finance_Officer", created_at: Time.now, updated_at: Time.now },
-  { role_name: "Academic Lead", role_type: "Academic_Lead", created_at: Time.now, updated_at: Time.now },
-  { role_name: "Custom", role_type: "Custom", created_at: Time.now, updated_at: Time.now },
-  { role_name: "Safety Officer", role_type: "Safety_Officer", created_at: Time.now, updated_at: Time.now }
+  { role_name: "Project Lead", role_type: "Project_Lead", created_at: Time.now, updated_at: Time.now },#1 - Project lead
+  { role_name: "Student", role_type: "Student", created_at: Time.now, updated_at: Time.now },#2 - Student
+  { role_name: "Finance Officer", role_type: "Finance_Officer", created_at: Time.now, updated_at: Time.now },#3 - Finance officer
+  { role_name: "Academic Lead", role_type: "Academic_Lead", created_at: Time.now, updated_at: Time.now },#4 - Academic lead
+  { role_name: "Custom", role_type: "Custom", created_at: Time.now, updated_at: Time.now },#5 - Custom role
+  { role_name: "Safety Officer", role_type: "Safety_Officer", created_at: Time.now, updated_at: Time.now }#6 - Safety officer
 ]
 
 TeamRole.upsert_all(team_roles)
@@ -97,20 +98,20 @@ physics_budget = Budget.create!(cca: physics, budget_type: "CostCentre", cost_co
 #Budget Data
 
 budget_data = [
-  { budget_id: comp_sci_budget.id, budget: 2990.0, created_at: Time.now, updated_at: Time.now },
-  { budget_id: math_budget.id, budget: 1020.0, created_at: Time.now, updated_at: Time.now },
-  { budget_id: physics_budget.id, budget: 1000.0, created_at: Time.now, updated_at: Time.now }
+  { budget_id: comp_sci_budget.id, value: 2990.0, created_at: Time.now, updated_at: Time.now },
+  { budget_id: math_budget.id, value: 1020.0, created_at: Time.now, updated_at: Time.now },
+  { budget_id: physics_budget.id, value: 1000.0, created_at: Time.now, updated_at: Time.now }
 ]
 BudgetDatum.insert_all!(budget_data)
 
 # StaffAccess
 staff_access_data = [
-  { user_id: bob.id, role: "Finance Team", created_at: Time.now, updated_at: Time.now },
-  { user_id: david.id, role: "Admin Team", created_at: Time.now, updated_at: Time.now },
-  { user_id: frank.id, role: "Safety Team", created_at: Time.now, updated_at: Time.now },
-  { user_id: george.id, role: "Finance Coordinator", created_at: Time.now, updated_at: Time.now },
-  { user_id: harry.id, role: "Safety Coordinator", created_at: Time.now, updated_at: Time.now },
-  { user_id: isobel.id, role: "Read-only Reviewer", created_at: Time.now, updated_at: Time.now }
+  { user_id: bob.id, role: "Finance Team",assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: david.id, role: "Admin Team", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: frank.id, role: "Safety Team", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: george.id, role: "Finance Coordinator", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: harry.id, role: "Safety Coordinator", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: isobel.id, role: "Read-only Reviewer", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now }
 ]
 StaffAccess.insert_all!(staff_access_data)
 
@@ -130,18 +131,18 @@ AssignedTraining.insert_all!(assigned_training)
 #Academic Access
 
 academic_data = [
-  { user_id: alice.id, cca_id: comp_sci.id, role_name_id: "Project Lead", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: charlie.id, cca_id: comp_sci.id, role_name_id: "Academic Lead", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: oscar.id, cca_id: comp_sci.id, role_name_id: "Finance Officer", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: lisa.id, cca_id: comp_sci.id, role_name_id: "Project Lead", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: paul.id, cca_id: math.id, role_name_id: "Safety Officer", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: nancy.id, cca_id: math.id, role_name_id: "Academic Lead", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: kate.id, cca_id: math.id, role_name_id: "Project Lead", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: quincy.id, cca_id: math.id, role_name_id: "Finance Officer", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: jacob.id, cca_id: physics.id, role_name_id: "Project Lead", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: michael.id, cca_id: physics.id, role_name_id: "Academic Lead", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: eve.id, cca_id: physics.id, role_name_id: "Finance Officer", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: rachel.id, cca_id: physics.id, role_name_id: "Safety Officer", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now }
+  { user_id: alice.id, cca_id: comp_sci.id, team_role_id: 1, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: charlie.id, cca_id: comp_sci.id, team_role_id: 4, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: oscar.id, cca_id: comp_sci.id, team_role_id: 3, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: lisa.id, cca_id: comp_sci.id, team_role_id: 1, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: paul.id, cca_id: math.id, team_role_id: 6, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: nancy.id, cca_id: math.id, team_role_id: 4, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: kate.id, cca_id: math.id, team_role_id: 1, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: quincy.id, cca_id: math.id, team_role_id: 3, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: jacob.id, cca_id: physics.id, team_role_id: 1, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: michael.id, cca_id: physics.id, team_role_id: 4, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: eve.id, cca_id: physics.id, team_role_id: 3, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: rachel.id, cca_id: physics.id, team_role_id: 6, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now }
 ]
 
 AcademicAccess.insert_all!(academic_data)

@@ -40,5 +40,5 @@ class AcademicAccess < ApplicationRecord
 
   belongs_to :user
   belongs_to :cca
-  belongs_to :role_name, class_name: 'TeamRole'
+  belongs_to :team_role, class_name: 'TeamRole'
 end

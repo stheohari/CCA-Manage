@@ -218,6 +218,8 @@ GEM
       rchardet (~> 1.8)
     globalid (1.2.1)
       activesupport (>= 6.1)
+    hamli (0.5.1)
+      temple
     hamlit (3.0.3)
       temple (>= 0.8.2)
       thor
@@ -395,6 +397,34 @@ GEM
     rubocop-ast (1.49.0)
       parser (>= 3.3.7.2)
       prism (~> 1.7)
+    rubocop-capybara (2.22.1)
+      lint_roller (~> 1.1)
+      rubocop (~> 1.72, >= 1.72.1)
+    rubocop-factory_bot (2.28.0)
+      lint_roller (~> 1.1)
+      rubocop (~> 1.72, >= 1.72.1)
+    rubocop-haml (0.3.1)
+      hamli (~> 0.5)
+      lint_roller (>= 1.1)
+      rubocop (>= 1.72.1)
+    rubocop-migration (0.7.1)
+      activesupport
+      lint_roller (>= 1.1)
+      rubocop (>= 1.72.1)
+      rubocop-rails (>= 2.24)
+    rubocop-rails (2.34.3)
+      activesupport (>= 4.2.0)
+      lint_roller (~> 1.1)
+      rack (>= 1.1)
+      rubocop (>= 1.75.0, < 2.0)
+      rubocop-ast (>= 1.44.0, < 2.0)
+    rubocop-rspec (3.9.0)
+      lint_roller (~> 1.1)
+      rubocop (~> 1.81)
+    rubocop-rspec_rails (2.32.0)
+      lint_roller (~> 1.1)
+      rubocop (~> 1.72, >= 1.72.1)
+      rubocop-rspec (~> 3.5)
     ruby-progressbar (1.13.0)
     ruby2_keywords (0.0.5)
     rubyzip (3.1.0)
@@ -522,6 +552,13 @@ DEPENDENCIES
   rails (~> 8.0.2, >= 8.0.2.1)
   rspec-rails
   rubocop
+  rubocop-capybara
+  rubocop-factory_bot
+  rubocop-haml
+  rubocop-migration
+  rubocop-rails
+  rubocop-rspec
+  rubocop-rspec_rails
   sanitize_email
   selenium-webdriver
   sentry-rails
