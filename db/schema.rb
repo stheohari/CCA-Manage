@@ -174,7 +174,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_17_145345) do
     t.bigint "approval_step_id"
     t.bigint "supplier_id", null: false
     t.bigint "budget_id", null: false
-    t.string "status", default: "draft", null: false
     t.index ["approval_step_id"], name: "index_purchases_on_approval_step_id"
     t.index ["budget_id"], name: "index_purchases_on_budget_id"
     t.index ["cca_id"], name: "index_purchases_on_cca_id"
@@ -263,6 +262,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_17_145345) do
     t.string "user_type", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "discarded_at", precision: nil
     t.integer "sign_in_count", default: 0, null: false
     t.datetime "current_sign_in_at"
     t.datetime "last_sign_in_at"
