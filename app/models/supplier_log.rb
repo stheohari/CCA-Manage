@@ -3,13 +3,13 @@
 # Table name: supplier_logs
 #
 #  id            :bigint           not null, primary key
-#  field_changed :string
-#  new_value     :string
-#  old_value     :string
+#  field_changed :string           not null
+#  new_value     :string           not null
+#  old_value     :string           not null
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
-#  creator_id    :bigint
-#  supplier_id   :bigint
+#  creator_id    :bigint           not null
+#  supplier_id   :bigint           not null
 #
 # Indexes
 #

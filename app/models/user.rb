@@ -7,22 +7,23 @@
 #  current_sign_in_at :datetime
 #  current_sign_in_ip :string
 #  discarded_at       :datetime
-#  email              :string
-#  first_name         :string
+#  email              :string           not null
+#  first_name         :string           not null
 #  last_sign_in_at    :datetime
 #  last_sign_in_ip    :string
 #  mail               :string
 #  sign_in_count      :integer          default(0), not null
-#  surname            :string
+#  surname            :string           not null
 #  uid                :string
-#  user_type          :string
-#  username           :string
+#  user_type          :string           not null
+#  username           :string           not null
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
 #
 # Indexes
 #
-#  index_users_on_email  (email)
+#  index_users_on_email     (email)
+#  index_users_on_username  (username) UNIQUE
 #
 #  index_users_on_email                 (email)
 #  index_users_on_reset_password_token  (reset_password_token) UNIQUE
@@ -33,6 +34,32 @@
 class User < ApplicationRecord
   include EpiCas::DeviseHelper
   include T05Permissions
+
+  has_many :staff_accesses
+
+  has_many :academic_accesses
+  has_many :ccas, through: :academic_accesses
+
+  has_many :assigned_trainings
+  has_many :training_modules, through: :assigned_trainings
+
+  has_many :user_notifications, inverse_of: :receiver
+  has_many :notifications, through: :user_notifications
+
+  has_many :purchases, inverse_of: :requestor
+
+  has_many :approval_steps, inverse_of: :reviewer
+
+  scope :active,  -> { where(discarded_at: nil) }
+  scope :discarded, -> { where.not(discarded_at: nil) }
+
+  def destroy
+    update_columns(discarded_at: Time.current)
+  end
+
+  def destroy!
+    update_columns(discarded_at: Time.current)
+  end
 
   has_many :staff_accesses
 

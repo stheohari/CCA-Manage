@@ -3,7 +3,11 @@
 
 ## Creating
 
-- Not much to mention
+- Not much to mention...
+
+### Other than creating a budget
+
+- Budget MUST be created using `Budget.create_budget()`
 
 ## Retrieving
 
