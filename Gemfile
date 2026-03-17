@@ -75,7 +75,16 @@ gem 'bootstrap-icons-helper'
 
 group :development, :test do
   gem 'factory_bot_rails'
+  # For the sake of keeping code clean and consistent, we have RuboCop
+  # The extensions are recommended by RuboCop,
   gem 'rubocop', require: false
+  gem 'rubocop-capybara', require: false
+  gem 'rubocop-factory_bot', require: false
+  gem 'rubocop-haml', require: false
+  gem 'rubocop-migration', require: false
+  gem 'rubocop-rails', require: false
+  gem 'rubocop-rspec', require: false
+  gem 'rubocop-rspec_rails', require: false
 end
 
 group :development do
