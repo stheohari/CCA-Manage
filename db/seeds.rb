@@ -25,25 +25,26 @@ User.delete_all
 
 
 #Users
-alice = User.create!(username: "Alice128", first_name: "Alice", surname: "Smith", email: "alicesmith1@Sheffield.com", user_type: "none")
+
+alice = User.create!(username: "Alice128", first_name: "Alice", surname: "Smith", email: "alicesmith1@Sheffield.com", user_type: "academic")
 bob = User.create!(username: "Bob123", first_name: "Bob", surname: "Johnson", email: "bob@example.com", user_type: "staff") 
 charlie = User.create!(username: "Charlie456", first_name: "Charlie", surname: "Brown", email: "charlie@example.com", user_type: "academic")
 david = User.create!(username: "David789", first_name: "David", surname: "Wilson", email: "david@example.com", user_type: "staff")
-eve = User.create!(username: "Eve321", first_name: "Eve", surname: "Davis", email: "eve@example.com", user_type: "none")
+eve = User.create!(username: "Eve321", first_name: "Eve", surname: "Davis", email: "eve@example.com", user_type: "academic")
 frank = User.create!(username: "Frank654", first_name: "Frank", surname: "Miller", email: "frank@example.com", user_type: "staff")
 george = User.create!(username: "George987", first_name: "George", surname: "Garcia", email: "george@example.com", user_type: "staff")
 harry = User.create!(username: "Harry111", first_name: "Harry", surname: "Martinez", email: "harry@example.com", user_type: "staff")
 isobel = User.create!(username: "Isobel222", first_name: "Isobel", surname: "Philpott", email: "isobel@example.com", user_type: "staff")
-jacob = User.create!(username: "Jacob333", first_name: "Jacob", surname: "Anderson", email: "jacob@example.com", user_type: "none")
-kate = User.create!(username: "Kate444", first_name: "Kate", surname: "Thomas", email: "kate@example.com", user_type: "none")
-lisa = User.create!(username: "Lisa555", first_name: "Lisa", surname: "Taylor", email: "lisa@example.com", user_type: "none")
+jacob = User.create!(username: "Jacob333", first_name: "Jacob", surname: "Anderson", email: "jacob@example.com", user_type: "academic")
+kate = User.create!(username: "Kate444", first_name: "Kate", surname: "Thomas", email: "kate@example.com", user_type: "academic")
+lisa = User.create!(username: "Lisa555", first_name: "Lisa", surname: "Taylor", email: "lisa@example.com", user_type: "academic")
 michael = User.create!(username: "Michael666", first_name: "Michael", surname: "Moore", email: "michael@example.com", user_type: "academic")
 nancy = User.create!(username: "Nancy777", first_name: "Nancy", surname: "Jackson", email: "nancy@example.com", user_type: "academic")
-oscar = User.create!(username: "Oscar888", first_name: "Oscar", surname: "White", email: "oscar@example.com", user_type: "none")
-paul = User.create!(username: "Paul999", first_name: "Paul", surname: "Harris", email: "paul@example.com", user_type: "none")
-quincy = User.create!(username: "Quincy000", first_name: "Quincy", surname: "Martin", email: "quincy@example.com", user_type: "none")
-rachel = User.create!(username: "Rachel111", first_name: "Rachel", surname: "Thompson", email: "rachel@example.com", user_type: "none")
-
+oscar = User.create!(username: "Oscar888", first_name: "Oscar", surname: "White", email: "oscar@example.com", user_type: "academic")
+paul = User.create!(username: "Paul999", first_name: "Paul", surname: "Harris", email: "paul@example.com", user_type: "academic")
+quincy = User.create!(username: "Quincy000", first_name: "Quincy", surname: "Martin", email: "quincy@example.com", user_type: "academic")
+rachel = User.create!(username: "Rachel111", first_name: "Rachel", surname: "Thompson", email: "rachel@example.com", user_type: "academic")
+steve = User.create!(username: "Steve222", first_name: "Steve", surname: "Garcia", email: "steve@example.com", user_type: "none")
 
 #CCAs
 comp_sci = Cca.create!(title: "Computer Science", description: "Department of Computer Science", risk_assessment_url: "http://example.com/risk_assessment_cs.pdf", created_at: Time.now)

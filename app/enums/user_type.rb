@@ -2,6 +2,7 @@
 # frozen_string_literal: true
 
 class UserType
+  # student and academic staff are both covered under academic, only mee / admin stored as staff
   VALUES = %w[staff academic none].freeze
 
   def self.values
