@@ -10,6 +10,10 @@
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
 #
+# Indexes
+#
+#  index_ccas_on_removed_at  (removed_at)
+#
 class Cca < ApplicationRecord
   has_many :purchases
   has_many :academic_accesses
