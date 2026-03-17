@@ -17,6 +17,8 @@ class ApplicationController < ActionController::Base
   # page.
   before_action :authenticate_user!
 
+  include Pagy::Backend
+
   private
     def update_headers_to_disable_caching
       response.headers['Cache-Control'] = 'no-cache, no-cache="set-cookie", no-store, private, proxy-revalidate'
