@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_15_223822) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_17_143533) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -45,7 +45,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_15_223822) do
   create_table "assigned_trainings", primary_key: ["training_id", "user_id"], force: :cascade do |t|
     t.bigint "training_id", null: false
     t.bigint "user_id", null: false
-    t.datetime "completed_at", precision: nil
+    t.datetime "completed_at", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "marker_id", null: false
@@ -174,11 +174,11 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_15_223822) do
     t.bigint "approval_step_id"
     t.bigint "supplier_id", null: false
     t.bigint "budget_id", null: false
+    t.string "status", default: "draft", null: false
     t.index ["approval_step_id"], name: "index_purchases_on_approval_step_id"
     t.index ["budget_id"], name: "index_purchases_on_budget_id"
     t.index ["cca_id"], name: "index_purchases_on_cca_id"
     t.index ["requestor_id"], name: "index_purchases_on_requestor_id"
-    t.index ["status"], name: "index_purchases_on_status"
     t.index ["supplier_id"], name: "index_purchases_on_supplier_id"
   end
 
@@ -263,7 +263,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_15_223822) do
     t.string "user_type", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.datetime "discarded_at", precision: nil
     t.integer "sign_in_count", default: 0, null: false
     t.datetime "current_sign_in_at"
     t.datetime "last_sign_in_at"

@@ -52,9 +52,9 @@ math = Cca.create!(title: "Mathematics", description: "Department of Mathematics
 physics = Cca.create!(title: "Physics", description: "Department of Physics", risk_assessment_url: "http://example.com/risk_assessment_physics.pdf", created_at: Time.now)
 
 #Suppliers
-tech_supplier = Supplier.create!(supplier_name: "Tech Supplies Inc.", trusted: true, created_at: Time.now)
-office_essentials = Supplier.create!(supplier_name: "Office Essentials Ltd.", trusted: false, created_at: Time.now)
-lab_equipment = Supplier.create!(supplier_name: "Lab Equipment Co.", trusted: true, created_at: Time.now)
+tech_supplier = Supplier.create!(supplier_name: "Tech Supplies Inc.", supplier_code: "TS001", trusted: true, created_at: Time.now)
+office_essentials = Supplier.create!(supplier_name: "Office Essentials Ltd.", supplier_code: "OE002", trusted: false, created_at: Time.now)
+lab_equipment = Supplier.create!(supplier_name: "Lab Equipment Co.", supplier_code: "LE003", trusted: true, created_at: Time.now)
 
 #TrainingModules
 
@@ -69,12 +69,12 @@ budget_update = Notification.create!(title: "Budget Update", message: "Your budg
 
 #TeamRoles
 team_roles = [
-  { role_name: "Project Lead", role_type: "Project_Lead", created_at: Time.now, updated_at: Time.now },
-  { role_name: "Student", role_type: "Student", created_at: Time.now, updated_at: Time.now },
-  { role_name: "Finance Officer", role_type: "Finance_Officer", created_at: Time.now, updated_at: Time.now },
-  { role_name: "Academic Lead", role_type: "Academic_Lead", created_at: Time.now, updated_at: Time.now },
-  { role_name: "Custom", role_type: "Custom", created_at: Time.now, updated_at: Time.now },
-  { role_name: "Safety Officer", role_type: "Safety_Officer", created_at: Time.now, updated_at: Time.now }
+  { role_name: "Project Lead", role_type: "Project_Lead", created_at: Time.now, updated_at: Time.now },#1 - Project lead
+  { role_name: "Student", role_type: "Student", created_at: Time.now, updated_at: Time.now },#2 - Student
+  { role_name: "Finance Officer", role_type: "Finance_Officer", created_at: Time.now, updated_at: Time.now },#3 - Finance officer
+  { role_name: "Academic Lead", role_type: "Academic_Lead", created_at: Time.now, updated_at: Time.now },#4 - Academic lead
+  { role_name: "Custom", role_type: "Custom", created_at: Time.now, updated_at: Time.now },#5 - Custom role
+  { role_name: "Safety Officer", role_type: "Safety_Officer", created_at: Time.now, updated_at: Time.now }#6 - Safety officer
 ]
 
 TeamRole.upsert_all(team_roles)
@@ -98,20 +98,20 @@ physics_budget = Budget.create!(cca: physics, budget_type: "CostCentre", cost_co
 #Budget Data
 
 budget_data = [
-  { budget_id: comp_sci_budget.id, budget: 2990.0, created_at: Time.now, updated_at: Time.now },
-  { budget_id: math_budget.id, budget: 1020.0, created_at: Time.now, updated_at: Time.now },
-  { budget_id: physics_budget.id, budget: 1000.0, created_at: Time.now, updated_at: Time.now }
+  { budget_id: comp_sci_budget.id, value: 2990.0, created_at: Time.now, updated_at: Time.now },
+  { budget_id: math_budget.id, value: 1020.0, created_at: Time.now, updated_at: Time.now },
+  { budget_id: physics_budget.id, value: 1000.0, created_at: Time.now, updated_at: Time.now }
 ]
 BudgetDatum.insert_all!(budget_data)
 
 # StaffAccess
 staff_access_data = [
-  { user_id: bob.id, role: "Finance Team", created_at: Time.now, updated_at: Time.now },
-  { user_id: david.id, role: "Admin Team", created_at: Time.now, updated_at: Time.now },
-  { user_id: frank.id, role: "Safety Team", created_at: Time.now, updated_at: Time.now },
-  { user_id: george.id, role: "Finance Coordinator", created_at: Time.now, updated_at: Time.now },
-  { user_id: harry.id, role: "Safety Coordinator", created_at: Time.now, updated_at: Time.now },
-  { user_id: isobel.id, role: "Read-only Reviewer", created_at: Time.now, updated_at: Time.now }
+  { user_id: bob.id, role: "Finance Team",assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: david.id, role: "Admin Team", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: frank.id, role: "Safety Team", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: george.id, role: "Finance Coordinator", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: harry.id, role: "Safety Coordinator", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: isobel.id, role: "Read-only Reviewer", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now }
 ]
 StaffAccess.insert_all!(staff_access_data)
 
@@ -131,18 +131,18 @@ AssignedTraining.insert_all!(assigned_training)
 #Academic Access
 
 academic_data = [
-  { user_id: alice.id, cca_id: comp_sci.id, role_name_id: "Project Lead", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: charlie.id, cca_id: comp_sci.id, role_name_id: "Academic Lead", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: oscar.id, cca_id: comp_sci.id, role_name_id: "Finance Officer", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: lisa.id, cca_id: comp_sci.id, role_name_id: "Project Lead", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: paul.id, cca_id: math.id, role_name_id: "Safety Officer", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: nancy.id, cca_id: math.id, role_name_id: "Academic Lead", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: kate.id, cca_id: math.id, role_name_id: "Project Lead", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: quincy.id, cca_id: math.id, role_name_id: "Finance Officer", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: jacob.id, cca_id: physics.id, role_name_id: "Project Lead", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: michael.id, cca_id: physics.id, role_name_id: "Academic Lead", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: eve.id, cca_id: physics.id, role_name_id: "Finance Officer", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: rachel.id, cca_id: physics.id, role_name_id: "Safety Officer", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now }
+  { user_id: alice.id, cca_id: comp_sci.id, team_role_id: 1, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: charlie.id, cca_id: comp_sci.id, team_role_id: 4, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: oscar.id, cca_id: comp_sci.id, team_role_id: 3, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: lisa.id, cca_id: comp_sci.id, team_role_id: 1, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: paul.id, cca_id: math.id, team_role_id: 6, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: nancy.id, cca_id: math.id, team_role_id: 4, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: kate.id, cca_id: math.id, team_role_id: 1, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: quincy.id, cca_id: math.id, team_role_id: 3, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: jacob.id, cca_id: physics.id, team_role_id: 1, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: michael.id, cca_id: physics.id, team_role_id: 4, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: eve.id, cca_id: physics.id, team_role_id: 3, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
+  { user_id: rachel.id, cca_id: physics.id, team_role_id: 6, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now }
 ]
 
 AcademicAccess.insert_all!(academic_data)

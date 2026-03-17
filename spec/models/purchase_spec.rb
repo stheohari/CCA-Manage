@@ -22,7 +22,6 @@
 #  index_purchases_on_budget_id         (budget_id)
 #  index_purchases_on_cca_id            (cca_id)
 #  index_purchases_on_requestor_id      (requestor_id)
-#  index_purchases_on_status            (status)
 #  index_purchases_on_supplier_id       (supplier_id)
 #
 # Foreign Keys
