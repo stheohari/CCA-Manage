@@ -3,14 +3,14 @@
 # Table name: budgets
 #
 #  id             :bigint           not null, primary key
-#  budget_type    :string
-#  cost_code      :string
+#  budget_type    :string           not null
+#  cost_code      :string           not null
 #  discarded_at   :datetime
 #  purpose        :string
 #  created_at     :datetime         not null
 #  updated_at     :datetime         not null
 #  budget_data_id :bigint
-#  cca_id         :bigint
+#  cca_id         :bigint           not null
 #
 # Indexes
 #
@@ -39,12 +39,29 @@ class Budget < ApplicationRecord
     update_columns(discarded_at: Time.current)
   end
 
-  def update_budget(updated_budget_amount, changed_by_id: nil, comment: nil)
+  def update_budget(updated_budget_amount, changed_by_id, comment)
     BudgetDatum.create!(
-      budget: updated_budget_amount,
+      value: updated_budget_amount,
       comment: comment,
       budget_id: self.id,
       changer_id: changed_by_id
     )
+    end
+
+  def self.create_budget(cost_code, budget_type, cca_id, initial_budget_amount, created_by_id, purpose)
+    new_budget = Budget.create!(
+        cca_id: cca_id,
+        budget_type: budget_type,
+        purpose: purpose,
+        cost_code: cost_code,
+      )
+      budget_data = BudgetDatum.create!(
+        value: initial_budget_amount,
+        comment: nil,
+        budget_id: new_budget.id,
+        changer_id: created_by_id
+      )
+    new_budget.update!(budget_data_id: budget_data.id)
+    return new_budget
   end
 end

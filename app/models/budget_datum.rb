@@ -3,10 +3,11 @@
 # Table name: budget_data
 #
 #  id         :bigint           not null, primary key
-#  budget     :decimal(, )
+#  comment    :string
+#  value      :decimal(, )      not null
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
-#  budget_id  :bigint
+#  budget_id  :bigint           not null
 #  changer_id :bigint
 #
 # Indexes

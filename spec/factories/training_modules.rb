@@ -3,9 +3,9 @@
 # Table name: training_modules
 #
 #  id           :bigint           not null, primary key
-#  description  :string
+#  description  :string           not null
 #  discarded_at :datetime
-#  title        :string
+#  title        :string           not null
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
 #

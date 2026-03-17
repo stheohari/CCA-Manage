@@ -2,25 +2,29 @@
 #
 # Table name: staff_accesses
 #
-#  revoked_at :datetime
-#  role       :string           not null, primary key
-#  created_at :datetime         not null
-#  updated_at :datetime         not null
-#  user_id    :bigint           not null, primary key
+#  id             :bigint           not null, primary key
+#  revoked_at     :datetime
+#  role           :string           not null
+#  created_at     :datetime         not null
+#  updated_at     :datetime         not null
+#  assigned_by_id :bigint           not null
+#  user_id        :bigint           not null
 #
 # Indexes
 #
-#  index_staff_accesses_on_revoked_at  (revoked_at)
-#  index_staff_accesses_on_role        (role)
-#  index_staff_accesses_on_user_id     (user_id)
+#  index_staff_accesses_on_assigned_by_id  (assigned_by_id)
+#  index_staff_accesses_on_revoked_at      (revoked_at)
+#  index_staff_accesses_on_role            (role)
+#  index_staff_accesses_on_user_id         (user_id)
 #
 # Foreign Keys
 #
+#  fk_rails_...  (assigned_by_id => users.id)
 #  fk_rails_...  (user_id => users.id)
 #
 class StaffAccess < ApplicationRecord
   include TrackableHistory
-  scope :revoked, -> { where.not(revoked_at: nil) }
+  scope :discarded, -> { where.not(revoked_at: nil) }
   scope :active, -> { where(revoked_at: nil) }
 
   def destroy
@@ -28,6 +32,7 @@ class StaffAccess < ApplicationRecord
   end
 
   def destroy!
+
     update_columns(revoked_at: Time.current)
   end
 

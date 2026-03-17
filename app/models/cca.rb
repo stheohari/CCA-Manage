@@ -3,10 +3,10 @@
 # Table name: ccas
 #
 #  id                  :bigint           not null, primary key
-#  description         :string
+#  description         :string           not null
 #  discarded_at        :datetime
-#  risk_assessment_url :string
-#  title               :string
+#  risk_assessment_url :string           not null
+#  title               :string           not null
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
 #
