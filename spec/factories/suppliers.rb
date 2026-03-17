@@ -17,6 +17,8 @@
 #
 FactoryBot.define do
   factory :supplier do
-    
+    sequence(:supplier_name) { |n| "Supplier #{n}" }
+    sequence(:supplier_code) { |n| "SUP#{n}" }
+    trusted { true }
   end
 end

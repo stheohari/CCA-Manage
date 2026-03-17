@@ -10,7 +10,7 @@
 #  updated_at   :datetime         not null
 #
 class TeamRole < ApplicationRecord
-  belongs_to :academic_access, inverse_of: :role_name
+  has_many :academic_accesses, foreign_key: :role_name_id
 
   scope :active,  -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }

@@ -178,6 +178,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_15_223822) do
     t.index ["budget_id"], name: "index_purchases_on_budget_id"
     t.index ["cca_id"], name: "index_purchases_on_cca_id"
     t.index ["requestor_id"], name: "index_purchases_on_requestor_id"
+    t.index ["status"], name: "index_purchases_on_status"
     t.index ["supplier_id"], name: "index_purchases_on_supplier_id"
   end
 
@@ -270,6 +271,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_15_223822) do
     t.string "last_sign_in_ip"
     t.string "uid"
     t.string "mail"
+    t.datetime "discarded_at", precision: nil
     t.index ["email"], name: "index_users_on_email"
     t.index ["username"], name: "index_users_on_username", unique: true
   end

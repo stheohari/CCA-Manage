@@ -6,6 +6,7 @@
 #  brief_description   :string           not null
 #  purpose             :string           not null
 #  risk_assessment_url :string
+#  status              :string           default("draft"), not null
 #  technical_file_url  :string
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
@@ -21,6 +22,7 @@
 #  index_purchases_on_budget_id         (budget_id)
 #  index_purchases_on_cca_id            (cca_id)
 #  index_purchases_on_requestor_id      (requestor_id)
+#  index_purchases_on_status            (status)
 #  index_purchases_on_supplier_id       (supplier_id)
 #
 # Foreign Keys
@@ -33,6 +35,10 @@
 #
 FactoryBot.define do
   factory :purchase do
-    
+    brief_description { 'Test purchase' }
+    purpose { 'Testing' }
+    status { 'draft' }
+    cca_id { association(:cca).id }
+    requestor_id { association(:user).id }
   end
 end
