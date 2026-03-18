@@ -17,7 +17,7 @@ class SuppliersController < ApplicationController
     # file contained within it
     uploaded_file = params[:upload][:document]
     if uploaded_file.blank?
-      redirect_to '/'
+      redirect_to
       return
     end
 
@@ -26,7 +26,7 @@ class SuppliersController < ApplicationController
     uploaded_file_data = uploaded_file.path
     helpers.mass_csv_import(uploaded_file_data)
     # TODO: add success/failure message
-    redirect_to '/suppliers'
+    redirect_to suppliers_path, notice: I18n.t('upload.success')
   end
 
   private
@@ -38,6 +38,6 @@ class SuppliersController < ApplicationController
 
   # Only allow a list of trusted parameters through.
   def product_params
-    params.expect(product: [ :name, :description, :cost, :category_id ])
+    params.expect(product: %i[name description cost category_id])
   end
 end
