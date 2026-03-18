@@ -14,7 +14,7 @@
           %th
             Product Code
           %th
-            Categories
+            Category
           %th
             Unit Cost
           %th
@@ -29,11 +29,11 @@
             %td
               = supplier.supplier_name
             %td
-              = supplier.trusted
+              = bootstrap_icon(supplier.trusted ? 'check' : 'x')
             %td
               = item.product_code
             %td
-              incomplete
+              = item.item_categories.map(&:category).join(', ')
             %td
               = item.unit_cost
             %td

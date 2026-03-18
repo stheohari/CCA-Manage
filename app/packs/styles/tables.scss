@@ -34,14 +34,11 @@
         border-right: 1.5px solid var(--UOS-purple);
       }
     }
-
-    .table-link {
+    
+    svg {
       color: var(--UOS-purple);
-
-      svg {
-        height: 25px;
-        width: 25px;
-      }
+      height: 25px;
+      width: 25px;
     }
   }
 }
