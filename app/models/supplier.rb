@@ -37,6 +37,10 @@ class Supplier < ApplicationRecord
 
   # Searchable attributes of the suppliers table
   def self.ransackable_attributes(auth_object = nil)
-    %w[supplier_name trusted]
+    %w[supplier_name supplier_code trusted]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    %w[supplier_logs purchases]
   end
 end
