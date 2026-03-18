@@ -8,9 +8,4 @@ module ApplicationHelper
   #   else
   #     'nav-link d-flex align-items-center gap-2'
   # end
-
-  def is_readable_file_path?(file_path)
-    file = Pathname.new(file_path)
-    file.exist? && !file.directory? && file.readable?
-  end
 end

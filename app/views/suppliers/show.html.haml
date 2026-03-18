@@ -1,0 +1,31 @@
+.page-header-container
+  = render 'shared/page_header', title: 'All Suppliers', small_text: 'All Suppliers known to the system.'
+
+.card
+  .card-header.d-flex.align-items-center
+    %span Listing Products
+    %span (There are #{@suppliers.size} products available.)
+    = link_to 'New Product', new_suppliers_path, class: 'btn btn-outline-secondary ms-auto'
+
+  -# = simple_form_for :search, url: search_suppliers_path, method: :post do |f|
+  -#   = f.input :name
+  -#   = f.input :category_id, as: :select, collection: Category.active
+  -#
+  -#   = f.submit 'Search'
+  -#   = link_to 'Reset', products_path
+
+  %br
+  %table.table
+    %thead
+      %tr
+        %th ID
+        %th Supplier Code
+        %th Supplier Name
+        %th Trusted?
+    %tbody
+      - @suppliers.each do |supplier|
+        %tr
+          %td= supplier.supplier_code
+          %td= supplier.supplier_name
+          %td= supplier.trusted ? 'Yes' : 'No'
+          -# %td= supplier.category.try(:name)
