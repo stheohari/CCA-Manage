@@ -1,11 +1,12 @@
 # frozen_string_literal: true
 
 class SuppliersController < ApplicationController
-  def index; end
-
-  def show
+  before_action :set_supplier, only: %i[show edit]
+  def index
     @suppliers = Supplier.all
   end
+
+  def show; end
 
   def edit; end
 
@@ -26,5 +27,17 @@ class SuppliersController < ApplicationController
     helpers.mass_csv_import(uploaded_file_data)
     # TODO: add success/failure message
     redirect_to '/suppliers'
+  end
+
+  private
+
+  # Use callbacks to share common setup or constraints between actions.
+  def set_supplier
+    @supplier = Supplier.find(params.expect(:id))
+  end
+
+  # Only allow a list of trusted parameters through.
+  def product_params
+    params.expect(product: [ :name, :description, :cost, :category_id ])
   end
 end
