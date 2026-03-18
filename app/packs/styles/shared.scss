@@ -167,6 +167,23 @@
           &:last-child {
             margin-bottom: 0;
           }
+
+          .dropdown-item {
+            color: var(--UOS-purple);
+
+            // additional active class - for showing the current sort
+            &.active {
+              background-color: var(--UOS-purple);
+              font-weight: bold;
+              color: white;
+            }
+
+            // hovering on the other sorts (except the active one)
+            &:hover:not(.active) {
+              background-color: rgba(var(--UOS-purple-rgb), 0.1);
+              color: var(--UOS-purple);
+            }
+          }
         }
       }
     }

@@ -1,18 +1,24 @@
 -# locals: (q: nil, searches: [], filters: [], sorts: [])
 
--# search bar needs: visually and functionally better reset
 -# individual filter dropdowns not implemented
 -# combined filter dropdown not implemented
--# sort dropdown exists, but sorting functionality itself is not implemented (including sort options being clickable)
 
-= search_form_for q, url: request.path, method: :get, html: { class: 'filter-form' } do |f|
+= search_form_for q, url: request.path, method: :get, 
+  html: { class: 'filter-form', id: 'search-form' }, 
+  data: { turbo_frame: 'items-table' } do |f|
+
+  = keep_sort_on_search
+
   .top-container
     .filter-container.bordered
 
       - if searches.any?
         .search.bordered#search
           .search-bar
-            = f.search_field searches.first, placeholder: 'Search...', class: 'form-control'
+            = f.search_field searches.first, 
+              id: 'search-input',
+              class: 'form-control',
+              placeholder: 'Search...'
     
       - if filters.any?
         -# on large screens/when filters don't wrap, each filter has its own dropdown
@@ -29,8 +35,8 @@
       - if sorts.any?
         .sort.dropdown
           %a.dropdown-toggle#sort-dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown'}, aria: { expanded: 'false' } } 
-            Sort: PLACEHOLDER
+            = current_sort_label(q, sorts)
           %ul.dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'sort-dropdown-toggle' } }
-            - sorts.each do |sort|
+            - sorts.each do |label, sort_key|
               %li
-                = sort
+                = link_to label, get_sort_url(sort_key), class: highlight_sort(q, sort_key)
