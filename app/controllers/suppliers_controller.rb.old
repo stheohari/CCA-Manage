@@ -1,0 +1,90 @@
+# frozen_string_literal: true
+
+# require 'helpers/application_helper.rb'
+
+class SuppliersController < ApplicationController
+
+  before_action :set_supplier, only: %i[show edit update destroy]
+
+  # GET /suppliers
+  def index
+    @suppliers = Supplier.all
+  end
+
+  # GET /suppliers/1
+  def show; end
+
+  # GET /suppliers/new
+  def new
+    @supplier = supplier.new
+  end
+
+  # GET /suppliers/1/edit
+  def edit; end
+
+  # POST /suppliers
+  def create
+    @supplier = supplier.new(supplier_params)
+
+    if @supplier.save
+      redirect_to suppliers_path, notice: 'Supplier was successfully created.'
+    else
+      render :new, status: :unprocessable_content
+    end
+  end
+
+  # PATCH/PUT /suppliers/1
+  def update
+    if @supplier.update(supplier_params)
+      redirect_to suppliers_path, notice: 'Supplier was successfully updated.'
+    else
+      render :edit, status: :unprocessable_content
+    end
+  end
+
+  # DELETE /suppliers/1
+  def destroy
+    @supplier.destroy!
+    redirect_to suppliers_path, notice: 'Supplier was successfully destroyed.', status: :see_other
+  end
+
+  # POST /suppliers/search
+  def search
+    # TODO: update
+    @suppliers = supplier.all
+    @suppliers = @suppliers.where(category_id: params[:search][:category_id]) if params[:search][:category_id].present?
+    @suppliers = @suppliers.where(name: params[:search][:name]) if params[:search][:name].present?
+
+    render :index
+  end
+
+  def show_csv_upload_page
+    show
+  end
+
+  def upload_csv
+    uploaded_file = params[:csv_file]
+    return unless uploaded_file.present?
+
+    # We don't care about the file name/metadata, we only want the data
+    # contained within it
+    # This StackOverflow post implies that this is the right thing to do when
+    # processing the file: https://stackoverflow.com/a/22557728
+    uploaded_file_data = uploaded_file.tempfile
+    # TODO: Ensure this wants *just* the file data and not the rest of the info
+    Supplier.mass_csv_import(uploaded_file_data)
+  end
+
+  private
+
+  # Use callbacks to share common setup or constraints between actions.
+  def set_supplier
+    @supplier = Supplier.find(params.expect(:id))
+  end
+
+  # Only allow a list of trusted parameters through
+  # TODO: make this correct
+  def supplier_params
+    params.expect(supplier: [ :name, :description, :cost, :category_id ])
+  end
+end

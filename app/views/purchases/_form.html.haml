@@ -1,0 +1,9 @@
+-# frozen_string_literal: true
+= simple_form_for(@purchase) do |f|
+  .card-body
+    %search_form_for
+
+  .card-footer.d-flex
+    %button.btn.btn-primary{ type: 'submit' }
+      Save
+    = link_to 'Back', purchases_path, class: 'btn btn-link ms-auto'

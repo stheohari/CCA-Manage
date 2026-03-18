@@ -1,0 +1,10 @@
+.row.justify-content-center
+  .col-sm-8.col-lg-6
+    .card
+      .card-header
+        Purchase details
+      .card-body
+        %dl.row.mb-0
+      .card-footer.d-flex
+        = link_to 'Edit', edit_purchase_path(@purchase), class: 'btn btn-link'
+        = link_to 'Back', purchases_path, class: 'btn btn-link ms-auto'
