@@ -2,14 +2,15 @@
 #
 # Table name: assigned_trainings
 #
-#  completed_at :datetime
-#  discarded_at :datetime
-#  created_at   :datetime         not null
-#  updated_at   :datetime         not null
-#  creator_id   :bigint
-#  marker_id    :bigint
-#  training_id  :bigint           not null, primary key
-#  user_id      :bigint           not null, primary key
+#  completed_at   :datetime
+#  discarded_at   :datetime
+#  invalidated_at :datetime
+#  created_at     :datetime         not null
+#  updated_at     :datetime         not null
+#  creator_id     :bigint
+#  marker_id      :bigint
+#  training_id    :bigint           not null, primary key
+#  user_id        :bigint           not null, primary key
 #
 # Indexes
 #

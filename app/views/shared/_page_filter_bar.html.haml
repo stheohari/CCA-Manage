@@ -1,35 +1,42 @@
--# locals: (searches: [], filters: [], sorts: [])
+-# locals: (q: nil, searches: [], filters: [], sorts: [])
 
--# passing things between does work (the local stuff ^)
--# search bar not implemented
 -# individual filter dropdowns not implemented
 -# combined filter dropdown not implemented
--# sort dropdown exists, but sorting functionality itself is not implemented (including sort options being clickable)
 
-.top-container
-  .filter-container.bordered
-    - if searches.any?
-      .search.bordered#search
-        .search-bar
-          PLACEHOLDER SEARCH BAR
-  
-    - if filters.any?
-      -# on large screens/when filters don't wrap, each filter has its own dropdown
-      .filter#split-filters
-        - filters.each do |filter|
-          .filter-dropdown
-            = filter
-          
-      -# on small screens/when filters wrap, one dropdown covers all filters
-      .filter-icon#merged-filters
-        = bootstrap_icon 'filter'
-        Filters
+= search_form_for q, url: request.path, method: :get, 
+  html: { class: 'filter-form', id: 'search-form' }, 
+  data: { turbo_frame: 'items-table' } do |f|
 
-    - if sorts.any?
-      .sort.dropdown
-        %a.dropdown-toggle#sort-dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown'}, aria: { expanded: 'false' } } 
-          Sort: PLACEHOLDER
-        %ul.dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'sort-dropdown-toggle' } }
-          - sorts.each do |sort|
-            %li
-              = sort
+  = keep_sort_on_search
+
+  .top-container
+    .filter-container.bordered
+
+      - if searches.any?
+        .search.bordered#search
+          .search-bar
+            = f.search_field searches.first, 
+              id: 'search-input',
+              class: 'form-control',
+              placeholder: 'Search...'
+    
+      - if filters.any?
+        -# on large screens/when filters don't wrap, each filter has its own dropdown
+        .filter#split-filters
+          - filters.each do |filter|
+            .filter-dropdown
+              = filter
+            
+        -# on small screens/when filters wrap, one dropdown covers all filters
+        .filter-icon#merged-filters
+          = bootstrap_icon 'filter'
+          Filters
+
+      - if sorts.any?
+        .sort.dropdown
+          %a.dropdown-toggle#sort-dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown'}, aria: { expanded: 'false' } } 
+            = current_sort_label(q, sorts)
+          %ul.dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'sort-dropdown-toggle' } }
+            - sorts.each do |label, sort_key|
+              %li
+                = link_to label, get_sort_url(sort_key), class: highlight_sort(q, sort_key)

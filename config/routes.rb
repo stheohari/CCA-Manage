@@ -9,6 +9,10 @@ Rails.application.routes.draw do
   get 'suppliers/upload', to: 'suppliers#upload'
   post 'suppliers/upload', to: 'suppliers#upload_csv'
 
+  resources :items, only: %i[ index ]
+
+  resources :cca, only: %i[ show ]
+
   # Defines the root path route ("/")
   root 'pages#home'
 end

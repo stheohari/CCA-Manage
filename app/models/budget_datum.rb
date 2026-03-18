@@ -4,7 +4,6 @@
 #
 #  id         :bigint           not null, primary key
 #  budget     :decimal(, )
-#  comment    :string
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
 #  budget_id  :bigint
