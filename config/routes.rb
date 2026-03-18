@@ -4,9 +4,9 @@ Rails.application.routes.draw do
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Suppliers list, CSV uploading links
-  resources :suppliers
   get 'suppliers/upload', to: 'suppliers#upload'
   post 'suppliers/upload', to: 'suppliers#upload_csv'
+  resources :suppliers
 
   # Defines the root path route ("/")
   root 'pages#home'

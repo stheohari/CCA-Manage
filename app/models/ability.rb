@@ -21,7 +21,7 @@ class Ability
     # ---------------------------------------------------------------
     # Baseline: every authenticated user (REQ-02, REQ-13)
     # ---------------------------------------------------------------
-    # Global purchases view - limited fields enforced at controller/view layer
+    # Global suppliers view - limited fields enforced at controller/view layer
     can :read, :global_purchases
 
     # Own notifications (linked via user_notifications join table)
@@ -77,7 +77,7 @@ class Ability
   def student_permissions(user)
     cca_id = user.cca_id
 
-    # View own CCA purchases — full details (REQ-12)
+    # View own CCA suppliers — full details (REQ-12)
     can :read, Purchase, cca_id: cca_id
 
     # View own CCA team members (REQ-07, REQ-08)

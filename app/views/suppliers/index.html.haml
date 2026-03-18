@@ -6,6 +6,7 @@
     %span Listing Products
     %span  (There are #{@suppliers.size} products available.)
     -# = link_to 'New Supplier', new_suppliers_path, class: 'btn btn-outline-secondary ms-auto'
+    = link_to 'Upload CSV', '/suppliers/upload', class: 'btn btn-outline-secondary ms-auto'
 
   -# = simple_form_for :search, url: search_suppliers_path, method: :post do |f|
   -#   = f.input :name

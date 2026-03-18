@@ -44,8 +44,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_12_235008) do
   create_table "assigned_trainings", primary_key: ["training_id", "user_id"], force: :cascade do |t|
     t.bigint "training_id", null: false
     t.bigint "user_id", null: false
-    t.datetime "completed_at", precision: nil
-    t.datetime "invalidated_at", precision: nil
+    t.datetime "completed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "marker_id"
@@ -224,6 +223,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_12_235008) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "discarded_at", precision: nil
+    t.index ["supplier_code"], name: "index_suppliers_on_supplier_code", unique: true
     t.index ["trusted"], name: "index_suppliers_on_trusted"
   end
 
@@ -260,7 +260,15 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_12_235008) do
     t.string "user_type"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "sign_in_count", default: 0, null: false
+    t.datetime "current_sign_in_at"
+    t.datetime "last_sign_in_at"
+    t.string "current_sign_in_ip"
+    t.string "last_sign_in_ip"
+    t.string "uid"
+    t.string "mail"
     t.datetime "discarded_at", precision: nil
+    t.index ["email"], name: "index_users_on_email"
   end
 
   add_foreign_key "academic_accesses", "ccas"

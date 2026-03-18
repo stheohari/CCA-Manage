@@ -56,7 +56,7 @@ RSpec.describe Ability, type: :model do
   describe 'authenticated user with no role' do
     let(:user) { create(:user) }
 
-    it 'can view global purchases' do
+    it 'can view global suppliers' do
       is_expected.to be_able_to(:read, :global_purchases)
     end
 
@@ -84,12 +84,12 @@ RSpec.describe Ability, type: :model do
   describe 'student (no finance training)' do
     let(:user) { create_student(cca: cca, finance_trained: false) }
 
-    it 'can read own CCA purchases' do
+    it 'can read own CCA suppliers' do
       purchase = create(:purchase, cca_id: cca.id)
       is_expected.to be_able_to(:read, purchase)
     end
 
-    it 'cannot read other CCA full purchases' do
+    it 'cannot read other CCA full suppliers' do
       purchase = create(:purchase, cca_id: other_cca.id)
       is_expected.not_to be_able_to(:read, purchase)
     end
@@ -162,12 +162,12 @@ RSpec.describe Ability, type: :model do
   describe 'academic lead' do
     let(:user) { create_academic_lead(ccas: [cca]) }
 
-    it 'can read assigned CCA purchases' do
+    it 'can read assigned CCA suppliers' do
       purchase = create(:purchase, cca_id: cca.id)
       is_expected.to be_able_to(:read, purchase)
     end
 
-    it 'cannot read unassigned CCA purchases' do
+    it 'cannot read unassigned CCA suppliers' do
       purchase = create(:purchase, cca_id: other_cca.id)
       is_expected.not_to be_able_to(:read, purchase)
     end
@@ -341,7 +341,7 @@ RSpec.describe Ability, type: :model do
       is_expected.to be_able_to(:export, :global_manager_report)
     end
 
-    it 'can read all CCAs and purchases' do
+    it 'can read all CCAs and suppliers' do
       is_expected.to be_able_to(:read, cca)
       is_expected.to be_able_to(:read, create(:purchase, cca_id: cca.id))
     end

@@ -1,4 +1,4 @@
-# class field changed for purchases - to track changes in the purchase request form
+# class field changed for suppliers - to track changes in the purchase request form
 # frozen_string_literal: true
 
 class FieldChangedPurchase

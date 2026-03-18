@@ -8,6 +8,7 @@ class CreateSuppliers < ActiveRecord::Migration[8.0]
 
       t.timestamps
     end
+    add_index :suppliers, :supplier_code, unique: true
     add_index :suppliers, :deleted_at
     add_index :suppliers, :trusted
   end
