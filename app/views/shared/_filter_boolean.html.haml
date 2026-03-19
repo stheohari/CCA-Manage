@@ -1,17 +1,15 @@
--# = f.radio_button filter[:attribute], '', id: "#{filter[:attribute]}-all", class: 'btn-check', checked: params.dig(:q, filter[:attribute]).blank?
--# %button.btn.btn-danger{ onclick: '' }
--#   Reset Filter
-
 .filter-dropdown.dropdown-center 
   %a.dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false' } }
     = filter[:label]
   .dropdown-menu
-    - filter[:collection].each do |label, response|
+    .options-container
+      - filter[:collection].each do |label, response|
+        = f.radio_button filter[:attribute], response, id: "#{filter[:attribute]}-#{response}", class: 'btn-check', onchange: 'this.form.requestSubmit()'
+        %label.btn{ for: "#{filter[:attribute]}-#{response}" }
+          = label
 
-      = f.radio_button filter[:attribute], response, id: "#{filter[:attribute]}-#{response}", class: 'btn-check', onchange: 'this.form.requestSubmit()'
-      %label.btn.btn-outline-primary{ for: "#{filter[:attribute]}-#{response}" }
-        = label
+    %hr.mb-0.mt-2
     
     = f.radio_button filter[:attribute], '', id: "#{filter[:attribute]}-all", class: 'btn-check', onchange: 'this.form.requestSubmit()'
-    %label.btn.btn-outline-secondary{ for: "#{filter[:attribute]}-all" }
-      = "Reset #{filter[:label]} Filter"
+    %label.btn.reset-btn{ for: "#{filter[:attribute]}-all" }
+      = "Reset Filter"

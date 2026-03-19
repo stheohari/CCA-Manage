@@ -17,7 +17,7 @@ class ItemsController < ApplicationController
         label: 'Trusted Supplier',
         type: :boolean,
         attribute: :purchase_supplier_trusted_eq,
-        collection: [['Trusted Only', 'true'], ['Not Trusted Only', 'false']]
+        collection: [['Trusted', 'true'], ['Not Trusted', 'false']]
       },
       {
         label: 'Product Category',
