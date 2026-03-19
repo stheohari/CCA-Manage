@@ -6,9 +6,9 @@
 .div
   %form.new-purchase-form
     .row
-      %select.form-select-sm
-        Select your CCA:
+      %label{for: 'cca'} Select your CCA:
+      %select.form-select-sm{ name: 'cca', id: 'cca' }
         %option{selected: true} Choose CCA
-        - @user_ccas.each do |cca|
-          %option
-            = cca
+        %option{value: current_user.ccas.first.id}
+          = current_user.ccas.first.title
+

@@ -91,7 +91,7 @@
                 Team Purchases
 
             -# only for students and academic leads
-            - if @cca.present? && can?(:read, Cca, cca_id: @cca.id)
+            - if @cca.present? && can?(:read, Cca, id: @cca.id)
               %li.nav-item
                 = link_to cca_path(@cca), class: is_nav_link_active(cca_path) do
                   = bootstrap_icon 'people'
