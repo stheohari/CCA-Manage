@@ -4,7 +4,12 @@ Rails.application.routes.draw do
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   resources :cca, only: %i[ show ]
-  resources :purchase, only: %i[ index show new create ]
+  resources :purchases, only: %i[ index show new ]
+  resources :items
+
+  resource :api do
+    get "suppliers(/:search_string)", to: "suppliers#complete"
+  end
 
   # Defines the root path route ("/")
   root "pages#home"

@@ -1,5 +1,4 @@
-class PurchaseController < ApplicationController
-
+class PurchasesController < ApplicationController
   def index
     @purchases = Purchase.all
   end
@@ -8,6 +7,5 @@ class PurchaseController < ApplicationController
     @user_ccas = AcademicAccess.where(user_id: current_user.id)
 
     @purchase = Purchase.new
-
   end
 end

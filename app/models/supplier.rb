@@ -31,4 +31,8 @@ class Supplier < ApplicationRecord
   def destroy!
     update_columns(discarded_at: Time.current)
   end
+  
+  def self.search_name(name)
+    Supplier.active.where!('supplier_name LIKE ?%', name)
+  end
 end
