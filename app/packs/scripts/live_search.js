@@ -6,6 +6,8 @@
 document.addEventListener('turbo:load', () => {
   const searchInput = document.getElementById('search-input');
   const searchForm = document.getElementById('search-form');
+  const sortInput = document.getElementById('sort-input');
+  const sortButtons = document.querySelectorAll('.sort-btn');
   let timer;
 
   if (searchInput && searchForm) {
@@ -16,5 +18,15 @@ document.addEventListener('turbo:load', () => {
         searchForm.requestSubmit();
       }, 200);
     });
+
+    if (sortButtons.length > 0) {
+      sortButtons.forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.preventDefault();
+          sortInput.value = btn.dataset.sortKey
+          searchForm.requestSubmit();
+        });
+      });
+    }
   }
 });

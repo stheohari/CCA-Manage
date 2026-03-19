@@ -5,9 +5,9 @@
 
 = search_form_for q, url: request.path, method: :get, 
   html: { class: 'filter-form', id: 'search-form' }, 
-  data: { turbo_frame: 'items-table' } do |f|
+  data: { turbo_frame: 'items-table', turbo_action: 'advance' } do |f|
 
-  = keep_sort_on_search
+  = keep_sort_on_search(q)
 
   .top-container
     .filter-container.bordered
@@ -34,9 +34,10 @@
 
       - if sorts.any?
         .sort.dropdown
-          %a.dropdown-toggle#sort-dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown'}, aria: { expanded: 'false' } } 
+          %a.dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown'}, aria: { expanded: 'false' } } 
             = current_sort_label(q, sorts)
-          %ul.dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'sort-dropdown-toggle' } }
+          %ul.dropdown-menu.dropdown-menu-end
             - sorts.each do |label, sort_key|
               %li
-                = link_to label, get_sort_url(sort_key), class: highlight_sort(q, sort_key)
+                %button{ type: 'button', class: highlight_sort(q, sort_key), data: { sort_key: sort_key, label: label } }
+                  = label
