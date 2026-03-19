@@ -1,0 +1,13 @@
+-# page to make purchaser request for cca
+
+.page-header-container
+  = render 'shared/page_header', title: 'New Purchase Request', small_text: 'Make a new purchase request for your CCA.'
+
+.div
+  %form.new-purchase-form
+    .row
+      %select.form-select-sm
+        Select your CCA:
+        %option{selected: true} Choose CCA
+        - @user_ccas.each do |cca|
+          %option = cca
