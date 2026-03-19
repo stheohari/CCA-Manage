@@ -45,16 +45,17 @@ paul = User.create!(username: "Paul999", first_name: "Paul", surname: "Harris", 
 quincy = User.create!(username: "Quincy000", first_name: "Quincy", surname: "Martin", email: "quincy@example.com", user_type: "academic")
 rachel = User.create!(username: "Rachel111", first_name: "Rachel", surname: "Thompson", email: "rachel@example.com", user_type: "academic")
 steve = User.create!(username: "Steve222", first_name: "Steve", surname: "Garcia", email: "steve@example.com", user_type: "none")
+saul = User.create!(username: 'ace23st', first_name: 'Saul', surname: 'Theohari', email: 'sigmaballs@eg.com', user_type: 'academic')
 
 #CCAs
-comp_sci = Cca.create!(title: "Computer Science", description: "Department of Computer Science", risk_assessment_url: "http://example.com/risk_assessment_cs.pdf", created_at: Time.now)
-math = Cca.create!(title: "Mathematics", description: "Department of Mathematics", risk_assessment_url: "http://example.com/risk_assessment_math.pdf", created_at: Time.now)
-physics = Cca.create!(title: "Physics", description: "Department of Physics", risk_assessment_url: "http://example.com/risk_assessment_physics.pdf", created_at: Time.now)
+comp_sci = Cca.create!(title: "Computer Science", description: "Department of Computer Science", risk_assessment_url: "http://example.com/risk_assessment_cs.pdf", )
+math = Cca.create!(title: "Mathematics", description: "Department of Mathematics", risk_assessment_url: "http://example.com/risk_assessment_math.pdf", )
+physics = Cca.create!(title: "Physics", description: "Department of Physics", risk_assessment_url: "http://example.com/risk_assessment_physics.pdf", )
 
 #Suppliers
-tech_supplier = Supplier.create!(supplier_name: "Tech Supplies Inc.", supplier_code: "TS001", trusted: true, created_at: Time.now)
-office_essentials = Supplier.create!(supplier_name: "Office Essentials Ltd.", supplier_code: "OE002", trusted: false, created_at: Time.now)
-lab_equipment = Supplier.create!(supplier_name: "Lab Equipment Co.", supplier_code: "LE003", trusted: true, created_at: Time.now)
+tech_supplier = Supplier.create!(supplier_name: "Tech Supplies Inc.", supplier_code: "TS001", trusted: true, )
+office_essentials = Supplier.create!(supplier_name: "Office Essentials Ltd.", supplier_code: "OE002", trusted: false, )
+lab_equipment = Supplier.create!(supplier_name: "Lab Equipment Co.", supplier_code: "LE003", trusted: true, )
 
 #TrainingModules
 
@@ -63,18 +64,18 @@ finance = TrainingModule.create!( title: "Finance Training", description: "Train
 
 #Notifications
 
-purchase_request_approved = Notification.create!(title: "Purchase Request Approved", message: "Your purchase request has been approved.", created_at: Time.now)
-purchase_request_rejected = Notification.create!(title: "Purchase Request Rejected", message: "Your purchase request has been rejected.", created_at: Time.now)
-budget_update = Notification.create!(title: "Budget Update", message: "Your budget has been updated.", created_at: Time.now)
+purchase_request_approved = Notification.create!(title: "Purchase Request Approved", message: "Your purchase request has been approved.", )
+purchase_request_rejected = Notification.create!(title: "Purchase Request Rejected", message: "Your purchase request has been rejected.", )
+budget_update = Notification.create!(title: "Budget Update", message: "Your budget has been updated.", )
 
 #TeamRoles
 team_roles = [
-  { role_name: "Project Lead", role_type: "Project_Lead", created_at: Time.now, updated_at: Time.now },#1 - Project lead
-  { role_name: "Student", role_type: "Student", created_at: Time.now, updated_at: Time.now },#2 - Student
-  { role_name: "Finance Officer", role_type: "Finance_Officer", created_at: Time.now, updated_at: Time.now },#3 - Finance officer
-  { role_name: "Academic Lead", role_type: "Academic_Lead", created_at: Time.now, updated_at: Time.now },#4 - Academic lead
-  { role_name: "Custom", role_type: "Custom", created_at: Time.now, updated_at: Time.now },#5 - Custom role
-  { role_name: "Safety Officer", role_type: "Safety_Officer", created_at: Time.now, updated_at: Time.now }#6 - Safety officer
+  { role_name: "Project Lead", role_type: "Project_Lead"},#1 - Project lead
+  { role_name: "Student", role_type: "Student"},#2 - Student
+  { role_name: "Finance Officer", role_type: "Finance_Officer"},#3 - Finance officer
+  { role_name: "Academic Lead", role_type: "Academic_Lead"},#4 - Academic lead
+  { role_name: "Custom", role_type: "Custom"},#5 - Custom role
+  { role_name: "Safety Officer", role_type: "Safety_Officer"}#6 - Safety officer
 ]
 
 TeamRole.upsert_all(team_roles)
@@ -82,48 +83,48 @@ TeamRole.upsert_all(team_roles)
 #UserNotifications
 
 user_notifications_data = [
-  { receiver_id: alice.id, notification_id: purchase_request_approved.id, created_at: Time.now, updated_at: Time.now },
-  { receiver_id: bob.id, notification_id: purchase_request_rejected.id, created_at: Time.now, updated_at: Time.now },
-  { receiver_id: charlie.id, notification_id: budget_update.id, created_at: Time.now, updated_at: Time.now }
+  { receiver_id: alice.id, notification_id: purchase_request_approved.id},
+  { receiver_id: bob.id, notification_id: purchase_request_rejected.id},
+  { receiver_id: charlie.id, notification_id: budget_update.id}
 ]
 
 UserNotification.insert_all!(user_notifications_data)
 
 #Budgets 
 
-comp_sci_budget = Budget.create!(cca: comp_sci, budget_type: "X-Account", cost_code: "X001", created_at: Time.now)
-math_budget = Budget.create!(cca: math, budget_type: "X-Account", cost_code: "X002", created_at: Time.now)
-physics_budget = Budget.create!(cca: physics, budget_type: "CostCentre", cost_code: "C003", created_at: Time.now)
+comp_sci_budget = Budget.create!(cca: comp_sci, budget_type: "X-Account", cost_code: "X001", )
+math_budget = Budget.create!(cca: math, budget_type: "X-Account", cost_code: "X002", )
+physics_budget = Budget.create!(cca: physics, budget_type: "CostCentre", cost_code: "C003", )
 
 #Budget Data
 
 budget_data = [
-  { budget_id: comp_sci_budget.id, value: 2990.0, created_at: Time.now, updated_at: Time.now },
-  { budget_id: math_budget.id, value: 1020.0, created_at: Time.now, updated_at: Time.now },
-  { budget_id: physics_budget.id, value: 1000.0, created_at: Time.now, updated_at: Time.now }
+  { budget_id: comp_sci_budget.id, value: 2990.0},
+  { budget_id: math_budget.id, value: 1020.0},
+  { budget_id: physics_budget.id, value: 1000.0}
 ]
 BudgetDatum.insert_all!(budget_data)
 
 # StaffAccess
 staff_access_data = [
-  { user_id: bob.id, role: "Finance Team",assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: david.id, role: "Admin Team", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: frank.id, role: "Safety Team", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: george.id, role: "Finance Coordinator", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: harry.id, role: "Safety Coordinator", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: isobel.id, role: "Read-only Reviewer", assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now }
+  { user_id: bob.id, role: "Finance Team",assigned_by_id: david.id},
+  { user_id: david.id, role: "Admin Team", assigned_by_id: david.id},
+  { user_id: frank.id, role: "Safety Team", assigned_by_id: david.id},
+  { user_id: george.id, role: "Finance Coordinator", assigned_by_id: david.id},
+  { user_id: harry.id, role: "Safety Coordinator", assigned_by_id: david.id},
+  { user_id: isobel.id, role: "Read-only Reviewer", assigned_by_id: david.id}
 ]
 StaffAccess.insert_all!(staff_access_data)
 
 #Assigned Trainings
 
 assigned_training = [
-  { user_id: alice.id, training_id: health_safety.id, marker_id: david.id, creator_id: david.id, completed_at: Time.now, created_at: Time.now, updated_at: Time.now },
-  { user_id: eve.id, training_id: finance.id,       marker_id: david.id, creator_id: david.id, completed_at: Time.now, created_at: Time.now, updated_at: Time.now },
-  { user_id: paul.id, training_id: health_safety.id, marker_id: david.id, creator_id: david.id, completed_at: Time.now, created_at: Time.now, updated_at: Time.now },
-  { user_id: oscar.id, training_id: finance.id,       marker_id: david.id, creator_id: david.id, completed_at: Time.now, created_at: Time.now, updated_at: Time.now },
-  { user_id: quincy.id, training_id: health_safety.id, marker_id: david.id, creator_id: david.id, completed_at: Time.now, created_at: Time.now, updated_at: Time.now },
-  { user_id: rachel.id, training_id: health_safety.id, marker_id: david.id, creator_id: david.id, completed_at: Time.now, created_at: Time.now, updated_at: Time.now }
+  { user_id: alice.id, training_id: health_safety.id, marker_id: david.id, creator_id: david.id, completed_at: Time.now},
+  { user_id: eve.id, training_id: finance.id, marker_id: david.id, creator_id: david.id, completed_at: Time.now},
+  { user_id: paul.id, training_id: health_safety.id, marker_id: david.id, creator_id: david.id, completed_at: Time.now},
+  { user_id: oscar.id, training_id: finance.id, marker_id: david.id, creator_id: david.id, completed_at: Time.now},
+  { user_id: quincy.id, training_id: health_safety.id, marker_id: david.id, creator_id: david.id, completed_at: Time.now},
+  { user_id: rachel.id, training_id: health_safety.id, marker_id: david.id, creator_id: david.id, completed_at: Time.now}
 ]
 
 AssignedTraining.insert_all!(assigned_training)
@@ -131,35 +132,36 @@ AssignedTraining.insert_all!(assigned_training)
 #Academic Access
 
 academic_data = [
-  { user_id: alice.id, cca_id: comp_sci.id, team_role_id: 1, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: charlie.id, cca_id: comp_sci.id, team_role_id: 4, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: oscar.id, cca_id: comp_sci.id, team_role_id: 3, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: lisa.id, cca_id: comp_sci.id, team_role_id: 1, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: paul.id, cca_id: math.id, team_role_id: 6, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: nancy.id, cca_id: math.id, team_role_id: 4, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: kate.id, cca_id: math.id, team_role_id: 1, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: quincy.id, cca_id: math.id, team_role_id: 3, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: jacob.id, cca_id: physics.id, team_role_id: 1, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: michael.id, cca_id: physics.id, team_role_id: 4, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: eve.id, cca_id: physics.id, team_role_id: 3, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now },
-  { user_id: rachel.id, cca_id: physics.id, team_role_id: 6, assigned_by_id: david.id, created_at: Time.now, updated_at: Time.now }
+  { user_id: alice.id, cca_id: comp_sci.id, team_role_id: 1, assigned_by_id: david.id},
+  { user_id: charlie.id, cca_id: comp_sci.id, team_role_id: 4, assigned_by_id: david.id},
+  { user_id: oscar.id, cca_id: comp_sci.id, team_role_id: 3, assigned_by_id: david.id},
+  { user_id: lisa.id, cca_id: comp_sci.id, team_role_id: 1, assigned_by_id: david.id},
+  { user_id: paul.id, cca_id: math.id, team_role_id: 6, assigned_by_id: david.id},
+  { user_id: nancy.id, cca_id: math.id, team_role_id: 4, assigned_by_id: david.id},
+  { user_id: kate.id, cca_id: math.id, team_role_id: 1, assigned_by_id: david.id},
+  { user_id: quincy.id, cca_id: math.id, team_role_id: 3, assigned_by_id: david.id},
+  { user_id: jacob.id, cca_id: physics.id, team_role_id: 1, assigned_by_id: david.id},
+  { user_id: michael.id, cca_id: physics.id, team_role_id: 4, assigned_by_id: david.id},
+  { user_id: eve.id, cca_id: physics.id, team_role_id: 3, assigned_by_id: david.id},
+  { user_id: rachel.id, cca_id: physics.id, team_role_id: 6, assigned_by_id: david.id},
+  { user_id: saul.id, cca_id: comp_sci.id, team_role_id: 5, assigned_by_id: david.id}
 ]
 
 AcademicAccess.insert_all!(academic_data)
 
 #Purchases
 
-engine_purchase = Purchase.create!(requestor_id: oscar.id, cca: comp_sci, supplier: tech_supplier, budget: comp_sci_budget, brief_description: "Engine for car", purpose: "Make car go vroom", created_at: Time.now)
-coffee_purchase = Purchase.create!(requestor_id: quincy.id, cca: math, supplier: office_essentials, budget: math_budget, brief_description: "Some Coffee for the team", purpose: "Coffee makes us productive", created_at: Time.now)
-phone_purchase = Purchase.create!(requestor_id: eve.id, cca: physics, supplier: lab_equipment, budget: physics_budget, brief_description: "Nuclear Reactor", purpose: "Purely work purposes, promise", created_at: Time.now)
+engine_purchase = Purchase.create!(requestor_id: oscar.id, cca: comp_sci, supplier: tech_supplier, budget: comp_sci_budget, brief_description: "Engine for car", purpose: "Make car go vroom", )
+coffee_purchase = Purchase.create!(requestor_id: quincy.id, cca: math, supplier: office_essentials, budget: math_budget, brief_description: "Some Coffee for the team", purpose: "Coffee makes us productive", )
+phone_purchase = Purchase.create!(requestor_id: eve.id, cca: physics, supplier: lab_equipment, budget: physics_budget, brief_description: "Nuclear Reactor", purpose: "Purely work purposes, promise", )
 
 #Items 
 items_data = [
-  { purchase_id: engine_purchase.id, description: "Exhaust Manifold", product_code: "2308930", product_url: "http://example.com/exhaust_manifold", quantity: 1, unit_cost: 800.00, vat_included: true, created_at: Time.now, updated_at: Time.now },
-  { purchase_id: engine_purchase.id, description: "Battery", product_code: "2308931", product_url: "http://example.com/battery", quantity: 1, unit_cost: 150.00, vat_included: true, created_at: Time.now, updated_at: Time.now },
-  { purchase_id: engine_purchase.id, description: "Intake Valve", product_code: "2308932", product_url: "http://example.com/intake_valve", quantity: 4, unit_cost: 50.00, vat_included: true, created_at: Time.now, updated_at: Time.now },
-  { purchase_id: coffee_purchase.id, description: "Coffee", product_code: "2308933", product_url: "http://example.com/coffee", quantity: 10, unit_cost: 10.00, vat_included: true, created_at: Time.now, updated_at: Time.now },
-  { purchase_id: phone_purchase.id, description: "Phone", product_code: "2308934", product_url: "http://example.com/phone", quantity: 1, unit_cost: 200.00, vat_included: true, created_at: Time.now, updated_at: Time.now }
+  { purchase_id: engine_purchase.id, description: "Exhaust Manifold", product_code: "2308930", product_url: "http://example.com/exhaust_manifold", quantity: 1, unit_cost: 800.00, vat_included: true},
+  { purchase_id: engine_purchase.id, description: "Battery", product_code: "2308931", product_url: "http://example.com/battery", quantity: 1, unit_cost: 150.00, vat_included: true},
+  { purchase_id: engine_purchase.id, description: "Intake Valve", product_code: "2308932", product_url: "http://example.com/intake_valve", quantity: 4, unit_cost: 50.00, vat_included: true},
+  { purchase_id: coffee_purchase.id, description: "Coffee", product_code: "2308933", product_url: "http://example.com/coffee", quantity: 10, unit_cost: 10.00, vat_included: true},
+  { purchase_id: phone_purchase.id, description: "Phone", product_code: "2308934", product_url: "http://example.com/phone", quantity: 1, unit_cost: 200.00, vat_included: true}
 ]
 
 Item.insert_all!(items_data)
@@ -173,20 +175,22 @@ phn = Item.find_by(product_code: "2308934")
 # Item Category
 
 item_categories_data = [
-  { item_id: ex_man.id, category: "Mechanical", created_at: Time.now, updated_at: Time.now },
-  { item_id: batt.id, category: "Electrical", created_at: Time.now, updated_at: Time.now },
-  { item_id: coff.id, category: "Other", created_at: Time.now, updated_at: Time.now },
-  { item_id: phn.id, category: "System", created_at: Time.now, updated_at: Time.now }
+  { item_id: ex_man.id, category: "Mechanical"},
+  { item_id: batt.id, category: "Electrical"},
+  { item_id: coff.id, category: "Other"},
+  { item_id: phn.id, category: "System"}
 ]
 
 ItemCategory.insert_all!(item_categories_data)
 
 suppliers = []
-File.open('engineering_suppliers.csv', 'r') do |f|
-  f.each_line do |line|
-    line_arr = line.split(',')
-    suppliers.append({supplier_name: line_arr[1], supplier_code: line_arr[0], trusted: line_arr[2]})
+path = 'engineering_suppliers.csv'
+if File.exist?(path)
+  File.open(path, 'r') do |f|
+    f.each_line do |line|
+      line_arr = line.split(',')
+      suppliers.append({supplier_name: line_arr[1], supplier_code: line_arr[0], trusted: line_arr[2]})
+    end
+    Supplier.insert_all!(suppliers)
   end
-  Supplier.insert_all!(suppliers)
 end
-
