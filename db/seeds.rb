@@ -181,3 +181,13 @@ item_categories_data = [
 ]
 
 ItemCategory.insert_all!(item_categories_data)
+
+suppliers = []
+File.open('engineering_suppliers.csv', 'r') do |f|
+  f.each_line do |line|
+    line_arr = line.split(',')
+    suppliers.append({supplier_name: line_arr[1], supplier_code: line_arr[0], trusted: line_arr[2]})
+  end
+  Supplier.insert_all!(suppliers)
+end
+
