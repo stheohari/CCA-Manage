@@ -2,7 +2,7 @@ class ItemsController < ApplicationController
 
   # GET items/ (global purchases page)
   def index
-    @q = Item.includes(:item_categories, purchase: :supplier).ransack(params[:q])
+    @q = Item.active.includes(:item_categories, purchase: :supplier, purchase: :cca).ransack(params[:q])
     @q.sorts = 'updated_at desc' if @q.sorts.empty?
 
     @items = @q.result
@@ -11,8 +11,27 @@ class ItemsController < ApplicationController
     # search contains item.product_code or item.purchase.supplier.supplier_name
     @searches = [:product_code_or_purchase_supplier_supplier_name_cont]
 
-    
-    @filters = ['Product Category', 'Trusted Supplier', 'Purchased By']
+    # filter: filter name, type of dropdown, what's being filtered, what are the filter options
+    @filters = [
+      {
+        label: 'Trusted Supplier',
+        type: :boolean,
+        attribute: :purchase_supplier_trusted_eq,
+        collection: [['Trusted Only', 'true'], ['Not Trusted Only', 'false']]
+      },
+      {
+        label: 'Product Category',
+        type: :select,
+        attribute: :item_categories_category_eq,
+        collection: ItemCategory.active.distinct.order(:category).pluck(:category)
+      },
+      {
+        label: 'Purchased By',
+        type: :select,
+        attribute: :purchase_cca_title_eq,
+        collection: Cca.active.distinct.order(:title).pluck(:title)
+      }
+    ]
 
     # sort options - purchase date, price, product code, supplier name
     @sorts = [

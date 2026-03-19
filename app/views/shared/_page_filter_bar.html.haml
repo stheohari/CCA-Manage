@@ -7,7 +7,7 @@
   html: { class: 'filter-form', id: 'search-form' }, 
   data: { turbo_frame: 'items-table', turbo_action: 'advance' } do |f|
 
-  = keep_sort_on_search(q)
+  = keep_filters_on_sort(q)
 
   .top-container
     .filter-container.bordered
@@ -18,14 +18,14 @@
             = f.search_field searches.first, 
               id: 'search-input',
               class: 'form-control',
-              placeholder: 'Search...'
+              placeholder: 'Search...',
+              autocomplete: 'off'
     
       - if filters.any?
         -# on large screens/when filters don't wrap, each filter has its own dropdown
         .filter#split-filters
           - filters.each do |filter|
-            .filter-dropdown
-              = filter
+            = render "shared/filter_#{filter[:type]}", f: f, filter: filter
             
         -# on small screens/when filters wrap, one dropdown covers all filters
         .filter-icon#merged-filters
@@ -34,10 +34,10 @@
 
       - if sorts.any?
         .sort.dropdown
-          %a.dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown'}, aria: { expanded: 'false' } } 
+          %a.dropdown-toggle#sort-dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown'}, aria: { expanded: 'false' } } 
             = current_sort_label(q, sorts)
           %ul.dropdown-menu.dropdown-menu-end
             - sorts.each do |label, sort_key|
               %li
-                %button{ type: 'button', class: highlight_sort(q, sort_key), data: { sort_key: sort_key, label: label } }
+                %button{ type: 'button', class: toggle_current(q, sort_key), data: { sort_key: sort_key, label: label } }
                   = label
