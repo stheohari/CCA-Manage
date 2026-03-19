@@ -1,0 +1,14 @@
+%input.form-control.dropdown-search-input{ type: 'text', placeholder: 'Search...' }
+
+.filter-options-list
+  - filter[:collection].each do |item|
+    - safe_id = "#{filter[:attribute]}-#{item.to_s.parameterize}"
+    .option-item{ data: { name: item.to_s.downcase } }
+      = f.check_box filter[:attribute], { multiple: true, id: safe_id, class: 'btn-check', onchange: 'this.form.requestSubmit()' }, item, nil
+      %label.btn{ for: safe_id }
+        = item
+
+%hr.mb-0.mt-2
+
+%button.btn.reset-btn{ type: 'button' }
+  Reset Filters

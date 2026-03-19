@@ -1,15 +1,11 @@
-.filter-dropdown.dropdown-center 
-  %a.dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false' } }
-    = filter[:label]
-  .dropdown-menu
-    .options-container
-      - filter[:collection].each do |label, response|
-        = f.radio_button filter[:attribute], response, id: "#{filter[:attribute]}-#{response}", class: 'btn-check', onchange: 'this.form.requestSubmit()'
-        %label.btn{ for: "#{filter[:attribute]}-#{response}" }
-          = label
+.options-container
+  - filter[:collection].each do |label, res|
+    = f.radio_button filter[:attribute], res, id: "#{filter[:attribute]}-#{res}", class: 'btn-check', onchange: 'this.form.requestSubmit()'
+    %label.btn{ for: "#{filter[:attribute]}-#{res}" }
+      = label
 
-    %hr.mb-0.mt-2
-    
-    = f.radio_button filter[:attribute], '', id: "#{filter[:attribute]}-all", class: 'btn-check', onchange: 'this.form.requestSubmit()'
-    %label.btn.reset-btn{ for: "#{filter[:attribute]}-all" }
-      = "Reset Filter"
+%hr.mb-0.mt-2
+
+= f.radio_button filter[:attribute], '', id: "#{filter[:attribute]}-all", class: 'btn-check', onchange: 'this.form.requestSubmit()'
+%label.btn.reset-btn{ for: "#{filter[:attribute]}-all" }
+  Reset Filters

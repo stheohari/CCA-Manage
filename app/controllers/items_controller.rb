@@ -10,9 +10,21 @@ class ItemsController < ApplicationController
 
     # search contains item.product_code or item.purchase.supplier.supplier_name
     @searches = [:product_code_or_purchase_supplier_supplier_name_cont]
+    @search_placeholder = 'Search suppliers or products...'
 
     # filter: filter name, type of dropdown, what's being filtered, what are the filter options
     @filters = [
+      {
+        label: 'Product Category',
+        type: :select,
+        attribute: :item_categories_category_in,
+        collection: ItemCategory.active.distinct.order(:category).pluck(:category)
+      },
+      {
+        label: 'Unit Cost',
+        type: :range,
+        attribute: :unit_cost
+      },
       {
         label: 'Trusted Supplier',
         type: :boolean,
@@ -20,15 +32,9 @@ class ItemsController < ApplicationController
         collection: [['Trusted', 'true'], ['Not Trusted', 'false']]
       },
       {
-        label: 'Product Category',
-        type: :select,
-        attribute: :item_categories_category_eq,
-        collection: ItemCategory.active.distinct.order(:category).pluck(:category)
-      },
-      {
         label: 'Purchased By',
         type: :select,
-        attribute: :purchase_cca_title_eq,
+        attribute: :purchase_cca_title_in,
         collection: Cca.active.distinct.order(:title).pluck(:title)
       }
     ]

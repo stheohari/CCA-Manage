@@ -1,0 +1,9 @@
+.range-container
+  = f.number_field "#{filter[:attribute]}_gteq", class: 'form-control range-input', placeholder: 'From', step: 'any'
+  %span.text-muted -
+  = f.number_field "#{filter[:attribute]}_lteq", class: 'form-control range-input', placeholder: 'To', step: 'any'
+
+%hr.mb-0.mt-2
+
+%button.btn.reset-btn{ type: 'button' }
+  Reset Filters

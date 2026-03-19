@@ -18,14 +18,18 @@
             = f.search_field searches.first, 
               id: 'search-input',
               class: 'form-control',
-              placeholder: 'Search...',
+              placeholder: @search_placeholder,
               autocomplete: 'off'
     
       - if filters.any?
         -# on large screens/when filters don't wrap, each filter has its own dropdown
         .filter#split-filters
           - filters.each do |filter|
-            = render "shared/filter_#{filter[:type]}", f: f, filter: filter
+            .filter-dropdown.dropdown-center 
+              %a.dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown', bs_auto_close: 'outside' }, aria: { expanded: 'false' } }
+                = filter[:label]
+              .dropdown-menu
+                = render "shared/filter_#{filter[:type]}", f: f, filter: filter
             
         -# on small screens/when filters wrap, one dropdown covers all filters
         .filter-icon#merged-filters
