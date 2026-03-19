@@ -179,3 +179,25 @@ item_categories_data = [
 ]
 
 ItemCategory.insert_all!(item_categories_data)
+
+# Suppliers
+Supplier.create(
+  supplier_code: 'ENG-178279167',
+  supplier_name: 'Omega Foundry Enterprises',
+  trusted: true
+)
+Supplier.create(
+  supplier_code: 'ENG-650063829',
+  supplier_name: 'Vertex Components',
+  trusted: true
+)
+Supplier.create(
+  supplier_code: 'ENG-441630340',
+  supplier_name: 'Omega Fasteners Group',
+  trusted: true
+)
+Supplier.create(
+  supplier_code: 'ENG-629338087',
+  supplier_name: 'Shield Piping GmbH',
+  trusted: true
+)

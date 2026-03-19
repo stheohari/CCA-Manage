@@ -71,6 +71,7 @@ gem 'turbo-rails'
 gem 'bootstrap-icons-helper'
 gem 'ransack'
 gem 'pagy'
+gem 'select2-rails'
 
 group :development, :test do
   gem 'factory_bot_rails'

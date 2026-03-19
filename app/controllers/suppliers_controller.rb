@@ -1,13 +1,18 @@
 # frozen_string_literal: true
 
 class SuppliersController < ApplicationController
-  def index; end
-
-  def show
+  def index
     @suppliers = Supplier.all
   end
 
+  def show
+  end
+
+  def new; end
+
   def edit; end
+
+  def search; end
 
   def upload; end
 

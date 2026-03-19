@@ -1,40 +1,45 @@
 -# frozen_string_literal: true
-= simple_form_for(@purchase) do |f|
-  .card-body
-    = search_form_for @q, url: request.path, method: :get, html: { class: 'filter-form', id: 'supplier-search-form' }, data: { turbo_frame: 'suppliers-table' } do |f|
+= simple_form_for @purchase, url: 'suppliers#search' do |f|
 
-      .dropdown
-        %a.dropdown-toggle#supplier-dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown'}, aria: { expanded: 'false' } } 
-          Search Suppliers
-        %ul.dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'supplier-dropdown-toggle' } }
-          -# search input
-          = f.search_field @search.first, class: 'form-control', id: 'supplier-search-input', placeholder: 'Search...'
+  / Trigger Button
+  %button.btn.btn-primary{ type: "button", data: { bs_toggle: "modal", bs_target: "#supplierModal"
+   } }
+    Launch Demo Modal
 
-    -# render the search results
-    = turbo_frame_tag 'suppliers-table' do
-      .suppliers-container
-        %table.table
-          %thead
-            %tr
-              %th
-                Supplier Code
-              %th
-                Supplier Name
-              %th
-                Trusted?
-          %tbody
-            - @suppliers.each do |supplier|
-              %tr
-                %td
-                  = supplier.supplier_code
-                %td
-                  = supplier.supplier_name
-                %td
-                  = bootstrap_icon(supplier.trusted ? 'check' : 'x')
-      %button.btn.btn-primary{ type: 'submit' }
-      Save
+  / Modal Wrapper
+  .modal.fade#supplierModal{tabindex: "-1",
+  aria: { labelledby: "supplierModalLabel", hidden: "true" } }
+    .modal-dialog
+      .modal-content
 
-  .card-footer.d-flex
-    %button.btn.btn-primary{ type: 'submit' }
-      Save
-    = link_to 'Back', purchases_path, class: 'btn btn-link ms'
+        / Modal Header
+        .modal-header
+          %h5.modal-title#supplierModal Select your supplier
+          %button.btn-close{ type: "button", data: { bs_dismiss: "modal" }, aria: { label: "Close" } }
+
+        / Modal Body
+        .modal-body
+          %p Your content goes here. HAML makes nesting these divs much easier to look at!
+          = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts
+
+
+        / Modal Footer
+        .modal-footer
+          %button.btn.btn-secondary{ type: "button", data: { bs_dismiss: "modal" } } Close
+          %button.btn.btn-primary{ type: "button" } Save changes
+
+  %br
+
+  %select.selectpicker{ data: { live_search: "true" } }
+    %option{ data: { tokens: "ketchup mustard" } } Hot Dog, Fries and a Soda
+    %option{ data: { tokens: "mustard" } } Burger, Shake and a Smile
+    %option{ data: { tokens: "frosting" } } Sugar, Spice and all things nice
+
+  = f.input :supplier,
+  collection: Supplier.active.distinct.order(:supplier_name).pluck(:supplier_name),
+  prompt: 'Select a supplier...',
+  input_html: { class: 'select2-dropdown' }
+
+  %button.btn.btn-primary{ type: 'submit' }
+    Save
+  = link_to 'Back', purchases_path, class: 'btn btn-link ms'

@@ -11,7 +11,6 @@ class ItemsController < ApplicationController
     # search contains item.product_code or item.purchase.supplier.supplier_name
     @searches = [:product_code_or_purchase_supplier_supplier_name_cont]
 
-    
     @filters = ['Product Category', 'Trusted Supplier', 'Purchased By']
 
     # sort options - purchase date, price, product code, supplier name

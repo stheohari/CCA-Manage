@@ -6,3 +6,4 @@ import '../styles/twitter_bootstrap';
 import '../styles/layout';
 import '../styles/shared';
 import '../styles/tables';
+import "select2/dist/css/select2.css";

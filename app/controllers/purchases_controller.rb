@@ -22,7 +22,29 @@ class PurchasesController < ApplicationController
     @suppliers = @q.result(distinct: true)
     @pagy, @suppliers = pagy(@suppliers)
 
+    @filters = ['Product Category', 'Trusted Supplier', 'Purchased By']
+
+    @sorts = []
+
     @search = [:supplier_code_or_supplier_name_cont]
+    @searches = [:supplier_code_or_supplier_name_cont]
+  end
+
+  def search
+    # Get search query from URL
+    @q = Supplier.active.ransack(params[:q])
+    # Tell iit how to sort results
+    # @q.sort = 'supplier_name asc'
+    # Actual results
+    @suppliers = @q.result(distinct: true)
+    @pagy, @suppliers = pagy(@suppliers)
+
+    @filters = ['Product Category', 'Trusted Supplier', 'Purchased By']
+
+    @sorts = []
+
+    @search = [:supplier_code_or_supplier_name_cont]
+    @searches = [:supplier_code_or_supplier_name_cont]
   end
 
   # GET /purchases/1/edit

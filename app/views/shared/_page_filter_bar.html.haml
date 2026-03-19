@@ -3,7 +3,7 @@
 -# individual filter dropdowns not implemented
 -# combined filter dropdown not implemented
 
-= search_form_for q, url: request.path, method: :get, 
+= search_form_for q, url: 'purchases#search', method: :get,
   html: { class: 'filter-form', id: 'search-form' }, 
   data: { turbo_frame: 'items-table' } do |f|
 

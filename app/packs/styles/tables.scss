@@ -1,3 +1,19 @@
+/* Force a minimum height on the Select2 selection box */
+.select2-container .select2-selection--single {
+  height: 38px !important; /* Matches standard Bootstrap/Simple Form height */
+  display: flex;
+  align-items: center;
+}
+
+/* Fix the centering of the arrow */
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+  height: 36px;
+}
+
+.select2-dropdown {
+  height: 36px;
+}
+
 .table-container {
   border-radius: 10px;
   border: 3px solid var(--UOS-purple);

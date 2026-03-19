@@ -2,14 +2,14 @@
   .card-header.d-flex.align-items-center
     %span Listing Products
     %span (There are #{@suppliers.size} products available.)
-    = link_to 'New Product', new_suppliers_path, class: 'btn btn-outline-secondary ms-auto'
+    -# = link_to 'New Product', new_suppliers_path, class: 'btn btn-outline-secondary ms-auto'
 
-  = simple_form_for :search, url: search_suppliers_path, method: :post do |f|
-    = f.input :name
-    = f.input :category_id, as: :select, collection: Category.active
-
-    = f.submit 'Search'
-    = link_to 'Reset', products_path
+  -# = simple_form_for :search, url: search_suppliers_path, method: :post do |f|
+  -#   = f.input :name
+  -#   = f.input :category_id, as: :select, collection: Category.active
+  -#
+  -#   = f.submit 'Search'
+  -#   = link_to 'Reset', suppliers_path
 
   %br
   %table.table

@@ -442,6 +442,7 @@ GEM
       mail (~> 2.0)
       version_gem (~> 1.1, >= 1.1.4)
     securerandom (0.4.1)
+    select2-rails (4.0.13)
     selenium-webdriver (4.35.0)
       base64 (~> 0.2)
       logger (~> 1.4)
@@ -575,6 +576,7 @@ DEPENDENCIES
   rubocop-rspec
   rubocop-rspec_rails
   sanitize_email
+  select2-rails
   selenium-webdriver
   sentry-rails
   sentry-ruby
