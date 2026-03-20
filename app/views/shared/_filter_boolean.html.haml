@@ -1,11 +1,12 @@
+- safe_id = "#{id_prefix}-#{filter[:attribute]}"
+
 .options-container
   - filter[:collection].each do |label, res|
-    = f.radio_button filter[:attribute], res, id: "#{filter[:attribute]}-#{res}", class: 'btn-check', onchange: 'this.form.requestSubmit()'
-    %label.btn{ for: "#{filter[:attribute]}-#{res}" }
+    = f.check_box filter[:attribute], { id: "#{safe_id}-#{res}", class: 'btn-check bool-checkbox' }, res, nil
+    %label.btn{ for: "#{safe_id}-#{res}" }
       = label
 
 %hr.mb-0.mt-2
 
-= f.radio_button filter[:attribute], '', id: "#{filter[:attribute]}-all", class: 'btn-check', onchange: 'this.form.requestSubmit()'
-%label.btn.reset-btn{ for: "#{filter[:attribute]}-all" }
+%button.btn.reset-btn{ type: 'button' }
   Reset Filters

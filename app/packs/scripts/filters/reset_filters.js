@@ -1,6 +1,7 @@
 /**
  * resets the filters for select dropdowns and range dropdowns.
  * works on an individual basis - resetting one will not reset all filters.
+ * syncs across split / merged menus
  */
 
 document.addEventListener('turbo:load', () => {
@@ -9,19 +10,28 @@ document.addEventListener('turbo:load', () => {
   resetBtns.forEach(btn => {
     btn.addEventListener('click', e => {
 
-      // gets the dropdown menu that the clicked reset button resides in
+      // gets the container that the clicked reset button resides in
+      const accordion = e.target.closest('.accordion-body');
       const dropdown = e.target.closest('.dropdown-menu');
+      const checkboxContainer = accordion ? accordion : dropdown;
 
       // deselect all selected options for this filter
-      const checkboxes = dropdown.querySelectorAll('input[type="checkbox"]');
-      checkboxes.forEach(cb => cb.checked = false);
+      const checkboxes = checkboxContainer.querySelectorAll('input[type="checkbox"]');
+      checkboxes.forEach(cb => {
+        cb.checked = false;
+        // carry over reset filters from desktop -> mobile and vice versa
+        cb.dispatchEvent(new Event('change', { bubbles: true }));
+      });
 
       // reset ranges for this filter
-      const rangeInputs = dropdown.querySelectorAll('.range-input');
-      rangeInputs.forEach(i => i.value = '');
+      const rangeInputs = checkboxContainer.querySelectorAll('.range-input');
+      rangeInputs.forEach(i => {
+        i.value = '';
+        // carry over reset inputs from desktop -> mobile and vice versa
+        i.dispatchEvent(new Event('input', { bubbles: true }));
+      });
 
-      // submit the reset
-      e.target.closest('form').requestSubmit();
+      e.target.closest('form')?.requestSubmit();
     });
   });
 });

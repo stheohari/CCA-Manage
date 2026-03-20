@@ -12,16 +12,6 @@ input[type=number]::-webkit-outer-spin-button {
 // main container for all top-of-page partials
 .page-header-container {
   margin-bottom: 10px;
-
-  @media (min-width: 768px) {
-    visibility: hidden;
-    opacity: 0;
-
-    &.is-loaded {
-      visibility: visible;
-      opacity: 1;
-    }
-  }
 }
 
 // container for individual top-of-page partials
@@ -78,7 +68,7 @@ input[type=number]::-webkit-outer-spin-button {
   }
 
   // for the search, filters, and sorts section
-  .filter-container {
+  .filter-bar-container {
     display: flex;
     width: 100%;
     align-items: center;
@@ -109,153 +99,167 @@ input[type=number]::-webkit-outer-spin-button {
 
         input {
           padding: 2px 10px;
-          min-width: 250px;
+          min-width: 230px;
         }
       }
     }
 
     // filter section
-    #split-filters {
-      display: flex;
-      gap: 1.5rem;
+    .filters {
+      
+      @media (min-width: 768px) {
+        visibility: hidden;
+        opacity: 0;
+        position: absolute;
 
-      @media (max-width: 767.9px) {
-        display: none;
+        &.is-loaded {
+          visibility: visible;
+          opacity: 1;
+          position: relative;
+        }
       }
 
-      .filter-dropdown {
-        a {
-          text-decoration: none;
-          color: var(--UOS-purple);
-          transition: color 0.15s ease-in-out;
+      // filters split into separate dropdowns
+      #split-filters {
+        display: flex;
+        gap: 1rem;
 
-          &:hover {
-            color: rgba(var(--UOS-purple-rgb), 0.5);
-          }
+        // always hide on small res
+        @media (max-width: 767.9px) {
+          display: none;
+        }
+      }
+
+      // filters under one single dropdown (accordion-style)
+      #merged-filters {
+        display: none;
+        align-items: end;
+
+        // always show on small res
+        @media (max-width: 767.9px) {
+          display: flex;
+        }        
+
+        svg {
+          height: 20px;
+          width: 20px;
         }
 
         .dropdown-menu {
-          padding: 15px;
-          border: 2px solid var(--med-contrast-purple);
+          // width: 50vw;
+        }
+      }
 
-          // for boolean filters
-          .options-container {
-            display: grid;
-            grid-auto-flow: column;
-            grid-auto-columns: 1fr;
-            width: max-content;
-            gap: 10px;
+      // dropdown button/text
+      a.dropdown-toggle {
+        text-decoration: none;
+        color: var(--UOS-purple);
+        transition: color 0.15s ease-in-out;
 
-            label {
-              background-color: rgba(var(--UOS-purple-rgb), 0.1);
-              border: none;
-              text-wrap: nowrap;
-              transition: background-color 0.15s ease-in-out;
-              color: var(--UOS-purple);
+        &:hover {
+          color: rgba(var(--UOS-purple-rgb), 0.5);
+        }
+      }
 
-              &:hover {
-                background-color: rgba(var(--UOS-purple-rgb), 0.2);
-              }
-            }
+      // reset button in each dropdown section
+      .reset-btn {
+        padding: 0;
+        font-size: 14px;
+        transition: opacity 0.15s ease-in-out;
+        border: none;
+        
+        &:hover {
+          opacity: 0.65;
+        }
+      }
 
-            input[type="radio"]:checked + label {
-              background-color: var(--UOS-purple);
-              color: white;
-            }
+      // for boolean filters
+      .options-container {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        width: max-content;
+        gap: 10px;
+
+        label {
+          background-color: rgba(var(--UOS-purple-rgb), 0.1);
+          border: none;
+          text-wrap: nowrap;
+          transition: background-color 0.15s ease-in-out;
+          color: var(--UOS-purple);
+
+          &:hover {
+            background-color: rgba(var(--UOS-purple-rgb), 0.2);
           }
+        }
+      }
 
-          // for search/select filters
-          .dropdown-search-input {
-            border-bottom-left-radius: 0;
-            border-bottom-right-radius: 0;
-            border: 1px solid var(--low-contrast-purple);
+      // for search/select filters
+      .dropdown-search-input {
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+        border: 1px solid lightgray;
+      }
+
+      // for search/select filters
+      .filter-options-list {
+        border: 1px solid lightgray;
+        display: flex;
+        flex-direction: column;
+        max-height: 100px;
+        overflow-y: auto;
+
+        // scrollbar styling
+        &::-webkit-scrollbar {
+          width: 6px;
+        }
+        &::-webkit-scrollbar-thumb {
+          background-color: rgba(lightgray, 0.75);
+          border-radius: 4px;
+        }
+
+        label {
+          text-wrap: nowrap;
+          transition: background-color 0.15s ease-in-out;
+          border: 1px solid lightgray;
+          border-left: none;
+          width: 100%;
+          border-radius: 0;
+          padding: 5px 25px;
+
+          &:hover {
+            background-color: rgba(lightgray, 0.5);
           }
+        }
+      }
 
-          // for search/select filters
-          .filter-options-list {
-            border: 1px solid var(--low-contrast-purple);
-            display: flex;
-            flex-direction: column;
-            max-height: 100px;
-            overflow-y: auto;
+      // if a box is selected, show it visually 
+      input[type="checkbox"]:checked + label {
+        background-color: var(--UOS-purple);
+        color: white;
+      }
 
-            // scrollbar styling
-            &::-webkit-scrollbar {
-              width: 6px;
-            }
-            &::-webkit-scrollbar-thumb {
-              background-color: rgba(var(--UOS-purple-rgb), 0.3);
-              border-radius: 4px;
-            }
+      // for range input filters
+      .range-container {
+        display: flex;
+        align-items: center;
+        gap: 10px;
 
-            label {
-              text-wrap: nowrap;
-              transition: background-color 0.15s ease-in-out;
-              border: 1px solid var(--low-contrast-purple);
-              border-left: none;
-              width: 100%;
-              border-radius: 0;
-              padding: 5px 25px;
-
-              &:hover {
-                background-color: rgba(var(--UOS-purple-rgb), 0.15);
-              }
-            }
-
-            // if a box is selected, show it visually 
-            input[type="checkbox"]:checked + label {
-              background-color: var(--UOS-purple);
-              color: white;
-            }
-          }
-
-          .range-container {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-
-            .range-input {
-              width: 75px;
-            }
-          }
-
-          // for all filters
-          .reset-btn {
-            padding: 0;
-            font-size: 14px;
-            transition: opacity 0.15s ease-in-out;
-            border: none;
-            
-            &:hover {
-              opacity: 0.65;
-            }
-          }
+        .range-input {
+          width: 75px;
         }
       }
     }
 
-    #merged-filters {
-      display: none;
-      align-items: flex-end;
-
-      @media (max-width: 767.9px) {
-        display: flex;
+    // too many filters on the bar? squash them into merged form!
+      &.is-squashed {
+        #split-filters {
+          display: none;
+        }
+        #merged-filters {
+          display: flex;
+        }
       }
-
-      svg {
-        height: 20px;
-        width: 20px;
-      }
-    }
-
-    &.is-squashed {
-      #split-filters {
-        display: none;
-      }
-      #merged-filters {
-        display: flex;
-      }
-    }
 
     // sort section
     .sort {

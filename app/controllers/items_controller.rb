@@ -2,6 +2,9 @@ class ItemsController < ApplicationController
 
   # GET items/ (global purchases page)
   def index
+
+    #!!!! THIS SHOULD ONLY BE DISPLAYING PRODUCTS THAT ARE AT THE ORDERED STAGE
+
     @q = Item.active.includes(:item_categories, purchase: :supplier, purchase: :cca).ransack(params[:q])
     @q.sorts = 'updated_at desc' if @q.sorts.empty?
 
@@ -10,9 +13,9 @@ class ItemsController < ApplicationController
 
     # search contains item.product_code or item.purchase.supplier.supplier_name
     @searches = [:product_code_or_purchase_supplier_supplier_name_cont]
-    @search_placeholder = 'Search suppliers or products...'
+    @search_placeholder = 'Search suppliers/products...'
 
-    # filter: filter name, type of dropdown, what's being filtered, what are the filter options
+    # filter: label, type of dropdown, attribute being filtered, what are the filter options
     @filters = [
       {
         label: 'Product Category',
