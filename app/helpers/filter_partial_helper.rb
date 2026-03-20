@@ -23,4 +23,67 @@ module FilterPartialHelper
     is_active = (sort_key.to_s == active_sort_key)
     is_active ? 'dropdown-item sort-btn active' : 'dropdown-item sort-btn'
   end
+
+  # returns a list of currently active filters
+  def get_active_filters(q)
+    parameters = params[:q]
+    if parameters.present?
+      params_list = []
+
+      # sort and search will always be the first 2 params if there are any params
+      parameters.to_unsafe_h.drop(2).each do |param, val|
+        if val.present?
+          if val.is_a?(Array)
+            val.uniq().each do |unique_val|
+              params_list.append([param, unique_val])
+            end
+          else
+            params_list.append([param, val])
+          end
+        end
+      end
+
+      params_list
+    end
+  end
+
+  # creates a new URL with the specified filter removed
+  def remove_filter_path(attribute, val_to_remove)
+    # create a safe (using deep duplication) copy of the parameters
+    new_params = request.query_parameters.deep_dup
+
+    if new_params[:q].present?
+      # multiselect checkboxes vs boolean/range inputs
+      if new_params[:q][attribute].is_a?(Array)
+        new_params[:q][attribute].delete(val_to_remove.to_s)
+        # delete array if it is empty, so ?q[attr][]= isn't left in the URL
+        new_params[:q].delete(attribute) if new_params[:q][attribute].empty?
+      else
+        new_params[:q].delete(attribute)
+      end
+    end
+
+    # rebuild the URL
+    "#{request.path}?#{new_params.to_query}"
+  end
+
+  # maps filter attributes to their category names (used for filter badges)
+  def attr_to_label(attribute)
+    case attribute
+
+    when 'item_categories_category_in'
+      'Category '
+    when 'unit_cost_gteq'
+      'Unit Cost >'
+    when 'unit_cost_lteq'
+      'Unit Cost <'
+    when 'purchase_supplier_trusted_eq'
+      'Trusted Supplier '
+    when 'purchase_cca_title_in'
+      'Purchased By '
+
+    else
+      "label unset for #{attribute}, update helper"
+    end
+  end
 end

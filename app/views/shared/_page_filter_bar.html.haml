@@ -1,7 +1,5 @@
 -# locals: (q: nil, searches: [], filters: [], sorts: [])
 
--# add filter badges below....
-
 = search_form_for q, url: request.path, method: :get, 
   html: { class: 'filter-form', id: 'search-form' }, 
   data: { turbo_frame: 'items-table', turbo_action: 'advance' } do |f|
