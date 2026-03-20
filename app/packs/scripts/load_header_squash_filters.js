@@ -44,7 +44,7 @@ document.addEventListener('turbo:load', () => {
     const searchWidth = search ? search.offsetWidth : 0;
     const sortWidth = sort ? 200 : 0;
     const containerWidth = filterContainer.offsetWidth;
-    const widthAllowed = containerWidth - searchWidth - sortWidth - 30;
+    const widthAllowed = containerWidth - searchWidth - sortWidth - 55;
 
     // width comparison against cached width
     const isOverflowing = requiredFilterWidth > widthAllowed;

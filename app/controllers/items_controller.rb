@@ -18,7 +18,7 @@ class ItemsController < ApplicationController
     # filter: label, type of dropdown, attribute being filtered, what are the filter options
     @filters = [
       {
-        label: 'Product Category',
+        label: 'Category',
         type: :select,
         attribute: :item_categories_category_in,
         collection: ItemCategory.active.distinct.order(:category).pluck(:category)

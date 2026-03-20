@@ -95,7 +95,7 @@ input[type=number]::-webkit-outer-spin-button {
       }
 
       .search-bar {
-        margin: 6px 0;
+        margin: 4px 0;
 
         input {
           padding: 2px 10px;
@@ -146,7 +146,7 @@ input[type=number]::-webkit-outer-spin-button {
         }
 
         .dropdown-menu {
-          // width: 50vw;
+          width: 50vw;
         }
       }
 
@@ -206,7 +206,7 @@ input[type=number]::-webkit-outer-spin-button {
         border: 1px solid lightgray;
         display: flex;
         flex-direction: column;
-        max-height: 100px;
+        max-height: 106px;
         overflow-y: auto;
 
         // scrollbar styling
@@ -229,6 +229,19 @@ input[type=number]::-webkit-outer-spin-button {
 
           &:hover {
             background-color: rgba(lightgray, 0.5);
+          }
+        }
+
+        .option-item {
+          &:first-child {
+            label {
+              border-top: none;
+            }
+          }
+          &:last-child {
+            label {
+              border-bottom: none;
+            }
           }
         }
       }
@@ -270,7 +283,6 @@ input[type=number]::-webkit-outer-spin-button {
         color: var(--UOS-purple);
         transition: color 0.15s ease-in-out;
 
-        // looks weird on small screens, fix -----------------------------------
         &:hover {
           color: rgba(var(--UOS-purple-rgb), 0.5);
         }
