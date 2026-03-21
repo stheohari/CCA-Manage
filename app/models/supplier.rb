@@ -28,16 +28,14 @@ class Supplier < ApplicationRecord
   scope :active, -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
-  validates :supplier_code, uniqueness: true
-  validates :supplier_code, uniqueness: { scope: :supplier_name }
-  validates :supplier_code, uniqueness: { scope: :trusted }
-
+  # I didn't know how to do the validation so googled it - this page showed me
+  # how to do it. Since modified with RuboCop to bring it a bit more up to date
   # -- Source - https://stackoverflow.com/a/32474012
   # -- Posted by Tim Kretschmer, modified by community. See post 'Timeline' for change history
   # -- Retrieved 2026-03-18, License - CC BY-SA 3.0
-  #
-  # validates_uniqueness_of :personal_id, :scope => :cost_center_id
-
+  validates :supplier_code, uniqueness: true
+  validates :supplier_code, uniqueness: { scope: :supplier_name }
+  validates :supplier_code, uniqueness: { scope: :trusted }
 
   def destroy
     update_columns(discarded_at: Time.current)
