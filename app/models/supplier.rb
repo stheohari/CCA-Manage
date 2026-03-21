@@ -46,4 +46,9 @@ class Supplier < ApplicationRecord
   def destroy!
     update_columns(discarded_at: Time.current)
   end
+
+  # Searchable attributes of the suppliers table
+  def self.ransackable_attributes(auth_object = nil)
+    %w[supplier_name trusted]
+  end
 end

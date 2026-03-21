@@ -49,14 +49,14 @@ module T05Permissions
   # Returns the CCA ID for this user's single active CCA membership.
   # Students belong to exactly one CCA (REQ-04).
   def cca_id
-    AcademicAccess
+    Membership
       .where(user_id: id, revoked_at: nil)
       .pick(:cca_id)
   end
 
   # Returns the user's functional role within their CCA (e.g. "finance_officer").
   def cca_role
-    AcademicAccess
+    Membership
       .where(user_id: id, revoked_at: nil)
       .pick(:role_name_id)
   end

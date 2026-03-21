@@ -42,5 +42,14 @@ class Item < ApplicationRecord
     update_columns(discarded_at: Time.current)
   end
 
+  # Searchable attributes of the items table
+  def self.ransackable_attributes(auth_object = nil)
+    %w[description product_code unit_cost created_at updated_at]
+  end
+
+  # Allow searching through associated tables
+  def self.ransackable_associations(auth_object = nil)
+    %w[item_categories purchase]
+  end
 
 end

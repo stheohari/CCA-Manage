@@ -14,10 +14,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_12_235008) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
-  create_table "academic_accesses", force: :cascade do |t|
-    t.bigint "user_id"
-    t.bigint "cca_id"
-    t.string "role_name_id"
+  create_table "academic_accesses", primary_key: ["user_id", "cca_id", "role_name_id"], force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "cca_id", null: false
+    t.string "role_name_id", null: false
     t.datetime "revoked_at", precision: nil
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -58,7 +58,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_12_235008) do
 
   create_table "budget_data", force: :cascade do |t|
     t.decimal "budget"
-    t.string "comment"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "budget_id"
@@ -193,9 +192,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_12_235008) do
     t.index ["updated_at"], name: "index_sessions_on_updated_at"
   end
 
-  create_table "staff_accesses", force: :cascade do |t|
-    t.string "role"
-    t.bigint "user_id"
+  create_table "staff_accesses", primary_key: ["role", "user_id"], force: :cascade do |t|
+    t.string "role", null: false
+    t.bigint "user_id", null: false
     t.datetime "revoked_at", precision: nil
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false

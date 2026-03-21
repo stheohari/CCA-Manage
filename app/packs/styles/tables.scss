@@ -1,0 +1,44 @@
+.table-container {
+  border-radius: 10px;
+  border: 3px solid var(--UOS-purple);
+  background-color: var(--UOS-purple);
+  overflow: hidden;
+
+  .table {
+    margin-bottom: 0;
+
+    th, td {
+      border: none;
+      background-color: transparent;
+    }
+
+    th {
+      background-color: var(--UOS-purple);
+      color: white;
+
+      &:not(:last-child) {
+        border-right: 1.5px solid white;
+      }
+    }
+
+    tr:nth-child(even) {
+      td {
+        background-color: var(--low-contrast-purple);
+      } 
+    }
+
+    td {
+      background-color: white;
+
+      &:not(:last-child) {
+        border-right: 1.5px solid var(--UOS-purple);
+      }
+    }
+    
+    svg {
+      color: var(--UOS-purple);
+      height: 25px;
+      width: 25px;
+    }
+  }
+}
