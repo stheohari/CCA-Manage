@@ -1,9 +1,21 @@
 # frozen_string_literal: true
 
 class SuppliersController < ApplicationController
-  before_action :set_supplier, only: %i[show edit]
+  before_action :set_supplier, only: %i[show edit destroy]
   def index
-    @suppliers = Supplier.all
+    @q = Supplier.active.ransack(params[:q])
+    @q.sorts = 'updated_at desc' if @q.sorts.empty?
+
+    @suppliers = @q.result
+    @pagy, @suppliers = pagy(@suppliers)
+
+    # search contains item.product_code or item.purchase.supplier.supplier_name
+    @searches = [:supplier_code_or_supplier_name_cont]
+    # @searches = [:product_code_or_purchase_supplier_supplier_name_cont]
+
+    @filters = ['Product Category', 'Trusted Supplier', 'Purchased By']
+
+    set_sorts
   end
 
   def show; end
@@ -11,6 +23,11 @@ class SuppliersController < ApplicationController
   def edit; end
 
   def upload; end
+
+  def destroy
+    @supplier.destroy!
+    redirect_to suppliers_path, notice: "Supplier was successfully removed.", status: :see_other
+  end
 
   def upload_csv
     # We don't care about the ActionDispatch:HTTP's contents, apart from the
@@ -34,6 +51,20 @@ class SuppliersController < ApplicationController
   # Use callbacks to share common setup or constraints between actions.
   def set_supplier
     @supplier = Supplier.find(params.expect(:id))
+  end
+
+  def set_sorts
+    # sort options - supplier code, supplier name, trusted?
+    @sorts = [
+      ['Newest', 'updated_at desc'],
+      ['Oldest', 'updated_at asc'],
+      ['Code (A-Z)', 'supplier_code asc'],
+      ['Code (Z-A)', 'supplier_code desc'],
+      ['Name (A-Z)', 'supplier_name asc'],
+      ['Name (Z-A)', 'supplier_name desc'],
+      ['Trusted first', 'trusted desc'],
+      ['Non-trusted first', 'trusted asc']
+    ]
   end
 
   # Only allow a list of trusted parameters through.

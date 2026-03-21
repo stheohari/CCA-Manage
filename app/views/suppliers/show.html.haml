@@ -1,3 +1,7 @@
+.page-header-container
+  = render 'shared/page_header', title: @supplier.supplier_name,
+  small_text: 'All information about this supplier'
+
 .row.justify-content-center
   .col-sm-8.col-lg-6
     .card
@@ -13,4 +17,4 @@
           %dd.col-md-9= @supplier.trusted ? 'Yes' : 'No'
       .card-footer.d-flex
         = link_to 'Edit', edit_supplier_path(@supplier), class: 'btn btn-link'
-        = link_to 'Back', supplier_path, class: 'btn btn-link ms-auto'
+        = link_to 'Back', suppliers_path, class: 'btn btn-link ms-auto'

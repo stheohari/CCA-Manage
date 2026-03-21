@@ -8,9 +8,9 @@
 #
 #  id            :bigint           not null, primary key
 #  discarded_at  :datetime
-#  supplier_code :string
+#  supplier_code :string           not null
 #  supplier_name :string
-#  trusted       :boolean
+#  trusted       :boolean          default(FALSE), not null
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
 #
@@ -29,8 +29,8 @@ class Supplier < ApplicationRecord
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   validates :supplier_code, uniqueness: true
-  validates :supplier_code, uniqueness: { :scope => :supplier_name }
-  validates :supplier_code, uniqueness: { :scope => :trusted }
+  validates :supplier_code, uniqueness: { scope: :supplier_name }
+  validates :supplier_code, uniqueness: { scope: :trusted }
 
   # -- Source - https://stackoverflow.com/a/32474012
   # -- Posted by Tim Kretschmer, modified by community. See post 'Timeline' for change history
@@ -49,6 +49,11 @@ class Supplier < ApplicationRecord
 
   # Searchable attributes of the suppliers table
   def self.ransackable_attributes(auth_object = nil)
-    %w[supplier_name trusted]
+    %w[supplier_code supplier_name trusted]
+  end
+
+  # Allow searching through associated tables
+  def self.ransackable_associations(auth_object = nil)
+    %w[]
   end
 end

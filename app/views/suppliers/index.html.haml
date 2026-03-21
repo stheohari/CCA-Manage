@@ -1,36 +1,45 @@
 .page-header-container
   = render 'shared/page_header', title: 'All Suppliers', small_text: 'All Suppliers known to the system.'
+  = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts
+  = link_to 'Upload CSV', '/suppliers/upload', class: 'btn btn-outline-secondary ms-auto'
 
-.card
-  .card-header.d-flex.align-items-center
-    %span Listing Products
-    %span  (There are #{@suppliers.size} products available.)
-    -# = link_to 'New Supplier', new_suppliers_path, class: 'btn btn-outline-secondary ms-auto'
-    = link_to 'Upload CSV', '/suppliers/upload', class: 'btn btn-outline-secondary ms-auto'
+-# turbo frame to ensure only item table is re-rendered when filters/search/sort change
+= turbo_frame_tag 'suppliers-table', data: { turbo_action: 'advance' } do
 
-  -# = simple_form_for :search, url: search_suppliers_path, method: :post do |f|
-  -#   = f.input :name
-  -#   = f.submit 'Search'
-  -#   = link_to 'Reset', products_path
 
-  %br
-  %table.table
-    %thead
-      %tr
-        %th ID
-        %th Supplier Code
-        %th Supplier Name
-        %th Trusted?
-    %tbody
-      - @suppliers.each do |supplier|
+  -# global purchases table
+  .table-container
+    %table.table
+      %thead
         %tr
-          %td= supplier.id
-          %td= supplier.supplier_code
-          %td= supplier.supplier_name
-          %td= supplier.trusted ? 'Yes' : 'No'
-          -# %td= supplier.category.try(:name)
-          %td
-            .btn-toolbar.float-end
-              = link_to 'Show', supplier, class: 'btn btn-outline-secondary btn-sm'
-              = link_to 'Edit', edit_supplier_path(supplier), class: 'btn btn-outline-secondary ms-1 btn-sm'
-              = link_to 'Destroy', supplier, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-outline-danger ms-1 btn-sm'
+          %th
+            Supplier Code
+          %th
+            Supplier Name
+          %th
+            Trusted?
+      %tbody
+        - @suppliers.each do |supplier|
+          %tr
+            %td
+              = supplier.supplier_code
+            %td
+              = supplier.supplier_name
+            %td
+              = bootstrap_icon(supplier.trusted ? 'check' : 'x')
+            %td
+              .btn-toolbar.float-end
+                = link_to supplier,
+                class: 'table-link',
+                data: { turbo: false } do
+                  = bootstrap_icon('eye-fill')
+                = link_to edit_supplier_path(supplier),
+                class: 'table-link ms-2',
+                data: { turbo: false } do
+                  = bootstrap_icon('pencil-square')
+                -# class: 'btn btn-outline-secondary ms-1 btn-sm'
+                = link_to supplier,
+                method: :delete,
+                data: { confirm: 'Are you sure?', turbo: false },
+                class: 'table-link ms-2' do
+                  = bootstrap_icon('trash-fill')
