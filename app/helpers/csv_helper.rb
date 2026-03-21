@@ -22,12 +22,6 @@ module CsvHelper
     new = 0
     SmarterCSV.each(csv_file) do |row|
       items << row
-      # if Supplier.find_by(supplier_code: row[:supplier_code])
-      #   duplicates += 1
-      # else
-      #   new += 1
-      #   items << row
-      # end
     end
 
     Supplier.import items, validate: true, on_duplicate_key_update: {

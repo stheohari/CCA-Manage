@@ -2,8 +2,8 @@ class CreateSuppliers < ActiveRecord::Migration[8.0]
   def change
     create_table :suppliers do |t|
       t.string :supplier_name
-      t.string :supplier_code
-      t.boolean :trusted
+      t.string :supplier_code, null: false
+      t.boolean :trusted, null: false, default: false
       t.timestamp :deleted_at, null: true
 
       t.timestamps
