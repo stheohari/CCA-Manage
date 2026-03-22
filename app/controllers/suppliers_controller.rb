@@ -13,7 +13,7 @@ class SuppliersController < ApplicationController
     @searches = [:supplier_code_or_supplier_name_cont]
     # @searches = [:product_code_or_purchase_supplier_supplier_name_cont]
 
-    @filters = ['Product Category', 'Trusted Supplier', 'Purchased By']
+    @filters = ['Trusted Supplier']
 
     set_sorts
   end
@@ -26,7 +26,7 @@ class SuppliersController < ApplicationController
 
   def destroy
     @supplier.destroy!
-    redirect_to suppliers_path, notice: "Supplier was successfully removed.", status: :see_other
+    redirect_to suppliers_path, notice: I18n.t('delete.success'), status: :see_other
   end
 
   def upload_csv
@@ -41,9 +41,14 @@ class SuppliersController < ApplicationController
     # We don't care about the file name/metadata, we only want the data
     # contained within it
     uploaded_file_data = uploaded_file.path
-    helpers.mass_csv_import(uploaded_file_data)
+    success, failures = helpers.mass_csv_import(uploaded_file_data)
     # TODO: add success/failure message
-    redirect_to suppliers_path, notice: I18n.t('upload.success')
+    if failures.nonzero?
+      redirect_to suppliers_path,
+                  notice: "File uploaded successfully, #{success} successes, #{failures} skipped."
+    else
+      redirect_to suppliers_path, notice: I18n.t('upload.success')
+    end
   end
 
   private

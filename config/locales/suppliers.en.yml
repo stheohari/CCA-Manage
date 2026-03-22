@@ -1,3 +1,5 @@
 en:
+  delete:
+    success: "Supplier was successfully removed."
   upload:
     success: 'File uploaded successfully.'
