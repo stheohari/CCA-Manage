@@ -106,7 +106,7 @@
       .container-fluid.flash-messages
         - flash.each do |message_type, message|
           - next unless message_type == 'alert' || message_type == 'notice'
-          .alert{ class: "alert-#{ message_type == 'notice' ? 'success' : 'danger' }" }
+          .alert{ class: "fade show alert-#{ message_type == 'notice' ? 'success' : 'danger' }" }
             = message
             %button.btn-close.ms-1.m-auto{ type: 'button', data: { bs_dismiss: 'alert' } }
 
