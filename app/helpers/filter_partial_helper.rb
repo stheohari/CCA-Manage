@@ -14,7 +14,7 @@ module FilterPartialHelper
   def current_sort_label(q, sorts)
     active_sort_key = get_active_sort_key(q.sorts.first)
     active_sort = sorts.find { |_, sort_key| sort_key.to_s == active_sort_key }
-    active_sort ? "Sort: #{active_sort[0]}" : "Sort: Newest"
+    active_sort ? "Sort: #{active_sort[0]}" : 'Sort: Newest'
   end
 
   # highlights current sort on dropdown list - runs on refresh
@@ -25,26 +25,25 @@ module FilterPartialHelper
   end
 
   # returns a list of currently active filters
-  def get_active_filters(q)
+  def get_active_filters(_q)
     parameters = params[:q]
-    if parameters.present?
-      params_list = []
+    return if parameters.blank?
 
-      # sort and search will always be the first 2 params if there are any params
-      parameters.to_unsafe_h.drop(2).each do |param, val|
-        if val.present?
-          if val.is_a?(Array)
-            val.uniq().each do |unique_val|
-              params_list.append([param, unique_val])
-            end
-          else
-            params_list.append([param, val])
+    params_list = []
+
+    # sort and search will always be the first 2 params if there are any params
+    parameters.to_unsafe_h.drop(2).each do |param, val|
+      if val.present?
+        if val.is_a?(Array)
+          val.uniq.each do |unique_val|
+            params_list.append([param, unique_val])
           end
+        else
+          params_list.append([param, val])
         end
       end
-
-      params_list
     end
+    params_list
   end
 
   # creates a new URL with the specified filter removed

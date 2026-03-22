@@ -1,9 +1,10 @@
+# frozen_string_literal: true
+
 class ItemsController < ApplicationController
 
   # GET items/ (global purchases page)
   def index
-
-    #!!!! THIS SHOULD ONLY BE DISPLAYING PRODUCTS THAT ARE AT THE ORDERED STAGE
+    # !!! THIS SHOULD ONLY BE DISPLAYING PRODUCTS THAT ARE AT THE ORDERED STAGE
 
     @q = Item.active.includes(:item_categories, purchase: :supplier, purchase: :cca).ransack(params[:q])
     @q.sorts = 'updated_at desc' if @q.sorts.empty?
@@ -54,5 +55,4 @@ class ItemsController < ApplicationController
       ['Supplier (Z-A)', 'purchase_supplier_supplier_name desc']
     ]
   end
-
 end

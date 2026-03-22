@@ -47,7 +47,7 @@
 
       - if sorts.any?
         .sort.dropdown
-          %a.dropdown-toggle#sort-dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown'}, aria: { expanded: 'false' } } 
+          %a.dropdown-toggle#sort-dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false' } } 
             = current_sort_label(q, sorts)
           %ul.dropdown-menu.dropdown-menu-end
             - sorts.each do |label, sort_key|
