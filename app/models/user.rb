@@ -59,6 +59,16 @@ class User < ApplicationRecord
     end
   end
 
+  # This method allows us to log in as anybody when we're in the development
+  # environment. VPN connection is still required, but password check is skipped
+  def valid_ldap_authentication?(password)
+    # do NOT remove the if condition - ensures that this doesn't work for
+    # production environments
+    return true if Rails.env.development?
+
+    super
+  end
+
   # Shortcut for getting a user's full name, rather than having to do the
   # concatenation every time
   def full_name
