@@ -30,20 +30,19 @@ class SuppliersController < ApplicationController
   end
 
   def upload_csv
-    # We don't care about the ActionDispatch:HTTP's contents, apart from the
-    # file contained within it
-    uploaded_file = params[:upload][:document]
-    redirect_to upload, notice: I18n.t('upload.blank-upload') if uploaded_file.blank?
+    if uploaded_file_exists?(params)
+      # We don't care about the ActionDispatch:HTTP's contents, apart from the
+      # file contained within it. We also don't care about the file
+      # name/metadata, we only want the data contained within it.
+      success, notice = helpers.mass_csv_import(get_uploaded_file(params))
 
-    # We don't care about the file name/metadata, we only want the data
-    # contained within it
-    uploaded_file_data = uploaded_file.path
-    success, notice = helpers.mass_csv_import(uploaded_file_data)
-
-    if success
-      redirect_to suppliers_path, notice: notice
+      if success
+        redirect_to suppliers_path, notice: notice
+      else
+        redirect_to '/suppliers/upload', notice: notice
+      end
     else
-      redirect_to upload, notice: notice
+      redirect_to '/suppliers/upload', notice: I18n.t('upload.must-select-file')
     end
   end
 
@@ -71,5 +70,24 @@ class SuppliersController < ApplicationController
   # Only allow a list of trusted parameters through.
   def product_params
     params.expect(product: %i[name description cost category_id])
+  end
+
+  # Make sure that the uploaded file exists, as things will crash and burn if it
+  # doesn't.
+  # Takes the HTTP request parameters, and looks within them to see if there's
+  # the uploaded file and the information needed from it.
+  def uploaded_file_exists?(params)
+    return false if params.nil?
+    return false unless params.key?(:upload)
+    return false if params[:upload].nil?
+    return false unless params[:upload].key?(:document)
+    return false if params[:upload][:document].nil?
+    return false unless params[:upload][:document].respond_to?(:path)
+
+    true
+  end
+
+  def get_uploaded_file(params)
+    params[:upload][:document].path
   end
 end

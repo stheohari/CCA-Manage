@@ -1,5 +1,9 @@
-.card
-  %h1 CSV File Upload
+.page-header-container
+  = render 'shared/page_header',
+  title: 'CSV File Upload',
+  small_text: 'A convenient way to import many suppliers at once.'
+
+.div
   = simple_form_for :upload do |f|
     = f.input :document,
     as: :file,
@@ -7,4 +11,4 @@
     hint: 'Please upload a valid CSV file with the headers',
     input_html: { accept: 'text/csv' }
 
-    = f.button :submit, 'Upload file'
+    = f.button :submit, 'Upload file', class: 'btn btn-primary'

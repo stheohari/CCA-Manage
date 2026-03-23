@@ -21,17 +21,21 @@ module CsvHelper
 
   def valid_file?(file)
     fp = Pathname.new(file)
-    fp.exist? && fp.readable? && fp.file? && !fp.empty?
+    valid_extension = File.extname(fp).eql?('.csv')
+    fp.exist? && fp.readable? && fp.file? && !fp.empty? && valid_extension
   end
 
   def get_error_message(csv_file)
     fp = Pathname.new(csv_file)
+    puts File.extname(fp)
     if !fp.exist?
       I18n.t('upload.doesnt-exist')
     elsif !fp.file?
       I18n.t('upload.not-file')
     elsif !fp.readable?
       I18n.t('upload.not-readable')
+    elsif !File.extname(fp).eql?('.csv')
+      I18n.t('upload.invalid-extension')
     elsif fp.empty?
       I18n.t('upload.empty-file')
     else
@@ -47,7 +51,8 @@ module CsvHelper
     success = 0
     failures = 0
     SmarterCSV.each(csv_file) do |row|
-      if row[:supplier_code].nil? || row[:supplier_name].nil?
+      if row[:supplier_code].nil? || row[:supplier_name].nil? #|| items[0].nil? || items[0]
+        # .include?(row[:supplier_code])
         failures += 1
         next
       end
