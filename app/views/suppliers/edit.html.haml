@@ -1,2 +1,9 @@
-%h1 Suppliers#edit
-%p Find me in app/views/suppliers/edit.html.haml
+.page-header-container
+  = render 'shared/page_header',
+  title: 'Editing Supplier',
+  small_text: 'Make changes to an existing supplier the system.'
+
+.row.justify-content-center
+  .col-sm-8.col-lg-6
+    .card
+      = render 'form'

@@ -1,6 +1,7 @@
 .page-header-container
   = render 'shared/page_header', title: 'All Suppliers', small_text: 'All Suppliers known to the system.'
   = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts
+  = link_to 'New Supplier', new_supplier_path, class: 'btn btn-outline-secondary ms-auto'
   = link_to 'Upload CSV', '/suppliers/upload', class: 'btn btn-outline-secondary ms-auto'
 
 -# turbo frame to ensure only item table is re-rendered when filters/search/sort change

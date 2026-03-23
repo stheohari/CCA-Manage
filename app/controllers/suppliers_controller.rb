@@ -20,14 +20,36 @@ class SuppliersController < ApplicationController
 
   def show; end
 
+  def new
+    @supplier = Supplier.new
+  end
+
   def edit; end
 
-  def upload; end
+  def create
+    @supplier = Supplier.new(supplier_params)
+
+    if @supplier.save
+      redirect_to suppliers_path, notice: I18n.t('create.success')
+    else
+      render :new, status: :unprocessable_content
+    end
+  end
+
+  def update
+    if @supplier.update(supplier_params)
+      redirect_to supplier_params, notice: I18n.t('update.success')
+    else
+      render :edit, status: :unprocessable_content
+    end
+  end
 
   def destroy
     @supplier.destroy!
     redirect_to suppliers_path, notice: I18n.t('delete.success'), status: :see_other
   end
+
+  def upload; end
 
   def upload_csv
     if uploaded_file_exists?(params)
@@ -68,8 +90,8 @@ class SuppliersController < ApplicationController
   end
 
   # Only allow a list of trusted parameters through.
-  def product_params
-    params.expect(product: %i[name description cost category_id])
+  def supplier_params
+    params.expect(product: %i[supplier_code supplier_name trusted])
   end
 
   # Make sure that the uploaded file exists, as things will crash and burn if it

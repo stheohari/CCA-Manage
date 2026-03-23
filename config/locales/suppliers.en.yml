@@ -1,6 +1,10 @@
 en:
+  create:
+    success: 'Supplier was successfully added.'
+  update:
+    success: 'Supplier was successfully updated.'
   delete:
-    success: "Supplier was successfully removed."
+    success: 'Supplier was successfully removed.'
   upload:
     success: 'File uploaded successfully.'
     doesnt-exist: "Failed to upload: file doesn't exist."
