@@ -33,21 +33,17 @@ class SuppliersController < ApplicationController
     # We don't care about the ActionDispatch:HTTP's contents, apart from the
     # file contained within it
     uploaded_file = params[:upload][:document]
-    if uploaded_file.blank?
-      redirect_to
-      return
-    end
+    redirect_to upload, notice: I18n.t('upload.blank-upload') if uploaded_file.blank?
 
     # We don't care about the file name/metadata, we only want the data
     # contained within it
     uploaded_file_data = uploaded_file.path
-    success, failures = helpers.mass_csv_import(uploaded_file_data)
-    # TODO: add success/failure message
-    if failures.nonzero?
-      redirect_to suppliers_path,
-                  notice: "File uploaded successfully, #{success} successes, #{failures} skipped."
+    success, notice = helpers.mass_csv_import(uploaded_file_data)
+
+    if success
+      redirect_to suppliers_path, notice: notice
     else
-      redirect_to suppliers_path, notice: I18n.t('upload.success')
+      redirect_to upload, notice: notice
     end
   end
 

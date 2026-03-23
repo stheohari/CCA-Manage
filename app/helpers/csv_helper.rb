@@ -1,9 +1,20 @@
+# frozen_string_literal: true
+
 require 'pathname'
 
 module CsvHelper
   def mass_csv_import(csv_file)
-    valid_file?(csv_file)
-    mass_import csv_file
+    if valid_file?(csv_file)
+      successes, failures = mass_import csv_file
+      msg = if failures.nonzero?
+              "File uploaded successfully, #{successes} successes, #{failures} skipped."
+            else
+              I18n.t('upload.success')
+            end
+      [true, msg]
+    else
+      [false, get_error_message(csv_file)]
+    end
   end
 
   private
@@ -11,6 +22,21 @@ module CsvHelper
   def valid_file?(file)
     fp = Pathname.new(file)
     fp.exist? && fp.readable? && fp.file? && !fp.empty?
+  end
+
+  def get_error_message(csv_file)
+    fp = Pathname.new(csv_file)
+    if !fp.exist?
+      I18n.t('upload.doesnt-exist')
+    elsif !fp.file?
+      I18n.t('upload.not-file')
+    elsif !fp.readable?
+      I18n.t('upload.not-readable')
+    elsif fp.empty?
+      I18n.t('upload.empty-file')
+    else
+      I18n.t('upload.unknown-error')
+    end
   end
 
   def mass_import(csv_file)
