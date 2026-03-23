@@ -11,3 +11,7 @@ plugins:
 
 AllCops:
   NewCops: enable
+
+# Customised RSpec rules
+RSpec/ExampleLength:
+  Max: 15

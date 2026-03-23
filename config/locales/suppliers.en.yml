@@ -9,3 +9,5 @@ en:
     empty-file: 'Failed to upload: file is empty.'
     unknown-error: 'Failed to upload: unknown error.'
     blank-upload: 'Failed to upload: blank/empty upload.'
+    must-select-file: 'You must select a file to upload.'
+    invalid-extension: 'Failed to upload: must be CSV file.'
