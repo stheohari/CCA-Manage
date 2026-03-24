@@ -26,42 +26,50 @@
 require 'rails_helper'
 
 RSpec.describe Budget, type: :model do
-  it 'it creates a single budget' do
-    cca = Cca.create!(
-      title: "CCA 1",
-      description: "This is a CCA",
-      risk_assessment_url: "does not matter"
-    )
-    budget = Budget.create_budget(
-    "super_cool_code", "x_code", cca.id, 0.0, nil, ""
-    )
+  let(:cca) { create(:cca) }
+  let(:user) { create(:user) }
 
-    expect(Budget.count).to eq(1)
+  it 'belongs to a cca' do
+    expect(described_class.reflect_on_association(:cca).macro).to eq(:belongs_to)
   end
 
-  it 'it makes sure budget creation adds a budget data' do
-    cca = Cca.create!(
-      title: "CCA 1",
-      description: "This is a CCA",
-      risk_assessment_url: "does not matter"
-    )
-    budget = Budget.create_budget(
-      "super_cool_code", "x_code", cca.id, 0, nil, ""
-    )
-
-    expect(BudgetDatum.count).to eq(1)
+  it 'has many budget_data' do
+    expect(described_class.reflect_on_association(:budget_data).macro).to eq(:has_many)
   end
 
-  it 'it makes sure budget creation adds a budget data' do
-    cca = Cca.create!(
-      title: "CCA 1",
-      description: "This is a CCA",
-      risk_assessment_url: "does not matter"
-    )
-    budget = Budget.create_budget(
-      "super_cool_code", "x_code", cca.id, 0, nil, ""
-    )
-    budget.update_budget(100, nil, nil)
-    expect(BudgetDatum.count).to eq(2)
+  it 'has many purchases' do
+    expect(described_class.reflect_on_association(:purchases).macro).to eq(:has_many)
+  end
+
+  it 'soft deletes with discarded_at' do
+    budget = create(:budget, cca: cca)
+    budget.destroy
+    expect(budget.reload.discarded_at).to be_present
+  end
+
+  describe '#update_budget' do
+    it 'creates a new budget datum' do
+      budget = create(:budget, cca: cca)
+      expect { budget.update_budget(500.0, user.id, 'Updated') }.to change(BudgetDatum, :count).by(1)
+    end
+  end
+
+  describe '.create_budget' do
+    it 'creates a budget with initial budget data' do
+      budget = Budget.create_budget('X001', 'cost_centre', cca.id, 1000.0, user.id, 'Research')
+      expect(budget).to be_persisted
+      expect(budget.budget_data.count).to eq(1)
+      expect(budget.budget_data.first.value).to eq(1000.0)
+    end
+  end
+
+  describe 'scopes' do
+    it '.active returns non-discarded budgets' do
+      active = create(:budget, cca: cca)
+      discarded = create(:budget, cca: cca)
+      discarded.destroy
+      expect(Budget.active).to include(active)
+      expect(Budget.active).not_to include(discarded)
+    end
   end
 end
