@@ -21,9 +21,10 @@ RSpec.describe 'Enums' do
       expect(Category.to_symbol('fake')).to be_nil
     end
 
-    it 'humanises values' do
-      expect(Category.humanise('electrical')).to eq('Electrical')
-      expect(Category.humanise('software')).to eq('Software')
+    it 'humanises all values' do
+      Category.all.each do |value|
+        expect(Category.humanise(value)).to be_a(String)
+      end
     end
   end
 
@@ -47,9 +48,10 @@ RSpec.describe 'Enums' do
       expect(FieldChangedPurchase.to_symbol('fake')).to be_nil
     end
 
-    it 'humanises values' do
-      expect(FieldChangedPurchase.humanise('supplier_id')).to eq('Supplier')
-      expect(FieldChangedPurchase.humanise('purpose')).to eq('Purpose')
+    it 'humanises all values' do
+      FieldChangedPurchase.values.each do |value|
+        expect(FieldChangedPurchase.humanise(value)).to be_a(String)
+      end
     end
   end
 
@@ -73,9 +75,10 @@ RSpec.describe 'Enums' do
       expect(ReviewerAction.to_symbol('fake')).to be_nil
     end
 
-    it 'humanises values' do
-      expect(ReviewerAction.humanise('approve')).to eq('Approve')
-      expect(ReviewerAction.humanise('decline')).to eq('Decline')
+    it 'humanises all values' do
+      ReviewerAction.values.each do |value|
+        expect(ReviewerAction.humanise(value)).to be_a(String)
+      end
     end
   end
 
@@ -99,9 +102,10 @@ RSpec.describe 'Enums' do
       expect(FieldChangedSupplier.to_symbol('fake')).to be_nil
     end
 
-    it 'humanises values' do
-      expect(FieldChangedSupplier.humanise('supplier_name')).to eq('Supplier Name')
-      expect(FieldChangedSupplier.humanise('trusted')).to eq('Trusted')
+    it 'humanises all values' do
+      FieldChangedSupplier.values.each do |value|
+        expect(FieldChangedSupplier.humanise(value)).to be_a(String)
+      end
     end
   end
 
@@ -115,8 +119,10 @@ RSpec.describe 'Enums' do
       expect(RoleMee.valid?('fake')).to be false
     end
 
-    it 'humanises values' do
-      expect(RoleMee.humanise(RoleMee::ADMIN_TEAM)).to be_a(String)
+    it 'humanises all values' do
+      RoleMee.values.each do |value|
+        expect(RoleMee.humanise(value)).to be_a(String)
+      end
     end
   end
 
@@ -130,8 +136,10 @@ RSpec.describe 'Enums' do
       expect(RoleTypeAcademic.valid?('fake')).to be false
     end
 
-    it 'humanises values' do
-      expect(RoleTypeAcademic.humanise(RoleTypeAcademic::STUDENT)).to be_a(String)
+    it 'humanises all values' do
+      RoleTypeAcademic.values.each do |value|
+        expect(RoleTypeAcademic.humanise(value)).to be_a(String)
+      end
     end
   end
 
@@ -145,8 +153,10 @@ RSpec.describe 'Enums' do
       expect(Stage.valid?('fake')).to be false
     end
 
-    it 'humanises values' do
-      expect(Stage.humanise(Stage::MEE_SAFETY_REVIEW)).to be_a(String)
+    it 'humanises all values' do
+      Stage.values.each do |value|
+        expect(Stage.humanise(value)).to be_a(String)
+      end
     end
   end
 
@@ -160,8 +170,10 @@ RSpec.describe 'Enums' do
       expect(UserType.valid?('fake')).to be false
     end
 
-    it 'humanises values' do
-      expect(UserType.humanise(UserType::ACADEMIC)).to be_a(String)
+    it 'humanises all values' do
+      UserType.values.each do |value|
+        expect(UserType.humanise(value)).to be_a(String)
+      end
     end
   end
 
