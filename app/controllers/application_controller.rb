@@ -1,4 +1,6 @@
 class ApplicationController < ActionController::Base
+  include Pagy::Method
+
   # Prevent CSRF attacks by raising an exception.
   # For APIs, you may want to use :null_session instead.
   protect_from_forgery with: :exception
@@ -22,5 +24,12 @@ class ApplicationController < ActionController::Base
       response.headers['Cache-Control'] = 'no-cache, no-cache="set-cookie", no-store, private, proxy-revalidate'
       response.headers['Pragma'] = 'no-cache'
       response.headers['Expires'] = '-1'
+    end
+
+    # populate CCA navbar dropdown for academic leads
+    def set_ccas
+      if current_user.academic_lead?
+        @led_ccas = Cca.find(id: user.led_cca_ids)
+      end
     end
 end

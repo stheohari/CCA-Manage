@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: users
@@ -6,50 +7,43 @@
 #  id                 :bigint           not null, primary key
 #  current_sign_in_at :datetime
 #  current_sign_in_ip :string
-#  email              :string
-#  first_name         :string
+#  discarded_at       :datetime
+#  email              :string           not null
+#  first_name         :string           not null
 #  last_sign_in_at    :datetime
 #  last_sign_in_ip    :string
 #  mail               :string
 #  sign_in_count      :integer          default(0), not null
-#  surname            :string
+#  surname            :string           not null
 #  uid                :string
-#  user_type          :string
-#  username           :string
+#  user_type          :string           not null
+#  username           :string           not null
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
 #
 # Indexes
 #
-#  index_users_on_email  (email)
-#
 #  index_users_on_email                 (email)
 #  index_users_on_reset_password_token  (reset_password_token) UNIQUE
-#  index_users_on_username              (username)
-
-# User model. Builds on the ActiveRecord and Devise parent classes, with it
-# providing methods to only import the values that we actually care about.
+#  index_users_on_username              (username) UNIQUE
+#
 class User < ApplicationRecord
   include EpiCas::DeviseHelper
   include T05Permissions
 
   # --- Associations ---
-  has_many :memberships, dependent: :restrict_with_error
   has_many :staff_accesses, dependent: :restrict_with_error
   has_many :academic_accesses, dependent: :restrict_with_error
   has_many :assigned_trainings, dependent: :restrict_with_error
-
   has_many :ccas, through: :academic_accesses
+  has_many :team_roles, through: :academic_accesses
   has_many :training_modules, through: :assigned_trainings
-
   has_many :user_notifications, inverse_of: :receiver
   has_many :notifications, through: :user_notifications
-
   has_many :purchases, inverse_of: :requestor
-
   has_many :approval_steps, inverse_of: :reviewer
 
-  scope :active,  -> { where(discarded_at: nil) }
+  scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   def destroy
@@ -109,15 +103,13 @@ class User < ApplicationRecord
     has_active_staff_role?('global_manager')
   end
 
-  # We need "uid" and "mail" keys for epiCAS to be able to authenticate, even if
-  # we don't then use them/rename them for our use
-
   # Overriding this method prevents us from getting all the default fields
-  # that we don't want/need. This is significantly less clean than the provided
-  # method in epiCAS, but we only need specific values
+  # that we don't want/need.
   def update_ldap_info(ldap_info)
     ldap_info.each do |key, value|
-      next unless self.respond_to?(:"#{key}=") || %w[givenname sn].include?(key)
+      key = key.to_s
+
+      next unless respond_to?(:"#{key}=") || %w[givenname sn].include?(key)
 
       case key
       when 'givenname'

@@ -2,13 +2,14 @@
 # frozen_string_literal: true
 
 class FieldChangedPurchase
-  VALUES = %w[
-    approval_step_id
-    supplier_id budget_id
-    risk_assessment_url
-    technical_file_url
-    brief_description
-    purpose
+  VALUES = [
+    APPROVAL_STEP_ID = 'approval_step_id',
+    SUPPLER_ID = 'supplier_id',
+    BUDGET_ID = 'budget_id',
+    RISK_ASSESSMENT_URL = 'risk_assessment_url',
+    TECHNICAL_FILE_URL = 'technical_file_url',
+    BRIEF_DESCRIPTION = 'brief_description',
+    PURPOSE = 'purpose',
   ].freeze
 
   def self.values

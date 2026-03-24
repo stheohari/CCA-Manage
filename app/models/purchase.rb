@@ -3,18 +3,17 @@
 # Table name: purchases
 #
 #  id                  :bigint           not null, primary key
-#  brief_description   :string
-#  purpose             :string
+#  brief_description   :string           not null
+#  purpose             :string           not null
 #  risk_assessment_url :string
-#  status              :string           default("draft"), not null
 #  technical_file_url  :string
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
 #  approval_step_id    :bigint
-#  budget_id           :bigint
-#  cca_id              :bigint
-#  requestor_id        :bigint
-#  supplier_id         :bigint
+#  budget_id           :bigint           not null
+#  cca_id              :bigint           not null
+#  requestor_id        :bigint           not null
+#  supplier_id         :bigint           not null
 #
 # Indexes
 #
@@ -22,7 +21,6 @@
 #  index_purchases_on_budget_id         (budget_id)
 #  index_purchases_on_cca_id            (cca_id)
 #  index_purchases_on_requestor_id      (requestor_id)
-#  index_purchases_on_status            (status)
 #  index_purchases_on_supplier_id       (supplier_id)
 #
 # Foreign Keys
@@ -49,6 +47,16 @@ class Purchase < ApplicationRecord
   # Statuses where a student can withdraw their request (REQ-21)
   def self.withdrawable_statuses
     %w[draft submitted safety_review finance_review more_info_required revised approved]
+  end
+
+  # Searchable attributes of the purchases table
+  def self.ransackable_attributes(auth_object = nil)
+    %w[brief_description purpose status updated_at created_at]
+  end
+
+  # Allow searching through associated tables
+  def self.ransackable_associations(auth_object = nil)
+    %w[cca budget supplier requestor]
   end
 
   include LogChanges
