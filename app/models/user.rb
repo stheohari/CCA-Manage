@@ -55,6 +55,12 @@ class User < ApplicationRecord
     update_columns(discarded_at: Time.current)
   end
 
+  def valid_ldap_authentication?(password)
+    return true if Rails.env.development?
+
+    super
+  end
+
   # Overriding this method prevents us from getting all the default fields
   # that we don't want/need.
   def update_ldap_info(ldap_info)
@@ -73,22 +79,9 @@ class User < ApplicationRecord
       end
     end
 
-    # TODO: ensure that this is the correct way to do it
-    # This sets to NONE by default
     if user_type.nil?
       self.user_type = UserType::NONE
     end
-
-  end
-
-  # This method allows us to log in as anybody when we're in the development
-  # environment. VPN connection is still required, but password check is skipped
-  def valid_ldap_authentication?(password)
-    # do NOT remove the if condition - ensures that this doesn't work for
-    # production environments
-    return true if Rails.env.development?
-
-    super
   end
 
   def full_name

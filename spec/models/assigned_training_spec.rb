@@ -86,11 +86,9 @@ RSpec.describe AssignedTraining, type: :model do
     it 'sets completed_at and marker' do
       user  = create(:user)
       tm    = create(:training_module)
-      at    = create(:assigned_training, user: user, training_module: tm)
+      at    = create(:assigned_training, :pending, user: user, training_module: tm)
       marker = create(:user)
-
       at.mark_complete!(marked_by: marker)
-
       expect(at.reload.completed_at).to be_present
       expect(at.marker_id).to eq marker.id
     end

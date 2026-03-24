@@ -12,5 +12,12 @@
 require 'rails_helper'
 
 RSpec.describe Notification, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  it 'creates a notification' do
+    notification = Notification.create!(title: 'Test', message: 'Test message')
+    expect(notification).to be_persisted
+  end
+
+  it 'has many user_notifications' do
+    expect(described_class.reflect_on_association(:user_notifications).macro).to eq(:has_many)
+  end
 end
