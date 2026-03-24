@@ -25,8 +25,6 @@
 #  fk_rails_...  (user_id => users.id)
 #
 class AcademicAccess < ApplicationRecord
-  self.primary_key = [:user_id, :cca_id, :role_name_id]
-
   include TrackableHistory
 
   belongs_to :user
