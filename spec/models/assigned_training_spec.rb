@@ -57,7 +57,7 @@ RSpec.describe AssignedTraining, type: :model do
     let(:tm1)  { create(:training_module) }
     let(:tm2)  { create(:training_module) }
     let!(:completed_training) { create(:assigned_training, :completed, user: user, training_module: tm1) }
-    let!(:pending_training)   { create(:assigned_training, user: user, training_module: tm2) }
+    let!(:pending_training)   { create(:assigned_training, :pending, user: user, training_module: tm2) }
 
     it '.completed returns only completed trainings' do
       expect(AssignedTraining.completed).to include(completed_training)
@@ -100,7 +100,7 @@ RSpec.describe AssignedTraining, type: :model do
     it 'sets discarded_at instead of deleting' do
       user = create(:user)
       tm   = create(:training_module)
-      at   = create(:assigned_training, user: user, training_module: tm)
+      at   = create(:assigned_training, :pending, user: user, training_module: tm)
       at.destroy
       expect(at.reload.discarded_at).to be_present
     end
