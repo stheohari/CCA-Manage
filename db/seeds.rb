@@ -72,12 +72,12 @@ budget_update = Notification.create!(title: "Budget Update", message: "Your budg
 
 #TeamRoles
 team_roles = [
-  { role_name: "Project Lead", role_type: "Project_Lead"},#1 - Project lead
-  { role_name: "Student", role_type: "Student"},#2 - Student
-  { role_name: "Finance Officer", role_type: "Finance_Officer"},#3 - Finance officer
-  { role_name: "Academic Lead", role_type: "Academic_Lead"},#4 - Academic lead
-  { role_name: "Custom", role_type: "Custom"},#5 - Custom role
-  { role_name: "Safety Officer", role_type: "Safety_Officer"}#6 - Safety officer
+  { role_name: RoleTypeAcademic::PROJECT_LEAD, role_type: RoleTypeAcademic::PROJECT_LEAD },
+  { role_name: RoleTypeAcademic::STUDENT, role_type: RoleTypeAcademic::STUDENT },
+  { role_name: RoleTypeAcademic::FINANCE_OFFICER, role_type: RoleTypeAcademic::FINANCE_OFFICER },
+  { role_name: RoleTypeAcademic::ACADEMIC_LEAD, role_type: RoleTypeAcademic::ACADEMIC_LEAD },
+  { role_name: RoleTypeAcademic::CUSTOM, role_type: RoleTypeAcademic::CUSTOM },
+  { role_name: RoleTypeAcademic::SAFETY_OFFICER, role_type: RoleTypeAcademic::SAFETY_OFFICER }
 ]
 
 TeamRole.upsert_all(team_roles)
@@ -109,12 +109,12 @@ BudgetDatum.insert_all!(budget_data)
 
 # StaffAccess
 staff_access_data = [
-  { user_id: bob.id, role: "Finance Team",assigned_by_id: david.id},
-  { user_id: david.id, role: "Admin Team", assigned_by_id: david.id},
-  { user_id: frank.id, role: "Safety Team", assigned_by_id: david.id},
-  { user_id: george.id, role: "Finance Coordinator", assigned_by_id: david.id},
-  { user_id: harry.id, role: "Safety Coordinator", assigned_by_id: david.id},
-  { user_id: isobel.id, role: "Read-only Reviewer", assigned_by_id: david.id}
+  { user_id: bob.id, role: RoleMee::FINANCE_TEAM, assigned_by_id: david.id },
+  { user_id: david.id, role: RoleMee::ADMIN_TEAM, assigned_by_id: david.id },
+  { user_id: frank.id, role: RoleMee::SAFETY_TEAM, assigned_by_id: david.id },
+  { user_id: george.id, role: RoleMee::FINANCE_COORDINATOR, assigned_by_id: david.id },
+  { user_id: harry.id, role: RoleMee::SAFETY_COORDINATOR, assigned_by_id: david.id },
+  { user_id: isobel.id, role: RoleMee::READ_ONLY_REVIEWER, assigned_by_id: david.id }
 ]
 StaffAccess.insert_all!(staff_access_data)
 
