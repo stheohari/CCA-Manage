@@ -27,7 +27,7 @@ User.delete_all
 #Users
 
 alice = User.create!(username: "Alice128", first_name: "Alice", surname: "Smith", email: "alicesmith1@Sheffield.com", user_type: "academic")
-bob = User.create!(username: "Bob123", first_name: "Bob", surname: "Johnson", email: "bob@example.com", user_type: "staff") 
+bob = User.create!(username: "Bob123", first_name: "Bob", surname: "Johnson", email: "bob@example.com", user_type: "staff")
 charlie = User.create!(username: "Charlie456", first_name: "Charlie", surname: "Brown", email: "charlie@example.com", user_type: "academic")
 david = User.create!(username: "David789", first_name: "David", surname: "Wilson", email: "david@example.com", user_type: "staff")
 eve = User.create!(username: "Eve321", first_name: "Eve", surname: "Davis", email: "eve@example.com", user_type: "academic")
@@ -48,6 +48,8 @@ steve = User.create!(username: "Steve222", first_name: "Steve", surname: "Garcia
 conrad = User.create!(username: "aca24cr", first_name: "Conrad", surname: "Robinson", email: "crobinson6@sheffield.ac.uk", user_type: "academic")
 saul = User.create!(username: 'ace23st', first_name: 'Saul', surname: 'Theohari', email: 'sigmaballs@eg.com', user_type: 'academic')
 estella = User.create!(username: "acb23ep", first_name: "Estella", surname: "Perkons", email: "eperkons1@sheffield.ac.uk", user_type: "academic")
+# Owen
+owen = User.create!(username: "acb23ob", first_name: "Owen", surname: "Brooks", email: "obrooks1@sheffield.ac.uk", user_type: "none")
 
 #CCAs
 comp_sci = Cca.create!(title: "Computer Science", description: "Department of Computer Science", risk_assessment_url: "http://example.com/risk_assessment_cs.pdf", )
@@ -92,7 +94,7 @@ user_notifications_data = [
 
 UserNotification.insert_all!(user_notifications_data)
 
-#Budgets 
+#Budgets
 
 comp_sci_budget = Budget.create!(cca: comp_sci, budget_type: "X-Account", cost_code: "X001", )
 math_budget = Budget.create!(cca: math, budget_type: "X-Account", cost_code: "X002", )
@@ -157,7 +159,7 @@ engine_purchase = Purchase.create!(requestor_id: oscar.id, cca: comp_sci, suppli
 coffee_purchase = Purchase.create!(requestor_id: quincy.id, cca: math, supplier: office_essentials, budget: math_budget, brief_description: "Some Coffee for the team", purpose: "Coffee makes us productive", )
 phone_purchase = Purchase.create!(requestor_id: eve.id, cca: physics, supplier: lab_equipment, budget: physics_budget, brief_description: "Nuclear Reactor", purpose: "Purely work purposes, promise", )
 
-#Items 
+#Items
 items_data = [
   { purchase_id: engine_purchase.id, description: "Exhaust Manifold", product_code: "2308930", product_url: "http://example.com/exhaust_manifold", quantity: 1, unit_cost: 800.00, vat_included: true},
   { purchase_id: engine_purchase.id, description: "Battery", product_code: "2308931", product_url: "http://example.com/battery", quantity: 1, unit_cost: 150.00, vat_included: true},

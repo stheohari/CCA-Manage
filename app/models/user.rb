@@ -119,6 +119,23 @@ class User < ApplicationRecord
         send :"#{key}=", value
       end
     end
+
+    # TODO: ensure that this is the correct way to do it
+    # This sets to NONE by default
+    if user_type.nil?
+      self.user_type = UserType::NONE
+    end
+
+  end
+
+  # This method allows us to log in as anybody when we're in the development
+  # environment. VPN connection is still required, but password check is skipped
+  def valid_ldap_authentication?(password)
+    # do NOT remove the if condition - ensures that this doesn't work for
+    # production environments
+    return true if Rails.env.development?
+
+    super
   end
 
   def full_name
