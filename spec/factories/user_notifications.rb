@@ -2,6 +2,7 @@
 #
 # Table name: user_notifications
 #
+#  discarded_at    :datetime
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
 #  notification_id :bigint           not null, primary key
@@ -19,6 +20,7 @@
 #
 FactoryBot.define do
   factory :user_notification do
-    
+    receiver_id { association(:user).id }
+    notification_id { association(:notification).id }
   end
 end

@@ -2,10 +2,11 @@
 #
 # Table name: item_categories
 #
-#  category   :string           not null, primary key
-#  created_at :datetime         not null
-#  updated_at :datetime         not null
-#  item_id    :bigint           not null, primary key
+#  category     :string           not null, primary key
+#  discarded_at :datetime
+#  created_at   :datetime         not null
+#  updated_at   :datetime         not null
+#  item_id      :bigint           not null, primary key
 #
 # Indexes
 #

@@ -75,8 +75,8 @@ RSpec.describe Ability, type: :model do
     end
 
     it 'can view own CCA members' do
-      membership = create(:membership, cca: cca)
-      is_expected.to be_able_to(:read, membership)
+      academic_access = create(:academic_access, cca: cca)
+      is_expected.to be_able_to(:read, academic_access)
     end
 
     it 'cannot create purchase requests without finance training' do
@@ -269,8 +269,8 @@ RSpec.describe Ability, type: :model do
       is_expected.not_to be_able_to(:mark_ordered, request)
     end
 
-    it 'can manage memberships' do
-      is_expected.to be_able_to(:manage, Membership)
+    it 'can manage academic accesses' do
+      is_expected.to be_able_to(:manage, AcademicAccess)
     end
 
     it 'can mark training completion' do
@@ -285,8 +285,8 @@ RSpec.describe Ability, type: :model do
   describe 'system administrator' do
     let(:user) { create(:user, :system_admin) }
 
-    it 'can manage memberships' do
-      is_expected.to be_able_to(:manage, Membership)
+    it 'can manage academic accesses' do
+      is_expected.to be_able_to(:manage, AcademicAccess)
     end
 
     it 'can assign roles to users' do

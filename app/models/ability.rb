@@ -9,11 +9,8 @@
 #   Safety Coordinator:   safety stage approvals (no tiered access)
 #   Finance Coordinator:  finance stage approvals, budget management
 #   CCA Technician:       order placement, CCA admin
-#   System Administrator: role/training/membership admin
+#   System Administrator: role/training/access admin
 #   Global Manager:       read-only summary dashboards (stretch goal)
-#
-# Model names referenced here will be created by T-02/T-03 (Conrad & Saul).
-# This file is safe to merge independently — CanCanCan resolves model names at runtime.
 
 class Ability
   include CanCan::Ability
@@ -100,7 +97,7 @@ class Ability
     can :read, PurchaseRequest, cca_id: cca_id
 
     # View own CCA team members (REQ-07, REQ-08)
-    can :read, Membership, cca_id: cca_id
+    can :read, AcademicAccess, cca_id: cca_id
     can :read, Cca, id: cca_id
 
     # --- Requires completed finance training (REQ-09, REQ-26) ---
@@ -135,7 +132,7 @@ class Ability
   # =================================================================
   def academic_lead_permissions(user)
     can :read, Cca, id: user.led_cca_ids
-    can :read, Membership, cca_id: user.led_cca_ids
+    can :read, AcademicAccess, cca_id: user.led_cca_ids
     can :read, PurchaseRequest, cca_id: user.led_cca_ids
     can :read, BudgetCode, cca_id: user.led_cca_ids
     can :read, :cca_budget, cca_id: user.led_cca_ids
@@ -146,7 +143,7 @@ class Ability
   # =================================================================
   def academic_coordinator_permissions
     can :read, Cca
-    can :read, Membership
+    can :read, AcademicAccess
     can :read, PurchaseRequest
     can :read, BudgetCode
     can :read, :cca_budget
@@ -159,7 +156,7 @@ class Ability
   def safety_coordinator_permissions
     # View all data
     can :read, Cca
-    can :read, Membership
+    can :read, AcademicAccess
     can :read, PurchaseRequest
     can :read, BudgetCode
     can :read, :analytics_dashboard
@@ -181,7 +178,7 @@ class Ability
   def finance_coordinator_permissions
     # View all data
     can :read, Cca
-    can :read, Membership
+    can :read, AcademicAccess
     can :read, PurchaseRequest
     can :read, BudgetCode
     can :read, :cca_budget
@@ -208,7 +205,7 @@ class Ability
   def cca_technician_permissions
     # View all data
     can :read, Cca
-    can :read, Membership
+    can :read, AcademicAccess
     can :read, PurchaseRequest
     can :read, BudgetCode
     can :read, :analytics_dashboard
@@ -219,8 +216,8 @@ class Ability
     # Unable to order — stock shortage (REQ-25)
     can :mark_unable_to_order,  PurchaseRequest, status: 'approved'
 
-    # CCA membership management (REQ-04)
-    can :manage, Membership
+    # CCA academic access management (REQ-04)
+    can :manage, AcademicAccess
 
     # Mark training completion (REQ-33)
     can :mark_finance_training, TrainingRecord
@@ -231,8 +228,8 @@ class Ability
   # System Administrator (Section 3.3)
   # =================================================================
   def system_admin_permissions
-    # Membership management (REQ-04)
-    can :manage, Membership
+    # AcademicAccess management (REQ-04)
+    can :manage, AcademicAccess
 
     # Role assignment for students and staff (REQ-06)
     can :assign_role, User
@@ -244,7 +241,7 @@ class Ability
     # View all data for admin purposes
     can :read, Cca
     can :read, PurchaseRequest
-    can :read, Membership
+    can :read, AcademicAccess
     can :read, User
   end
 

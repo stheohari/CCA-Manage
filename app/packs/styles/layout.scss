@@ -7,6 +7,21 @@
   100% { transform: rotate(0); }
 }
 
+@keyframes slideDownFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+h1, h2, h3, h4, h5 {
+  color: var(--UOS-purple);
+}
+
 html {
   min-height: 100%
 }
@@ -55,8 +70,12 @@ header {
 
   .site-title {
     display: flex;
-    font-size: 1.75rem;
+    font-size: 1rem;
     color: var(--UOS-purple);
+
+    &.larger {
+      font-size: 3rem;
+    }
   }
 }
 
@@ -169,6 +188,13 @@ header {
   }
 }
 
+.center-main {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 85vh;
+}
+
 // notification bell icon in corner
 .notification-icon {
   position: fixed;
@@ -273,5 +299,21 @@ header {
       opacity: 1;
       transform: translateY(20px);
     }
+  }
+}
+
+.flash-messages {
+  position: absolute;
+  top: 15px;
+  display: flex;
+  justify-content: center;
+  width: 100vw;
+  z-index: 1000;
+  pointer-events: none;
+    
+  .alert {
+    pointer-events: auto;
+    animation: slideDownFadeIn 0.25s ease;
+    box-shadow: 0 5px 10px rgba(var(--UOS-purple-rgb), 0.1);
   }
 }
