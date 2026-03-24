@@ -48,6 +48,7 @@ steve = User.create!(username: "Steve222", first_name: "Steve", surname: "Garcia
 conrad = User.create!(username: "aca24cr", first_name: "Conrad", surname: "Robinson", email: "crobinson6@sheffield.ac.uk", user_type: "academic")
 saul = User.create!(username: 'ace23st', first_name: 'Saul', surname: 'Theohari', email: 'sigmaballs@eg.com', user_type: 'academic')
 estella = User.create!(username: "acb23ep", first_name: "Estella", surname: "Perkons", email: "eperkons1@sheffield.ac.uk", user_type: "academic")
+anna = User.create!(username: "acd24ap", first_name: "Anna", surname: "Pakhaliuk", email: "apakhaliuk1@sheffield.ac.uk", user_type: "academic")
 # Owen
 owen = User.create!(username: "acb23ob", first_name: "Owen", surname: "Brooks", email: "obrooks1@sheffield.ac.uk", user_type: "none")
 
@@ -148,7 +149,8 @@ academic_data = [
   { user_id: michael.id, cca_id: physics.id, team_role_id: 4, assigned_by_id: david.id},
   { user_id: eve.id, cca_id: physics.id, team_role_id: 3, assigned_by_id: david.id},
   { user_id: rachel.id, cca_id: physics.id, team_role_id: 6, assigned_by_id: david.id},
-  { user_id: saul.id, cca_id: comp_sci.id, team_role_id: 5, assigned_by_id: david.id}
+  { user_id: saul.id, cca_id: comp_sci.id, team_role_id: 5, assigned_by_id: david.id},
+  { user_id: anna.id, cca_id: comp_sci.id, team_role_id: 1, assigned_by_id: david.id }
 ]
 
 AcademicAccess.insert_all!(academic_data)
