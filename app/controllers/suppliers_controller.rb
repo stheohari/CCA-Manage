@@ -3,19 +3,28 @@
 # Controller for handling everything related to managing Suppliers in the system
 # Handles the CRUD operations, as well as CSV uploading functionality.
 class SuppliersController < ApplicationController
+  include Pagy::Method
   before_action :set_supplier, only: %i[show edit destroy]
+  
   def index
     @q = Supplier.active.ransack(params[:q])
     @q.sorts = 'updated_at desc' if @q.sorts.empty?
 
     @suppliers = @q.result
-    @pagy, @suppliers = pagy(@suppliers)
+    @pagy, @suppliers = pagy(@suppliers, limit: 9)
 
-    # search contains item.product_code or item.purchase.supplier.supplier_name
+    # search contains supplier code or supplier name
     @searches = [:supplier_code_or_supplier_name_cont]
-    # @searches = [:product_code_or_purchase_supplier_supplier_name_cont]
+    @search_placeholder = 'Search suppliers...'
 
-    @filters = ['Trusted Supplier']
+    @filters = [
+      {
+        label: 'Trusted Supplier',
+        type: :boolean,
+        attribute: :trusted_eq,
+        collection: [['Trusted', 'true'], ['Not Trusted', 'false']]
+      }
+    ]
 
     set_sorts
   end

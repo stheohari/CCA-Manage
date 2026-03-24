@@ -1,14 +1,22 @@
 .page-header-container
   = render 'shared/page_header', title: 'All Suppliers', small_text: 'All Suppliers known to the system.'
-  = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts
+  = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'suppliers-table'
   = link_to 'New Supplier', new_supplier_path, class: 'btn btn-outline-secondary ms-auto'
   = link_to 'Upload CSV', '/suppliers/upload', class: 'btn btn-outline-secondary ms-auto'
 
--# turbo frame to ensure only item table is re-rendered when filters/search/sort change
+-# turbo frame to ensure only supplier table is re-rendered when filters/search/sort change
 = turbo_frame_tag 'suppliers-table', data: { turbo_action: 'advance' } do
 
+  -# badges displaying any active filters
+  .filter-badge-container
+    - active_filters = get_active_filters(@q)
+    - if active_filters.present?
+      - active_filters.each do |attribute, value|
+        %button.badge.filter-badge{ type: 'button', data: { filter_attribute: attribute, filter_value: value } }
+          = "#{attr_to_label(attribute)}= #{value}"
+          = bootstrap_icon 'x'
 
-  -# global purchases table
+  -# suppliers table
   .table-container
     %table.table
       %thead
@@ -19,6 +27,8 @@
             Supplier Name
           %th
             Trusted?
+          %th.min-last
+            Actions
       %tbody
         - @suppliers.each do |supplier|
           %tr
@@ -29,7 +39,7 @@
             %td
               = bootstrap_icon(supplier.trusted ? 'check' : 'x')
             %td
-              .btn-toolbar.float-end
+              .btn-toolbar.flex-nowrap.gap-1
                 = link_to supplier,
                 class: 'table-link',
                 data: { turbo: false } do
@@ -44,3 +54,5 @@
                 data: { confirm: 'Are you sure?', turbo: false },
                 class: 'table-link ms-2' do
                   = bootstrap_icon('trash-fill')
+
+  != @pagy.series_nav(:bootstrap)
