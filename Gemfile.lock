@@ -290,6 +290,10 @@ GEM
     orm_adapter (0.5.0)
     ostruct (0.6.3)
     package_json (0.1.0)
+    pagy (43.4.0)
+      json
+      uri
+      yaml
     parallel (1.27.0)
     parser (3.3.10.2)
       ast (~> 2.4.1)
@@ -352,6 +356,10 @@ GEM
       zeitwerk (~> 2.6)
     rainbow (3.1.1)
     rake (13.3.0)
+    ransack (4.4.1)
+      activerecord (>= 7.2)
+      activesupport (>= 7.2)
+      i18n
     rchardet (1.10.0)
     rdoc (6.14.2)
       erb
@@ -503,6 +511,7 @@ GEM
       chronic (>= 0.6.3)
     xpath (3.2.0)
       nokogiri (~> 1.8)
+    yaml (0.4.0)
     zeitwerk (2.7.3)
 
 PLATFORMS
@@ -547,9 +556,11 @@ DEPENDENCIES
   launchy
   letter_opener
   mutex_m
+  pagy
   pg (~> 1.1)
   puma (< 8)
   rails (~> 8.0.2, >= 8.0.2.1)
+  ransack
   rspec-rails
   rubocop
   rubocop-capybara

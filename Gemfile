@@ -65,6 +65,8 @@ gem 'sentry-rails'
 
 gem 'turbo-rails'
 gem 'bootstrap-icons-helper'
+gem 'ransack'
+gem 'pagy'
 
 group :development, :test do
   gem 'factory_bot_rails'

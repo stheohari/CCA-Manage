@@ -35,4 +35,9 @@ class ItemCategory < ApplicationRecord
       update_columns(discarded_at: Time.current)
     end
   end
+
+  # Searchable attributes of the items table
+  def self.ransackable_attributes(auth_object = nil)
+    %w[category]
+  end
 end

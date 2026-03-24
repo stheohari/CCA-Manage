@@ -1,5 +1,4 @@
 module ApplicationHelper
-
   # highlights nav button linking to current page
   def is_nav_link_active(path)
     if current_page?(path)
@@ -8,5 +7,4 @@ module ApplicationHelper
       'nav-link'
     end
   end
-
 end

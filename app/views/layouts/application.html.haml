@@ -10,7 +10,7 @@
     - if content_for(:description)
       %meta{ content: content_for(:description), name: 'description' }
 
-    %title= ["Project", content_for(:title)].compact.join(' - ')
+    %title= ['CCAmanage', content_for(:title)].compact.join(' - ')
 
     = csrf_meta_tags
     = csp_meta_tag
@@ -36,7 +36,7 @@
             = bootstrap_icon 'bell-fill'
 
         -# hamburger button
-        %button#nav-toggle.btn{ type: "button" }
+        %button#nav-toggle.btn{ type: 'button' }
           = bootstrap_icon 'list'
 
       -# nav menu
@@ -51,7 +51,7 @@
           -# dropdown for academic leads to switch CCAs
           - if @led_ccas
             .dropdown
-              %a.dropdown-toggle#cca-dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown'}, aria: { expanded: 'false' } } 
+              %a.dropdown-toggle#cca-dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false' } } 
                 CCA:
                 = @cca
               %ul.dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'cca-dropdown-toggle' } }
@@ -98,7 +98,7 @@
                   Team Overview
 
             %li.nav-item
-              = link_to '/', class: 'nav-link' do
+              = link_to items_path, class: 'nav-link' do
                 = bootstrap_icon 'shop'
                 Global Purchases
 
