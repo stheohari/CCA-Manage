@@ -142,6 +142,21 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_17_145345) do
     t.index ["purchase_id"], name: "index_items_on_purchase_id"
   end
 
+  create_table "memberships", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "cca_id", null: false
+    t.string "role_name_id"
+    t.bigint "assigned_by_id"
+    t.datetime "revoked_at", precision: nil
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["assigned_by_id"], name: "index_memberships_on_assigned_by_id"
+    t.index ["cca_id"], name: "index_memberships_on_cca_id"
+    t.index ["revoked_at"], name: "index_memberships_on_revoked_at"
+    t.index ["user_id"], name: "index_memberships_on_active_user", unique: true, where: "(revoked_at IS NULL)"
+    t.index ["user_id"], name: "index_memberships_on_user_id"
+  end
+
   create_table "notifications", force: :cascade do |t|
     t.string "title", null: false
     t.string "message", null: false
@@ -291,6 +306,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_17_145345) do
   add_foreign_key "item_logs", "items"
   add_foreign_key "item_logs", "users", column: "creator_id"
   add_foreign_key "items", "purchases"
+  add_foreign_key "memberships", "ccas"
+  add_foreign_key "memberships", "team_roles", column: "role_name_id", primary_key: "role_name"
+  add_foreign_key "memberships", "users"
+  add_foreign_key "memberships", "users", column: "assigned_by_id"
   add_foreign_key "purchase_logs", "purchases"
   add_foreign_key "purchase_logs", "users", column: "creator_id"
   add_foreign_key "purchases", "approval_steps"

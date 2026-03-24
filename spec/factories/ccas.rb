@@ -13,6 +13,6 @@
 FactoryBot.define do
   factory :cca do
     sequence(:title) { |n| "CCA #{n}" }
-    description { 'Test CCA' }
+    description { 'A co-curricular activity' }
   end
 end

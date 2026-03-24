@@ -47,6 +47,7 @@ rachel = User.create!(username: "Rachel111", first_name: "Rachel", surname: "Tho
 steve = User.create!(username: "Steve222", first_name: "Steve", surname: "Garcia", email: "steve@example.com", user_type: "none")
 conrad = User.create!(username: "aca24cr", first_name: "Conrad", surname: "Robinson", email: "crobinson6@sheffield.ac.uk", user_type: "academic")
 saul = User.create!(username: 'ace23st', first_name: 'Saul', surname: 'Theohari', email: 'sigmaballs@eg.com', user_type: 'academic')
+estella = User.create!(username: "acb23ep", first_name: "Estella", surname: "Perkons", email: "eperkons1@sheffield.ac.uk", user_type: "academic")
 
 #CCAs
 comp_sci = Cca.create!(title: "Computer Science", description: "Department of Computer Science", risk_assessment_url: "http://example.com/risk_assessment_cs.pdf", )

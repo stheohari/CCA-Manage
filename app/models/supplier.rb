@@ -38,4 +38,9 @@ class Supplier < ApplicationRecord
 
     Supplier.active.select(:id, :supplier_name, :trusted).where!('supplier_name ILIKE ?', "#{safe_name}%").first(returned_rows)
   end
+
+  # Searchable attributes of the suppliers table
+  def self.ransackable_attributes(auth_object = nil)
+    %w[supplier_name trusted]
+  end
 end
