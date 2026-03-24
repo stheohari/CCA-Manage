@@ -26,7 +26,6 @@
 #  fk_rails_...  (user_id => users.id)
 #
 class AssignedTraining < ApplicationRecord
-  self.primary_key = [:training_id, :user_id]
 
   belongs_to :user
   belongs_to :training_module, foreign_key: :training_id
