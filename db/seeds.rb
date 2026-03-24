@@ -49,18 +49,7 @@ conrad = User.create!(username: "aca24cr", first_name: "Conrad", surname: "Robin
 saul = User.create!(username: 'ace23st', first_name: 'Saul', surname: 'Theohari', email: 'sigmaballs@eg.com', user_type: 'academic')
 estella = User.create!(username: "acb23ep", first_name: "Estella", surname: "Perkons", email: "eperkons1@sheffield.ac.uk", user_type: "academic")
 # Owen
-User.create(
-  username: 'acb23ob',
-  first_name: 'Owen',
-  surname: 'Brooks',
-  email: 'obrooks1@sheffield.ac.uk',
-  user_type: 'none',
-  created_at: '2026-03-24 15:09:20.392969000 +0000',
-  updated_at: '2026-03-24 15:26:40.825043000 +0000',
-  uid: 'acb23ob',
-  mail: 'obrooks1@sheffield.ac.uk',
-  discarded_at: nil
-)
+owen = User.create!(username: "acb23ob", first_name: "Owen", surname: "Brooks", email: "obrooks1@sheffield.ac.uk", user_type: "none")
 
 #CCAs
 comp_sci = Cca.create!(title: "Computer Science", description: "Department of Computer Science", risk_assessment_url: "http://example.com/risk_assessment_cs.pdf", )

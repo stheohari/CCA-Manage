@@ -123,8 +123,9 @@ class User < ApplicationRecord
     # TODO: ensure that this is the correct way to do it
     # This sets to NONE by default
     if user_type.nil?
-      send :"user_type=",  UserType.from_symbol(:none)
+      self.user_type = UserType::NONE
     end
+
   end
 
   # This method allows us to log in as anybody when we're in the development

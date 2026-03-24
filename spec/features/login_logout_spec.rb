@@ -17,11 +17,11 @@ describe 'Logging out' do
       discarded_at: nil
     )
   }
-  before { login_as User.where(username: 'acb23ob'), scope: :user }
+  before { login_as User.find_by(username: 'acb23ob'), scope: :user }
 
   specify 'I can log out' do
     visit '/'
-    expect(current_path.eql? '/')
+    expect(current_path.eql? '/usrs/sign_in')
     click_on 'Sign Out'
     expect(current_path.eql? '/users/sign_in')
   end
