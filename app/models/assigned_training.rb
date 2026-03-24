@@ -6,7 +6,7 @@
 #  discarded_at :datetime
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
-#  creator_id   :bigint
+#  creator_id   :bigint           not null
 #  marker_id    :bigint
 #  training_id  :bigint           not null, primary key
 #  user_id      :bigint           not null, primary key
