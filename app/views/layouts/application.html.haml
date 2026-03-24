@@ -102,6 +102,13 @@
                 = bootstrap_icon 'shop'
                 Global Purchases
 
+            -# Unsure who this should be for - adding and editing should be
+            -# locked down to admins though.
+            %li.nav-item
+              = link_to suppliers_path, class: 'nav-link' do
+                = bootstrap_icon 'buildings'
+                Suppliers
+
         #nav-footer
           .sign-out
             = link_to destroy_user_session_path, method: :delete do
