@@ -101,7 +101,7 @@ RSpec.describe T05Permissions, type: :model do
   # ================================================================
   describe '#cca_id' do
     it 'returns the CCA ID from active AcademicAccess' do
-      AcademicAccess.create!(user_id: user.id, cca_id: cca.id, role_name_id: 'member')
+      Membership.create!(user_id: user.id, cca_id: cca.id)
       expect(user.cca_id).to eq(cca.id)
     end
 
@@ -110,14 +110,14 @@ RSpec.describe T05Permissions, type: :model do
     end
 
     it 'ignores revoked access' do
-      AcademicAccess.create!(user_id: user.id, cca_id: cca.id, role_name_id: 'member', revoked_at: Time.current)
+      Membership.create!(user_id: user.id, cca_id: cca.id, revoked_at: Time.current)
       expect(user.cca_id).to be_nil
     end
   end
 
   describe '#cca_role' do
     it 'returns the role_name_id from active AcademicAccess' do
-      AcademicAccess.create!(user_id: user.id, cca_id: cca.id, role_name_id: 'finance_officer')
+      Membership.create!(user_id: user.id, cca_id: cca.id, role_name_id: 'finance_officer')
       expect(user.cca_role).to eq('finance_officer')
     end
 

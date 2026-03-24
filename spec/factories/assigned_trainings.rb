@@ -27,9 +27,15 @@
 #
 FactoryBot.define do
   factory :assigned_training do
-    training_id { association(:training_module).id }
-    user_id { association(:user).id }
-    completed_at { nil }
-    invalidated_at { nil }
+    user
+    training_id { create(:training_module).id }
+
+    trait :completed do
+      completed_at { 1.day.ago }
+    end
+
+    trait :finance do
+      training_id { create(:training_module, :finance).id }
+    end
   end
 end

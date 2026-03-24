@@ -24,7 +24,7 @@
 #
 FactoryBot.define do
   factory :staff_access do
-    user_id { association(:user).id }
+    association :user
     role { 'safety_coordinator' }
   end
 end

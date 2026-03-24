@@ -11,7 +11,12 @@
 #
 FactoryBot.define do
   factory :training_module do
-    title { 'Finance' }
-    description { 'Mandatory finance training' }
+    title { 'Safety' }
+    description { 'Training module' }
+
+    trait :finance do
+      title { 'Finance' }
+      description { 'Mandatory finance training' }
+    end
   end
 end

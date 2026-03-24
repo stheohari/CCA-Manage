@@ -25,9 +25,16 @@
 #  fk_rails_...  (user_id => users.id)
 #
 class AcademicAccess < ApplicationRecord
+  self.primary_key = [:user_id, :cca_id, :role_name_id]
+
   include TrackableHistory
 
-  scope :active,  -> { where(revoked_at: nil) }
+  belongs_to :user
+  belongs_to :cca
+  belongs_to :team_role, foreign_key: :role_name_id, primary_key: :role_name, optional: true
+  belongs_to :assigned_by, class_name: 'User', optional: true
+
+  scope :active,    -> { where(revoked_at: nil) }
   scope :discarded, -> { where.not(revoked_at: nil) }
 
   def destroy
@@ -37,8 +44,4 @@ class AcademicAccess < ApplicationRecord
   def destroy!
     update_columns(revoked_at: Time.current)
   end
-
-  belongs_to :user
-  belongs_to :cca
-  belongs_to :team_role, class_name: 'TeamRole'
 end
