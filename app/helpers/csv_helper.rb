@@ -59,6 +59,15 @@ module CsvHelper
         next
       end
 
+      # Duplicates within the same file protection
+      # VERY slow for large files, but better than nothing.
+      items.each do |item|
+        if item[:supplier_code].eql?(row[:supplier_code])
+          failures += 1
+          next
+        end
+      end
+
       row[:trusted] = false if row[:trusted].nil?
       success += 1
       items << row
