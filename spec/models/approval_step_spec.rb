@@ -26,5 +26,12 @@
 require 'rails_helper'
 
 RSpec.describe ApprovalStep, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  it 'belongs to a purchase' do
+    expect(described_class.reflect_on_association(:purchase).macro).to eq(:belongs_to)
+  end
+
+  it 'belongs to a reviewer' do
+    expect(described_class.reflect_on_association(:reviewer).macro).to eq(:belongs_to)
+  end
 end
+
