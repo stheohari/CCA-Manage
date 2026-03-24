@@ -9,7 +9,7 @@
 #  id            :bigint           not null, primary key
 #  discarded_at  :datetime
 #  supplier_code :string           not null
-#  supplier_name :string
+#  supplier_name :string           not null
 #  trusted       :boolean          default(FALSE), not null
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
@@ -43,6 +43,13 @@ class Supplier < ApplicationRecord
 
   def destroy!
     update_columns(discarded_at: Time.current)
+  end
+  
+  def self.search_name(name)
+    safe_name = sanitize_sql_like(CGI.unescape_uri_component(name))
+    returned_rows = 10
+
+    Supplier.active.select(:id, :supplier_name, :trusted).where!('supplier_name ILIKE ?', "#{safe_name}%").first(returned_rows)
   end
 
   # Searchable attributes of the suppliers table

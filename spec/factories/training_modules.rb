@@ -3,15 +3,20 @@
 # Table name: training_modules
 #
 #  id           :bigint           not null, primary key
-#  description  :string
+#  description  :string           not null
 #  discarded_at :datetime
-#  title        :string
+#  title        :string           not null
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
 #
 FactoryBot.define do
   factory :training_module do
-    title { 'Finance' }
-    description { 'Mandatory finance training' }
+    title { 'Safety' }
+    description { 'Training module' }
+
+    trait :finance do
+      title { 'Finance' }
+      description { 'Mandatory finance training' }
+    end
   end
 end

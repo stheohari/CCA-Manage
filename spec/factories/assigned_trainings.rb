@@ -2,12 +2,12 @@
 #
 # Table name: assigned_trainings
 #
-#  completed_at :datetime
+#  completed_at :datetime         not null
 #  discarded_at :datetime
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
-#  creator_id   :bigint
-#  marker_id    :bigint
+#  creator_id   :bigint           not null
+#  marker_id    :bigint           not null
 #  training_id  :bigint           not null, primary key
 #  user_id      :bigint           not null, primary key
 #
@@ -27,9 +27,15 @@
 #
 FactoryBot.define do
   factory :assigned_training do
-    training_id { association(:training_module).id }
-    user_id { association(:user).id }
-    completed_at { nil }
-    invalidated_at { nil }
+    user
+    training_id { create(:training_module).id }
+
+    trait :completed do
+      completed_at { 1.day.ago }
+    end
+
+    trait :finance do
+      training_id { create(:training_module, :finance).id }
+    end
   end
 end

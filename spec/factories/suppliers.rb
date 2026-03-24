@@ -5,7 +5,7 @@
 #  id            :bigint           not null, primary key
 #  discarded_at  :datetime
 #  supplier_code :string           not null
-#  supplier_name :string
+#  supplier_name :string           not null
 #  trusted       :boolean          default(FALSE), not null
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null

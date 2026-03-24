@@ -1,26 +1,89 @@
 module FilterPartialHelper
-  # ensures that searching/filtering doesn't remove the currently chosen sort
-  def keep_sort_on_search
-    return unless params.dig(:q, :s).present?
-    hidden_field_tag 'q[s]', params.dig(:q, :s)
+  # helper to reduce length of code + redundant code
+  def get_active_sort_key(q_s)
+    q_s ? "#{q_s.name} #{q_s.dir}" : 'updated_at desc'
   end
 
-  # adds a label to the sort dropdown button
+  # makes sure sorting doesn't erase filters/searches
+  def keep_filters_on_sort(q)
+    active_sort_key = get_active_sort_key(q.sorts.first)
+    hidden_field_tag 'q[s]', active_sort_key, id: 'sort-input'
+  end
+
+  # adds a label to the sort dropdown button - runs on refresh
   def current_sort_label(q, sorts)
-    active_sort_key = q.sorts.first&.name + ' ' + q.sorts.first&.dir
+    active_sort_key = get_active_sort_key(q.sorts.first)
     active_sort = sorts.find { |_, sort_key| sort_key.to_s == active_sort_key }
-    active_sort ? "Sort: #{active_sort[0]}" : "Sort: Newest"
+    active_sort ? "Sort: #{active_sort[0]}" : 'Sort: Newest'
   end
 
-  # highlights the currently active sort in the dropdown menu
-  def highlight_sort(q, sort_key)
-    active_sort_key = q.sorts.first&.name + ' ' + q.sorts.first&.dir
+  # highlights current sort on dropdown list - runs on refresh
+  def toggle_current(q, sort_key)
+    active_sort_key = get_active_sort_key(q.sorts.first)
     is_active = (sort_key.to_s == active_sort_key)
-    is_active ? 'dropdown-item active' : 'dropdown-item'
+    is_active ? 'dropdown-item sort-btn active' : 'dropdown-item sort-btn'
   end
 
-  # merges params for the link so that sort doesn't get overwritten by filters/searches
-  def get_sort_url(sort_key)
-    url_for(request.params.deep_merge(q: { s: sort_key }))
+  # returns a list of currently active filters
+  def get_active_filters(_q)
+    parameters = params[:q]
+    return if parameters.blank?
+
+    params_list = []
+
+    # sort and search will always be the first 2 params if there are any params
+    parameters.to_unsafe_h.drop(2).each do |param, val|
+      next unless val.present?
+
+      if val.is_a?(Array)
+        val.uniq.each do |unique_val|
+          params_list.append([param, unique_val])
+        end
+      else
+        params_list.append([param, val])
+      end
+      
+    end
+    params_list
+  end
+
+  # creates a new URL with the specified filter removed
+  def remove_filter_path(attribute, val_to_remove)
+    # create a safe (using deep duplication) copy of the parameters
+    new_params = request.query_parameters.deep_dup
+
+    if new_params[:q].present?
+      # multiselect checkboxes vs boolean/range inputs
+      if new_params[:q][attribute].is_a?(Array)
+        new_params[:q][attribute].delete(val_to_remove.to_s)
+        # delete array if it is empty, so ?q[attr][]= isn't left in the URL
+        new_params[:q].delete(attribute) if new_params[:q][attribute].empty?
+      else
+        new_params[:q].delete(attribute)
+      end
+    end
+
+    # rebuild the URL
+    "#{request.path}?#{new_params.to_query}"
+  end
+
+  # maps filter attributes to their category names (used for filter badges)
+  def attr_to_label(attribute)
+    case attribute
+
+    when 'item_categories_category_in'
+      'Category '
+    when 'unit_cost_gteq'
+      'Unit Cost >'
+    when 'unit_cost_lteq'
+      'Unit Cost <'
+    when 'purchase_supplier_trusted_eq'
+      'Trusted Supplier '
+    when 'purchase_cca_title_in'
+      'Purchased By '
+
+    else
+      "label unset for #{attribute}, update helper"
+    end
   end
 end

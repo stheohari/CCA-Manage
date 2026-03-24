@@ -71,6 +71,9 @@ header {
   .site-title {
     display: flex;
     font-size: 1.75rem;
+    // temp fix until i figure out how to make font sizes more dynamic
+    text-overflow: clip;
+    overflow: hidden;
     color: var(--UOS-purple);
 
     &.larger {

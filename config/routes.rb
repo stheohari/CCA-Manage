@@ -11,6 +11,12 @@ Rails.application.routes.draw do
   resources :items, only: %i[ index ]
 
   resources :cca, only: %i[ show ]
+  resources :purchases, only: %i[ index show new ]
+  resources :items
+
+  resource :api do
+    get "suppliers(/:search_string)", to: "suppliers#complete"
+  end
 
   # Defines the root path route ("/")
   root 'pages#home'

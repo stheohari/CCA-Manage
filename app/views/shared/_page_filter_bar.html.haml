@@ -1,16 +1,13 @@
 -# locals: (q: nil, searches: [], filters: [], sorts: [])
 
--# individual filter dropdowns not implemented
--# combined filter dropdown not implemented
-
 = search_form_for q, url: request.path, method: :get, 
   html: { class: 'filter-form', id: 'search-form' }, 
-  data: { turbo_frame: 'items-table' } do |f|
+  data: { turbo_frame: 'items-table', turbo_action: 'advance' } do |f|
 
-  = keep_sort_on_search
+  = keep_filters_on_sort(q)
 
   .top-container
-    .filter-container.bordered
+    .filter-bar-container.bordered
 
       - if searches.any?
         .search.bordered#search
@@ -18,25 +15,42 @@
             = f.search_field searches.first, 
               id: 'search-input',
               class: 'form-control',
-              placeholder: 'Search...'
+              placeholder: @search_placeholder,
+              autocomplete: 'off'
     
       - if filters.any?
-        -# on large screens/when filters don't wrap, each filter has its own dropdown
-        .filter#split-filters
-          - filters.each do |filter|
-            .filter-dropdown
-              = filter
-            
-        -# on small screens/when filters wrap, one dropdown covers all filters
-        .filter-icon#merged-filters
-          = bootstrap_icon 'filter'
-          Filters
+        .filters
+          -# on large screens/when filters don't wrap, each filter has its own dropdown
+          #split-filters
+            - filters.each do |filter|
+              .dropdown-center 
+                %a.dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown', bs_auto_close: 'outside' }, aria: { expanded: 'false' } }
+                  = filter[:label]
+                .dropdown-menu.p-3
+                  = render "shared/filter_#{filter[:type]}", f: f, filter: filter, id_prefix: 'split'
+              
+          -# on small screens/when filters wrap, one dropdown contains all filters
+          #merged-filters
+            %a.dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown', bs_auto_close: 'outside' }, aria: { expanded: 'false' } }
+              = bootstrap_icon 'filter'
+              Filters
+            .dropdown-menu
+              .accordion
+                - filters.each do |filter|
+                  .accordion-item
+                    %h2.accordion-header
+                      %button.accordion-button.collapsed{ type: 'button', data: { bs_toggle: 'collapse', bs_target: "#filter-accordion-#{filter[:attribute]}" }, aria: { expanded: 'false', controls: "filter-accordion-#{filter[:attribute]}" } }
+                        = filter[:label]
+                    .accordion-collapse.collapse{ id: "filter-accordion-#{filter[:attribute]}" }
+                      .accordion-body
+                        = render "shared/filter_#{filter[:type]}", f: f, filter: filter, id_prefix: 'merged'
 
       - if sorts.any?
         .sort.dropdown
-          %a.dropdown-toggle#sort-dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown'}, aria: { expanded: 'false' } } 
+          %a.dropdown-toggle#sort-dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false' } } 
             = current_sort_label(q, sorts)
-          %ul.dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'sort-dropdown-toggle' } }
+          %ul.dropdown-menu.dropdown-menu-end
             - sorts.each do |label, sort_key|
               %li
-                = link_to label, get_sort_url(sort_key), class: highlight_sort(q, sort_key)
+                %button{ type: 'button', class: toggle_current(q, sort_key), data: { sort_key: sort_key, label: label } }
+                  = label

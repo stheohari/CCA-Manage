@@ -3,18 +3,17 @@
 # Table name: purchases
 #
 #  id                  :bigint           not null, primary key
-#  brief_description   :string
-#  purpose             :string
+#  brief_description   :string           not null
+#  purpose             :string           not null
 #  risk_assessment_url :string
-#  status              :string           default("draft"), not null
 #  technical_file_url  :string
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
 #  approval_step_id    :bigint
-#  budget_id           :bigint
-#  cca_id              :bigint
-#  requestor_id        :bigint
-#  supplier_id         :bigint
+#  budget_id           :bigint           not null
+#  cca_id              :bigint           not null
+#  requestor_id        :bigint           not null
+#  supplier_id         :bigint           not null
 #
 # Indexes
 #
@@ -22,7 +21,6 @@
 #  index_purchases_on_budget_id         (budget_id)
 #  index_purchases_on_cca_id            (cca_id)
 #  index_purchases_on_requestor_id      (requestor_id)
-#  index_purchases_on_status            (status)
 #  index_purchases_on_supplier_id       (supplier_id)
 #
 # Foreign Keys

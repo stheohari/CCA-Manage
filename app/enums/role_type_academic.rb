@@ -5,7 +5,14 @@
 # frozen_string_literal: true
 
 class RoleTypeAcademic
-  VALUES = %w[custom project_lead finance_officer academic_lead safety_officer student].freeze
+  VALUES = [
+    CUSTOM = 'custom',
+    PROJECT_LEAD = 'project_lead',
+    FINANCE_OFFICER = 'finance_officer',
+    ACADEMIC_LEAD = 'academic_lead',
+    SAFETY_OFFICER = 'safety_officer',
+    STUDENT = 'student'
+  ].freeze
 
   def self.values
     VALUES
