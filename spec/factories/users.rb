@@ -30,6 +30,7 @@ FactoryBot.define do
     sequence(:email) { |n| "user#{n}@sheffield.ac.uk" }
     first_name { 'Test' }
     surname { 'User' }
+    user_type { UserType::ACADEMIC }
 
     trait :student do
       user_type { 'student' }
