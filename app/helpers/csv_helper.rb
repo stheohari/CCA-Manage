@@ -2,12 +2,16 @@
 
 require 'pathname'
 
+# Module to facilitate handling of CSV files, without having to do it all in the
+# Supplier controller. Public method takes a CSV file that's been uploaded with
+# ActionDispatch::HTTP::UploadedFile and processes it, efficiently importing
+# the suppliers contained within that table, or returns an error if not possible.
 module CsvHelper
-  def mass_csv_import(csv_file)
+  def mass_csv_import_suppliers(csv_file)
     if valid_file?(csv_file)
       successes, failures = mass_import csv_file
       msg = if failures.nonzero?
-              "File uploaded successfully, #{successes} successes, #{failures} skipped."
+              "File uploaded successfully, #{successes} added, #{failures} skipped."
             else
               I18n.t('upload.success')
             end
@@ -27,7 +31,6 @@ module CsvHelper
 
   def get_error_message(csv_file)
     fp = Pathname.new(csv_file)
-    puts File.extname(fp)
     if !fp.exist?
       I18n.t('upload.doesnt-exist')
     elsif !fp.file?
@@ -51,8 +54,7 @@ module CsvHelper
     success = 0
     failures = 0
     SmarterCSV.each(csv_file) do |row|
-      if row[:supplier_code].nil? || row[:supplier_name].nil? #|| items[0].nil? || items[0]
-        # .include?(row[:supplier_code])
+      if row[:supplier_code].nil? || row[:supplier_name].nil?
         failures += 1
         next
       end

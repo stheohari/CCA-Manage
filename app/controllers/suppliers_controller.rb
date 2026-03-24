@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+# Controller for handling everything related to managing Suppliers in the system
+# Handles the CRUD operations, as well as CSV uploading functionality.
 class SuppliersController < ApplicationController
   before_action :set_supplier, only: %i[show edit destroy]
   def index
@@ -56,7 +58,7 @@ class SuppliersController < ApplicationController
       # We don't care about the ActionDispatch:HTTP's contents, apart from the
       # file contained within it. We also don't care about the file
       # name/metadata, we only want the data contained within it.
-      success, notice = helpers.mass_csv_import(get_uploaded_file(params))
+      success, notice = helpers.mass_csv_import_suppliers(get_uploaded_file(params))
 
       if success
         redirect_to suppliers_path, notice: notice

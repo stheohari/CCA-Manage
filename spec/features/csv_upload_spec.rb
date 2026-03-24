@@ -26,7 +26,7 @@ describe 'Uploading CSV files' do
       visible: false
     )
     click_on 'Upload file'
-    expect(page).to have_content 'File uploaded successfully'# ,'
+    expect(page).to have_content I18n.t('upload.success')
   end
 
   specify 'I can upload a CSV file with duplicates' do
@@ -49,7 +49,7 @@ describe 'Uploading CSV files' do
       visible: false
     )
     click_on 'Upload file'
-    expect(page).to have_content 'File uploaded successfully, 5 successes, 5 skipped.'
+    expect(page).to have_content 'File uploaded successfully, 5 added, 5 skipped.'
   end
 
   specify 'I can upload a CSV file where some columns have missing supplier names' do
@@ -60,7 +60,7 @@ describe 'Uploading CSV files' do
       visible: false
     )
     click_on 'Upload file'
-    expect(page).to have_content 'File uploaded successfully, 5 successes, 5 skipped.'
+    expect(page).to have_content 'File uploaded successfully, 5 added, 5 skipped.'
   end
 
   specify 'I can upload a CSV file where some columns have missing trust values' do
@@ -71,7 +71,7 @@ describe 'Uploading CSV files' do
       visible: false
     )
     click_on 'Upload file'
-    expect(page).to have_content 'File uploaded successfully'
+    expect(page).to have_content I18n.t('upload.success')
   end
 
   # === MISSING COLUMNS ===
@@ -83,7 +83,7 @@ describe 'Uploading CSV files' do
       visible: false
     )
     click_on 'Upload file'
-    expect(page).to have_content 'File uploaded successfully'
+    expect(page).to have_content 'File uploaded successfully, 0 added, 10 skipped.'
   end
 
   specify 'I can upload a CSV file with no name column without it breaking' do
@@ -94,7 +94,7 @@ describe 'Uploading CSV files' do
       visible: false
     )
     click_on 'Upload file'
-    expect(page).to have_content 'File uploaded successfully'
+    expect(page).to have_content 'File uploaded successfully, 0 added, 10 skipped.'
   end
 
   specify 'I can upload a CSV file with no trust column' do
@@ -105,7 +105,7 @@ describe 'Uploading CSV files' do
       visible: false
     )
     click_on 'Upload file'
-    expect(page).to have_content 'File uploaded successfully'
+    expect(page).to have_content I18n.t('upload.success')
   end
 
   # === BROKEN FILES ===
@@ -117,7 +117,7 @@ describe 'Uploading CSV files' do
       visible: false
     )
     click_on 'Upload file'
-    expect(page).to have_content 'File uploaded successfully'
+    expect(page).to have_content 'File uploaded successfully, 0 added, 9 skipped.'
   end
 
   specify 'I can upload a CSV file with SQL commands, without breaking everything' do
@@ -128,7 +128,7 @@ describe 'Uploading CSV files' do
       visible: false
     )
     click_on 'Upload file'
-    expect(page).to have_content 'File uploaded successfully'
+    expect(page).to have_content I18n.t('upload.success')
   end
 
   specify 'I can upload a CSV file with blank lines without it breaking' do
@@ -139,7 +139,7 @@ describe 'Uploading CSV files' do
       visible: false
     )
     click_on 'Upload file'
-    expect(page).to have_content 'File uploaded successfully'
+    expect(page).to have_content I18n.t('upload.success')
   end
 
   specify 'I can upload an empty CSV file without it breaking' do
