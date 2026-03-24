@@ -13,24 +13,24 @@ module ItemCategoryLogChanges
   private
 
   def log_create
-    categories = ItemCategory.active.where!(:item_id => item_id).map(&:category)
+    categories = ItemCategory.active.where!(item_id: item_id).map(&:category)
     ItemLog.create!(
       item_id: item_id,
-      creator_id: self.log_creator_id,
+      creator_id: log_creator_id,
       field_changed: 'categories',
-      old_value: categories.join(", "),
-      new_value: categories.join(", ") + ", " + category
+      old_value: categories.join(', '),
+      new_value: categories.join(', ') + ', ' + category
     )
   end
 
   def log_destroy
-    categories = ItemCategory.active.where!(:item_id => item_id).map(&:category)
+    categories = ItemCategory.active.where!(item_id: item_id).map(&:category)
     ItemLog.create!(
       item_id: item_id,
-      creator_id: self.log_creator_id,
+      creator_id: log_creator_id,
       field_changed: 'categories',
-      old_value: categories.join(", ") + ", " + category,
-      new_value: categories.join(", ")
+      old_value: categories.join(', ') + ', ' + category,
+      new_value: categories.join(', ')
     )
   end
 end

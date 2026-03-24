@@ -62,7 +62,7 @@
           -# actual nav links
           %ul.nav.nav-pills
             %li.nav-item
-              = link_to root_path, class: is_nav_link_active(root_path) do
+              = link_to root_path, class: get_nav_link_active(root_path) do
                 = bootstrap_icon 'house'
                 Dashboard
 
@@ -93,12 +93,12 @@
             -# only for students and academic leads
             - if @cca.present? && can?(:read, Cca, id: @cca.id)
               %li.nav-item
-                = link_to cca_path(@cca), class: is_nav_link_active(cca_path) do
+                = link_to cca_path(@cca), class: get_nav_link_active(cca_path) do
                   = bootstrap_icon 'people'
                   Team Overview
 
             %li.nav-item
-              = link_to items_path, class: is_nav_link_active(items_path) do
+              = link_to items_path, class: get_nav_link_active(items_path) do
                 = bootstrap_icon 'shop'
                 Global Purchases
 
@@ -120,8 +120,8 @@
     - if flash.present?
       .container-fluid.flash-messages
         - flash.each do |message_type, message|
-          - next unless message_type == 'alert' || message_type == 'notice'
-          .alert{ class: "alert-#{ message_type == 'notice' ? 'success' : 'danger' }" }
+          - next unless ['alert', 'notice'].include?(message_type)
+          .alert{ class: "alert-#{message_type == 'notice' ? 'success' : 'danger'}" }
             = message
             %button.btn-close.ms-1.m-auto{ type: 'button', data: { bs_dismiss: 'alert' } }
 

@@ -19,8 +19,7 @@
 #  fk_rails_...  (receiver_id => users.id)
 #
 class UserNotification < ApplicationRecord
-
-  scope :active,  -> { where(discarded_at: nil) }
+  scope :active, -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   belongs_to :receiver, class_name: 'User'
@@ -34,4 +33,3 @@ class UserNotification < ApplicationRecord
     update_columns(discarded_at: Time.current)
   end
 end
-

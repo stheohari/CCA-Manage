@@ -2,6 +2,7 @@
 
 module TrackableHistory
   extend ActiveSupport::Concern
+
   # This module is used on models where a history is tracked by setting an old record to revoked
   # The strategy to maintain integrity between classes
   # is to duplicate the record with the old values - setting revoked at

@@ -60,8 +60,8 @@ module T05Permissions
   # Returns the user's functional role within a specific CCA.
   def cca_role(cca_id = nil)
     scope = AcademicAccess
-      .joins(:team_role)
-      .where(user_id: id, revoked_at: nil)
+            .joins(:team_role)
+            .where(user_id: id, revoked_at: nil)
     scope = scope.where(cca_id: cca_id) if cca_id
     scope.pick('team_roles.role_type')
   end

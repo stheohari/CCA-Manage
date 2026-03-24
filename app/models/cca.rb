@@ -20,8 +20,7 @@ class Cca < ApplicationRecord
   has_many :budgets
   has_many :budget_data, through: :budgets
 
-
-  scope :active,  -> { where(discarded_at: nil) }
+  scope :active, -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   def destroy
@@ -30,11 +29,10 @@ class Cca < ApplicationRecord
 
   def destroy!
     update_columns(discarded_at: Time.current)
-
   end
 
   # Searchable attributes of the items table
-  def self.ransackable_attributes(auth_object = nil)
+  def self.ransackable_attributes(_auth_object = nil)
     %w[title]
   end
 end

@@ -42,7 +42,6 @@ module FilterPartialHelper
       else
         params_list.append([param, val])
       end
-      
     end
     params_list
   end

@@ -10,7 +10,7 @@
 #  updated_at   :datetime         not null
 #
 class TeamRole < ApplicationRecord
-  scope :active,  -> { where(discarded_at: nil) }
+  scope :active, -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   def destroy

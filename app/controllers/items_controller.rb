@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 class ItemsController < ApplicationController
-
   # GET items/ (global purchases page)
   def index
     # !!! THIS SHOULD ONLY BE DISPLAYING PRODUCTS THAT ARE AT THE ORDERED STAGE

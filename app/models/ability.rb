@@ -27,37 +27,23 @@ class Ability
     can :read,   Notification, user_id: user.id
     can :update, Notification, user_id: user.id
 
-    if user.student?
-      student_permissions(user)
-    end
+    student_permissions(user) if user.student?
 
-    if user.academic_lead?
-      academic_lead_permissions(user)
-    end
+    academic_lead_permissions(user) if user.academic_lead?
 
-    if user.academic_coordinator?
-      academic_coordinator_permissions
-    end
+    academic_coordinator_permissions if user.academic_coordinator?
 
-    if user.safety_coordinator?
-      safety_coordinator_permissions
-    end
+    safety_coordinator_permissions if user.safety_coordinator?
 
-    if user.finance_coordinator?
-      finance_coordinator_permissions
-    end
+    finance_coordinator_permissions if user.finance_coordinator?
 
-    if user.cca_technician?
-      cca_technician_permissions
-    end
+    cca_technician_permissions if user.cca_technician?
 
-    if user.system_admin?
-      system_admin_permissions
-    end
+    system_admin_permissions if user.system_admin?
 
-    if user.global_manager?
-      global_manager_permissions
-    end
+    return unless user.global_manager?
+
+    global_manager_permissions
   end
 
   private
@@ -91,9 +77,9 @@ class Ability
 
     # Elevated roles: take over another student's request (REQ-22)
     elevated_roles = [RoleTypeAcademic::FINANCE_OFFICER, RoleTypeAcademic::SAFETY_OFFICER, RoleTypeAcademic::PROJECT_LEAD]
-    if (user.cca_roles & elevated_roles).any? && user.finance_trained?
-      can :takeover, Purchase, cca_id: cca_ids
-    end
+    return unless (user.cca_roles & elevated_roles).any? && user.finance_trained?
+
+    can :takeover, Purchase, cca_id: cca_ids
   end
 
   # =================================================================

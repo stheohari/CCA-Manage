@@ -31,7 +31,7 @@ class Item < ApplicationRecord
   has_many :item_categories
   has_many :item_logs
 
-  scope :active,  -> { where(discarded_at: nil) }
+  scope :active, -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   def destroy
@@ -43,13 +43,12 @@ class Item < ApplicationRecord
   end
 
   # Searchable attributes of the items table
-  def self.ransackable_attributes(auth_object = nil)
+  def self.ransackable_attributes(_auth_object = nil)
     %w[description product_code unit_cost created_at updated_at]
   end
 
   # Allow searching through associated tables
-  def self.ransackable_associations(auth_object = nil)
+  def self.ransackable_associations(_auth_object = nil)
     %w[item_categories purchase]
   end
-
 end

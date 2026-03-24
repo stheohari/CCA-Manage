@@ -22,5 +22,4 @@
 #
 class BudgetDatum < ApplicationRecord
   belongs_to :budget
-
 end

@@ -29,7 +29,7 @@ class AssignedTraining < ApplicationRecord
   belongs_to :user
   belongs_to :training_module, foreign_key: :training_id
 
-  scope :active,  -> { where(discarded_at: nil) }
+  scope :active, -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   def destroy
