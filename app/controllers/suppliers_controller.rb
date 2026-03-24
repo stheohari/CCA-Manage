@@ -11,7 +11,7 @@ class SuppliersController < ApplicationController
     @q.sorts = 'updated_at desc' if @q.sorts.empty?
 
     @suppliers = @q.result
-    @pagy, @suppliers = pagy(@suppliers, limit: 9)
+    @pagy, @suppliers = pagy(@suppliers, limit: 10)
 
     # search contains supplier code or supplier name
     @searches = [:supplier_code_or_supplier_name_cont]

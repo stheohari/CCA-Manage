@@ -31,8 +31,8 @@
             %span manage
         
         -# needs to link to notifs page, mobile view too small to show notifications dropdown
-        .notification-icon
-          = link_to '/', class: 'dropdown-toggle' do
+        .icons-container
+          = link_to '/', class: 'icon-btn dropdown-toggle' do
             = bootstrap_icon 'bell-fill'
 
         -# hamburger button
@@ -134,21 +134,24 @@
 
     - unless devise_controller?
       %main.offset-main
-        .notification-icon.dropdown.d-none.d-md-block
-          = link_to '#', class: 'dropdown-toggle', id: 'notification-dropdown', role: 'button', data: { bs_toggle: 'dropdown', bs_display: 'static' }, aria: { expanded: 'false' } do
-            = bootstrap_icon 'bell-fill'
-        
-          %ul.dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'notification-dropdown' } }
+        .icons-container.d-none.d-md-flex
+          = yield :extra_icons
 
-            -# need to add dynamic notification logic here
+          .notification-icon.dropdown
+            = link_to '#', class: 'dropdown-toggle icon-btn', id: 'notification-dropdown', role: 'button', data: { bs_toggle: 'dropdown', bs_display: 'static' }, aria: { expanded: 'false' } do
+              = bootstrap_icon 'bell-fill'
+          
+            %ul.dropdown-menu.notifications-dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'notification-dropdown' } }
 
-            -# when there's no notifications, show this
-            %li.no-new-notif
-              No new notifications to display.
+              -# need to add dynamic notification logic here
 
-            %li
-              = link_to '/', class: 'dropdown-item dropdown-inner-button' do
-                Go to Notifications
+              -# when there's no notifications, show this
+              %li.no-new-notif
+                No new notifications to display.
+
+              %li
+                = link_to '/', class: 'dropdown-item dropdown-inner-button' do
+                  Go to Notifications
         
         .container-fluid.px-3.py-2.py-md-3
           = yield

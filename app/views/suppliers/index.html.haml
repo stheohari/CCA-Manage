@@ -1,8 +1,36 @@
+-# no options for mobile
+-# make buttons fancier
+-# make into modals
+-# style pagy nav
+
+- content_for :extra_icons do
+  = link_to '#', role: 'button', data: { bs_toggle: 'modal', bs_target: '#new-supplier-modal' }, class: 'icon-btn' do
+    = bootstrap_icon 'plus'
+    -# New Supplier
+  = link_to '/suppliers/upload', role: 'button', data: { bs_toggle: 'modal', bs_target: '#upload-CSV-modal' }, class: 'icon-btn' do
+    = bootstrap_icon 'upload'
+    -# Upload CSV
+
+.modal.fade#new-supplier-modal{ tabindex: -1 }
+  .modal-dialog
+    .modal-content
+      .modal-header
+        %h1.modal-title.fs-5
+          Manually Add New Supplier
+        %button.btn-close{ type: 'button', data: { bs_dismiss: 'modal' } }
+      .modal-body
+        .card
+          = turbo_frame_tag "new_supplier_form", src: new_supplier_path do
+            %p Loading form...
+      .modal-footer
+        %button.btn.btn-secondary{ type: 'button', data: { bs_dismiss: 'modal' } }
+          Cancel
+        %button.btn.btn-primary{ type: 'button' }
+          Submit
+
 .page-header-container
   = render 'shared/page_header', title: 'All Suppliers', small_text: 'All Suppliers known to the system.'
   = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'suppliers-table'
-  = link_to 'New Supplier', new_supplier_path, class: 'btn btn-outline-secondary ms-auto'
-  = link_to 'Upload CSV', '/suppliers/upload', class: 'btn btn-outline-secondary ms-auto'
 
 -# turbo frame to ensure only supplier table is re-rendered when filters/search/sort change
 = turbo_frame_tag 'suppliers-table', data: { turbo_action: 'advance' } do
@@ -48,7 +76,6 @@
                 class: 'table-link ms-2',
                 data: { turbo: false } do
                   = bootstrap_icon('pencil-square')
-                -# class: 'btn btn-outline-secondary ms-1 btn-sm'
                 = link_to supplier,
                 method: :delete,
                 data: { confirm: 'Are you sure?', turbo: false },

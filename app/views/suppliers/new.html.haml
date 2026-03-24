@@ -6,4 +6,5 @@
 .row.justify-content-center
   .col-sm-8.col-lg-6
     .card
-      = render 'form'
+      = turbo_frame_tag 'new_supplier_form' do
+        = render 'form', supplier: @supplier
