@@ -17,6 +17,7 @@ class AddNotNullablesToEverythingBecauseWeAreIdiots < ActiveRecord::Migration[8.
     remove_column :team_roles, :role_name, :string
     add_column :team_roles, :id, :primary_key
     add_column :team_roles, :role_name, :string
+    puts "gimbo"
 
     change_column_null :team_roles, :role_type, false
     change_column_null :team_roles, :role_name, false

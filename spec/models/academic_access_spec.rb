@@ -2,14 +2,14 @@
 #
 # Table name: academic_accesses
 #
-#  id             :bigint           not null, primary key
+#  id             :bigint           not null
 #  revoked_at     :datetime
 #  created_at     :datetime         not null
 #  updated_at     :datetime         not null
 #  assigned_by_id :bigint           not null
-#  cca_id         :bigint           not null
+#  cca_id         :bigint           not null, primary key
 #  team_role_id   :bigint           not null
-#  user_id        :bigint           not null
+#  user_id        :bigint           not null, primary key
 #
 # Indexes
 #
