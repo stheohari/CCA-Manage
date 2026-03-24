@@ -12,7 +12,7 @@ FactoryBot.define do
     end
 
     trait :pending do
-      completed_at { Time.current }
+      completed_at { nil }
       marker { nil }
     end
 
