@@ -50,34 +50,35 @@ module CsvHelper
     # References:
     # https://github.com/tilo/smarter_csv/blob/main/docs/migrating_from_csv.md#row-by-row-iteration
     # https://mattboldt.com/importing-massive-data-into-rails/
-    items = []
+
+    # Using a set allows us to check for duplicates nicely
+    items = Set.new
     success = 0
     failures = 0
-    SmarterCSV.each(csv_file) do |row|
-      if row[:supplier_code].nil? || row[:supplier_name].nil?
-        failures += 1
-        next
-      end
 
-      # Duplicates within the same file protection
-      # VERY slow for large files, but better than nothing.
-      items.each do |item|
-        if item[:supplier_code].eql?(row[:supplier_code])
+    SmarterCSV.process(csv_file) do |chunk|
+      chunk.each do |row|
+        if row[:supplier_code].nil? || row[:supplier_name].nil?
           failures += 1
           next
         end
-      end
 
-      row[:trusted] = false if row[:trusted].nil?
-      success += 1
-      items << row
+        # Duplicates within the same file protection
+        if items.include?(row[:supplier_code])
+          failures += 1
+        else
+          row[:trusted] = false if row[:trusted].nil?
+          success += 1
+          items << row
+        end
+      end
     end
 
     # This method is resistant to SQL injection attacks and successfully escapes
     # all SQL that could cause problems. The downside is that this doesn't stop
     # the problem entirely, due to the potentiality of unsafe SQL reads from the
     # table.
-    Supplier.import items, validate: true, on_duplicate_key_update: {
+    Supplier.import items.to_a, validate: true, on_duplicate_key_update: {
       conflict_target: [:supplier_code], columns: [:supplier_name]
     }
     [success, failures]
