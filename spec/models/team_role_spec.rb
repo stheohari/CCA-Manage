@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 # == Schema Information
 #
 # Table name: team_roles
@@ -13,6 +11,10 @@
 #
 require 'rails_helper'
 
-RSpec.describe TeamRole do
-  pending "add some examples to (or delete) #{__FILE__}"
+RSpec.describe TeamRole, type: :model do
+  it 'creates a team role' do
+    role = TeamRole.create!(role_name: 'test_role', role_type: 'test_type')
+    expect(role).to be_persisted
+  end
 end
+

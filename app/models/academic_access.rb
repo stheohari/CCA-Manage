@@ -31,7 +31,7 @@ class AcademicAccess < ApplicationRecord
 
   belongs_to :user
   belongs_to :cca
-  belongs_to :team_role, foreign_key: :role_name_id, primary_key: :role_name, optional: true
+  belongs_to :team_role
   belongs_to :assigned_by, class_name: 'User', optional: true
 
   scope :active,    -> { where(revoked_at: nil) }

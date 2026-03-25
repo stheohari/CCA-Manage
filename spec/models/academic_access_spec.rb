@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 # == Schema Information
 #
 # Table name: academic_accesses
@@ -28,6 +26,25 @@
 #
 require 'rails_helper'
 
-RSpec.describe AcademicAccess do
-  pending "add some examples to (or delete) #{__FILE__}"
+RSpec.describe AcademicAccess, type: :model do
+  it 'belongs to a user' do
+    expect(described_class.reflect_on_association(:user).macro).to eq(:belongs_to)
+  end
+
+  it 'belongs to a cca' do
+    expect(described_class.reflect_on_association(:cca).macro).to eq(:belongs_to)
+  end
+
+  it 'belongs to a team_role' do
+    expect(described_class.reflect_on_association(:team_role).macro).to eq(:belongs_to)
+  end
+
+  it 'soft deletes with revoked_at' do
+    user = create(:user)
+    cca = create(:cca)
+    team_role = TeamRole.create!(role_name: 'student', role_type: 'student')
+    access = AcademicAccess.create!(user: user, cca: cca, team_role: team_role, assigned_by_id: user.id)
+    access.destroy
+    expect(access.reload.revoked_at).to be_present
+  end
 end

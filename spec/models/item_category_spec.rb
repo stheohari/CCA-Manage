@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 # == Schema Information
 #
 # Table name: item_categories
@@ -21,6 +19,9 @@
 #
 require 'rails_helper'
 
-RSpec.describe ItemCategory do
-  pending "add some examples to (or delete) #{__FILE__}"
+RSpec.describe ItemCategory, type: :model do
+  it 'belongs to an item' do
+    expect(described_class.reflect_on_association(:item).macro).to eq(:belongs_to)
+  end
 end
+
