@@ -62,6 +62,8 @@ class User < ApplicationRecord
     super
   end
 
+  # Overriding this method prevents us from getting all the default fields
+  # that we don't want/need.
   def update_ldap_info(ldap_info)
     ldap_info.each do |key, value|
       key = key.to_s
@@ -89,10 +91,12 @@ class User < ApplicationRecord
 
   # --- Training queries (REQ-32, REQ-33) ---
 
+  # Safety training is informational only (REQ-32)
   def safety_trained?
     training_completed?('Safety')
   end
 
+  # Check whether the user has completed a specific training module by title
   def training_completed?(title)
     assigned_trainings
       .joins(:training_module)
