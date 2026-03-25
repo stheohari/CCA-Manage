@@ -19,7 +19,7 @@ class AddLdapInfoAndCleanUpUsers < ActiveRecord::Migration[8.0]
     # Cache the ldap attributes
     # Got rid of most of the attributes as we don't want, require uid and mail
     # for epiCAS to work
-    missing_columns = %w(uid mail) - existing_columns
+    missing_columns = %w[uid mail] - existing_columns
     missing_columns.each do |column_name|
       add_column :users, column_name, :string
     end
@@ -27,7 +27,8 @@ class AddLdapInfoAndCleanUpUsers < ActiveRecord::Migration[8.0]
     reversible do |dir|
       dir.up do
         # Remove devise fields we don't need
-        unnecessary_columns = %w(reset_password_token reset_password_sent_at remember_created_at encrypted_password) & existing_columns
+        unnecessary_columns = %w[reset_password_token reset_password_sent_at remember_created_at
+                                 encrypted_password] & existing_columns
         unnecessary_columns.each do |column_name|
           remove_column :users, column_name
         end

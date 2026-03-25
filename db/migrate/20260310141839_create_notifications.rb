@@ -6,7 +6,6 @@ class CreateNotifications < ActiveRecord::Migration[8.0]
       t.boolean :cleared, default: false
 
       t.timestamps
-
     end
   end
 end
