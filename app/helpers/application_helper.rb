@@ -1,5 +1,3 @@
-require 'pathname'
-
 module ApplicationHelper
   # highlights nav button linking to current page
   def is_nav_link_active(path)
