@@ -341,3 +341,25 @@ input[type=number]::-webkit-outer-spin-button {
     border: none;
   }
 }
+
+// some basic styling for the pagy navigation
+nav.pagy-bootstrap.series-nav {
+  justify-self: flex-end;
+  margin-top: 15px;
+
+  @media (max-width: 768px) {
+    justify-self: center;
+    margin-bottom: 10px;
+  }
+
+  // fighting for my life just to change the colours here
+  .pagination {
+    margin: 0;
+    --bs-pagination-color: var(--UOS-purple);
+    --bs-pagination-hover-color: var(--UOS-purple);
+    --bs-pagination-focus-color: var(--UOS-purple);
+    --bs-pagination-active-bg: var(--UOS-purple);
+    --bs-pagination-active-border-color: var(--UOS-purple);
+    --bs-pagination-disabled-bg: rgb(219, 219, 219);
+  }
+}

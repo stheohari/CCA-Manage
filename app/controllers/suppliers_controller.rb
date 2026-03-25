@@ -53,7 +53,7 @@ class SuppliersController < ApplicationController
     
     if @supplier.update(supplier_params)
       flash[:notice] = I18n.t('update.success')
-      redirect_to suppliers_path
+      redirect_to supplier_params
     else
       render :edit, status: :unprocessable_content
     end
