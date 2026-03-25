@@ -156,17 +156,17 @@ StaffAccess.insert_all!(staff_access_data)
 
 assigned_training = [
   { user_id: alice.id, training_id: health_safety.id, marker_id: david.id, creator_id: david.id,
-    completed_at: Time.now },
+    completed_at: Time.zone.now },
   { user_id: eve.id, training_id: finance.id, marker_id: david.id, creator_id: david.id,
-    completed_at: Time.now },
+    completed_at: Time.zone.now },
   { user_id: paul.id, training_id: health_safety.id, marker_id: david.id, creator_id: david.id,
-    completed_at: Time.now },
+    completed_at: Time.zone.now },
   { user_id: oscar.id, training_id: finance.id, marker_id: david.id, creator_id: david.id,
-    completed_at: Time.now },
+    completed_at: Time.zone.now },
   { user_id: quincy.id, training_id: health_safety.id, marker_id: david.id, creator_id: david.id,
-    completed_at: Time.now },
+    completed_at: Time.zone.now },
   { user_id: rachel.id, training_id: health_safety.id, marker_id: david.id, creator_id: david.id,
-    completed_at: Time.now }
+    completed_at: Time.zone.now }
 ]
 
 AssignedTraining.insert_all!(assigned_training)
