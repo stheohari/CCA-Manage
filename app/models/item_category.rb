@@ -17,11 +17,16 @@
 #
 #  fk_rails_...  (item_id => items.id)
 #
+# frozen_string_literal: true
+
 class ItemCategory < ApplicationRecord
   include ItemCategoryLogChanges
+
   belongs_to :item
 
-  scope :active, -> { where(discarded_at: nil) }
+  validates :category, presence: true, inclusion: { in: Category.all }
+
+  scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   def destroy
@@ -36,7 +41,6 @@ class ItemCategory < ApplicationRecord
     end
   end
 
-  # Searchable attributes of the items table
   def self.ransackable_attributes(auth_object = nil)
     %w[category]
   end

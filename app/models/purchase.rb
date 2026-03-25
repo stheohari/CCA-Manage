@@ -31,30 +31,32 @@
 #  fk_rails_...  (requestor_id => users.id)
 #  fk_rails_...  (supplier_id => suppliers.id)
 #
+# frozen_string_literal: true
+
 class Purchase < ApplicationRecord
-  # T-05: Workflow states used by Ability for permission checks.
-  STATUSES = %w[
-    draft submitted safety_review finance_review
-    more_info_required revised approved
-    unable_to_order ordered declined withdrawn escalated
-  ].freeze
+  TRANSITIONS = {
+    Stage::REQUESTED          => [Stage::MEE_SAFETY_REVIEW],
+    Stage::MEE_SAFETY_REVIEW  => [Stage::MEE_FINANCE_REVIEW, Stage::MEE_SAFETY_REVIEW],
+    Stage::MEE_FINANCE_REVIEW => [Stage::ORDER_APPROVED, Stage::MEE_SAFETY_REVIEW, Stage::MEE_FINANCE_REVIEW],
+    Stage::ORDER_APPROVED     => [Stage::ORDER_PLACED],
+    Stage::ORDER_PLACED       => []
+  }.freeze
 
-  # Statuses where a student can still edit their request (REQ-20)
+  TERMINAL_ACTIONS = %w[decline withdraw].freeze
+  SAME_STAGE_ACTIONS = %w[request_more_info].freeze
+
   def self.editable_statuses
-    %w[draft submitted safety_review finance_review more_info_required revised]
+    [Stage::REQUESTED, Stage::MEE_SAFETY_REVIEW, Stage::MEE_FINANCE_REVIEW]
   end
 
-  # Statuses where a student can withdraw their request (REQ-21)
   def self.withdrawable_statuses
-    %w[draft submitted safety_review finance_review more_info_required revised approved]
+    [Stage::REQUESTED, Stage::MEE_SAFETY_REVIEW, Stage::MEE_FINANCE_REVIEW, Stage::ORDER_APPROVED]
   end
 
-  # Searchable attributes of the purchases table
   def self.ransackable_attributes(auth_object = nil)
-    %w[brief_description purpose status updated_at created_at]
+    %w[brief_description purpose updated_at created_at]
   end
 
-  # Allow searching through associated tables
   def self.ransackable_associations(auth_object = nil)
     %w[cca budget supplier requestor]
   end
@@ -65,9 +67,80 @@ class Purchase < ApplicationRecord
   belongs_to :budget, optional: true
   belongs_to :supplier, optional: true
   belongs_to :requestor, class_name: 'User'
+  belongs_to :current_step, class_name: 'ApprovalStep', foreign_key: :approval_step_id, optional: true
 
   has_many :approval_steps
   has_many :purchase_logs
   has_many :items
   has_many :item_logs
+
+  validates :brief_description, presence: true
+  validates :purpose, presence: true
+
+  def current_stage
+    current_step&.stage
+  end
+
+  def terminal?
+    current_step&.reviewer_action.in?(TERMINAL_ACTIONS)
+  end
+
+  def submit!(user:)
+    raise 'Purchase already submitted' if current_step.present?
+
+    step = ApprovalStep.create!(
+      purchase: self,
+      stage: Stage::REQUESTED
+    )
+    self.log_creator_id = user.id
+    update!(approval_step_id: step.id)
+  end
+
+  def transition_to!(next_stage:, reviewer:, action:, comment: nil)
+    raise 'No current step' unless current_step.present?
+    raise 'Current step already reviewed' if current_step.completed?
+    raise "Invalid action: #{action}" unless ReviewerAction.valid?(action)
+
+    ActiveRecord::Base.transaction do
+      current_step.update!(
+        reviewer_id: reviewer.id,
+        reviewer_action: action,
+        comment: comment
+      )
+
+      return if TERMINAL_ACTIONS.include?(action)
+
+      actual_next_stage = if SAME_STAGE_ACTIONS.include?(action)
+                            current_step.stage
+                          else
+                            next_stage
+                          end
+
+      allowed = TRANSITIONS[current_step.stage] || []
+      unless allowed.include?(actual_next_stage)
+        raise "Invalid transition from #{current_step.stage} to #{actual_next_stage}"
+      end
+
+      new_step = ApprovalStep.create!(
+        purchase: self,
+        stage: actual_next_stage
+      )
+      self.log_creator_id = reviewer.id
+      update!(approval_step_id: new_step.id)
+    end
+  end
+
+  def withdraw!(user:, comment: nil)
+    raise 'Cannot withdraw' unless current_stage.in?(self.class.withdrawable_statuses)
+
+    ActiveRecord::Base.transaction do
+      if current_step.present?
+        current_step.update!(
+          reviewer_id: user.id,
+          reviewer_action: 'withdraw',
+          comment: comment
+        )
+      end
+    end
+  end
 end

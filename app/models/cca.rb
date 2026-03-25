@@ -10,6 +10,8 @@
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
 #
+# frozen_string_literal: true
+
 class Cca < ApplicationRecord
   has_many :memberships, dependent: :restrict_with_error
   has_many :active_members, -> { where(memberships: { revoked_at: nil }) },
@@ -20,8 +22,11 @@ class Cca < ApplicationRecord
   has_many :budgets
   has_many :budget_data, through: :budgets
 
+  validates :title, presence: true
+  validates :description, presence: true
+  validates :risk_assessment_url, presence: true
 
-  scope :active,  -> { where(discarded_at: nil) }
+  scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   def destroy
@@ -30,10 +35,8 @@ class Cca < ApplicationRecord
 
   def destroy!
     update_columns(discarded_at: Time.current)
-
   end
 
-  # Searchable attributes of the items table
   def self.ransackable_attributes(auth_object = nil)
     %w[title]
   end

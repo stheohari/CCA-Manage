@@ -22,16 +22,24 @@
 #
 #  fk_rails_...  (purchase_id => purchases.id)
 #
+# frozen_string_literal: true
+
 class Item < ApplicationRecord
   include ItemLogChanges
   include LogChanges
 
   belongs_to :purchase
-
   has_many :item_categories
   has_many :item_logs
 
-  scope :active,  -> { where(discarded_at: nil) }
+  validates :description, presence: true
+  validates :product_code, presence: true
+  validates :product_url, presence: true
+  validates :quantity, presence: true, numericality: { greater_than: 0 }
+  validates :unit_cost, presence: true, numericality: { greater_than_or_equal_to: 0 }
+  validates :vat_included, inclusion: { in: [true, false] }
+
+  scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   def destroy
@@ -42,14 +50,11 @@ class Item < ApplicationRecord
     update_columns(discarded_at: Time.current)
   end
 
-  # Searchable attributes of the items table
   def self.ransackable_attributes(auth_object = nil)
     %w[description product_code unit_cost created_at updated_at]
   end
 
-  # Allow searching through associated tables
   def self.ransackable_associations(auth_object = nil)
     %w[item_categories purchase]
   end
-
 end

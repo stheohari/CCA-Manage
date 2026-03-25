@@ -23,7 +23,23 @@
 #  fk_rails_...  (purchase_id => purchases.id)
 #  fk_rails_...  (reviewer_id => users.id)
 #
+# frozen_string_literal: true
+
 class ApprovalStep < ApplicationRecord
   belongs_to :purchase
-  belongs_to :reviewer, class_name: 'User', foreign_key: :user_id
+  belongs_to :reviewer, class_name: 'User', optional: true
+
+  validates :stage, presence: true, inclusion: { in: Stage.values }
+  validates :reviewer_action, inclusion: { in: ReviewerAction.values }, allow_nil: true
+
+  scope :pending,   -> { where(reviewer_action: nil) }
+  scope :completed, -> { where.not(reviewer_action: nil) }
+
+  def pending?
+    reviewer_action.nil?
+  end
+
+  def completed?
+    reviewer_action.present?
+  end
 end

@@ -23,12 +23,17 @@
 #  fk_rails_...  (budget_data_id => budget_data.id)
 #  fk_rails_...  (cca_id => ccas.id)
 #
+# frozen_string_literal: true
+
 class Budget < ApplicationRecord
   belongs_to :cca
   has_many :budget_data
   has_many :purchases
 
-  scope :active,  -> { where(discarded_at: nil) }
+  validates :cost_code, presence: true, uniqueness: true
+  validates :budget_type, presence: true, inclusion: { in: BudgetType::VALUES }
+
+  scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   def destroy
@@ -46,21 +51,21 @@ class Budget < ApplicationRecord
       budget_id: self.id,
       changer_id: changed_by_id
     )
-    end
+  end
 
   def self.create_budget(cost_code, budget_type, cca_id, initial_budget_amount, created_by_id, purpose)
     new_budget = Budget.create!(
-        cca_id: cca_id,
-        budget_type: budget_type,
-        purpose: purpose,
-        cost_code: cost_code,
-      )
-      budget_data = BudgetDatum.create!(
-        value: initial_budget_amount,
-        comment: nil,
-        budget_id: new_budget.id,
-        changer_id: created_by_id
-      )
+      cca_id: cca_id,
+      budget_type: budget_type,
+      purpose: purpose,
+      cost_code: cost_code,
+    )
+    budget_data = BudgetDatum.create!(
+      value: initial_budget_amount,
+      comment: nil,
+      budget_id: new_budget.id,
+      changer_id: created_by_id
+    )
     new_budget.update!(budget_data_id: budget_data.id)
     return new_budget
   end
