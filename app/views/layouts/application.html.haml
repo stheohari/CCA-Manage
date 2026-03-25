@@ -137,7 +137,7 @@
         .icons-container.d-none.d-md-flex
           = yield :extra_icons
 
-          .notification-icon.dropdown
+          .dropdown
             = link_to '#', class: 'dropdown-toggle icon-btn', id: 'notification-dropdown', role: 'button', data: { bs_toggle: 'dropdown', bs_display: 'static' }, aria: { expanded: 'false' } do
               = bootstrap_icon 'bell-fill'
           

@@ -1,13 +1,16 @@
--# make buttons fancier
 -# make it so deleting or adding something doesn't reset all filters/sorts/searches
 
 - content_for :extra_icons do
-  = link_to new_supplier_path, data: { turbo_frame: 'remote_modal' }, class: 'icon-btn' do
-    = bootstrap_icon 'plus'
-    -# New Supplier
-  = link_to '/suppliers/upload', data: { turbo_frame: 'remote_modal' }, class: 'icon-btn' do
-    = bootstrap_icon 'upload'
-    -# Upload CSV
+  = link_to new_supplier_path, data: { turbo_frame: 'remote_modal' }, class: 'sliding-container' do
+    .icon-btn
+      = bootstrap_icon 'plus'
+    .span-container
+      %span Create
+  = link_to '/suppliers/upload', data: { turbo_frame: 'remote_modal' }, class: 'sliding-container' do
+    .icon-btn
+      = bootstrap_icon 'upload'
+    .span-container
+      %span Upload
 
 .page-header-container
   = render 'shared/page_header', title: 'All Suppliers', small_text: 'All Suppliers known to the system.'

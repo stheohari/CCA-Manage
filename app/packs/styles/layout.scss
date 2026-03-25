@@ -1,4 +1,4 @@
-@keyframes ringBell {
+@keyframes ring-bell {
   0% { transform: rotate(0); }
   20% { transform: rotate(15deg); }
   40% { transform: rotate(-10deg); }
@@ -7,7 +7,7 @@
   100% { transform: rotate(0); }
 }
 
-@keyframes slideDownFadeIn {
+@keyframes slide-down-fade-in {
   0% {
     opacity: 0;
     transform: translateY(-20px);
@@ -211,7 +211,7 @@ header {
     
   .alert {
     pointer-events: auto;
-    animation: slideDownFadeIn 0.25s ease;
+    animation: slide-down-fade-in 0.25s ease;
     box-shadow: 0 5px 10px rgba(var(--UOS-purple-rgb), 0.1);
   }
 }
@@ -236,6 +236,45 @@ header {
     position: fixed;
     top: 10px;
     right: 60px;
+  }
+
+  // animation for sliding things!!
+  .sliding-container {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    max-width: 45px;
+    width: auto;
+    height: 45px;
+    border-radius: 25px;
+    background-color: rgb(98, 49, 212);
+    transition: max-width 0.5s ease-out; 
+    cursor: pointer;
+    
+    &:hover {
+      max-width: 175px;
+    }
+
+    &:focus {
+      cursor: default;
+      max-width: 45px;
+    }
+
+    .icon-btn {
+      flex-shrink: 0;
+      background-color: var(--UOS-purple);
+      color: white;
+    }
+
+    .span-container {
+      overflow: hidden;
+
+      span {
+        padding: 0 10px 0 5px;
+        font-weight: bold;
+        color: white;
+      }
+    }
   }
 
   .icon-btn {
@@ -269,7 +308,7 @@ header {
 
     // animation
     &:hover svg {
-      animation: ringBell 0.5s ease-in-out;
+      animation: ring-bell 0.5s ease-in-out;
     }
 
     @media (max-width: 767.9px) {
