@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-source = ERB.new(File.read("#{Rails.root.join('config/ldap.yml')}")).result
+source = ERB.new(File.read(Rails.root.join('config/ldap.yml').to_s)).result
 ldap_config = if defined?(Psych::VERSION) && Psych::VERSION > '4.0'
                 YAML.unsafe_load(source)[Rails.env]
               else
