@@ -1,7 +1,15 @@
 -# frozen_string_literal: true
+
 - form_url = supplier.persisted? ? supplier_path(supplier, list_params) : suppliers_path(list_params)
 
-= simple_form_for(supplier), url: form_url do |f|
+= simple_form_for(supplier, url: form_url) do |f|
+
+  -# so that sorts/searches/filters are retained on any actions
+  - if params[:q].present?
+    - params[:q].each do |key, value|
+      = hidden_field_tag "q[#{key}]", value
+  = hidden_field_tag :page, params[:page] if params[:page].present?
+
   .modal-body
     = f.input :supplier_code, wrapper_html: { class: 'mb-3' }
     = f.input :supplier_name, wrapper_html: { class: 'mb-3' }

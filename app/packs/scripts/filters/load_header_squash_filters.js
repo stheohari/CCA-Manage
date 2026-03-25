@@ -17,7 +17,7 @@ document.addEventListener('turbo:load', () => {
   const filters = document.querySelector('.filters');
   const splitFilters = document.getElementById('split-filters');
   if (!filterContainer || !filters || !splitFilters) {
-    filters.classList.add('is-loaded');
+    if (filters) filters.classList.add('is-loaded');
     return;
   }
 

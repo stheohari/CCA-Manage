@@ -1,6 +1,6 @@
 .page-header-container
   = render 'shared/page_header', title: @supplier.supplier_name,
-  small_text: 'All information about this supplier'
+  small_text: 'Displaying all information about this supplier.'
 
 .row.justify-content-center
   .col-sm-8.col-lg-6
@@ -16,5 +16,11 @@
           %dt.col-md-3 Trusted:
           %dd.col-md-9= @supplier.trusted ? 'Yes' : 'No'
       .card-footer.d-flex
-        = link_to 'Edit', edit_supplier_path(@supplier), class: 'btn btn-link'
+        = link_to edit_supplier_path(@supplier, list_params), 
+          class: 'btn btn-link', 
+          data: { turbo_frame: 'remote_modal' } do
+          = bootstrap_icon('pencil-square')
+          Edit
         = link_to 'Back', suppliers_path, class: 'btn btn-link ms-auto'
+
+= turbo_frame_tag 'remote_modal'

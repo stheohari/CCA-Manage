@@ -41,8 +41,9 @@ class SuppliersController < ApplicationController
     @supplier = Supplier.new(supplier_params)
 
     if @supplier.save
-      flash[:notice] = I18n.t('create.success')
-      redirect_to suppliers_path(list_params)
+      redirect_to suppliers_path(list_params), 
+                  notice: I18n.t('create.success'),
+                  status: :see_other
     else
       render :new, status: :unprocessable_content
     end
@@ -52,8 +53,9 @@ class SuppliersController < ApplicationController
     @supplier.log_creator_id = current_user.id
     
     if @supplier.update(supplier_params)
-      flash[:notice] = I18n.t('update.success')
-      redirect_to supplier_params
+      redirect_to suppliers_path(list_params), 
+                  notice: I18n.t('update.success'),
+                  status: :see_other
     else
       render :edit, status: :unprocessable_content
     end
@@ -145,7 +147,8 @@ class SuppliersController < ApplicationController
     { 
       q: params[:q]&.to_unsafe_h, 
       page: params[:page] 
-    }.compact # .compact removes nil values
+    }.compact_blank
   end
+
   helper_method :list_params
 end
