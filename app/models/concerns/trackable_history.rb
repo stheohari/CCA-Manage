@@ -14,7 +14,7 @@ module TrackableHistory
   private
 
   def requires_archiving?
-    changed? && !changed.include?('revoked_at') && !changed.include?('created_at')
+    changed? && changed.exclude?('revoked_at') && changed.exclude?('created_at')
   end
 
   def archive_previous_state

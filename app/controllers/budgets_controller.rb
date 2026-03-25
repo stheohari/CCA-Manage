@@ -55,6 +55,6 @@ class BudgetsController < ApplicationController
   end
 
   def budget_params
-    params.require(:budget).permit(:cost_code, :budget_type, :purpose, :initial_amount)
+    params.expect(budget: %i[cost_code budget_type purpose initial_amount])
   end
 end

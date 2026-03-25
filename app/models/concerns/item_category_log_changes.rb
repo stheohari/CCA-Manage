@@ -19,7 +19,7 @@ module ItemCategoryLogChanges
       creator_id: log_creator_id,
       field_changed: 'categories',
       old_value: categories.join(', '),
-      new_value: categories.join(', ') + ', ' + category
+      new_value: "#{categories.join(', ')}, #{category}"
     )
   end
 
@@ -29,7 +29,7 @@ module ItemCategoryLogChanges
       item_id: item_id,
       creator_id: log_creator_id,
       field_changed: 'categories',
-      old_value: categories.join(', ') + ', ' + category,
+      old_value: "#{categories.join(', ')}, #{category}",
       new_value: categories.join(', ')
     )
   end

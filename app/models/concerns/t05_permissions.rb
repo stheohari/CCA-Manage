@@ -17,8 +17,7 @@ module T05Permissions
     user_type == UserType::ACADEMIC &&
       academic_accesses
         .joins(:team_role)
-        .where(revoked_at: nil, team_roles: { role_type: RoleTypeAcademic::ACADEMIC_LEAD })
-        .exists?
+        .exists?(revoked_at: nil, team_roles: { role_type: RoleTypeAcademic::ACADEMIC_LEAD })
   end
 
   def academic_coordinator?
@@ -88,15 +87,13 @@ module T05Permissions
       .joins('INNER JOIN training_modules ON training_modules.id = assigned_trainings.training_id')
       .where(user_id: id, discarded_at: nil)
       .where.not(completed_at: nil)
-      .where(training_modules: { title: FINANCE_TRAINING_TITLE })
-      .exists?
+      .exists?(training_modules: { title: FINANCE_TRAINING_TITLE })
   end
 
   private
 
   def active_staff_role?(role_name)
     StaffAccess
-      .where(user_id: id, role: role_name, revoked_at: nil)
-      .exists?
+      .exists?(user_id: id, role: role_name, revoked_at: nil)
   end
 end

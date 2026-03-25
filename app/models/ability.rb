@@ -16,7 +16,7 @@ class Ability
   include CanCan::Ability
 
   def initialize(user)
-    return unless user.present?
+    return if user.blank?
 
     # ---------------------------------------------------------------
     # Baseline: every authenticated user (REQ-02, REQ-13)

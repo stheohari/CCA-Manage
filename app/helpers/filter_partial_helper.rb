@@ -35,7 +35,7 @@ module FilterPartialHelper
 
     # sort and search will always be the first 2 params if there are any params
     parameters.to_unsafe_h.drop(2).each do |param, val|
-      next unless val.present?
+      next if val.blank?
 
       if val.is_a?(Array)
         val.uniq.each do |unique_val|
