@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 FactoryBot.define do
   factory :user do
     sequence(:username) { |n| "user#{n}" }
@@ -17,28 +19,32 @@ FactoryBot.define do
     trait :academic_coordinator do
       user_type { UserType::STAFF }
       after(:create) do |user|
-        StaffAccess.create!(user_id: user.id, role: RoleMee::READ_ONLY_REVIEWER, assigned_by_id: user.id)
+        StaffAccess.create!(user_id: user.id, role: RoleMee::READ_ONLY_REVIEWER,
+                            assigned_by_id: user.id)
       end
     end
 
     trait :global_manager do
       user_type { UserType::STAFF }
       after(:create) do |user|
-        StaffAccess.create!(user_id: user.id, role: RoleMee::READ_ONLY_REVIEWER, assigned_by_id: user.id)
+        StaffAccess.create!(user_id: user.id, role: RoleMee::READ_ONLY_REVIEWER,
+                            assigned_by_id: user.id)
       end
     end
 
     trait :safety_coordinator do
       user_type { UserType::STAFF }
       after(:create) do |user|
-        StaffAccess.create!(user_id: user.id, role: RoleMee::SAFETY_COORDINATOR, assigned_by_id: user.id)
+        StaffAccess.create!(user_id: user.id, role: RoleMee::SAFETY_COORDINATOR,
+                            assigned_by_id: user.id)
       end
     end
 
     trait :finance_coordinator do
       user_type { UserType::STAFF }
       after(:create) do |user|
-        StaffAccess.create!(user_id: user.id, role: RoleMee::FINANCE_COORDINATOR, assigned_by_id: user.id)
+        StaffAccess.create!(user_id: user.id, role: RoleMee::FINANCE_COORDINATOR,
+                            assigned_by_id: user.id)
       end
     end
 

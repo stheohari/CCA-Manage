@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: academic_accesses
@@ -26,7 +28,7 @@
 #
 require 'rails_helper'
 
-RSpec.describe AcademicAccess, type: :model do
+RSpec.describe AcademicAccess do
   it 'belongs to a user' do
     expect(described_class.reflect_on_association(:user).macro).to eq(:belongs_to)
   end
@@ -43,7 +45,8 @@ RSpec.describe AcademicAccess, type: :model do
     user = create(:user)
     cca = create(:cca)
     team_role = TeamRole.create!(role_name: 'student', role_type: 'student')
-    access = AcademicAccess.create!(user: user, cca: cca, team_role: team_role, assigned_by_id: user.id)
+    access = described_class.create!(user: user, cca: cca, team_role: team_role,
+                                     assigned_by_id: user.id)
     access.destroy
     expect(access.reload.revoked_at).to be_present
   end

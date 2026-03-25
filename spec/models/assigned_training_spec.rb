@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: assigned_trainings
@@ -27,9 +29,8 @@
 #
 require 'rails_helper'
 
-RSpec.describe PurchaseLog, type: :model do
+RSpec.describe PurchaseLog do
   it 'belongs to a purchase' do
     expect(described_class.reflect_on_association(:purchase).macro).to eq(:belongs_to)
   end
 end
-

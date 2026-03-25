@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 FactoryBot.define do
   factory :cca do
     sequence(:title) { |n| "CCA #{n}" }
