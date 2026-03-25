@@ -25,53 +25,52 @@
 require 'rails_helper'
 
 RSpec.describe StaffAccess, type: :model do
-
-
   it 'creates a single staff access' do
     user = User.create!(
-      email: "b@sheffield.ac.uk", first_name: "Bob",
-      surname: "Smith", user_type: "staff",
-      username: "aca24bs"
+      email: 'b@sheffield.ac.uk', first_name: 'Bob',
+      surname: 'Smith', user_type: 'staff',
+      username: 'aca24bs'
     )
     count = StaffAccess.count
-    StaffAccess.create!(role: "admin_team", revoked_at: nil, created_at: Time.current, updated_at: Time.current, user_id: user.id)
+    StaffAccess.create!(role: 'admin_team', revoked_at: nil, created_at: Time.current, updated_at: Time.current,
+                        user_id: user.id)
     expect(StaffAccess.count).to eq(count + 1)
   end
 
   it 'creates a staff access and modifies it to make sure tracking history works' do
     user = User.create!(
-      email: "b@sheffield.ac.uk", first_name: "Bob",
-      surname: "Smith", user_type: "staff",
-      username: "aca24bs"
+      email: 'b@sheffield.ac.uk', first_name: 'Bob',
+      surname: 'Smith', user_type: 'staff',
+      username: 'aca24bs'
     )
     count = StaffAccess.count
-    staffAccess = StaffAccess.create!(role: "admin_team", revoked_at: nil, user_id: user.id)
-    staffAccess.update!(role: "finance_team")
+    staffAccess = StaffAccess.create!(role: 'admin_team', revoked_at: nil, user_id: user.id)
+    staffAccess.update!(role: 'finance_team')
     expect(StaffAccess.count).to eq(count + 2)
   end
 
   it 'checks that the active scope works' do
     user = User.create!(
-      email: "b@sheffield.ac.uk", first_name: "Bob",
-      surname: "Smith", user_type: "staff",
-      username: "aca24bs"
+      email: 'b@sheffield.ac.uk', first_name: 'Bob',
+      surname: 'Smith', user_type: 'staff',
+      username: 'aca24bs'
     )
-    staffAccess = StaffAccess.create!(role: "admin_team", revoked_at: nil, user_id: user.id)
-    staffAccess.update!(role: "finance_team")
-    activeStaff = StaffAccess::active.where(user_id: user.id)
+    staffAccess = StaffAccess.create!(role: 'admin_team', revoked_at: nil, user_id: user.id)
+    staffAccess.update!(role: 'finance_team')
+    activeStaff = StaffAccess.active.where(user_id: user.id)
     expect(activeStaff.count).to eq(1)
   end
+
   it 'checks that the discarded scope works' do
     user = User.create!(
-      email: "b@sheffield.ac.uk", first_name: "Bob",
-      surname: "Smith", user_type: "staff",
-      username: "aca24bs"
+      email: 'b@sheffield.ac.uk', first_name: 'Bob',
+      surname: 'Smith', user_type: 'staff',
+      username: 'aca24bs'
     )
-    staffAccess = StaffAccess.create!(role: "admin_team", revoked_at: nil, user_id: user.id)
-    staffAccess.update!(role: "finance_team")
-    staffAccess.update!(role: "safety_team")
-    discardedStaff = StaffAccess::discarded.where(user_id: user.id)
+    staffAccess = StaffAccess.create!(role: 'admin_team', revoked_at: nil, user_id: user.id)
+    staffAccess.update!(role: 'finance_team')
+    staffAccess.update!(role: 'safety_team')
+    discardedStaff = StaffAccess.discarded.where(user_id: user.id)
     expect(discardedStaff.count).to eq(2)
   end
-
 end

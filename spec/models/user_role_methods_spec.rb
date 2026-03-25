@@ -73,7 +73,8 @@ RSpec.describe User, type: :model do
     it 'returns true with completed, non-invalidated finance training' do
       user = create(:user)
       finance_mod = create(:training_module, :finance)
-      AssignedTraining.create!(user_id: user.id, training_module: finance_mod, completed_at: 1.day.ago)
+      AssignedTraining.create!(user_id: user.id, training_module: finance_mod,
+                               completed_at: 1.day.ago)
       expect(user.finance_trained?).to be true
     end
 
@@ -127,7 +128,7 @@ RSpec.describe User, type: :model do
       cca2 = create(:cca)
       create(:academic_access, user: user, cca: cca1, role_name_id: 'academic_lead')
       create(:academic_access, user: user, cca: cca2, role_name_id: 'academic_lead')
-      expect(user.led_cca_ids).to match_array([cca1.id, cca2.id])
+      expect(user.led_cca_ids).to contain_exactly(cca1.id, cca2.id)
     end
   end
 
@@ -146,7 +147,8 @@ RSpec.describe User, type: :model do
   end
 
   describe 'staff role methods' do
-    %w[safety_coordinator finance_coordinator cca_technician system_admin global_manager].each do |role|
+    %w[safety_coordinator finance_coordinator cca_technician system_admin
+       global_manager].each do |role|
       describe "##{role}?" do
         it 'returns true with active staff_access' do
           user = create(:user)

@@ -34,54 +34,54 @@
 require 'rails_helper'
 
 RSpec.describe Purchase, type: :model do
-  pending "create a purchase" do
+  pending 'create a purchase' do
     cca = Cca.create!(
-      title: "Test CCA",
-      description: "A test CCA",
-      risk_assessment_url: "",
+      title: 'Test CCA',
+      description: 'A test CCA',
+      risk_assessment_url: '',
       created_at: Time.current,
       updated_at: Time.current
     )
 
     user = User.create!(
-      username: "aaa22bb",
-      email: "example@sheffield.ac.uk",
-      first_name: "Shaun",
-      last_name: "Sheffield",
-      user_type: "student",
+      username: 'aaa22bb',
+      email: 'example@sheffield.ac.uk',
+      first_name: 'Shaun',
+      last_name: 'Sheffield',
+      user_type: 'student',
       created_at: Time.current,
       updated_at: Time.current,
       current_sign_in_at: Time.current,
       last_sign_in_at: Time.current,
       sign_in_count: 2,
-      uid: "crunkadunk",
-      mail: ""
+      uid: 'crunkadunk',
+      mail: ''
     )
 
     budget = Budget.create!(
-      name: "Test Budget",
+      name: 'Test Budget',
       cca_id: cca.id,
       created_at: Time.current,
       updated_at: Time.current
     )
 
     supplier = Supplier.create!(
-      name: "Test Supplier",
+      name: 'Test Supplier',
       created_at: Time.current,
       updated_at: Time.current
     )
 
     approval_step = ApprovalStep.create!(
-      name: "Test Approval Step",
+      name: 'Test Approval Step',
       created_at: Time.current,
       updated_at: Time.current
     )
 
-    purchase = Purchase.create!(
-      brief_description: "Test Purchase",
-      purpose: "Testing",
-      risk_assessment_url: "http://example.com/risk_assessment",
-      technical_file_url: "http://example.com/technical_file",
+    Purchase.create!(
+      brief_description: 'Test Purchase',
+      purpose: 'Testing',
+      risk_assessment_url: 'http://example.com/risk_assessment',
+      technical_file_url: 'http://example.com/technical_file',
       cca_id: cca.id,
       requestor_id: user.id,
       budget_id: budget.id,
@@ -93,7 +93,6 @@ RSpec.describe Purchase, type: :model do
     expect(Purchase.count).to eq(1)
   end
 
-  it "" do
-
+  it '' do
   end
 end

@@ -29,7 +29,8 @@ RSpec.describe T05Permissions, type: :model do
     end
 
     it 'academic_lead? returns false when academic_lead access is revoked' do
-      AcademicAccess.create!(user_id: user.id, cca_id: cca.id, role_name_id: 'academic_lead', revoked_at: Time.current)
+      AcademicAccess.create!(user_id: user.id, cca_id: cca.id, role_name_id: 'academic_lead',
+                             revoked_at: Time.current)
       expect(user.academic_lead?).to be false
     end
 
@@ -139,7 +140,8 @@ RSpec.describe T05Permissions, type: :model do
     end
 
     it 'ignores revoked access' do
-      AcademicAccess.create!(user_id: user.id, cca_id: cca.id, role_name_id: 'academic_lead', revoked_at: Time.current)
+      AcademicAccess.create!(user_id: user.id, cca_id: cca.id, role_name_id: 'academic_lead',
+                             revoked_at: Time.current)
       expect(user.led_cca_ids).to eq([])
     end
   end
@@ -153,7 +155,8 @@ RSpec.describe T05Permissions, type: :model do
     end
 
     it 'returns true when completed finance training exists' do
-      AssignedTraining.create!(training_id: finance_module.id, user_id: user.id, completed_at: Time.current)
+      AssignedTraining.create!(training_id: finance_module.id, user_id: user.id,
+                               completed_at: Time.current)
       expect(user.finance_trained?).to be true
     end
 
