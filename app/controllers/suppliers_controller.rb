@@ -42,7 +42,7 @@ class SuppliersController < ApplicationController
 
     if @supplier.save
       flash[:notice] = I18n.t('create.success')
-      redirect_to suppliers_path
+      redirect_to suppliers_path(list_params)
     else
       render :new, status: :unprocessable_content
     end
@@ -61,7 +61,9 @@ class SuppliersController < ApplicationController
 
   def destroy
     @supplier.destroy!
-    redirect_to suppliers_path, notice: I18n.t('delete.success'), status: :see_other
+    redirect_to suppliers_path(list_params), 
+                notice: I18n.t('delete.success'), 
+                status: :see_other
   end
 
   def upload; end
@@ -138,4 +140,12 @@ class SuppliersController < ApplicationController
   def get_uploaded_file(params)
     params[:upload][:document].path
   end
+
+  def list_params
+    { 
+      q: params[:q]&.to_unsafe_h, 
+      page: params[:page] 
+    }.compact # .compact removes nil values
+  end
+  helper_method :list_params
 end

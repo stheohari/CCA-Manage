@@ -1,7 +1,7 @@
 -# make it so deleting or adding something doesn't reset all filters/sorts/searches
 
 - content_for :extra_icons do
-  = link_to new_supplier_path, data: { turbo_frame: 'remote_modal' }, class: 'sliding-container' do
+  = link_to new_supplier_path(list_params), data: { turbo_frame: 'remote_modal' }, class: 'sliding-container' do
     .icon-btn
       = bootstrap_icon 'plus'
     .span-container
@@ -60,7 +60,7 @@
                 class: 'table-link ms-2', 
                 data: { turbo_frame: 'remote_modal' } do
                   = bootstrap_icon('pencil-square')
-                = link_to supplier, 
+                = link_to supplier_path(supplier, list_params), 
                 class: 'table-link ms-2', 
                 data: { confirm: 'Are you sure?', turbo: false },
                 method: :delete do

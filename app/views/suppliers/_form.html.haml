@@ -1,5 +1,7 @@
 -# frozen_string_literal: true
-= simple_form_for(supplier) do |f|
+- form_url = supplier.persisted? ? supplier_path(supplier, list_params) : suppliers_path(list_params)
+
+= simple_form_for(supplier), url: form_url do |f|
   .modal-body
     = f.input :supplier_code, wrapper_html: { class: 'mb-3' }
     = f.input :supplier_name, wrapper_html: { class: 'mb-3' }
