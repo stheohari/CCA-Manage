@@ -27,6 +27,6 @@
 #
 require 'rails_helper'
 
-RSpec.describe ApprovalStep, type: :model do
+RSpec.describe ApprovalStep do
   pending "add some examples to (or delete) #{__FILE__}"
 end

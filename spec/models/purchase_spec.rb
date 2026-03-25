@@ -35,7 +35,7 @@
 #
 require 'rails_helper'
 
-RSpec.describe Purchase, type: :model do
+RSpec.describe Purchase do
   pending 'create a purchase' do
     cca = Cca.create!(
       title: 'Test CCA',
@@ -79,7 +79,7 @@ RSpec.describe Purchase, type: :model do
       updated_at: Time.current
     )
 
-    Purchase.create!(
+    described_class.create!(
       brief_description: 'Test Purchase',
       purpose: 'Testing',
       risk_assessment_url: 'http://example.com/risk_assessment',
@@ -92,7 +92,7 @@ RSpec.describe Purchase, type: :model do
       created_at: Time.current,
       updated_at: Time.current
     )
-    expect(Purchase.count).to eq(1)
+    expect(described_class.count).to eq(1)
   end
 
   it '' do

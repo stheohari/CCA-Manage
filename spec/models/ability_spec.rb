@@ -10,9 +10,9 @@ require 'rails_helper'
 #
 # To run: bundle exec rspec spec/models/ability_spec.rb
 
-RSpec.describe Ability, type: :model do
+RSpec.describe Ability do
   # Remove this line once User, Cca, PurchaseRequest, etc. models and factories exist
-  subject(:ability) { Ability.new(user) }
+  subject(:ability) { described_class.new(user) }
 
   before { skip 'Waiting for models (T-02/T-03) and factories (T-07)' }
 

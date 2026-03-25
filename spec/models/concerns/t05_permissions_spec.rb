@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe T05Permissions, type: :model do
+RSpec.describe T05Permissions do
   # Ensure required TeamRole records exist
   before do
     %w[member finance_officer safety_officer project_lead].each do |role|

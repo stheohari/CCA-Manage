@@ -27,18 +27,18 @@
 #
 require 'rails_helper'
 
-RSpec.describe Budget, type: :model do
+RSpec.describe Budget do
   it 'creates a single budget' do
     cca = Cca.create!(
       title: 'CCA 1',
       description: 'This is a CCA',
       risk_assessment_url: 'does not matter'
     )
-    Budget.create_budget(
+    described_class.create_budget(
       'super_cool_code', 'x_code', cca.id, 0.0, nil, ''
     )
 
-    expect(Budget.count).to eq(1)
+    expect(described_class.count).to eq(1)
   end
 
   it 'makes sure budget creation adds a budget data' do
@@ -47,7 +47,7 @@ RSpec.describe Budget, type: :model do
       description: 'This is a CCA',
       risk_assessment_url: 'does not matter'
     )
-    Budget.create_budget(
+    described_class.create_budget(
       'super_cool_code', 'x_code', cca.id, 0, nil, ''
     )
 
@@ -60,7 +60,7 @@ RSpec.describe Budget, type: :model do
       description: 'This is a CCA',
       risk_assessment_url: 'does not matter'
     )
-    budget = Budget.create_budget(
+    budget = described_class.create_budget(
       'super_cool_code', 'x_code', cca.id, 0, nil, ''
     )
     budget.update_budget(100, nil, nil)

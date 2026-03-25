@@ -28,6 +28,6 @@
 #
 require 'rails_helper'
 
-RSpec.describe AcademicAccess, type: :model do
+RSpec.describe AcademicAccess do
   pending "add some examples to (or delete) #{__FILE__}"
 end

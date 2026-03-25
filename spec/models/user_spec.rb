@@ -28,14 +28,14 @@
 #
 require 'rails_helper'
 
-RSpec.describe User, type: :model do
+RSpec.describe User do
   it 'makes sure the association between user and role works correctly' do
     cca = Cca.create!(
       title: 'CCA 1',
       description: 'This is a CCA',
       risk_assessment_url: 'does not matter'
     )
-    user = User.create!(
+    user = described_class.create!(
       email: 'b@sheffield.ac.uk', first_name: 'Bob',
       surname: 'Smith', user_type: 'staff',
       username: 'aca24bs'
