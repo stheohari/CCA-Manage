@@ -1,10 +1,11 @@
-.page-header-container
-  = render 'shared/page_header',
-  title: 'New Supplier',
-  small_text: 'Add a new supplier to the system.'
+= turbo_frame_tag 'remote_modal' do
 
-.row.justify-content-center
-  .col-sm-8.col-lg-6
-    .card
-      = turbo_frame_tag 'new_supplier_form' do
+  .modal#turbo-modal{ tabindex: -1 }
+    .modal-dialog
+      .modal-content
+        .modal-header
+          %h1.modal-title.fs-5 
+            New Supplier
+          %button.btn-close{ type: 'button', data: { bs_dismiss: 'modal' } }
+  
         = render 'form', supplier: @supplier

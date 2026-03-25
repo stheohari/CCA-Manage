@@ -1,6 +1,6 @@
 -# frozen_string_literal: true
 = simple_form_for(supplier) do |f|
-  .card-body
+  .modal-body
     = f.input :supplier_code, wrapper_html: { class: 'mb-3' }
     = f.input :supplier_name, wrapper_html: { class: 'mb-3' }
     = f.input :trusted,
@@ -8,7 +8,8 @@
     label: 'Is the supplier trusted?',
     wrapper_html: { class: 'mb-3' }
 
-  .card-footer.d-flex
+  .modal-footer
+    %button.btn.btn-secondary{ type: 'button', data: { bs_dismiss: 'modal' } }
+      Cancel
     %button.btn.btn-primary{ type: 'submit' }
       Save
-    = link_to 'Back', suppliers_path, class: 'btn btn-link ms-auto'

@@ -4,7 +4,7 @@
 # Handles the CRUD operations, as well as CSV uploading functionality.
 class SuppliersController < ApplicationController
   include Pagy::Method
-  before_action :set_supplier, only: %i[show edit destroy]
+  before_action :set_supplier, only: %i[show edit update destroy]
   
   def index
     @q = Supplier.active.ransack(params[:q])
@@ -41,15 +41,19 @@ class SuppliersController < ApplicationController
     @supplier = Supplier.new(supplier_params)
 
     if @supplier.save
-      redirect_to suppliers_path, notice: I18n.t('create.success')
+      flash[:notice] = I18n.t('create.success')
+      redirect_to suppliers_path
     else
       render :new, status: :unprocessable_content
     end
   end
 
   def update
+    @supplier.log_creator_id = current_user.id
+    
     if @supplier.update(supplier_params)
-      redirect_to supplier_params, notice: I18n.t('update.success')
+      flash[:notice] = I18n.t('update.success')
+      redirect_to suppliers_path
     else
       render :edit, status: :unprocessable_content
     end
@@ -111,7 +115,7 @@ class SuppliersController < ApplicationController
 
   # Only allow a list of trusted parameters through.
   def supplier_params
-    params.expect(product: %i[supplier_code supplier_name trusted])
+    params.expect(supplier: %i[supplier_code supplier_name trusted])
   end
 
   # Make sure that the uploaded file exists, as things will crash and burn if it
