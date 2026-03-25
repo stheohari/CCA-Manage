@@ -39,7 +39,7 @@ RSpec.describe Ability, type: :model do
   describe 'authenticated user with no role' do
     let(:user) { create(:user) }
 
-    it 'can view global suppliers' do
+    it 'can view global purchases' do
       is_expected.to be_able_to(:read, :global_purchases)
     end
 
@@ -321,7 +321,7 @@ RSpec.describe Ability, type: :model do
       is_expected.to be_able_to(:export, :global_manager_report)
     end
 
-    it 'can read all CCAs and suppliers' do
+    it 'can read all CCAs and purchases' do
       is_expected.to be_able_to(:read, cca)
       is_expected.to be_able_to(:read, create(:purchase_request, cca: cca))
     end
