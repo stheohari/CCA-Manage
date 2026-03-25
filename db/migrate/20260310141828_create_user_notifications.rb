@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class CreateUserNotifications < ActiveRecord::Migration[8.0]
   def change
     create_table :user_notifications, primary_key: %i[receiver_id notification_id] do |t|

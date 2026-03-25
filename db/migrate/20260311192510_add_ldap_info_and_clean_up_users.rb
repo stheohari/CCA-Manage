@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class AddLdapInfoAndCleanUpUsers < ActiveRecord::Migration[8.0]
   def change
     User.reset_column_information

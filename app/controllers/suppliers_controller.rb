@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class SuppliersController < ApplicationController
   def complete
     search_string = params[:search_string]

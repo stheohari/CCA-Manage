@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module FilterPartialHelper
   # helper to reduce length of code + redundant code
   def get_active_sort_key(q_s)

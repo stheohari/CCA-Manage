@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 Rails.application.routes.draw do
   mount EpiCas::Engine, at: '/'
   devise_for :users

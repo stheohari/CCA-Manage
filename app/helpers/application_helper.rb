@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module ApplicationHelper
   # highlights nav button linking to current page
   def get_nav_link_active(path)

@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 Sentry.init do |config|
   # Sentry is only enabled when the dsn is set.
   unless Rails.env.local?

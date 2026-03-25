@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class CcasController < ApplicationController
   before_action :authenticate_user!
   before_action :set_cca, only: %i[show]

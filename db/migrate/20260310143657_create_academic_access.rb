@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class CreateAcademicAccess < ActiveRecord::Migration[8.0]
   def change
     create_table :academic_accesses do |t|
