@@ -1,13 +1,12 @@
 -# no options for mobile
 -# make buttons fancier
--# make into modals
 -# style pagy nav
 
 - content_for :extra_icons do
   = link_to new_supplier_path, data: { turbo_frame: 'remote_modal' }, class: 'icon-btn' do
     = bootstrap_icon 'plus'
     -# New Supplier
-  = link_to '/suppliers/upload', role: 'button', data: { bs_toggle: 'modal', bs_target: '#upload-CSV-modal' }, class: 'icon-btn' do
+  = link_to '/suppliers/upload', data: { turbo_frame: 'remote_modal' }, class: 'icon-btn' do
     = bootstrap_icon 'upload'
     -# Upload CSV
 

@@ -76,10 +76,12 @@ class SuppliersController < ApplicationController
       if success
         redirect_to suppliers_path, notice: notice
       else
-        redirect_to '/suppliers/upload', notice: notice
+        flash.now[:alert] = notice
+        render :upload, status: :unprocessable_content
       end
     else
-      redirect_to '/suppliers/upload', notice: I18n.t('upload.must-select-file')
+      flash.now[:alert] = I18n.t('upload.must-select-file')
+      render :upload, status: :unprocessable_content
     end
   end
 

@@ -4,11 +4,11 @@
     = f.input :supplier_code, wrapper_html: { class: 'mb-3' }
     = f.input :supplier_name, wrapper_html: { class: 'mb-3' }
     = f.input :trusted,
-    as: :boolean,
-    label: 'Is the supplier trusted?',
-    wrapper_html: { class: 'mb-3' }
+      as: :boolean,
+      label: 'Is the supplier trusted?',
+      wrapper_html: { class: 'mb-3' }
 
-  .modal-footer
+  .modal-footer.d-flex.justify-content-between
     %button.btn.btn-secondary{ type: 'button', data: { bs_dismiss: 'modal' } }
       Cancel
     %button.btn.btn-primary{ type: 'submit' }
