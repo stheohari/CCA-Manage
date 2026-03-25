@@ -6,7 +6,7 @@
 .div
   %form.new-purchase-form
     .row
-      %label{for: 'cca'} Select your CCA:
+      %label{ for: 'cca' } Select your CCA:
       %select.form-select-sm{ name: 'cca', id: 'cca' }
         %option{ selected: true } Choose CCA
         %option{ value: current_user.ccas.first.id }

@@ -3,9 +3,9 @@
   %head
     %title Project
 
-    %meta{ :'http-equiv' => "content-type", content: "text/html; charset=utf-8" }
-    %meta{ :'http-equiv' => 'X-UA-Compatible', content: 'IE=edge' }
-    %meta{ name: "viewport", content: "width=device-width, initial-scale=1.0, shrink-to-fit=no" }
+    %meta{ 'http-equiv': 'content-type', content: 'text/html; charset=utf-8' }
+    %meta{ 'http-equiv': 'X-UA-Compatible', content: 'IE=edge' }
+    %meta{ name: 'viewport', content: 'width=device-width, initial-scale=1.0, shrink-to-fit=no' }
 
     - if content_for(:description)
       %meta{ content: content_for(:description), name: 'description' }
@@ -120,7 +120,7 @@
     - if flash.present?
       .container-fluid.flash-messages
         - flash.each do |message_type, message|
-          - next unless ['alert', 'notice'].include?(message_type)
+          - next unless %w[alert notice].include?(message_type)
           .alert{ class: "alert-#{message_type == 'notice' ? 'success' : 'danger'}" }
             = message
             %button.btn-close.ms-1.m-auto{ type: 'button', data: { bs_dismiss: 'alert' } }

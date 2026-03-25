@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: suppliers
@@ -42,7 +44,7 @@ class Supplier < ApplicationRecord
     Supplier.active.select(
       :id, :supplier_name, :trusted
     ).where!(
-      'supplier_name ILIKE ?',"#{safe_name}%"
+      'supplier_name ILIKE ?', "#{safe_name}%"
     ).first(returned_rows)
   end
 
