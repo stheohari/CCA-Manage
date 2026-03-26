@@ -6,17 +6,21 @@
 #   movies = Movie.create([{ name: "Star Wars" }, { name: "Lord of the Rings" }])
 #   Character.create(name: "Luke", movie: movies.first)
 
+ItemLog.delete_all
 UserNotification.delete_all
 ItemCategory.delete_all
 AssignedTraining.delete_all
 AcademicAccess.delete_all
+ApprovalStep.delete_all
 StaffAccess.delete_all
 Item.delete_all
 PurchaseLog.delete_all
 Purchase.delete_all
+Budget.update_all(budget_data_id: nil)
 BudgetDatum.delete_all
 Budget.delete_all
 Cca.delete_all
+SupplierLog.delete_all
 Supplier.delete_all
 TrainingModule.delete_all
 Notification.delete_all
