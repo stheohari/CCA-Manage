@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: users
@@ -79,9 +80,9 @@ class User < ApplicationRecord
       end
     end
 
-    if user_type.nil?
-      self.user_type = UserType::NONE
-    end
+    return unless user_type.nil?
+
+    self.user_type = UserType::NONE
   end
 
   def full_name
@@ -101,8 +102,7 @@ class User < ApplicationRecord
       .joins(:training_module)
       .where(training_modules: { title: title })
       .where.not(completed_at: nil)
-      .where(assigned_trainings: { discarded_at: nil })
-      .exists?
+      .exists?(assigned_trainings: { discarded_at: nil })
   end
 
   private

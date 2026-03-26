@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: items
@@ -24,5 +26,5 @@
 #
 require 'rails_helper'
 
-RSpec.describe Item, type: :model do
+RSpec.describe Item do
 end

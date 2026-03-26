@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: ccas
@@ -12,9 +14,11 @@
 #
 require 'rails_helper'
 
-RSpec.describe Cca, type: :model do
+RSpec.describe Cca do
   it 'creates a CCA' do
-    cca = Cca.create!(title: 'Test CCA', description: 'A test', risk_assessment_url: 'http://example.com/risk.pdf')
+    cca = described_class.create!(
+      title: 'Test CCA', description: 'A test', risk_assessment_url: 'http://example.com/risk.pdf'
+    )
     expect(cca).to be_persisted
   end
 
@@ -36,4 +40,3 @@ RSpec.describe Cca, type: :model do
     expect(cca.reload.discarded_at).to be_present
   end
 end
-

@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class CreateSupplierLogs < ActiveRecord::Migration[8.0]
   def change
     create_table :supplier_logs do |t|

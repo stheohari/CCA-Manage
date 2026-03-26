@@ -13,5 +13,38 @@ AllCops:
   NewCops: enable
 
 # Customised RSpec rules
+Metrics/AbcSize:
+  # Default 17
+  Max: 20
+
+Metrics/CyclomaticComplexity:
+  # Default 7
+  Max: 10
+
+Metrics/MethodLength:
+  # Default 10
+  Max: 20
+
 RSpec/ExampleLength:
+  # Default 5
   Max: 15
+
+# Owen's personal preference - left here for ease when I want it in future
+#Layout/LineLength:
+#  # Default 120
+#  Max: 100
+
+# Disabling to make it safer when I run rubocop -A
+# Whilst these are probably okay to leave on, I don't know enough about what
+# they're doing (bar the top one ofc) to feel comfortable making changes
+RSpec/Output:
+  Enabled: false
+
+Style/ArrayIntersect:
+  Enabled: false
+
+RSpec/EmptyExampleGroup:
+  Enabled: false
+
+FactoryBot/AssociationStyle:
+  Enabled: false

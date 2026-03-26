@@ -1,11 +1,11 @@
-# class for enum budget type, which can be either cost_centre or x_account.
-# this is used in the Budget model to specify the type of budget.
 # frozen_string_literal: true
 
+# class for enum budget type, which can be either cost_centre or x_account.
+# this is used in the Budget model to specify the type of budget.
 class BudgetType
   VALUES = [
     COST_CENTRE = 'cost_centre',
-    X_ACCOUNT = 'x_account',
+    X_ACCOUNT = 'x_account'
   ].freeze
 
   def self.valid?(value)
