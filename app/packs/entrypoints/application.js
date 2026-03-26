@@ -1,5 +1,5 @@
 import Rails from "@rails/ujs";
-import "@hotwired/turbo-rails";
+// import "@hotwired/turbo-rails";
 import "bootstrap/dist/js/bootstrap.bundle"
 
 // layout / partials
@@ -14,5 +14,7 @@ import '../scripts/filters/reset_filters';
 import '../scripts/filters/stop_override';
 import '../scripts/filters/force_uncheck_boolean';
 import '../scripts/filters/remove_filter_by_badge';
+import '../scripts/load_header_squash_filters';
+import '../scripts/purchase-form';
 
 Rails.start();

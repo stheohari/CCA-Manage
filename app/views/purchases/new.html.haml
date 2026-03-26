@@ -2,13 +2,118 @@
 
 .page-header-container
   = render 'shared/page_header', title: 'New Purchase Request', small_text: 'Make a new purchase request for your CCA.'
-
+%script
+  window.categories = #{raw(@categories.to_json)};
 .div
-  %form.new-purchase-form
-    .row
-      %label{for: 'cca'} Select your CCA:
-      %select.form-select-sm{ name: 'cca', id: 'cca' }
-        %option{selected: true} Choose CCA
-        %option{value: current_user.ccas.first.id}
-          = current_user.ccas.first.title
+  %form.new-purchase-form{id: "new-purchase-form"}
+    .form-row
+      .form-column
+        %label{for: 'cca'} Select your CCA:
+        %select.form-select-sm{ name: 'cca', id: 'cca' }
+          %option{selected: true} Choose CCA
+          %option{value: current_user.ccas.first.id}
+            = current_user.ccas.first.title
 
+      .form-column
+        %label{for: 'budget'} Select your CCA's budget:
+        %select.form-select-sm{ name: 'budget', id: 'budget' }
+          %option{selected: true} Choose Budget
+          - if current_user.ccas.first
+            - current_user.ccas.first.budgets.each do |budget|
+              %option{value: budget.id}
+                = (budget.cost_code + " " + budget.budget_type + " £" + budget.budget_data.first.value.to_s)
+
+      .form-column
+        %label{for: 'no_of_items'} Total amount / number of items:
+        %input.form-input-sm{ type: 'number', name: 'no_of_items', id: 'no_of_items', placeholder: 'Enter no. of items' }
+
+    .form-row
+      .form-column
+        %label{ for: 'risk-ass-covered' } Are all items covered by your CCA's risk assessment?
+        %select.form-select-sm{ name: 'risk_ass_covered', id: 'risk-ass-covered' }
+          %option{ selected: true } Yes
+          %option{ value: 'no' } No
+
+      .form-column
+        %label{ for: 'tech-file-needed' } Do you want to include a link to a technical file along with this purchase request?
+        %select.form-select-sm{ name: 'tech_file_needed', id: 'tech-file-needed' }
+          %option{ selected: true } No
+          %option{ value: 'yes' } Yes
+
+    .form-row{ style: 'height: fit-content;' }
+      .form-column{ style: 'display: none;', id: "risk-ass" }
+        %label{ for: 'risk-ass-url' } Enter URL of the risk assessment for the items in this purchase:
+        %textarea.form-textarea-sm{ name: 'risk_ass_url', id: 'risk-ass-url', placeholder: 'Enter risk assessment URL' }
+
+      .form-column{ style: 'display: none;', id: "tech-file" }
+        %label{ for: 'tech-file-url' } Enter URL of the technical file to include:
+        %textarea.form-textarea-sm{ name: 'tech_file_url', id: 'tech-file-url', placeholder: 'Enter tech file URL' }
+
+    .form-row
+      .form-column
+        %label{for: 'purpose'} Purpose for new purchase:
+        %textarea.form-textarea-sm{ name: 'purpose', id: 'purpose', placeholder: 'Enter purpose for new purchase' }
+
+    .form-row
+      .form-column
+        %label{for: 'supplier'} Search for product supplier (enter 'Other' if supplier is not on the list):
+        %input.form-input-sm{ type: 'search', name: 'supplier', id: 'supplier', list: 'suppliers', placeholder: 'Search for supplier', title: 'Click white cross to clear' }
+        %datalist{id: 'suppliers'}
+
+      .form-column.other{style: 'display: none;'}
+        %label{for: 'other_supplier'} Please specify other supplier name:
+        %input.form-input-sm{ type: 'text', name: 'other_supplier', id: 'other_supplier', placeholder: 'Enter other supplier name' }
+
+      .form-column.other{style: 'display: none;'}
+        %label{for: 'other_supplier_code'} Please specify other supplier's code:
+        %input.form-input-sm{ type: 'text', name: 'other_supplier_code', id: 'other_supplier_code', placeholder: 'Enter other supplier code' }
+
+    .form-row
+      .form-column.other{id: "reason", style: 'display: none;'}
+        %label{for: 'supplier_reason'} Reason for using other / non-trusted supplier:
+        %textarea.form-textarea-sm{ name: 'supplier_reason', id: 'supplier_reason', placeholder: 'Enter reason for using other supplier' }
+
+    .item-panel{ id: 'item-panel-1' }
+      %h2 Item 1
+      .form-row
+        .form-column
+          %label{for: 'description'} Brief Item Description:
+          %textarea.form-textarea-sm{ name: 'description_1', id: 'description', placeholder: 'Enter item description' }
+
+        .form-column
+          %label{for: 'categories', id: 'category-select'} Item Categories (control or command click a category to select multiple):
+          %select.form-select-sm{ name: 'categories_1', id: 'categories', size: '3', multiple: true }
+            - Category.all.each do |category|
+              %option{value: category}
+                = Category.humanise(category)
+
+      .form-row
+        .form-column
+          %label{for: 'item_cost'} Product code:
+          %input.form-input-sm{ type: 'text', name: 'item_cost_1', id: 'item_cost', placeholder: 'Enter product code' }
+
+        .form-column
+          %label{for: 'item_url'} Item URL:
+          %input.form-input-sm{ type: 'text', name: 'item_url_1', id: 'item_url', placeholder: 'Enter item URL' }
+
+      .form-row
+        .form-column
+          %label{for: 'quantity'} Quantity:
+          %input.form-input-sm{ type: 'number', name: 'quantity_1', id: 'quantity', placeholder: 'Enter quantity' }
+
+        .form-column
+          %label{for: 'unit_cost'} Unit cost (£):
+          %input.form-input-sm{ type: 'number', name: 'unit_cost_1', id: 'unit_cost', placeholder: 'Enter unit cost' }
+
+        .form-column
+          %label{for: 'vat_included'} VAT included in unit cost:
+          %select.form-select-sm{ name: 'vat_included_1', id: 'vat_included' }
+            %option{selected: true} Choose option
+            %option{value: 'yes'} Yes
+            %option{value: 'no'} No
+
+    .form-column{ id: 'add-item-btn' }
+      %button.add-item-btn{ type: 'button' } Add another item
+
+    .form-column
+      %button.purchase-submit-btn{ type: 'submit', id: 'submit-purchase-btn' } Submit Purchase Request

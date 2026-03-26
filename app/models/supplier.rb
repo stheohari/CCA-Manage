@@ -32,11 +32,20 @@ class Supplier < ApplicationRecord
     update_columns(discarded_at: Time.current)
   end
   
-  def self.search_name(name)
+  def self.search_name(name, rows)
     safe_name = sanitize_sql_like(CGI.unescape_uri_component(name))
-    returned_rows = 10
+    returned_rows = rows
 
-    Supplier.active.select(:id, :supplier_name, :trusted).where!('supplier_name ILIKE ?', "#{safe_name}%").first(returned_rows)
+    Supplier
+      .active
+      .select(:id, :supplier_name, :supplier_code, :trusted)
+      .where!('supplier_name ILIKE ?', "#{safe_name}%")
+      .or(Supplier
+              .active
+              .select(:id, :supplier_name, :supplier_code, :trusted)
+              .where!('supplier_code ILIKE ?', "#{safe_name}%")
+        )
+        .first(returned_rows)
   end
 
   # Searchable attributes of the suppliers table
