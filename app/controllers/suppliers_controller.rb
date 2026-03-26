@@ -95,4 +95,59 @@ class SuppliersController < ApplicationController
     rows = Supplier.search_name(search_string)
     render json: rows
   end
+
+  private
+
+  # Use callbacks to share common setup or constraints between actions.
+  def set_supplier
+    @supplier = Supplier.find(params.expect(:id))
+  end
+
+  def set_sorts
+    # sort options - supplier code, supplier name, trusted?
+    @sorts = [
+      ['Newest', 'updated_at desc'],
+      ['Oldest', 'updated_at asc'],
+      ['Code (A-Z)', 'supplier_code asc'],
+      ['Code (Z-A)', 'supplier_code desc'],
+      ['Name (A-Z)', 'supplier_name asc'],
+      ['Name (Z-A)', 'supplier_name desc'],
+      ['Trusted first', 'trusted desc'],
+      ['Non-trusted first', 'trusted asc']
+    ]
+  end
+
+  # Only allow a list of trusted parameters through.
+  def supplier_params
+    params.expect(supplier: %i[supplier_code supplier_name trusted])
+  end
+
+  # Make sure that the uploaded file exists, as things will crash and burn if it
+  # doesn't.
+  # Takes the HTTP request parameters, and looks within them to see if there's
+  # the uploaded file and the information needed from it.
+  def uploaded_file_exists?(params)
+    return false if params.nil?
+    return false unless params.key?(:upload)
+    return false if params[:upload].nil?
+    return false unless params[:upload].key?(:document)
+    return false if params[:upload][:document].nil?
+    return false unless params[:upload][:document].respond_to?(:path)
+
+    true
+  end
+
+  def get_uploaded_file(params)
+    params[:upload][:document].path
+  end
+
+  def list_params
+    {
+      q: params[:q]&.to_unsafe_h,
+      page: params[:page]
+    }.compact_blank
+  end
+
+  helper_method :list_params
+
 end
