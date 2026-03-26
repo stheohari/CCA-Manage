@@ -55,6 +55,10 @@ gem 'devise'
 # install.
 gem 'epi_cas', git: 'git@git.shefcompsci.org.uk:gems/epi_cas.git'
 
+# CSV handling
+gem 'activerecord-import'
+gem 'smarter_csv'
+
 gem 'daemons'
 gem 'delayed_job'
 gem 'delayed_job_active_record'
