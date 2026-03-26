@@ -1,3 +1,4 @@
+# frozen_string_literal: true
 # == Schema Information
 #
 # Table name: assigned_trainings
@@ -28,9 +29,22 @@
 class AssignedTraining < ApplicationRecord
   belongs_to :user
   belongs_to :training_module, foreign_key: :training_id
+  belongs_to :creator, class_name: 'User', optional: true
+  belongs_to :marker,  class_name: 'User', optional: true
 
-  scope :active,  -> { where(discarded_at: nil) }
+  scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
+  scope :completed, -> { where.not(completed_at: nil) }
+  scope :pending,   -> { where(completed_at: nil) }
+
+  def completed?
+    completed_at.present?
+  end
+
+  # Mark this training as complete. Sets completed_at and records who marked it.
+  def mark_complete!(marked_by:)
+    update!(completed_at: Time.current, marker_id: marked_by.id)
+  end
 
   def destroy
     update_columns(discarded_at: Time.current)

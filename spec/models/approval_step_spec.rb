@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: approval_steps
@@ -25,7 +27,7 @@
 #
 require 'rails_helper'
 
-RSpec.describe ApprovalStep, type: :model do
+RSpec.describe ApprovalStep do
   it 'belongs to a purchase' do
     expect(described_class.reflect_on_association(:purchase).macro).to eq(:belongs_to)
   end
@@ -34,4 +36,3 @@ RSpec.describe ApprovalStep, type: :model do
     expect(described_class.reflect_on_association(:reviewer).macro).to eq(:belongs_to)
   end
 end
-

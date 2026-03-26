@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: users
@@ -61,6 +62,8 @@ class User < ApplicationRecord
     super
   end
 
+  # Overriding this method prevents us from getting all the default fields
+  # that we don't want/need.
   def update_ldap_info(ldap_info)
     ldap_info.each do |key, value|
       key = key.to_s
@@ -77,9 +80,9 @@ class User < ApplicationRecord
       end
     end
 
-    if user_type.nil?
-      self.user_type = UserType::NONE
-    end
+    return unless user_type.nil?
+
+    self.user_type = UserType::NONE
   end
 
   def full_name
@@ -88,17 +91,18 @@ class User < ApplicationRecord
 
   # --- Training queries (REQ-32, REQ-33) ---
 
+  # Safety training is informational only (REQ-32)
   def safety_trained?
     training_completed?('Safety')
   end
 
+  # Check whether the user has completed a specific training module by title
   def training_completed?(title)
     assigned_trainings
       .joins(:training_module)
       .where(training_modules: { title: title })
       .where.not(completed_at: nil)
-      .where(assigned_trainings: { discarded_at: nil })
-      .exists?
+      .exists?(assigned_trainings: { discarded_at: nil })
   end
 
   private

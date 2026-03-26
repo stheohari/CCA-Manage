@@ -22,6 +22,10 @@
     th, td {
       border: none;
       background-color: transparent;
+
+      &.min-last {
+        width: 1%;
+      }
     }
 
     th {

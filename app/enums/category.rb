@@ -1,6 +1,6 @@
-# class Category enum for categorising items in purchase requests
 # frozen_string_literal: true
 
+# class Category enum for categorising items in purchase requests
 class Category
   VALUES = [
     ELECTRICAL = 'electrical',

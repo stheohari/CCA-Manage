@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module FilterPartialHelper
   # helper to reduce length of code + redundant code
   def get_active_sort_key(q_s)
@@ -33,7 +35,7 @@ module FilterPartialHelper
 
     # sort and search will always be the first 2 params if there are any params
     parameters.to_unsafe_h.drop(2).each do |param, val|
-      next unless val.present?
+      next if val.blank?
 
       if val.is_a?(Array)
         val.uniq.each do |unique_val|
@@ -42,7 +44,6 @@ module FilterPartialHelper
       else
         params_list.append([param, val])
       end
-      
     end
     params_list
   end
@@ -78,6 +79,8 @@ module FilterPartialHelper
     when 'unit_cost_lteq'
       'Unit Cost <'
     when 'purchase_supplier_trusted_eq'
+      'Trusted Supplier '
+    when 'trusted_eq'
       'Trusted Supplier '
     when 'purchase_cca_title_in'
       'Purchased By '

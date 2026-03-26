@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class AddForeignKeys < ActiveRecord::Migration[8.0]
   def change
     add_foreign_key :user_notifications, :users, column: :receiver_id
@@ -26,12 +28,12 @@ class AddForeignKeys < ActiveRecord::Migration[8.0]
     add_reference :purchases, :cca, foreign_key: true
     add_reference :purchases, :approval_step, foreign_key: true
     add_reference :purchases, :supplier, foreign_key: true
-    add_reference :purchases,  :budget, foreign_key: true
+    add_reference :purchases, :budget, foreign_key: true
 
     add_foreign_key :academic_accesses, :users
     add_foreign_key :academic_accesses, :ccas
     add_foreign_key :academic_accesses, :team_roles, column: :role_name_id, primary_key: :role_name
-    add_reference :academic_accesses, :assigned_by, foreign_key: { to_table: :users}
+    add_reference :academic_accesses, :assigned_by, foreign_key: { to_table: :users }
 
     add_reference :supplier_logs, :supplier, foreign_key: true
     add_reference :supplier_logs, :creator, foreign_key: { to_table: :users }
@@ -40,7 +42,5 @@ class AddForeignKeys < ActiveRecord::Migration[8.0]
     add_reference :item_logs, :item, foreign_key: true
     add_reference :item_logs, :purchase, foreign_key: true
     add_reference :item_logs, :creator, foreign_key: { to_table: :users }
-
-
   end
 end

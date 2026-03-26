@@ -5,3 +5,7 @@
       = title
     %span
       = small_text
+
+  -# for when pages need a couple of extra buttons at the top on smaller resolutions
+  .icons-container.static.d-flex.d-md-none
+    = yield :extra_icons
