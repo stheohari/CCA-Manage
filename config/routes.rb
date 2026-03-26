@@ -1,7 +1,6 @@
 Rails.application.routes.draw do
   mount EpiCas::Engine, at: "/"
   devise_for :users
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Suppliers list, CSV uploading links
   get 'suppliers/upload', to: 'suppliers#upload'
@@ -9,15 +8,24 @@ Rails.application.routes.draw do
   resources :suppliers
 
   resources :items, only: %i[ index ]
-
   resources :cca, only: %i[ show ]
   resources :purchases, only: %i[ index show new ]
   resources :items
-
   resource :api do
     get "suppliers(/:search_string)", to: "suppliers#complete"
   end
 
-  # Defines the root path route ("/")
-  root 'pages#home'
+  # Training type management (REQ-34)
+  resources :training_modules, except: [:show]
+
+  # Training assignment and completion (REQ-32, REQ-33)
+  resources :users, only: [] do
+    resources :assigned_trainings, only: [:index, :new, :create, :destroy] do
+      member do
+        patch :mark_complete
+      end
+    end
+  end
+
+  root "pages#home"
 end

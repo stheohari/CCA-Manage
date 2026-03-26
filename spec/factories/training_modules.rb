@@ -11,12 +11,19 @@
 #
 FactoryBot.define do
   factory :training_module do
-    title { 'Safety' }
-    description { 'Training module' }
+    sequence(:title) { |n| "Training Module #{n}" }
+    description { 'A training module description' }
 
     trait :finance do
       title { 'Finance' }
-      description { 'Mandatory finance training' }
+    end
+
+    trait :safety do
+      title { 'Safety' }
+    end
+
+    trait :discarded do
+      discarded_at { Time.current }
     end
   end
 end

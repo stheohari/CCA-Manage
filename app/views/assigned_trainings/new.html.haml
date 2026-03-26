@@ -1,0 +1,18 @@
+- content_for :title, "Assign Training - #{@user.username}"
+
+= render 'shared/page_header', title: "Assign Training to #{@user.username}"
+
+.row.justify-content-center
+  .col-sm-8.col-lg-6
+    .card.card-light
+      = simple_form_for [@user, @assigned_training] do |f|
+        .card-body
+          - if @available_training_modules.any?
+            = f.input :training_id, collection: @available_training_modules, label_method: :title, value_method: :id, label: 'Training Module', include_blank: 'Select a module', required: true
+          - else
+            %p.text-muted All available training modules have already been assigned.
+        .card-footer
+          - if @available_training_modules.any?
+            %button.btn.btn-primary{ type: :submit }
+              Assign
+          = link_to 'Cancel', user_assigned_trainings_path(@user), class: 'btn btn-outline-secondary ms-2'

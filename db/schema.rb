@@ -45,10 +45,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_17_145345) do
   create_table "assigned_trainings", primary_key: ["training_id", "user_id"], force: :cascade do |t|
     t.bigint "training_id", null: false
     t.bigint "user_id", null: false
-    t.datetime "completed_at", null: false
+    t.datetime "completed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "marker_id", null: false
+    t.bigint "marker_id"
     t.bigint "creator_id", null: false
     t.datetime "discarded_at", precision: nil
     t.index ["creator_id"], name: "index_assigned_trainings_on_creator_id"

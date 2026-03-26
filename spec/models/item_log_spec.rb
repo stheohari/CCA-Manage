@@ -24,5 +24,8 @@
 require 'rails_helper'
 
 RSpec.describe ItemLog, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+  it 'belongs to an item' do
+    expect(described_class.reflect_on_association(:item).macro).to eq(:belongs_to)
+  end
 end
+

@@ -25,8 +25,6 @@
 require 'rails_helper'
 
 RSpec.describe StaffAccess, type: :model do
-
-
   it 'creates a single staff access' do
     user = User.create!(
       email: "b@sheffield.ac.uk", first_name: "Bob",
@@ -34,7 +32,7 @@ RSpec.describe StaffAccess, type: :model do
       username: "aca24bs"
     )
     count = StaffAccess.count
-    StaffAccess.create!(role: "admin_team", revoked_at: nil, created_at: Time.current, updated_at: Time.current, user_id: user.id)
+    StaffAccess.create!(role: RoleMee::ADMIN_TEAM, revoked_at: nil, user_id: user.id, assigned_by_id: user.id)
     expect(StaffAccess.count).to eq(count + 1)
   end
 
@@ -45,8 +43,8 @@ RSpec.describe StaffAccess, type: :model do
       username: "aca24bs"
     )
     count = StaffAccess.count
-    staffAccess = StaffAccess.create!(role: "admin_team", revoked_at: nil, user_id: user.id)
-    staffAccess.update!(role: "finance_team")
+    staff_access = StaffAccess.create!(role: RoleMee::ADMIN_TEAM, revoked_at: nil, user_id: user.id, assigned_by_id: user.id)
+    staff_access.update!(role: RoleMee::FINANCE_TEAM)
     expect(StaffAccess.count).to eq(count + 2)
   end
 
@@ -56,22 +54,22 @@ RSpec.describe StaffAccess, type: :model do
       surname: "Smith", user_type: "staff",
       username: "aca24bs"
     )
-    staffAccess = StaffAccess.create!(role: "admin_team", revoked_at: nil, user_id: user.id)
-    staffAccess.update!(role: "finance_team")
-    activeStaff = StaffAccess::active.where(user_id: user.id)
-    expect(activeStaff.count).to eq(1)
+    staff_access = StaffAccess.create!(role: RoleMee::ADMIN_TEAM, revoked_at: nil, user_id: user.id, assigned_by_id: user.id)
+    staff_access.update!(role: RoleMee::FINANCE_TEAM)
+    active_staff = StaffAccess.active.where(user_id: user.id)
+    expect(active_staff.count).to eq(1)
   end
+
   it 'checks that the discarded scope works' do
     user = User.create!(
       email: "b@sheffield.ac.uk", first_name: "Bob",
       surname: "Smith", user_type: "staff",
       username: "aca24bs"
     )
-    staffAccess = StaffAccess.create!(role: "admin_team", revoked_at: nil, user_id: user.id)
-    staffAccess.update!(role: "finance_team")
-    staffAccess.update!(role: "safety_team")
-    discardedStaff = StaffAccess::discarded.where(user_id: user.id)
-    expect(discardedStaff.count).to eq(2)
+    staff_access = StaffAccess.create!(role: RoleMee::ADMIN_TEAM, revoked_at: nil, user_id: user.id, assigned_by_id: user.id)
+    staff_access.update!(role: RoleMee::FINANCE_TEAM)
+    staff_access.update!(role: RoleMee::SAFETY_TEAM)
+    discarded_staff = StaffAccess.discarded.where(user_id: user.id)
+    expect(discarded_staff.count).to eq(2)
   end
-
 end

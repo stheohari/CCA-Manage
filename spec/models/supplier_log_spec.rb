@@ -23,6 +23,9 @@
 #
 require 'rails_helper'
 
-RSpec.describe SupplierLog, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+RSpec.describe PurchaseLog, type: :model do
+  it 'belongs to a purchase' do
+    expect(described_class.reflect_on_association(:purchase).macro).to eq(:belongs_to)
+  end
 end
+
