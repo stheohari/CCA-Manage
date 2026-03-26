@@ -80,6 +80,8 @@ module FilterPartialHelper
       'Unit Cost <'
     when 'purchase_supplier_trusted_eq'
       'Trusted Supplier '
+    when 'trusted_eq'
+      'Trusted Supplier '
     when 'purchase_cca_title_in'
       'Purchased By '
 

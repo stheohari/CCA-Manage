@@ -22,6 +22,7 @@ class Ability
     # ---------------------------------------------------------------
     # Baseline: every authenticated user (REQ-02, REQ-13)
     # ---------------------------------------------------------------
+    # Global suppliers view - limited fields enforced at controller/view layer
     can :read, :global_purchases
 
     # Own notifications
