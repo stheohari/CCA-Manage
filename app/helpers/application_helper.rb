@@ -9,4 +9,13 @@ module ApplicationHelper
       'nav-link'
     end
   end
+
+  # temp method
+  def get_nav_link_active_sublink(path)
+    if request.fullpath.start_with?(path)
+      'nav-link active'
+    else
+      'nav-link'
+    end
+  end
 end

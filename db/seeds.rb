@@ -115,7 +115,7 @@ saul = User.create!(
   username: 'ace23st', first_name: 'Saul', surname: 'Theohari', email: 'sigmaballs@eg.com',
   user_type: 'academic'
 )
-User.create!(
+estella = User.create!(
   username: 'acb23ep', first_name: 'Estella', surname: 'Perkons',
   email: 'eperkons1@sheffield.ac.uk', user_type: 'academic'
 )
@@ -260,7 +260,8 @@ academic_data = [
   { user_id: eve.id, cca_id: physics.id, team_role_id: 3, assigned_by_id: david.id },
   { user_id: rachel.id, cca_id: physics.id, team_role_id: 6, assigned_by_id: david.id },
   { user_id: saul.id, cca_id: comp_sci.id, team_role_id: 5, assigned_by_id: david.id },
-  { user_id: anna.id, cca_id: comp_sci.id, team_role_id: 1, assigned_by_id: david.id }
+  { user_id: anna.id, cca_id: comp_sci.id, team_role_id: 1, assigned_by_id: david.id },
+  { user_id: estella.id, cca_id: comp_sci.id, team_role_id: 2, assigned_by_id: david.id }
 ]
 
 AcademicAccess.insert_all!(academic_data)

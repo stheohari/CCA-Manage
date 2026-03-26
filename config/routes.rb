@@ -5,7 +5,7 @@ Rails.application.routes.draw do
   devise_for :users
 
   resources :items, only: %i[index]
-  resources :cca, only: %i[show]
+  resources :ccas
   resources :purchases, only: %i[index show new]
   resources :items
   resource :api do
