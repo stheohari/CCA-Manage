@@ -2,6 +2,7 @@
 
 module TrackableHistory
   extend ActiveSupport::Concern
+
   # This module is used on models where a history is tracked by setting an old record to revoked
   # The strategy to maintain integrity between classes
   # is to duplicate the record with the old values - setting revoked at
@@ -13,7 +14,7 @@ module TrackableHistory
   private
 
   def requires_archiving?
-    changed? && !changed.include?('revoked_at') && !changed.include?('created_at')
+    changed? && changed.exclude?('revoked_at') && changed.exclude?('created_at')
   end
 
   def archive_previous_state

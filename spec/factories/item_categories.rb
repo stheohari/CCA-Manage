@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: item_categories
@@ -19,6 +21,5 @@
 #
 FactoryBot.define do
   factory :item_category do
-    
   end
 end

@@ -1,13 +1,15 @@
+# frozen_string_literal: true
+
 Rails.application.routes.draw do
-  mount EpiCas::Engine, at: "/"
+  mount EpiCas::Engine, at: '/'
   devise_for :users
 
-  resources :items, only: %i[ index ]
-  resources :cca, only: %i[ show ]
-  resources :purchases, only: %i[ index show new ]
+  resources :items, only: %i[index]
+  resources :cca, only: %i[show]
+  resources :purchases, only: %i[index show new]
   resources :items
   resource :api do
-    get "suppliers(/:search_string)", to: "suppliers#complete"
+    get 'suppliers(/:search_string)', to: 'suppliers#complete'
   end
 
   # Training type management (REQ-34)
@@ -22,5 +24,5 @@ Rails.application.routes.draw do
     end
   end
 
-  root "pages#home"
+  root 'pages#home'
 end

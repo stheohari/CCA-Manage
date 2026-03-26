@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: purchases
@@ -33,22 +35,22 @@
 #
 require 'rails_helper'
 
-RSpec.describe Purchase, type: :model do
+RSpec.describe Purchase do
   it 'creates a purchase' do
     user = create(:user, user_type: UserType::ACADEMIC)
     cca = create(:cca)
     supplier = create(:supplier)
     budget = create(:budget, cca: cca)
 
-    purchase = Purchase.create!(
-      brief_description: "Test Purchase",
-      purpose: "Testing",
+    described_class.create!(
+      brief_description: 'Test Purchase',
+      purpose: 'Testing',
       cca: cca,
       requestor: user,
       budget: budget,
       supplier: supplier
     )
-    expect(Purchase.count).to eq(1)
+    expect(described_class.count).to eq(1)
   end
 
   it 'belongs to a cca' do

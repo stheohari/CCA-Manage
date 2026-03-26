@@ -1,9 +1,9 @@
+# frozen_string_literal: true
+
 # class academic role type enum for academic access role names
 # this is used to validate the role name of an academic access and
 #    to provide a list of valid role names for selection in the UI.
 # Custom, Project_Lead, Finance_Officer, Academic_Lead, Safety_Officer, Student
-# frozen_string_literal: true
-
 class RoleTypeAcademic
   VALUES = [
     CUSTOM = 'custom',

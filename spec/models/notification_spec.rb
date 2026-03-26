@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: notifications
@@ -11,9 +13,9 @@
 #
 require 'rails_helper'
 
-RSpec.describe Notification, type: :model do
+RSpec.describe Notification do
   it 'creates a notification' do
-    notification = Notification.create!(title: 'Test', message: 'Test message')
+    notification = described_class.create!(title: 'Test', message: 'Test message')
     expect(notification).to be_persisted
   end
 

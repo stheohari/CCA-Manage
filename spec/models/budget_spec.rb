@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: budgets
@@ -25,41 +27,41 @@
 #
 require 'rails_helper'
 
-RSpec.describe Budget, type: :model do
-  it 'it creates a single budget' do
+RSpec.describe Budget do
+  it 'creates a single budget' do
     cca = Cca.create!(
-      title: "CCA 1",
-      description: "This is a CCA",
-      risk_assessment_url: "does not matter"
+      title: 'CCA 1',
+      description: 'This is a CCA',
+      risk_assessment_url: 'does not matter'
     )
-    budget = Budget.create_budget(
-    "super_cool_code", "x_code", cca.id, 0.0, nil, ""
+    described_class.create_budget(
+      'super_cool_code', 'x_code', cca.id, 0.0, nil, ''
     )
 
-    expect(Budget.count).to eq(1)
+    expect(described_class.count).to eq(1)
   end
 
-  it 'it makes sure budget creation adds a budget data' do
+  it 'makes sure budget creation adds a budget data' do
     cca = Cca.create!(
-      title: "CCA 1",
-      description: "This is a CCA",
-      risk_assessment_url: "does not matter"
+      title: 'CCA 1',
+      description: 'This is a CCA',
+      risk_assessment_url: 'does not matter'
     )
-    budget = Budget.create_budget(
-      "super_cool_code", "x_code", cca.id, 0, nil, ""
+    described_class.create_budget(
+      'super_cool_code', 'x_code', cca.id, 0, nil, ''
     )
 
     expect(BudgetDatum.count).to eq(1)
   end
 
-  it 'it makes sure budget creation adds a budget data' do
+  it 'makes sure budget creation adds a budget data' do
     cca = Cca.create!(
-      title: "CCA 1",
-      description: "This is a CCA",
-      risk_assessment_url: "does not matter"
+      title: 'CCA 1',
+      description: 'This is a CCA',
+      risk_assessment_url: 'does not matter'
     )
-    budget = Budget.create_budget(
-      "super_cool_code", "x_code", cca.id, 0, nil, ""
+    budget = described_class.create_budget(
+      'super_cool_code', 'x_code', cca.id, 0, nil, ''
     )
     budget.update_budget(100, nil, nil)
     expect(BudgetDatum.count).to eq(2)

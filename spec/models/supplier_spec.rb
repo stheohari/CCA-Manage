@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: suppliers
@@ -17,7 +19,7 @@
 #
 require 'rails_helper'
 
-RSpec.describe Supplier, type: :model do
+RSpec.describe Supplier do
   it 'creates a supplier' do
     supplier = create(:supplier)
     expect(supplier).to be_persisted
@@ -33,4 +35,3 @@ RSpec.describe Supplier, type: :model do
     expect(supplier.reload.discarded_at).to be_present
   end
 end
-

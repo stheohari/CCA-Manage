@@ -1,3 +1,4 @@
+# frozen_string_literal: true
 # == Schema Information
 #
 # Table name: training_modules
@@ -14,7 +15,7 @@ class TrainingModule < ApplicationRecord
 
   validates :title, presence: true, uniqueness: { conditions: -> { where(discarded_at: nil) } }
 
-  scope :active,  -> { where(discarded_at: nil) }
+  scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   def destroy
