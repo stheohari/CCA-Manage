@@ -2,12 +2,13 @@
 
 - if requests.any?
   - requests.each do |request|
-    .pending-container
+    .pending-container.mb-3
       .pending-card
         .icon-section
           = bootstrap_icon 'exclamation-triangle-fill', class: 'icon'
           .subtext
             Edits Required
+
         .content-section
           .header
             %h4
@@ -15,7 +16,9 @@
             %span
               Last Updated: DATE
           .content
-            Purchase request submitted on DATE SUBMIT was marked as needing a revision by MEE Finance on DATE MARKED. Please amend the request soon in order to progress the purchasing process.
+            -# = get_pending_request_info(request)
+            info info info
+
         = link_to purchase_path(request.id), class: 'icon-section action-link' do
           = bootstrap_icon 'pencil-square', class: 'icon'
           .subtext
