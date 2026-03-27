@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: budgets
@@ -29,8 +31,8 @@ RSpec.describe Budget, type: :model do
   it 'creates a single budget' do
     cca = create(:cca)
     user = create(:user)
-    budget = Budget.create_budget(
-      "super_cool_code", BudgetType::X_ACCOUNT, cca.id, 0.0, user.id, ""
+    Budget.create_budget(
+      'super_cool_code', BudgetType::X_ACCOUNT, cca.id, 0.0, user.id, ''
     )
     expect(Budget.count).to eq(1)
   end
@@ -38,8 +40,8 @@ RSpec.describe Budget, type: :model do
   it 'makes sure budget creation adds a budget data' do
     cca = create(:cca)
     user = create(:user)
-    budget = Budget.create_budget(
-      "super_cool_code", BudgetType::X_ACCOUNT, cca.id, 0, user.id, ""
+    Budget.create_budget(
+      'super_cool_code', BudgetType::X_ACCOUNT, cca.id, 0, user.id, ''
     )
     expect(BudgetDatum.count).to eq(1)
   end
@@ -48,7 +50,7 @@ RSpec.describe Budget, type: :model do
     cca = create(:cca)
     user = create(:user)
     budget = Budget.create_budget(
-      "super_cool_code", BudgetType::X_ACCOUNT, cca.id, 0, user.id, ""
+      'super_cool_code', BudgetType::X_ACCOUNT, cca.id, 0, user.id, ''
     )
     budget.update_budget(100, user.id, nil)
     expect(BudgetDatum.count).to eq(2)

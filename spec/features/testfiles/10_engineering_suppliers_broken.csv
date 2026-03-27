@@ -1,0 +1,14 @@
+supplier_code,supplier_name,trusted
+,Omega Foundry Enterprises,True
+ENG-650063829,,True
+ENG-441630340,Omega Fasteners Group,
+,,False
+,Modular Tools Partners,
+ENG-736820953,,
+,,
+
+');DROP TABLE supplier;--, ');DROP TABLE users;--,
+'; DROP TABLE SUPPLIERS, '; DROP TABLE USERS,
+ENG-979317870,Elite Piping GmbH,True
+ENG-702843855,Omega Supplies Enterprises,False
+ENG-561597480,Vertex Materials Ltd,False

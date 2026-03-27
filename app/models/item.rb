@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: items
@@ -22,8 +24,6 @@
 #
 #  fk_rails_...  (purchase_id => purchases.id)
 #
-# frozen_string_literal: true
-
 class Item < ApplicationRecord
   include ItemLogChanges
   include LogChanges
@@ -50,11 +50,13 @@ class Item < ApplicationRecord
     update_columns(discarded_at: Time.current)
   end
 
-  def self.ransackable_attributes(auth_object = nil)
+  # Searchable attributes of the items table
+  def self.ransackable_attributes(_auth_object = nil)
     %w[description product_code unit_cost created_at updated_at]
   end
 
-  def self.ransackable_associations(auth_object = nil)
+  # Allow searching through associated tables
+  def self.ransackable_associations(_auth_object = nil)
     %w[item_categories purchase]
   end
 end

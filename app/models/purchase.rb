@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: purchases
@@ -31,8 +33,6 @@
 #  fk_rails_...  (requestor_id => users.id)
 #  fk_rails_...  (supplier_id => suppliers.id)
 #
-# frozen_string_literal: true
-
 class Purchase < ApplicationRecord
   TRANSITIONS = {
     Stage::REQUESTED          => [Stage::MEE_SAFETY_REVIEW],
@@ -53,11 +53,13 @@ class Purchase < ApplicationRecord
     [Stage::REQUESTED, Stage::MEE_SAFETY_REVIEW, Stage::MEE_FINANCE_REVIEW, Stage::ORDER_APPROVED]
   end
 
-  def self.ransackable_attributes(auth_object = nil)
+  # Searchable attributes of the purchases table
+  def self.ransackable_attributes(_auth_object = nil)
     %w[brief_description purpose updated_at created_at]
   end
 
-  def self.ransackable_associations(auth_object = nil)
+  # Allow searching through associated tables
+  def self.ransackable_associations(_auth_object = nil)
     %w[cca budget supplier requestor]
   end
 

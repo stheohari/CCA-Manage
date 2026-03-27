@@ -1,3 +1,4 @@
+# frozen_string_literal: true
 # == Schema Information
 #
 # Table name: assigned_trainings
@@ -26,7 +27,6 @@
 #  fk_rails_...  (user_id => users.id)
 #
 class AssignedTraining < ApplicationRecord
-
   belongs_to :user
   belongs_to :training_module, foreign_key: :training_id
   belongs_to :creator, class_name: 'User', optional: true

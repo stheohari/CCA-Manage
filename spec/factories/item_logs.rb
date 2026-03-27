@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: item_logs
@@ -23,6 +25,5 @@
 #
 FactoryBot.define do
   factory :item_log do
-    
   end
 end

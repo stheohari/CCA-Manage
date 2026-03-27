@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: budget_data
@@ -20,8 +22,6 @@
 #  fk_rails_...  (budget_id => budgets.id)
 #  fk_rails_...  (changer_id => users.id)
 #
-# frozen_string_literal: true
-
 class BudgetDatum < ApplicationRecord
   belongs_to :budget
 

@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: suppliers
@@ -15,8 +17,6 @@
 #  index_suppliers_on_supplier_code  (supplier_code) UNIQUE
 #  index_suppliers_on_trusted        (trusted)
 #
-# frozen_string_literal: true
-
 class Supplier < ApplicationRecord
   include LogChanges
 
@@ -41,10 +41,21 @@ class Supplier < ApplicationRecord
   def self.search_name(name)
     safe_name = sanitize_sql_like(CGI.unescape_uri_component(name))
     returned_rows = 10
-    Supplier.active.select(:id, :supplier_name, :trusted).where!('supplier_name ILIKE ?', "#{safe_name}%").first(returned_rows)
+
+    Supplier.active.select(
+      :id, :supplier_name, :trusted
+    ).where!(
+      'supplier_name ILIKE ?', "#{safe_name}%"
+    ).first(returned_rows)
   end
 
-  def self.ransackable_attributes(auth_object = nil)
-    %w[supplier_name trusted]
+  # Searchable attributes of the suppliers table
+  def self.ransackable_attributes(_auth_object = nil)
+    %w[supplier_code supplier_name trusted]
+  end
+
+  # Allow searching through associated tables
+  def self.ransackable_associations(_auth_object = nil)
+    %w[]
   end
 end

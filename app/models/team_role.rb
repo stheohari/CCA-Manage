@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: team_roles
@@ -9,9 +11,18 @@
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
 #
-# frozen_string_literal: true
-
 class TeamRole < ApplicationRecord
   validates :role_name, presence: true
   validates :role_type, presence: true
+
+  scope :active,    -> { where(discarded_at: nil) }
+  scope :discarded, -> { where.not(discarded_at: nil) }
+
+  def destroy
+    update_columns(discarded_at: Time.current)
+  end
+
+  def destroy!
+    update_columns(discarded_at: Time.current)
+  end
 end

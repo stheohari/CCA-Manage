@@ -1,7 +1,7 @@
-# class stage enum for stages of purchase request process
-# Requestor -> MEE Safety Review -> MEE Finance Review -> Order Approved -> Order Placed
 # frozen_string_literal: true
 
+# class stage enum for stages of purchase request process
+# Requestor -> MEE Safety Review -> MEE Finance Review -> Order Approved -> Order Placed
 class Stage
   VALUES = [
     REQUESTED = 'requested',

@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: item_categories
@@ -17,8 +19,6 @@
 #
 #  fk_rails_...  (item_id => items.id)
 #
-# frozen_string_literal: true
-
 class ItemCategory < ApplicationRecord
   include ItemCategoryLogChanges
 
@@ -41,7 +41,8 @@ class ItemCategory < ApplicationRecord
     end
   end
 
-  def self.ransackable_attributes(auth_object = nil)
+  # Searchable attributes of the items table
+  def self.ransackable_attributes(_auth_object = nil)
     %w[category]
   end
 end

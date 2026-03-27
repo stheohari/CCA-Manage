@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: budgets
@@ -23,8 +25,6 @@
 #  fk_rails_...  (budget_data_id => budget_data.id)
 #  fk_rails_...  (cca_id => ccas.id)
 #
-# frozen_string_literal: true
-
 class Budget < ApplicationRecord
   belongs_to :cca
   has_many :budget_data
@@ -48,17 +48,19 @@ class Budget < ApplicationRecord
     BudgetDatum.create!(
       value: updated_budget_amount,
       comment: comment,
-      budget_id: self.id,
+      budget_id: id,
       changer_id: changed_by_id
     )
   end
 
-  def self.create_budget(cost_code, budget_type, cca_id, initial_budget_amount, created_by_id, purpose)
+  def self.create_budget(
+    cost_code, budget_type, cca_id, initial_budget_amount, created_by_id, purpose
+  )
     new_budget = Budget.create!(
       cca_id: cca_id,
       budget_type: budget_type,
       purpose: purpose,
-      cost_code: cost_code,
+      cost_code: cost_code
     )
     budget_data = BudgetDatum.create!(
       value: initial_budget_amount,
@@ -67,6 +69,6 @@ class Budget < ApplicationRecord
       changer_id: created_by_id
     )
     new_budget.update!(budget_data_id: budget_data.id)
-    return new_budget
+    new_budget
   end
 end

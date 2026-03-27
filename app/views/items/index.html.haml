@@ -1,6 +1,6 @@
 .page-header-container
   = render 'shared/page_header', title: 'Global CCA Purchases', small_text: 'Purchases successfully made by all CCAs.'
-  = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts
+  = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'items-table'
 
 -# turbo frame to ensure only item table is re-rendered when filters/search/sort change
 = turbo_frame_tag 'items-table', data: { turbo_action: 'advance' } do

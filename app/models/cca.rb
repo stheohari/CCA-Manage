@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: ccas
@@ -10,8 +12,6 @@
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
 #
-# frozen_string_literal: true
-
 class Cca < ApplicationRecord
   has_many :memberships, dependent: :restrict_with_error
   has_many :active_members, -> { where(memberships: { revoked_at: nil }) },
@@ -37,7 +37,8 @@ class Cca < ApplicationRecord
     update_columns(discarded_at: Time.current)
   end
 
-  def self.ransackable_attributes(auth_object = nil)
+  # Searchable attributes of the items table
+  def self.ransackable_attributes(_auth_object = nil)
     %w[title]
   end
 end
