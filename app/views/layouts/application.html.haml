@@ -68,13 +68,12 @@
 
             -# only for approval staff and students with finance training, implement later with can?
             %li.nav-item
-              = link_to '/', class: 'nav-link' do
+              = link_to pending_purchases_path, class: get_nav_link_active(pending_purchases_path) do
                 = bootstrap_icon 'journal-text'
-                Your Requests
-                -# - if current_user.student?
-                -#   Your Requests
-                -# - unless current_user.student?
-                -#   Review Requests
+                - if current_user.student?
+                  Your Requests
+                - unless current_user.student?
+                  Review Requests
 
             -# only for students with finance training, implement later with can?
             -# - if current_user.finance_trained?

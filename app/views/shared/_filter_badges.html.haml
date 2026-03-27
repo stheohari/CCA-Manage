@@ -1,0 +1,9 @@
+-# locals: (q:)
+
+.filter-badge-container
+  - active_filters = get_active_filters(q)
+  - if active_filters.present?
+    - active_filters.each do |attribute, value|
+      %button.badge.filter-badge{ type: 'button', data: { filter_attribute: attribute, filter_value: value } }
+        = "#{attr_to_label(attribute)}= #{value}"
+        = bootstrap_icon 'x'

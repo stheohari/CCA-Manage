@@ -11,7 +11,11 @@ Rails.application.routes.draw do
 
   resources :items, only: %i[index]
   resources :cca, only: %i[show]
-  resources :purchases, only: %i[index show new]
+  resources :purchases, only: %i[index show new] do
+    collection do
+      get :pending
+    end
+  end
 
   resources :items
   resource :api do

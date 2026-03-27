@@ -1,0 +1,45 @@
+-# locals: (requests:)
+
+- if requests.any?
+  .table-container
+    %table.table
+      %thead
+        %tr
+          %th
+            ID
+          %th
+            CCA
+          %th
+            Requestor
+          %th
+            Purchase Description
+          %th
+            Total Cost
+          %th
+            Waiting
+          %th.min-last
+            Review
+      %tbody
+        - requests.each do |request|
+          %tr
+            %td
+              = request.id
+            %td
+              = request.cca.title
+            %td
+              = request.requestor.full_name
+            %td
+              = request.brief_description
+            %td
+              cost
+            %td
+              = get_time_waiting(request.created_at)
+            %td
+              .d-flex.justify-content-center
+                = link_to purchase_path(request.id), class: 'table-link' do
+                  = bootstrap_icon 'box-arrow-right'
+
+- unless requests.any?
+  .d-flex.mt-5.justify-content-center.align-items-center
+    %h5.mt-5.text-center
+      There are no requests that require your review.

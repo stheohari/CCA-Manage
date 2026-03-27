@@ -3,7 +3,14 @@
 class ItemsController < ApplicationController
   # GET items/ (global purchases page)
   def index
-    # !!! THIS SHOULD ONLY BE DISPLAYING PRODUCTS THAT ARE AT THE ORDERED STAGE
+    # leaving commented for now, but this shows only the items that have actually been ordered.
+    # currently, there is no seeded data which has purchases with the status 'order_placed', so
+    # i'm keeping the one below for now.
+    # @q = Item.active
+    #          .joins(purchase: :approval_steps)
+    #          .where(approval_steps: { stage: Stage::ORDER_PLACED })
+    #          .includes(:item_categories, purchase: [:supplier, :cca])
+    #          .ransack(params[:q])
 
     @q = Item.active.includes(:item_categories, purchase: :supplier,
                                                 purchase: :cca).ransack(params[:q])

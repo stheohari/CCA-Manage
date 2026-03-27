@@ -1,0 +1,13 @@
+.page-header-container
+  = render 'shared/page_header', title: @page_title, small_text: @small_text
+  = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'pending'
+
+= turbo_frame_tag 'pending', data: { turbo_action: 'advance' } do
+
+  -# badges displaying any active filters
+  = render 'shared/filter_badges', q: @q
+
+  - if current_user.student?
+    = render 'pending_student', requests: @requests
+  - unless current_user.student?
+    = render 'pending_staff', requests: @requests
