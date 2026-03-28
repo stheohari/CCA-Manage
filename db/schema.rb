@@ -220,11 +220,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_17_145345) do
   create_table "suppliers", force: :cascade do |t|
     t.string "supplier_name", null: false
     t.string "supplier_code", null: false
-    t.boolean "trusted", default: false, null: false
+    t.boolean "trusted", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "discarded_at", precision: nil
-    t.index ["supplier_code"], name: "index_suppliers_on_supplier_code", unique: true
     t.index ["trusted"], name: "index_suppliers_on_trusted"
   end
 
