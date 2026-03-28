@@ -1,0 +1,8 @@
+= simple_form_for training_module do |f|
+  .card-body
+    = f.input :title, required: true
+    = f.input :description, as: :text
+  .card-footer
+    %button.btn.btn-primary{ type: :submit }
+      = training_module.persisted? ? 'Update' : 'Create'
+    = link_to 'Cancel', training_modules_path, class: 'btn btn-outline-secondary ms-2'
