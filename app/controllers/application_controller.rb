@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class ApplicationController < ActionController::Base
   include Pagy::Method
 
@@ -20,16 +22,18 @@ class ApplicationController < ActionController::Base
   before_action :authenticate_user!
 
   private
-    def update_headers_to_disable_caching
-      response.headers['Cache-Control'] = 'no-cache, no-cache="set-cookie", no-store, private, proxy-revalidate'
-      response.headers['Pragma'] = 'no-cache'
-      response.headers['Expires'] = '-1'
-    end
 
-    # populate CCA navbar dropdown for academic leads
-    def set_ccas
-      if current_user.academic_lead?
-        @led_ccas = Cca.find(id: user.led_cca_ids)
-      end
-    end
+  def update_headers_to_disable_caching
+    response.headers['Cache-Control'] =
+      'no-cache, no-cache="set-cookie", no-store, private, proxy-revalidate'
+    response.headers['Pragma'] = 'no-cache'
+    response.headers['Expires'] = '-1'
+  end
+
+  # populate CCA navbar dropdown for academic leads
+  def set_ccas
+    return unless current_user.academic_lead?
+
+    @led_ccas = Cca.find(id: user.led_cca_ids)
+  end
 end

@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: users
@@ -30,48 +32,59 @@ FactoryBot.define do
     sequence(:email) { |n| "user#{n}@sheffield.ac.uk" }
     first_name { 'Test' }
     surname { 'User' }
+    user_type { UserType::ACADEMIC }
 
     trait :student do
-      user_type { 'student' }
+      user_type { UserType::ACADEMIC }
     end
 
     trait :academic_lead do
-      user_type { 'academic' }
+      user_type { UserType::ACADEMIC }
     end
 
     trait :academic_coordinator do
+      user_type { UserType::STAFF }
       after(:create) do |user|
-        StaffAccess.create!(user_id: user.id, role: 'academic_coordinator')
+        StaffAccess.create!(user_id: user.id, role: RoleMee::READ_ONLY_REVIEWER,
+                            assigned_by_id: user.id)
       end
     end
 
     trait :global_manager do
+      user_type { UserType::STAFF }
       after(:create) do |user|
-        StaffAccess.create!(user_id: user.id, role: 'global_manager')
+        StaffAccess.create!(user_id: user.id, role: RoleMee::READ_ONLY_REVIEWER,
+                            assigned_by_id: user.id)
       end
     end
 
     trait :safety_coordinator do
+      user_type { UserType::STAFF }
       after(:create) do |user|
-        StaffAccess.create!(user_id: user.id, role: 'safety_coordinator')
+        StaffAccess.create!(user_id: user.id, role: RoleMee::SAFETY_COORDINATOR,
+                            assigned_by_id: user.id)
       end
     end
 
     trait :finance_coordinator do
+      user_type { UserType::STAFF }
       after(:create) do |user|
-        StaffAccess.create!(user_id: user.id, role: 'finance_coordinator')
+        StaffAccess.create!(user_id: user.id, role: RoleMee::FINANCE_COORDINATOR,
+                            assigned_by_id: user.id)
       end
     end
 
     trait :cca_technician do
+      user_type { UserType::STAFF }
       after(:create) do |user|
-        StaffAccess.create!(user_id: user.id, role: 'cca_technician')
+        StaffAccess.create!(user_id: user.id, role: RoleMee::ADMIN_TEAM, assigned_by_id: user.id)
       end
     end
 
     trait :system_admin do
+      user_type { UserType::STAFF }
       after(:create) do |user|
-        StaffAccess.create!(user_id: user.id, role: 'system_admin')
+        StaffAccess.create!(user_id: user.id, role: RoleMee::ADMIN_TEAM, assigned_by_id: user.id)
       end
     end
   end

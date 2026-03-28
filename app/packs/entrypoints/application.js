@@ -1,6 +1,6 @@
 import Rails from "@rails/ujs";
-// import "@hotwired/turbo-rails";
-import "bootstrap/dist/js/bootstrap.bundle"
+import "@hotwired/turbo-rails";
+import "bootstrap";
 
 // layout / partials
 import '../scripts/hamburger_menu';
@@ -16,5 +16,9 @@ import '../scripts/filters/force_uncheck_boolean';
 import '../scripts/filters/remove_filter_by_badge';
 import '../scripts/load_header_squash_filters';
 import '../scripts/purchase-form';
+
+// other
+import '../scripts/manage_modals';
+import '../scripts/upload_handler';
 
 Rails.start();

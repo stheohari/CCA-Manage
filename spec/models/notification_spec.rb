@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: notifications
@@ -11,6 +13,13 @@
 #
 require 'rails_helper'
 
-RSpec.describe Notification, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+RSpec.describe Notification do
+  it 'creates a notification' do
+    notification = described_class.create!(title: 'Test', message: 'Test message')
+    expect(notification).to be_persisted
+  end
+
+  it 'has many user_notifications' do
+    expect(described_class.reflect_on_association(:user_notifications).macro).to eq(:has_many)
+  end
 end

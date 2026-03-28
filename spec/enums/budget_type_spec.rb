@@ -1,14 +1,6 @@
 # frozen_string_literal: true
 
 RSpec.describe 'BUDGET_TYPE' do
-  before do
-    # Do nothing
-  end
-
-  after do
-    # Do nothing
-  end
-
   context 'budget type enum functionality' do
     require_relative '../../app/enums/budget_type'
 
