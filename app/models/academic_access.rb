@@ -2,14 +2,14 @@
 #
 # Table name: academic_accesses
 #
-#  id             :bigint           not null
+#  id             :bigint           not null, primary key
 #  revoked_at     :datetime
 #  created_at     :datetime         not null
 #  updated_at     :datetime         not null
 #  assigned_by_id :bigint           not null
-#  cca_id         :bigint           not null, primary key
+#  cca_id         :bigint           not null
 #  team_role_id   :bigint           not null
-#  user_id        :bigint           not null, primary key
+#  user_id        :bigint           not null
 #
 # Indexes
 #
@@ -25,8 +25,6 @@
 #  fk_rails_...  (user_id => users.id)
 #
 class AcademicAccess < ApplicationRecord
-  self.primary_key = [:user_id, :cca_id, :role_name_id]
-
   include TrackableHistory
 
   belongs_to :user
