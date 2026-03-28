@@ -1,6 +1,40 @@
+function addFlashMessage(type, message) {
+    const body = document.querySelector('body');
+    const flashContainer = document.querySelector('.flash-messages');
+
+    const alertClass = type === 'notice' ? 'alert-success' : 'alert-danger';
+
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert ${alertClass} alert-dismissible fade show`;
+    alertDiv.setAttribute('role', 'alert');
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close ms-1 m-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+    `;
+
+    if (flashContainer) {
+        flashContainer.appendChild(alertDiv);
+    } else {
+        const newFlashContainer = document.createElement('div');
+        newFlashContainer.className = 'flash-messages';
+        newFlashContainer.appendChild(alertDiv);
+        body.appendChild(newFlashContainer);
+    }
+
+    setTimeout(() => {
+        alertDiv.classList.remove('show');
+        alertDiv.classList.add('hide');
+        alertDiv.addEventListener('transitionend', () => alertDiv.remove());
+    }, 5000); // 5 seconds
+}
+
 function addItemPanel() {
     const form = document.getElementById("new-purchase-form");
     const addItemButton = document.getElementById("add-item-btn");
+    if (!form || !addItemButton) {
+        return;
+    }
+
     const index = form.getElementsByClassName("item-panel").length + 1;
 
     const newPanel = document.createElement("div");
@@ -57,19 +91,24 @@ function addItemPanel() {
     `;
 
     form.insertBefore(newPanel, addItemButton);
-    alert("New Item Panel added. Please fill out the details for this item.");
+    addFlashMessage("notice", "New Item Panel added. Please fill out the details for this item.");
 }
 
-document.getElementById("add-item-btn").addEventListener("click", addItemPanel);
-
-document.addEventListener("click", function(e){
+function removeItemPanelOnClick(e) {
     const target = e.target.closest(".rm-item-btn"); // Or any other selector.
 
     if(target){
         const panelId = target.id.replace("rm-panel-btn-", "item-panel-");
-        document.getElementById(panelId).remove();
+        const panelNo = panelId.replace("item-panel-", "");
+        const panel = document.getElementById(panelId);
+        if (!panel) {
+            return;
+        }
+
+        panel.remove();
+        addFlashMessage("alert", `Item Panel ${panelNo} Removed.`);
     }
-});
+}
 
 function debounce(func, delay) {
     let timeoutId;
@@ -137,28 +176,64 @@ const debouncedElemUpdate = debounce(function() {
     }
 }, 300);
 
-document.getElementById("supplier").addEventListener("input", debouncedSearch);
-
-document.getElementById("supplier").addEventListener("input", debouncedElemUpdate);
-
-document.getElementById("risk-ass-covered").addEventListener("change", function() {
+function handleRiskAssessmentChange() {
     const val = this.value.toString();
     const elem = document.getElementById("risk-ass");
+    if (!elem) {
+        return;
+    }
 
     if (val === "no") {
         elem.style.display = "flex";
     } else {
         elem.style.display = "none";
     }
-});
+}
 
-document.getElementById("tech-file-needed").addEventListener("change", function() {
+function handleTechFileChange() {
     const val = this.value.toString();
     const elem = document.getElementById("tech-file");
+    if (!elem) {
+        return;
+    }
 
     if (val === "yes") {
         elem.style.display = "flex";
     } else {
         elem.style.display = "none";
     }
-});
+}
+
+function bindOnceForElement(element, eventName, handler, key) {
+    if (!element || element.dataset[key] === "true") {
+        return;
+    }
+
+    element.addEventListener(eventName, handler);
+    element.dataset[key] = "true";
+}
+
+let delegatedRemoveHandlerBound = false;
+
+// Initialize event listeners for the purchase form, ensuring each is only bound once.
+function initializePurchaseForm() {
+    const addItemButton = document.getElementById("add-item-btn");
+    bindOnceForElement(addItemButton, "click", addItemPanel, "addItemBound");
+
+    const supplierInput = document.getElementById("supplier");
+    bindOnceForElement(supplierInput, "input", debouncedSearch, "supplierSearchBound");
+    bindOnceForElement(supplierInput, "input", debouncedElemUpdate, "supplierToggleBound");
+
+    const riskAssessmentSelect = document.getElementById("risk-ass-covered");
+    bindOnceForElement(riskAssessmentSelect, "change", handleRiskAssessmentChange, "riskBound");
+
+    const techFileSelect = document.getElementById("tech-file-needed");
+    bindOnceForElement(techFileSelect, "change", handleTechFileChange, "techBound");
+
+    if (!delegatedRemoveHandlerBound) {
+        document.addEventListener("click", removeItemPanelOnClick);
+        delegatedRemoveHandlerBound = true;
+    }
+}
+
+document.addEventListener("turbo:load", initializePurchaseForm);
