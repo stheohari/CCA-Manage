@@ -1,0 +1,26 @@
+= form_with(model: [@cca, @budget]) do |f|
+  - if @budget.errors.any?
+    #error_explanation
+      %h2= "#{pluralize(@budget.errors.count, "error")} prohibited this budget from being saved:"
+      %ul
+        - @budget.errors.full_messages.each do |msg|
+          %li= msg
+
+  .field
+    = f.label :cost_code
+    = f.text_field :cost_code
+
+  .field
+    = f.label :budget_type
+    = f.text_field :budget_type
+
+  .field
+    = f.label :purpose
+    = f.text_area :purpose
+
+  .field
+    = f.label :initial_budget_amount, "Value"
+    = f.number_field :initial_budget_amount, step: 0.01
+
+  .actions
+    = f.submit

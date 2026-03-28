@@ -1,44 +1,43 @@
 class BudgetsController < ApplicationController
   before_action :set_cca
-  before_action :set_budget, only: [:show, :edit, :update, :discard]
+  before_action :set_budget, only: [:show, :edit, :update, :destroy]
+
+  def index
+    @budgets = @cca.budgets.active
+    @total_budget = @cca.total_budget
+  end
+
+  def show
+    @budget = @cca.budgets.find(params[:id])
+  end
 
   def new
     @budget = Budget.new
   end
 
+  def edit; end
+
   def create
     @budget = @cca.budgets.new(budget_params)
+    @budget.created_by_id = current_user.id
     if @budget.save
-      BudgetData.create(
-        budget_id: @budget.id,
-        budget: budget_params[:initial_amount],
-        changer_id: current_user.id,
-        comment: "Initial budget allocation"
-      )
-      redirect_to cca_budgets_path(@cca), notice: 'Budget was successfully created.'
+      redirect_to cca_budget_path(@cca, @budget), notice: 'Budget was successfully created.'
     else
       render :new
     end
   end
 
-  def index
-    @budgets = @cca.budgets
-  end
-
-  def show; end
-  def edit; end
-
   def update
-    if @budget.update(budget_params)
+    if @cca.budgets.update(budget_params)
       redirect_to cca_budget_path(@cca, @budget), notice: 'Budget was successfully updated.'
     else
       render :edit
     end
   end
 
-  def discard
-    @budget.discard
-    redirect_to cca_budgets_path(@cca), notice: 'Budget was successfully deleted.'
+  def destroy
+    @budget.destroy
+    redirect_to cca_budgets_path(@cca), notice: 'Budget was successfully discarded.'
   end
 
   private
@@ -52,6 +51,6 @@ class BudgetsController < ApplicationController
   end
 
   def budget_params
-    params.require(:budget).permit(:cost_code, :budget_type, :purpose, :initial_amount)
+    params.expect(budget: [:cost_code, :budget_type, :purpose, :initial_budget_amount])
   end
 end

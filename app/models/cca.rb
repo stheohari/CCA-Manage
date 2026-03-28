@@ -27,6 +27,15 @@ class Cca < ApplicationRecord
 
   def destroy!
     update_columns(discarded_at: Time.current)
-
   end
+
+  def total_budget
+    total = 0
+    budgets.each do |b|
+      budget_data = BudgetDatum.find(b.budget_data_id)
+      total += budget_data.value
+    end
+    total
+  end
+
 end

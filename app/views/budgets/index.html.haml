@@ -1,0 +1,26 @@
+%h2 Budgets for #{@cca.title}
+
+%table
+  %thead
+    %tr
+      %th Cost Code
+      %th Type
+      %th Purpose
+      %th Value (£)
+      %th Actions
+  %tbody
+    - @budgets.each do |budget|
+      %tr
+        %td= budget.cost_code
+        %td= budget.budget_type
+        %td= budget.purpose
+        %td= BudgetDatum.find(budget.budget_data_id).value
+        %td
+          = link_to 'Show', cca_budget_path(@cca, budget)
+          |
+          = link_to 'Edit', edit_cca_budget_path(@cca, budget)
+          |
+          = link_to 'Discard', cca_budget_path(@cca, budget), method: :destroy, data: { confirm: 'Are you sure?' }
+
+
+= link_to 'New Budget', new_cca_budget_path(@cca)

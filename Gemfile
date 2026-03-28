@@ -112,3 +112,5 @@ group :test do
   gem 'launchy'
   gem 'simplecov'
 end
+
+gem "discard", "~> 1.4"
