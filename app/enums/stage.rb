@@ -1,9 +1,15 @@
-# class stage enum for stages of purchase request process
-# Requestor -> MEE Safety Review -> MEE Finance Review -> Order Approved -> Order Placed
 # frozen_string_literal: true
 
+# class stage enum for stages of purchase request process
+# Requestor -> MEE Safety Review -> MEE Finance Review -> Order Approved -> Order Placed
 class Stage
-  VALUES = %w[requested mee_safety_review mee_finance_review order_approved order_placed].freeze
+  VALUES = [
+    REQUESTED = 'requested',
+    MEE_SAFETY_REVIEW = 'mee_safety_review',
+    MEE_FINANCE_REVIEW = 'mee_finance_review',
+    ORDER_APPROVED = 'order_approved',
+    ORDER_PLACED = 'order_placed'
+  ].freeze
 
   def self.values
     VALUES

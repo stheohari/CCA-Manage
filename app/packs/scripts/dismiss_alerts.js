@@ -2,7 +2,7 @@
  * automatically dismisses flash messages (alerts) after 5 seconds
  */
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('turbo:load', () => {
   const alerts = document.querySelectorAll('.alert');
   alerts.forEach(alert => {
     setTimeout(() => {

@@ -1,10 +1,15 @@
+# frozen_string_literal: true
+
 # class for reviewer action enum
 # Approve, Decline (comment required), Request More Info (comment required),
 #    Send to Previous Stage (comment required, dropdown to select which stage)
-# frozen_string_literal: true
-
 class ReviewerAction
-  VALUES = %w[approve decline request_more_info send_to_previous_stage].freeze
+  VALUES = [
+    APPROVE = 'approve',
+    DECLINE = 'decline',
+    REQUEST_MORE_INFO = 'request_more_info',
+    SEND_TO_PREVIOUS_STAGE = 'send_to_previous_stage'
+  ].freeze
 
   def self.values
     VALUES

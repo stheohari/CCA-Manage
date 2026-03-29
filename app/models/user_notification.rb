@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: user_notifications
@@ -19,11 +21,10 @@
 #  fk_rails_...  (receiver_id => users.id)
 #
 class UserNotification < ApplicationRecord
-
-  scope :active,  -> { where(discarded_at: nil) }
+  scope :active, -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
-  belongs_to :receiver, class_name: 'User', foreign_key: 'user_id'
+  belongs_to :receiver, class_name: 'User'
   belongs_to :notification
 
   def destroy
@@ -34,4 +35,3 @@ class UserNotification < ApplicationRecord
     update_columns(discarded_at: Time.current)
   end
 end
-

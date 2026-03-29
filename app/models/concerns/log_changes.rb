@@ -5,6 +5,7 @@ module LogChanges
 
   included do
     attr_accessor :log_creator_id
+
     after_update :create_change_logs
   end
 
@@ -20,11 +21,11 @@ module LogChanges
       foreign_key = "#{self.class.name.underscore}_id"
 
       log_class.create!(
-        foreign_key => self.id,
+        foreign_key => id,
         field_changed: attr_name,
         old_value: old_val.to_s,
         new_value: new_val.to_s,
-        creator_id: self.log_creator_id
+        creator_id: log_creator_id
       )
     end
   end

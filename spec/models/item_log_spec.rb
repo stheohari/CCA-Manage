@@ -1,15 +1,17 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: item_logs
 #
 #  id            :bigint           not null, primary key
-#  field_changed :string
-#  new_value     :string
-#  old_value     :string
+#  field_changed :string           not null
+#  new_value     :string           not null
+#  old_value     :string           not null
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
-#  creator_id    :bigint
-#  item_id       :bigint
+#  creator_id    :bigint           not null
+#  item_id       :bigint           not null
 #
 # Indexes
 #
@@ -23,6 +25,8 @@
 #
 require 'rails_helper'
 
-RSpec.describe ItemLog, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+RSpec.describe ItemLog do
+  it 'belongs to an item' do
+    expect(described_class.reflect_on_association(:item).macro).to eq(:belongs_to)
+  end
 end

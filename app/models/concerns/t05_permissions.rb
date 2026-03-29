@@ -1,0 +1,85 @@
+# frozen_string_literal: true
+
+module T05Permissions
+  extend ActiveSupport::Concern
+
+  FINANCE_TRAINING_TITLE = 'Finance'
+
+  def student?
+    user_type == UserType::ACADEMIC && !academic_lead?
+  end
+
+  def academic_lead?
+    user_type == UserType::ACADEMIC &&
+      academic_accesses
+        .joins(:team_role)
+        .exists?(revoked_at: nil, team_roles: { role_type: RoleTypeAcademic::ACADEMIC_LEAD })
+  end
+
+  def academic_coordinator?
+    active_staff_role?(RoleMee::READ_ONLY_REVIEWER)
+  end
+
+  def global_manager?
+    active_staff_role?(RoleMee::READ_ONLY_REVIEWER)
+  end
+
+  def safety_coordinator?
+    active_staff_role?(RoleMee::SAFETY_COORDINATOR)
+  end
+
+  def finance_coordinator?
+    active_staff_role?(RoleMee::FINANCE_COORDINATOR)
+  end
+
+  def cca_technician?
+    active_staff_role?(RoleMee::ADMIN_TEAM)
+  end
+
+  def system_admin?
+    active_staff_role?(RoleMee::ADMIN_TEAM)
+  end
+
+  def cca_ids
+    AcademicAccess
+      .where(user_id: id, revoked_at: nil)
+      .pluck(:cca_id)
+  end
+
+  def cca_role(cca_id = nil)
+    scope = AcademicAccess
+            .joins(:team_role)
+            .where(user_id: id, revoked_at: nil)
+    scope = scope.where(cca_id: cca_id) if cca_id
+    scope.pick('team_roles.role_type')
+  end
+
+  def led_cca_ids
+    AcademicAccess
+      .joins(:team_role)
+      .where(user_id: id, revoked_at: nil, team_roles: { role_type: RoleTypeAcademic::ACADEMIC_LEAD })
+      .pluck(:cca_id)
+  end
+
+  def cca_roles
+    AcademicAccess
+      .joins(:team_role)
+      .where(user_id: id, revoked_at: nil)
+      .pluck('team_roles.role_type')
+  end
+
+  def finance_trained?
+    AssignedTraining
+      .joins('INNER JOIN training_modules ON training_modules.id = assigned_trainings.training_id')
+      .where(user_id: id, discarded_at: nil)
+      .where.not(completed_at: nil)
+      .exists?(training_modules: { title: FINANCE_TRAINING_TITLE })
+  end
+
+  private
+
+  def active_staff_role?(role_name)
+    StaffAccess
+      .exists?(user_id: id, role: role_name, revoked_at: nil)
+  end
+end

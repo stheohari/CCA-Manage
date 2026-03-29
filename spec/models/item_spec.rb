@@ -1,18 +1,20 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: items
 #
 #  id           :bigint           not null, primary key
-#  description  :string
+#  description  :string           not null
 #  discarded_at :datetime
-#  product_code :string
-#  product_url  :string
-#  quantity     :decimal(, )
-#  unit_cost    :decimal(, )
-#  vat_included :boolean
+#  product_code :string           not null
+#  product_url  :string           not null
+#  quantity     :decimal(, )      not null
+#  unit_cost    :decimal(, )      not null
+#  vat_included :boolean          not null
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
-#  purchase_id  :bigint
+#  purchase_id  :bigint           not null
 #
 # Indexes
 #
@@ -24,5 +26,5 @@
 #
 require 'rails_helper'
 
-RSpec.describe Item, type: :model do
+RSpec.describe Item do
 end

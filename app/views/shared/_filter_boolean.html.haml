@@ -1,0 +1,14 @@
+- safe_id = "#{id_prefix}-#{filter[:attribute]}"
+- current_val = params.dig(:q, filter[:attribute])
+
+.options-container
+  - filter[:collection].each do |label, res|
+    - is_checked = (current_val.to_s == res.to_s)
+    = f.check_box filter[:attribute], { id: "#{safe_id}-#{res}", class: 'btn-check bool-checkbox', checked: is_checked }, res, nil
+    %label.btn{ for: "#{safe_id}-#{res}" }
+      = label
+
+%hr.mb-0.mt-2
+
+%button.btn.reset-btn{ type: 'button' }
+  = "Reset #{filter[:label]} Filter"

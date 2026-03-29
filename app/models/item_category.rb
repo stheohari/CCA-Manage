@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: item_categories
@@ -19,6 +21,7 @@
 #
 class ItemCategory < ApplicationRecord
   include ItemCategoryLogChanges
+
   belongs_to :item
 
   scope :active, -> { where(discarded_at: nil) }
@@ -26,13 +29,18 @@ class ItemCategory < ApplicationRecord
 
   def destroy
     run_callbacks(:destroy) do
-      update_columns(revoked_at: Time.current)
+      update_columns(discarded_at: Time.current)
     end
   end
 
   def destroy!
     run_callbacks(:destroy) do
-      update_columns(revoked_at: Time.current)
+      update_columns(discarded_at: Time.current)
     end
+  end
+
+  # Searchable attributes of the items table
+  def self.ransackable_attributes(_auth_object = nil)
+    %w[category]
   end
 end

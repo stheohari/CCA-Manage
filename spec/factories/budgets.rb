@@ -1,16 +1,18 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: budgets
 #
 #  id             :bigint           not null, primary key
-#  budget_type    :string
-#  cost_code      :string
+#  budget_type    :string           not null
+#  cost_code      :string           not null
 #  discarded_at   :datetime
 #  purpose        :string
 #  created_at     :datetime         not null
 #  updated_at     :datetime         not null
 #  budget_data_id :bigint
-#  cca_id         :bigint
+#  cca_id         :bigint           not null
 #
 # Indexes
 #
@@ -25,6 +27,8 @@
 #
 FactoryBot.define do
   factory :budget do
-    
+    sequence(:cost_code) { |n| n.to_s.rjust(6, '0') }
+    budget_type { 'cost_centre' }
+    cca_id { association(:cca).id }
   end
 end

@@ -1,19 +1,21 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: purchases
 #
 #  id                  :bigint           not null, primary key
-#  brief_description   :string
-#  purpose             :string
+#  brief_description   :string           not null
+#  purpose             :string           not null
 #  risk_assessment_url :string
 #  technical_file_url  :string
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
 #  approval_step_id    :bigint
-#  budget_id           :bigint
-#  cca_id              :bigint
-#  requestor_id        :bigint
-#  supplier_id         :bigint
+#  budget_id           :bigint           not null
+#  cca_id              :bigint           not null
+#  requestor_id        :bigint           not null
+#  supplier_id         :bigint           not null
 #
 # Indexes
 #
@@ -33,6 +35,10 @@
 #
 FactoryBot.define do
   factory :purchase do
-    
+    brief_description { 'Test purchase' }
+    purpose { 'Testing' }
+    status { 'draft' }
+    cca_id { association(:cca).id }
+    requestor_id { association(:user).id }
   end
 end

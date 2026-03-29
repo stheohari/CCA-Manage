@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: user_notifications
@@ -20,6 +22,7 @@
 #
 FactoryBot.define do
   factory :user_notification do
-    
+    receiver_id { association(:user).id }
+    notification_id { association(:notification).id }
   end
 end

@@ -1,13 +1,15 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: budget_data
 #
 #  id         :bigint           not null, primary key
-#  budget     :decimal(, )
 #  comment    :string
+#  value      :decimal(, )      not null
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
-#  budget_id  :bigint
+#  budget_id  :bigint           not null
 #  changer_id :bigint
 #
 # Indexes
@@ -22,6 +24,8 @@
 #
 require 'rails_helper'
 
-RSpec.describe BudgetDatum, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+RSpec.describe BudgetDatum do
+  it 'belongs to a budget' do
+    expect(described_class.reflect_on_association(:budget).macro).to eq(:belongs_to)
+  end
 end

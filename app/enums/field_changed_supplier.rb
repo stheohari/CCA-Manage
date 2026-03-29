@@ -1,8 +1,13 @@
-# class for field changed for suppliers - to track changes in the supplier logs
 # frozen_string_literal: true
 
+# class for field changed for suppliers - to track changes in the supplier logs
 class FieldChangedSupplier
-  VALUES = %w[supplier_name supplier_code trusted deleted_at].freeze
+  VALUES = [
+    SUPPLIER_NAME = 'supplier_name',
+    SUPPLIER_CODE = 'supplier_code',
+    TRUSTED = 'trusted',
+    DELETED_AT = 'deleted_at'
+  ].freeze
 
   def self.values
     VALUES

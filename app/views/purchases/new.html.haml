@@ -1,0 +1,14 @@
+-# page to make purchaser request for cca
+
+.page-header-container
+  = render 'shared/page_header', title: 'New Purchase Request', small_text: 'Make a new purchase request for your CCA.'
+
+.div
+  %form.new-purchase-form
+    .row
+      %label{ for: 'cca' } Select your CCA:
+      %select.form-select-sm{ name: 'cca', id: 'cca' }
+        %option{ selected: true } Choose CCA
+        %option{ value: current_user.ccas.first.id }
+          = current_user.ccas.first.title
+

@@ -1,11 +1,18 @@
+# frozen_string_literal: true
+
 # class academic role type enum for academic access role names
 # this is used to validate the role name of an academic access and
 #    to provide a list of valid role names for selection in the UI.
 # Custom, Project_Lead, Finance_Officer, Academic_Lead, Safety_Officer, Student
-# frozen_string_literal: true
-
 class RoleTypeAcademic
-  VALUES = %w[custom project_lead finance_officer academic_lead safety_officer student].freeze
+  VALUES = [
+    CUSTOM = 'custom',
+    PROJECT_LEAD = 'project_lead',
+    FINANCE_OFFICER = 'finance_officer',
+    ACADEMIC_LEAD = 'academic_lead',
+    SAFETY_OFFICER = 'safety_officer',
+    STUDENT = 'student'
+  ].freeze
 
   def self.values
     VALUES

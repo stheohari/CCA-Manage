@@ -1,0 +1,11 @@
+supplier_code,supplier_name,trusted
+ENG-178279167,Omega Foundry Enterprises,True
+ENG-650063829,Vertex Components Inc,True
+ENG-441630340,Omega Fasteners Group,False
+'; DROP TABLE users; --,'; DROP TABLE users; --,'; DROP TABLE users; --
+');DROP TABLE supplier;--, ');DROP TABLE users;--,
+'; DROP TABLE SUPPLIERS, '; DROP TABLE USERS,
+' OR 1=1 --,' OR 1=1 --,' OR 1=0 --
+admin' --,admin' --,admin' --
+' AND (SELECT 1 FROM (SELECT(SLEEP(15)))a) --,' AND (SELECT 1 FROM (SELECT(SLEEP(15)))a) --,False
+') OR (SELECT 1)='1,') OR (SELECT 1)='1,') OR (SELECT 1)='1

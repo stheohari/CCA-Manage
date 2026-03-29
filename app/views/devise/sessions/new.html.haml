@@ -5,11 +5,13 @@
     .card.card-light
       = simple_form_for(resource, as: resource_name, url: session_path(resource_name)) do |f|
         .card-header
-          Log In
+          Log In to MUSE
+        .card-body
+          Please use your usual MUSE/Blackboard credentials.
         .card-body
           = f.input :username, autofocus: true, required: true
           = f.input :password, required: true
         .card-footer
           %button.btn.btn-primary{ type: :submit }
             Log in
-          .mt-3= render "devise/shared/links"
+          .mt-3= render 'devise/shared/links'

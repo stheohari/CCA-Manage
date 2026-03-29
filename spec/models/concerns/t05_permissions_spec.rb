@@ -1,0 +1,185 @@
+# frozen_string_literal: true
+
+require 'rails_helper'
+
+RSpec.describe T05Permissions do
+  let(:user) { create(:user, user_type: UserType::ACADEMIC) }
+  let(:staff_user) { create(:user, user_type: UserType::STAFF) }
+  let(:cca) { create(:cca) }
+  let(:team_role_lead) { TeamRole.create!(role_name: 'academic_lead', role_type: RoleTypeAcademic::ACADEMIC_LEAD) }
+  let(:team_role_student) { TeamRole.create!(role_name: 'student', role_type: RoleTypeAcademic::STUDENT) }
+
+  describe 'type predicates' do
+    describe 'student?' do
+      it 'returns true for academic user without academic_lead access' do
+        expect(user.student?).to be true
+      end
+
+      it 'returns false for staff user' do
+        expect(staff_user.student?).to be false
+      end
+
+      it 'returns false for academic user who is an academic lead' do
+        AcademicAccess.create!(user: user, cca: cca, team_role: team_role_lead, assigned_by: user)
+        expect(user.student?).to be false
+      end
+    end
+
+    describe 'academic_lead?' do
+      it 'returns true when user has active academic_lead AcademicAccess' do
+        AcademicAccess.create!(user: user, cca: cca, team_role: team_role_lead, assigned_by: user)
+        expect(user.academic_lead?).to be true
+      end
+
+      it 'returns false when academic_lead access is revoked' do
+        AcademicAccess.create!(user: user, cca: cca, team_role: team_role_lead, assigned_by: user,
+                               revoked_at: Time.current)
+        expect(user.academic_lead?).to be false
+      end
+    end
+
+    describe 'academic_coordinator?' do
+      it 'returns true with active StaffAccess' do
+        StaffAccess.create!(user: staff_user, role: RoleMee::READ_ONLY_REVIEWER,
+                            assigned_by: staff_user)
+        expect(staff_user.academic_coordinator?).to be true
+      end
+
+      it 'returns false when revoked' do
+        StaffAccess.create!(user: staff_user, role: RoleMee::READ_ONLY_REVIEWER, assigned_by: staff_user,
+                            revoked_at: Time.current)
+        expect(staff_user.academic_coordinator?).to be false
+      end
+    end
+
+    describe 'global_manager?' do
+      it 'returns true with active StaffAccess' do
+        StaffAccess.create!(user: staff_user, role: RoleMee::READ_ONLY_REVIEWER,
+                            assigned_by: staff_user)
+        expect(staff_user.global_manager?).to be true
+      end
+
+      it 'returns false when revoked' do
+        StaffAccess.create!(user: staff_user, role: RoleMee::READ_ONLY_REVIEWER, assigned_by: staff_user,
+                            revoked_at: Time.current)
+        expect(staff_user.global_manager?).to be false
+      end
+    end
+
+    it 'returns false when no access exists' do
+      expect(user.academic_lead?).to be false
+      expect(staff_user.safety_coordinator?).to be false
+    end
+  end
+
+  describe 'staff role predicates' do
+    describe 'safety_coordinator?' do
+      it 'returns true with active StaffAccess' do
+        StaffAccess.create!(user: staff_user, role: RoleMee::SAFETY_COORDINATOR,
+                            assigned_by: staff_user)
+        expect(staff_user.safety_coordinator?).to be true
+      end
+
+      it 'returns false when revoked' do
+        StaffAccess.create!(user: staff_user, role: RoleMee::SAFETY_COORDINATOR, assigned_by: staff_user,
+                            revoked_at: Time.current)
+        expect(staff_user.safety_coordinator?).to be false
+      end
+    end
+
+    describe 'finance_coordinator?' do
+      it 'returns true with active StaffAccess' do
+        StaffAccess.create!(user: staff_user, role: RoleMee::FINANCE_COORDINATOR,
+                            assigned_by: staff_user)
+        expect(staff_user.finance_coordinator?).to be true
+      end
+    end
+
+    describe 'cca_technician?' do
+      it 'returns true with active StaffAccess' do
+        StaffAccess.create!(user: staff_user, role: RoleMee::ADMIN_TEAM, assigned_by: staff_user)
+        expect(staff_user.cca_technician?).to be true
+      end
+    end
+
+    describe 'system_admin?' do
+      it 'returns true with active StaffAccess' do
+        StaffAccess.create!(user: staff_user, role: RoleMee::ADMIN_TEAM, assigned_by: staff_user)
+        expect(staff_user.system_admin?).to be true
+      end
+    end
+  end
+
+  describe '#cca_ids' do
+    it 'returns the CCA IDs from active AcademicAccess' do
+      AcademicAccess.create!(user: user, cca: cca, team_role: team_role_student, assigned_by: user)
+      expect(user.cca_ids).to eq([cca.id])
+    end
+
+    it 'returns empty array when no active access exists' do
+      expect(user.cca_ids).to eq([])
+    end
+
+    it 'ignores revoked access' do
+      AcademicAccess.create!(user: user, cca: cca, team_role: team_role_student, assigned_by: user,
+                             revoked_at: Time.current)
+      expect(user.cca_ids).to eq([])
+    end
+  end
+
+  describe '#cca_role' do
+    it 'returns the role_type from active AcademicAccess' do
+      AcademicAccess.create!(user: user, cca: cca, team_role: team_role_lead, assigned_by: user)
+      expect(user.cca_role(cca.id)).to eq(RoleTypeAcademic::ACADEMIC_LEAD)
+    end
+
+    it 'returns nil when no active access exists' do
+      expect(user.cca_role).to be_nil
+    end
+  end
+
+  describe '#led_cca_ids' do
+    it 'returns CCA IDs where user is academic_lead' do
+      other_cca = create(:cca)
+      AcademicAccess.create!(user: user, cca: cca, team_role: team_role_lead, assigned_by: user)
+      AcademicAccess.create!(user: user, cca: other_cca, team_role: team_role_student,
+                             assigned_by: user)
+      expect(user.led_cca_ids).to eq([cca.id])
+    end
+
+    it 'returns empty array when no academic_lead access' do
+      expect(user.led_cca_ids).to eq([])
+    end
+
+    it 'ignores revoked access' do
+      AcademicAccess.create!(user: user, cca: cca, team_role: team_role_lead, assigned_by: user,
+                             revoked_at: Time.current)
+      expect(user.led_cca_ids).to eq([])
+    end
+  end
+
+  describe '#finance_trained?' do
+    let(:finance_module) do
+      TrainingModule.create!(title: 'Finance', description: 'Finance training')
+    end
+    let(:marker) { create(:user) }
+
+    it 'returns true when completed finance training exists' do
+      AssignedTraining.create!(training_id: finance_module.id, user_id: user.id, completed_at: Time.current,
+                               marker_id: marker.id, creator_id: marker.id)
+      expect(user.finance_trained?).to be true
+    end
+
+    it 'returns false when training not completed' do
+      AssignedTraining.create!(training_id: finance_module.id, user_id: user.id, completed_at: Time.current,
+                               marker_id: marker.id, creator_id: marker.id, discarded_at: Time.current)
+      expect(user.finance_trained?).to be false
+    end
+
+    it 'returns false when training discarded' do
+      AssignedTraining.create!(training_id: finance_module.id, user_id: user.id, completed_at: Time.current,
+                               marker_id: marker.id, creator_id: marker.id, discarded_at: Time.current)
+      expect(user.finance_trained?).to be false
+    end
+  end
+end
