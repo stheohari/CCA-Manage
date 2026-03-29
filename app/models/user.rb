@@ -64,17 +64,16 @@ class User < ApplicationRecord
       .joins('INNER JOIN training_modules ON training_modules.id = assigned_trainings.training_id')
       .where(training_modules: { title: 'Finance' })
       .where.not(completed_at: nil)
-      .where(discarded_at: nil)
-      .exists?
+      .exists?(discarded_at: nil)
   end
 
   # --- Academic access ---
   def academic_lead?
-    academic_accesses.where(revoked_at: nil, role_name_id: 'academic_lead').exists?
+    academic_accesses.exists?(revoked_at: nil, role_name_id: 'academic_lead')
   end
 
   def academic_coordinator?
-    staff_accesses.where(revoked_at: nil, role: 'academic_coordinator').exists?
+    staff_accesses.exists?(revoked_at: nil, role: 'academic_coordinator')
   end
 
   def led_cca_ids
@@ -128,6 +127,6 @@ class User < ApplicationRecord
   private
 
   def has_active_staff_role?(role)
-    staff_accesses.where(revoked_at: nil, role: role).exists?
+    staff_accesses.exists?(revoked_at: nil, role: role)
   end
 end

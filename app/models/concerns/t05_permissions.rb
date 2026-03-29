@@ -14,11 +14,11 @@ module T05Permissions
   end
 
   def academic_lead?
-    academic_accesses.where(revoked_at: nil, role_name_id: 'academic_lead').exists?
+    academic_accesses.exists?(revoked_at: nil, role_name_id: 'academic_lead')
   end
 
   def academic_coordinator?
-    staff_accesses.where(revoked_at: nil, role: 'academic_coordinator').exists?
+    staff_accesses.exists?(revoked_at: nil, role: 'academic_coordinator')
   end
 
   def global_manager?
@@ -74,15 +74,13 @@ module T05Permissions
       .joins('INNER JOIN training_modules ON training_modules.id = assigned_trainings.training_id')
       .where(user_id: id, discarded_at: nil)
       .where.not(completed_at: nil)
-      .where(training_modules: { title: FINANCE_TRAINING_TITLE })
-      .exists?
+      .exists?(training_modules: { title: FINANCE_TRAINING_TITLE })
   end
 
   private
 
   def active_staff_role?(role_name)
     StaffAccess
-      .where(user_id: id, role: role_name, revoked_at: nil)
-      .exists?
+      .exists?(user_id: id, role: role_name, revoked_at: nil)
   end
 end

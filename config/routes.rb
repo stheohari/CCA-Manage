@@ -11,7 +11,7 @@ Rails.application.routes.draw do
 
   resources :items, only: %i[index]
   resources :cca, only: %i[show]
-  resources :purchases, only: %i[index show new]
+  resources :purchases, only: %i[index show new create]
 
   resources :items
   resource :api do
@@ -23,7 +23,7 @@ Rails.application.routes.draw do
 
   # Training assignment and completion (REQ-32, REQ-33)
   resources :users, only: [] do
-    resources :assigned_trainings, only: [:index, :new, :create, :destroy] do
+    resources :assigned_trainings, only: %i[index new create destroy] do
       member do
         patch :mark_complete
       end

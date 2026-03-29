@@ -1,19 +1,22 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: purchases
 #
-#  id                  :bigint           not null, primary key
-#  brief_description   :string           not null
-#  purpose             :string           not null
-#  risk_assessment_url :string
-#  technical_file_url  :string
-#  created_at          :datetime         not null
-#  updated_at          :datetime         not null
-#  approval_step_id    :bigint
-#  budget_id           :bigint           not null
-#  cca_id              :bigint           not null
-#  requestor_id        :bigint           not null
-#  supplier_id         :bigint           not null
+#  id                        :bigint           not null, primary key
+#  brief_description         :string           not null
+#  purpose                   :string           not null
+#  risk_assessment_url       :string
+#  technical_file_url        :string
+#  untrusted_supplier_reason :string
+#  created_at                :datetime         not null
+#  updated_at                :datetime         not null
+#  approval_step_id          :bigint
+#  budget_id                 :bigint           not null
+#  cca_id                    :bigint           not null
+#  requestor_id              :bigint           not null
+#  supplier_id               :bigint           not null
 #
 # Indexes
 #
@@ -50,12 +53,12 @@ class Purchase < ApplicationRecord
   end
 
   # Searchable attributes of the purchases table
-  def self.ransackable_attributes(auth_object = nil)
+  def self.ransackable_attributes(_auth_object = nil)
     %w[brief_description purpose status updated_at created_at]
   end
 
   # Allow searching through associated tables
-  def self.ransackable_associations(auth_object = nil)
+  def self.ransackable_associations(_auth_object = nil)
     %w[cca budget supplier requestor]
   end
 

@@ -5,23 +5,17 @@
 %script
   window.categories = #{raw(@categories.to_json)};
 .div
-  %form.new-purchase-form{id: "new-purchase-form"}
+  %form.new-purchase-form{ id: 'new-purchase-form', action: purchases_path, method: 'post' }
+    = hidden_field_tag :authenticity_token, form_authenticity_token
     .form-row
       .form-column
-        %label{for: 'cca'} Select your CCA:
-        %select.form-select-sm{ name: 'cca', id: 'cca' }
-          %option{selected: true} Choose CCA
-          %option{value: current_user.ccas.first.id}
-            = current_user.ccas.first.title
-
-      .form-column
-        %label{for: 'budget'} Select your CCA's budget:
+        %label{for: 'budget'} Select which budget from your CCA to charge this purchase to:
         %select.form-select-sm{ name: 'budget', id: 'budget' }
           %option{selected: true} Choose Budget
           - if current_user.ccas.first
             - current_user.ccas.first.budgets.each do |budget|
               %option{value: budget.id}
-                = (budget.cost_code + " " + budget.budget_type + " £" + budget.budget_data.first.value.to_s)
+                = "#{budget.cost_code} #{budget.budget_type} £#{budget.budget_data.first&.value || 0}"
 
       .form-column
         %label{for: 'no_of_items'} Total amount / number of items:
@@ -106,11 +100,11 @@
           %input.form-input-sm{ type: 'number', name: 'unit_cost_1', id: 'unit_cost', placeholder: 'Enter unit cost' }
 
         .form-column
-          %label{for: 'vat_included'} VAT included in unit cost:
+          %label{for: 'vat_included'} VAT included in unit cost (or not necessary for this item):
           %select.form-select-sm{ name: 'vat_included_1', id: 'vat_included' }
             %option{selected: true} Choose option
             %option{value: 'yes'} Yes
-            %option{value: 'no'} No
+            %option{ value: 'no' } No
 
     .form-column{ id: 'add-item-btn' }
       %button.add-item-btn{ type: 'button' } Add another item

@@ -43,26 +43,19 @@ class Supplier < ApplicationRecord
   end
 
   def self.search_name(name, rows)
-    safe_name = sanitize_sql_like(CGI.unescape_uri_component(name))
-    returned_rows = rows
+    # Rails automatically URL-decodes route params, so just sanitize directly
+    safe_name = sanitize_sql_like(name.to_s.strip)
 
-    # TODO: Change this where lookup to not use string interpolation
-    #  Whilst I know that it uses the SQL sanitization above, still probably
-    #  better to avoid using an unsafe method if possible
+    # Return early if search term is empty
+    return [] if safe_name.blank?
+
+    # Search supplier_name OR supplier_code with prefix matching
+    # Use a single WHERE with OR to avoid .where! breaking the query chain
     Supplier
       .active
-      .select(
-        :id, :supplier_name, :supplier_code, :trusted
-      )
-      .where!(
-        'supplier_name ILIKE ?', "#{safe_name}%"
-      )
-      .or(Supplier
-              .active
-              .select(:id, :supplier_name, :supplier_code, :trusted)
-              .where!('supplier_code ILIKE ?', "#{safe_name}%")
-        )
-        .first(returned_rows)
+      .select(:id, :supplier_name, :supplier_code, :trusted)
+      .where('supplier_name ILIKE ? OR supplier_code ILIKE ?', "#{safe_name}%", "#{safe_name}%")
+      .first(rows)
   end
 
   # Searchable attributes of the suppliers table

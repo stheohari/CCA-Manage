@@ -29,15 +29,15 @@
 #
 FactoryBot.define do
   factory :assigned_training do
-    association :user
-    association :training_module
+    user
+    training_module
     completed_at { Time.current }
-    association :marker, factory: :user
-    association :creator, factory: :user
+    marker factory: %i[user]
+    creator factory: %i[user]
 
     trait :completed do
       completed_at { Time.current }
-      association :marker, factory: :user
+      marker factory: %i[user]
     end
 
     trait :pending do

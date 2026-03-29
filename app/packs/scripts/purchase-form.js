@@ -77,7 +77,7 @@ function addItemPanel() {
             <input class="form-input-sm" type="number" name="unit_cost_${index}" id="unit_cost" placeholder="Enter unit cost">
         </div>
         <div class="form-column">
-            <label for="vat_included">VAT included:</label>
+            <label for="vat_included">VAT included in unit cost (or not necessary for this item):</label>
             <select class="form-select-sm" name="vat_included_${index}" id="vat_included">
                 <option selected>Choose option</option>
                 <option value="yes">Yes</option>
@@ -118,7 +118,7 @@ function debounce(func, delay) {
     };
 }
 
-const debouncedSearch = debounce(function() {
+const debouncedSupplierSearch = debounce(function() {
     const searchTerm = encodeURIComponent(this.value.trim()).replaceAll(".", "%2E");
     const optionsContainer = document.getElementById("suppliers");
 
@@ -131,6 +131,7 @@ const debouncedSearch = debounce(function() {
         })
             .then((response) => response.json())
             .then((json) => {
+                console.log(json);
 
                 let options = [];
                 if (json.length !== 0) {
@@ -221,7 +222,7 @@ function initializePurchaseForm() {
     bindOnceForElement(addItemButton, "click", addItemPanel, "addItemBound");
 
     const supplierInput = document.getElementById("supplier");
-    bindOnceForElement(supplierInput, "input", debouncedSearch, "supplierSearchBound");
+    bindOnceForElement(supplierInput, "input", debouncedSupplierSearch, "supplierSearchBound");
     bindOnceForElement(supplierInput, "input", debouncedElemUpdate, "supplierToggleBound");
 
     const riskAssessmentSelect = document.getElementById("risk-ass-covered");

@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: item_categories
@@ -19,6 +21,7 @@
 #
 class ItemCategory < ApplicationRecord
   include ItemCategoryLogChanges
+
   belongs_to :item
 
   scope :active, -> { where(discarded_at: nil) }
@@ -37,7 +40,7 @@ class ItemCategory < ApplicationRecord
   end
 
   # Searchable attributes of the items table
-  def self.ransackable_attributes(auth_object = nil)
+  def self.ransackable_attributes(_auth_object = nil)
     %w[category]
   end
 end
