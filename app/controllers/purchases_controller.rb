@@ -1,5 +1,10 @@
 # frozen_string_literal: true
 
+# TODO: student can sort by most urgent first
+# TODO: student fix status filter
+# TODO: student declined or order_placed requests are hidden if it's been longer than 7 days
+# TODO: add more filters to both
+
 class PurchasesController < ApplicationController
   def index
     @purchases = Purchase.all
@@ -17,14 +22,14 @@ class PurchasesController < ApplicationController
     else
       # i feel like this isn't how it should be done, but i got confused about
       # the permissions and whatever, so it can stay like this for now.
-      review_stage = get_stage_for_staff_review(current_user.staff_accesses)
+      review_stage = get_stage_for_staff_review(current_user.staff_accesses.active)
       @q = Purchase.joins(:approval_steps)
-                   .where(approval_steps: { stage: review_stage })
+                   .where(approval_steps: { stage: review_stage, reviewer_action: nil })
                    .ransack(params[:q])
     end
 
     # @q = Purchase.ransack(params[:q])
-    @q.sorts = 'updated_at desc' if @q.sorts.empty?
+    @q.sorts = 'updated_at asc' if @q.sorts.empty?
 
     @requests = @q.result
     @pagy, @requests = pagy(@requests, limit: 10)
@@ -39,10 +44,13 @@ class PurchasesController < ApplicationController
   private
 
   def get_stage_for_staff_review(access_list)
-    if access_list.intersect?(['safety_team', 'safety_coordinator'])
-      Stage::MEE_SAFETY_REVIEW
-    elsif access_list.intersect?(['finance_team', 'finance_coordinator'])
-      Stage::MEE_FINANCE_REVIEW
+    access_list.each do |access|
+      staff_role = access.role
+      if ['safety_team', 'safety_coordinator'].include?(staff_role)
+        return Stage::MEE_SAFETY_REVIEW
+      elsif ['finance_team', 'finance_coordinator'].include?(staff_role)
+        return Stage::MEE_FINANCE_REVIEW
+      end
     end
   end
 
@@ -93,15 +101,15 @@ class PurchasesController < ApplicationController
       @sorts = [
         ['Recently Updated', 'updated_at desc'],
         ['Oldest Updated', 'updated_at asc'],
-        ['Recently Created', 'supplier_code asc'],
-        ['Oldest Created', 'supplier_code desc']
+        ['Recently Created', 'created_at desc'],
+        ['Oldest Created', 'created_at asc']
       ]
     else
       @sorts = [
-        ['Recently Updated', 'updated_at desc'],
-        ['Oldest Updated', 'updated_at asc'],
-        ['Recently Created', 'supplier_code asc'],
-        ['Oldest Created', 'supplier_code desc']
+        ['Waiting Longest', 'updated_at asc'],
+        ['Waiting Shortest', 'updated_at desc'],
+        ['Recently Created', 'created_at desc'],
+        ['Oldest Created', 'created_at asc']
       ]
     end
   end

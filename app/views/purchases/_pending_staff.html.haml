@@ -16,6 +16,8 @@
           %th
             Total Cost
           %th
+            Date Submit
+          %th
             Waiting
           %th.min-last
             Review
@@ -33,7 +35,9 @@
             %td
               cost
             %td
-              = get_time_waiting(request.created_at)
+              = request.created_at.strftime("%d/%m/%y")
+            %td
+              = get_time_waiting(request.updated_at)
             %td
               .d-flex.justify-content-center
                 = link_to purchase_path(request.id), class: 'table-link' do

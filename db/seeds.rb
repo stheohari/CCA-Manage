@@ -117,7 +117,7 @@ saul = User.create!(
 )
 estella = User.create!(
   username: 'acb23ep', first_name: 'Estella', surname: 'Perkons',
-  email: 'eperkons1@sheffield.ac.uk', user_type: 'academic'
+  email: 'eperkons1@sheffield.ac.uk', user_type: 'staff'
 )
 anna = User.create!(
   username: 'acd24ap', first_name: 'Anna', surname: 'Pakhaliuk',
@@ -221,7 +221,8 @@ staff_access_data = [
   { user_id: frank.id, role: RoleMee::SAFETY_TEAM, assigned_by_id: david.id },
   { user_id: george.id, role: RoleMee::FINANCE_COORDINATOR, assigned_by_id: david.id },
   { user_id: harry.id, role: RoleMee::SAFETY_COORDINATOR, assigned_by_id: david.id },
-  { user_id: isobel.id, role: RoleMee::READ_ONLY_REVIEWER, assigned_by_id: david.id }
+  { user_id: isobel.id, role: RoleMee::READ_ONLY_REVIEWER, assigned_by_id: david.id },
+  { user_id: estella.id, role: RoleMee::SAFETY_TEAM, assigned_by_id: david.id }
 ]
 StaffAccess.insert_all!(staff_access_data)
 
@@ -260,8 +261,7 @@ academic_data = [
   { user_id: eve.id, cca_id: physics.id, team_role_id: 3, assigned_by_id: david.id },
   { user_id: rachel.id, cca_id: physics.id, team_role_id: 6, assigned_by_id: david.id },
   { user_id: saul.id, cca_id: comp_sci.id, team_role_id: 5, assigned_by_id: david.id },
-  { user_id: anna.id, cca_id: comp_sci.id, team_role_id: 1, assigned_by_id: david.id },
-  { user_id: estella.id, cca_id: comp_sci.id, team_role_id: 3, assigned_by_id: david.id }
+  { user_id: anna.id, cca_id: comp_sci.id, team_role_id: 1, assigned_by_id: david.id }
 ]
 
 AcademicAccess.insert_all!(academic_data)
@@ -269,7 +269,7 @@ AcademicAccess.insert_all!(academic_data)
 # Purchases
 
 engine_purchase = Purchase.create!(
-  requestor_id: estella.id, cca: comp_sci, supplier: tech_supplier, budget: comp_sci_budget,
+  requestor_id: oscar.id, cca: comp_sci, supplier: tech_supplier, budget: comp_sci_budget,
   brief_description: 'Engine for car', purpose: 'Make car go vroom'
 )
 coffee_purchase = Purchase.create!(
@@ -323,7 +323,7 @@ item_categories_data = [
 ItemCategory.insert_all!(item_categories_data)
 
 pcb_purchase = Purchase.create!(
-  requestor_id: estella.id, cca: comp_sci, supplier: tech_supplier, budget: comp_sci_budget,
+  requestor_id: oscar.id, cca: comp_sci, supplier: tech_supplier, budget: comp_sci_budget,
   brief_description: 'PCB Boards', purpose: 'PCB board stuff'
 )
 ApprovalStep.create!(purchase: pcb_purchase, stage: Stage::REQUESTED)
