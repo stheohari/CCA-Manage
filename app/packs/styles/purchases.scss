@@ -128,7 +128,6 @@
       width: 125px;
       padding: 7px;
       color: white;
-      background-color: rgb(245, 144, 12);
 
       &.action-link {
         display: flex;
@@ -167,15 +166,23 @@
         display: flex;
         justify-content: space-between;
         align-items: baseline;
+        flex-direction: column;
 
         h4 {
           color: black;
+          margin-bottom: 1px;
         }
 
         span {
           color: var(--muted-text);
           font-style: italic;
+          font-size: 0.9rem;
+          margin-bottom: 3px;
         }
+      }
+
+      .content {
+        font-size: 18px;
       }
     }
 
@@ -211,15 +218,8 @@
         width: auto;
 
         .header {
-          flex-direction: column;
-
           h4 {
-            margin-bottom: 3px;
             font-size: 1.5rem;
-          }
-
-          span {
-            font-size: small;
           }
         }
 
@@ -229,4 +229,21 @@
       }
     }
   }
+}
+
+// colours for the stages
+.request-pending {
+  background-color: gray;
+}
+.request-warning {
+  background-color: rgb(245, 144, 12);
+}
+.request-declined {
+  background-color: rgb(224, 74, 64);
+}
+.request-approved {
+  background-color: rgb(69, 81, 212);
+}
+.request-ordered {
+  background-color: rgb(21, 153, 78);
 }

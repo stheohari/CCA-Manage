@@ -201,9 +201,9 @@ UserNotification.insert_all!(user_notifications_data)
 
 # Budgets
 
-comp_sci_budget = Budget.create!(cca: comp_sci, budget_type: 'X-Account', cost_code: 'X001')
-math_budget = Budget.create!(cca: math, budget_type: 'X-Account', cost_code: 'X002')
-physics_budget = Budget.create!(cca: physics, budget_type: 'CostCentre', cost_code: 'C003')
+comp_sci_budget = Budget.create!(cca: comp_sci, budget_type: BudgetType::X_ACCOUNT, cost_code: 'X001')
+math_budget = Budget.create!(cca: math, budget_type: BudgetType::X_ACCOUNT, cost_code: 'X002')
+physics_budget = Budget.create!(cca: physics, budget_type: BudgetType::COST_CENTRE, cost_code: 'C003')
 
 # Budget Data
 
@@ -281,6 +281,12 @@ phone_purchase = Purchase.create!(
   brief_description: 'Nuclear Reactor', purpose: 'Purely work purposes, promise'
 )
 
+[engine_purchase, coffee_purchase, phone_purchase].each do |purchase|
+  ApprovalStep.create!(purchase: purchase, stage: Stage::REQUESTED)
+  current_step = ApprovalStep.create!(purchase: purchase, stage: Stage::MEE_SAFETY_REVIEW)
+  purchase.update_columns(approval_step_id: current_step.id)
+end
+
 # Items
 items_data = [
   { purchase_id: engine_purchase.id, description: 'Exhaust Manifold', product_code: '2308930',
@@ -315,6 +321,23 @@ item_categories_data = [
 ]
 
 ItemCategory.insert_all!(item_categories_data)
+
+pcb_purchase = Purchase.create!(
+  requestor_id: estella.id, cca: comp_sci, supplier: tech_supplier, budget: comp_sci_budget,
+  brief_description: 'PCB Boards', purpose: 'PCB board stuff'
+)
+ApprovalStep.create!(purchase: pcb_purchase, stage: Stage::REQUESTED)
+pcb_current_step = ApprovalStep.create!(
+  purchase: pcb_purchase, stage: Stage::MEE_SAFETY_REVIEW,
+  reviewer: frank, reviewer_action: ReviewerAction::DECLINE, comment: 'Terrible product, will explode (as seen on the news).'
+)
+pcb_purchase.update_columns(approval_step_id: pcb_current_step.id)
+
+pcb_item = Item.create!(
+  purchase: pcb_purchase, description: 'PCB board', product_code: 'PCB001',
+  product_url: 'http://example.com/pcb', quantity: 10, unit_cost: 10.00, vat_included: true
+)
+ItemCategory.insert_all!([ { item_id: pcb_item.id, category: Category::ELECTRICAL } ])
 
 suppliers = []
 path = 'engineering_suppliers.csv'

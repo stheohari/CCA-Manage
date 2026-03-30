@@ -64,7 +64,7 @@ class Purchase < ApplicationRecord
 
   # Allow searching through associated tables
   def self.ransackable_associations(_auth_object = nil)
-    %w[cca budget supplier requestor]
+    %w[cca budget supplier requestor current_step approval_steps]
   end
 
   include LogChanges

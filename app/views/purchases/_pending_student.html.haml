@@ -2,27 +2,27 @@
 
 - if requests.any?
   - requests.each do |request|
+    - stage_info = get_stage_info(request.current_step)
     .pending-container.mb-3
       .pending-card
-        .icon-section
-          = bootstrap_icon 'exclamation-triangle-fill', class: 'icon'
+        .icon-section{ class: "request-#{stage_info[0]}" }
+          = bootstrap_icon "#{stage_info[2]}", class: 'icon'
           .subtext
-            Edits Required
+            = stage_info[1]
 
         .content-section
           .header
             %h4
               = request.brief_description
             %span
-              Last Updated: DATE
+              = "Last Updated: #{request.created_at.strftime("%d/%m/%y %l:%M%P")}"
           .content
-            -# = get_pending_request_info(request)
-            info info info
+            = get_pending_request_info(request.current_step, request.created_at)
 
         = link_to purchase_path(request.id), class: 'icon-section action-link' do
-          = bootstrap_icon 'pencil-square', class: 'icon'
+          = bootstrap_icon 'eye-fill', class: 'icon'
           .subtext
-            Edit Request
+            View Request
 
 - unless requests.any?
   .d-flex.mt-5.justify-content-center.align-items-center

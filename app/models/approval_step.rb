@@ -35,6 +35,11 @@ class ApprovalStep < ApplicationRecord
   scope :pending,   -> { where(reviewer_action: nil) }
   scope :completed, -> { where.not(reviewer_action: nil) }
 
+  # Searchable attributes of the approval steps table
+  def self.ransackable_attributes(_auth_object = nil)
+    %w[stage]
+  end
+
   def pending?
     reviewer_action.nil?
   end

@@ -10,21 +10,50 @@ module PurchasesHelper
     "#{days}d #{hours}h #{mins}m"
   end
 
-  def get_pending_request_info(request)
-    # if action.present?
+  def get_pending_request_info(step, date_created)    
+    date_str = "<strong>#{date_created.strftime("%d/%m/%y")}</strong>"
+    reviewer = "<strong>#{get_name_of_stage(step.stage)}</strong>"
 
-    # else
-    #   stage_info = "is currently awaiting review by"
+    status_message = if step.pending?
+      case step.stage
+      when 'order_approved'
+        "has been approved at all stages and is waiting to be ordered by #{reviewer}."
+      when 'order_placed'
+        "has been ordered by #{reviewer}, and does not require any further action from you."
+      else
+        "is currently awaiting review by #{reviewer}. To edit the request or view the request in full, click the view request button."
+      end
+    elsif step.reviewer_action == 'decline'
+      "has been declined and closed by #{reviewer}. For more information, please view the request in full."
+    else
+      "has been marked as needing changes by #{reviewer}. Please amend the request soon in order to progress the purchasing process."
+    end
 
-    # no reviewer_action:
-    # is currently awaiting review by approvalstep.stage
+    "Purchase request made on #{date_str} #{status_message}".html_safe
+  end
 
-    # reviewer_action is decline:
-    # has been declined by approvalstep.stage. Please see the full request for the reason.
+  def get_name_of_stage(stage)
+    case stage
+    when 'mee_safety_review'
+      'MEE Safety'
+    when 'mee_finance_review'
+      'MEE Finance'
+    when 'order_approved', 'order_placed'
+      'a CCA technician'
+    else
+      'reviewer not found'
+    end
+  end
 
-    # reviewer_action is request_more_info:
-    # has been marked as requiring a revision by approvalstep.stage. Please amend the request soon in order to progress the purchasing process.
-
-    "Purchase request submitted on #{request.created_at} #{stage_info}."
+  def get_stage_info(step)
+    if step.stage == 'order_placed'
+      ['ordered', 'Order Placed', 'cart-check-fill']
+    elsif step.pending?
+      ['pending', 'Review Pending', 'clock-fill']
+    elsif step.reviewer_action == 'decline'
+      ['declined', 'Request Declined', 'x-lg']
+    else
+      ['warning', 'Changes Required', 'exclamation-triangle-fill']
+    end
   end
 end

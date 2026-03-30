@@ -11,8 +11,8 @@ class PurchasesController < ApplicationController
 
   def pending
     if current_user.student?
-      @q = Purchase.joins(:requestor)
-                   .where(requestor: { id: current_user.id })
+      @q = Purchase.joins(:current_step)
+                   .where(requestor: current_user.id)
                    .ransack(params[:q])     
     else
       # i feel like this isn't how it should be done, but i got confused about
@@ -72,7 +72,7 @@ class PurchasesController < ApplicationController
         {
           label: 'Status',
           type: :select,
-          attribute: :approval_steps_stage_in,
+          attribute: :current_step_stage_in,
           collection: ApprovalStep.distinct.order(:stage).pluck(:stage)
         }
       ]
