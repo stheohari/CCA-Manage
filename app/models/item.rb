@@ -29,11 +29,17 @@ class Item < ApplicationRecord
   include LogChanges
 
   belongs_to :purchase
-
   has_many :item_categories
   has_many :item_logs
 
-  scope :active, -> { where(discarded_at: nil) }
+  validates :description, presence: true
+  validates :product_code, presence: true
+  validates :product_url, presence: true
+  validates :quantity, presence: true, numericality: { greater_than: 0 }
+  validates :unit_cost, presence: true, numericality: { greater_than_or_equal_to: 0 }
+  validates :vat_included, inclusion: { in: [true, false] }
+
+  scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   def destroy

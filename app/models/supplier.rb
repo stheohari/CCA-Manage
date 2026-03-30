@@ -23,17 +23,12 @@ class Supplier < ApplicationRecord
   has_many :purchases
   has_many :supplier_logs
 
-  scope :active, -> { where(discarded_at: nil) }
-  scope :discarded, -> { where.not(discarded_at: nil) }
+  validates :supplier_name, presence: true
+  validates :supplier_code, presence: true, uniqueness: true
+  validates :trusted, inclusion: { in: [true, false] }
 
-  # I didn't know how to do the validation so googled it - this page showed me
-  # how to do it. Since modified with RuboCop to bring it a bit more up to date
-  # -- Source - https://stackoverflow.com/a/32474012
-  # -- Posted by Tim Kretschmer, modified by community. See post 'Timeline' for change history
-  # -- Retrieved 2026-03-18, License - CC BY-SA 3.0
-  validates :supplier_code, uniqueness: true
-  validates :supplier_code, uniqueness: { scope: :supplier_name }
-  validates :supplier_code, uniqueness: { scope: :trusted }
+  scope :active,    -> { where(discarded_at: nil) }
+  scope :discarded, -> { where.not(discarded_at: nil) }
 
   def destroy
     update_columns(discarded_at: Time.current)
@@ -47,9 +42,6 @@ class Supplier < ApplicationRecord
     safe_name = sanitize_sql_like(CGI.unescape_uri_component(name))
     returned_rows = 10
 
-    # TODO: Change this where lookup to not use string interpolation
-    #  Whilst I know that it uses the SQL sanitization above, still probably
-    #  better to avoid using an unsafe method if possible
     Supplier.active.select(
       :id, :supplier_name, :trusted
     ).where!(

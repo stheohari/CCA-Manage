@@ -30,7 +30,10 @@ class Budget < ApplicationRecord
   has_many :budget_data
   has_many :purchases
 
-  scope :active, -> { where(discarded_at: nil) }
+  validates :cost_code, presence: true, uniqueness: true
+  validates :budget_type, presence: true, inclusion: { in: BudgetType::VALUES }
+
+  scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   def destroy

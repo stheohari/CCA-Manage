@@ -49,12 +49,10 @@ class Purchase < ApplicationRecord
   # Actions that keep the request at the same stage
   SAME_STAGE_ACTIONS = %w[request_more_info].freeze
 
-  # Statuses where a student can still edit their request (REQ-20)
   def self.editable_statuses
     [Stage::REQUESTED, Stage::MEE_SAFETY_REVIEW, Stage::MEE_FINANCE_REVIEW]
   end
 
-  # Statuses where a student can withdraw their request (REQ-21)
   def self.withdrawable_statuses
     [Stage::REQUESTED, Stage::MEE_SAFETY_REVIEW, Stage::MEE_FINANCE_REVIEW, Stage::ORDER_APPROVED]
   end
@@ -81,6 +79,9 @@ class Purchase < ApplicationRecord
   has_many :purchase_logs
   has_many :items
   has_many :item_logs
+
+  validates :brief_description, presence: true
+  validates :purpose, presence: true
 
   # Returns the current stage from the linked approval step
   def current_stage
