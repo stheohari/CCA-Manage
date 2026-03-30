@@ -147,15 +147,18 @@ class Purchase < ApplicationRecord
   end
 
   # Student withdraws their request
+  # Uses update_columns to bypass ApprovalStep reviewer_action validation,
+  # since 'withdraw' is a student action, not a reviewer action
   def withdraw!(user:, comment: nil)
     raise 'Cannot withdraw' unless current_stage.in?(self.class.withdrawable_statuses)
 
     ActiveRecord::Base.transaction do
       if current_step.present?
-        current_step.update!(
+        current_step.update_columns(
           reviewer_id: user.id,
           reviewer_action: 'withdraw',
-          comment: comment
+          comment: comment,
+          updated_at: Time.current
         )
       end
     end
