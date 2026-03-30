@@ -29,6 +29,9 @@ class ApprovalStep < ApplicationRecord
   belongs_to :purchase
   belongs_to :reviewer, class_name: 'User', optional: true
 
+  validates :stage, presence: true, inclusion: { in: Stage.values }
+  validates :reviewer_action, inclusion: { in: ReviewerAction.values }, allow_nil: true
+
   scope :pending,   -> { where(reviewer_action: nil) }
   scope :completed, -> { where.not(reviewer_action: nil) }
 

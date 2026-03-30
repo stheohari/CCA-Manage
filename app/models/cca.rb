@@ -19,6 +19,10 @@ class Cca < ApplicationRecord
   has_many :budgets
   has_many :budget_data, through: :budgets
 
+  validates :title, presence: true
+  validates :description, presence: true
+  validates :risk_assessment_url, presence: true
+
   scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 

@@ -24,4 +24,6 @@
 #
 class BudgetDatum < ApplicationRecord
   belongs_to :budget
+
+  validates :value, presence: true, numericality: true
 end

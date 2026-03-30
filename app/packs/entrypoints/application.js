@@ -4,6 +4,7 @@ import "bootstrap";
 
 // layout / partials
 import '../scripts/hamburger_menu';
+import '../scripts/dismiss_alerts';
 
 // filters
 import '../scripts/filters/load_header_squash_filters';

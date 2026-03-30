@@ -42,6 +42,16 @@ class User < ApplicationRecord
   has_many :purchases, inverse_of: :requestor
   has_many :approval_steps, inverse_of: :reviewer
 
+  # --- Callbacks ---
+  before_validation :set_default_user_type, on: :create
+
+  # --- Validations ---
+  validates :username, presence: true, uniqueness: true
+  validates :email, presence: true
+  validates :first_name, presence: true
+  validates :surname, presence: true
+  validates :user_type, presence: true, inclusion: { in: UserType.values }
+
   scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
@@ -101,8 +111,6 @@ class User < ApplicationRecord
     has_active_staff_role?('global_manager')
   end
 
-  # Overriding this method prevents us from getting all the default fields
-  # that we don't want/need.
   def update_ldap_info(ldap_info)
     ldap_info.each do |key, value|
       key = key.to_s
@@ -122,6 +130,20 @@ class User < ApplicationRecord
 
   def full_name
     "#{first_name} #{surname}".strip
+  end
+
+  # --- Training queries (REQ-32, REQ-33) ---
+
+  def safety_trained?
+    training_completed?('Safety')
+  end
+
+  def training_completed?(title)
+    assigned_trainings
+      .joins(:training_module)
+      .where(training_modules: { title: title })
+      .where.not(completed_at: nil)
+      .exists?(assigned_trainings: { discarded_at: nil })
   end
 
   private
