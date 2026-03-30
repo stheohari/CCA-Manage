@@ -1,5 +1,14 @@
 -# page to make purchaser request for cca
 
+- form_state = @form_state || {}
+- selected_budget = form_state[:budget].to_s
+- selected_risk = form_state[:risk_ass_covered].to_s.presence || 'yes'
+- selected_tech_file = form_state[:tech_file_needed].to_s.presence || 'no'
+- supplier_value = form_state[:supplier].to_s
+- show_other_supplier_fields = supplier_value.casecmp('other').zero?
+- show_supplier_reason = show_other_supplier_fields || supplier_value.include?('(Not trusted)')
+- items = form_state[:items].presence || [{ index: 1, categories: [] }]
+
 .page-header-container
   = render 'shared/page_header', title: 'New Purchase Request', small_text: 'Make a new purchase request for your CCA.'
 %script
@@ -11,100 +20,113 @@
       .form-column
         %label{for: 'budget'} Select which budget from your CCA to charge this purchase to:
         %select.form-select-sm{ name: 'budget', id: 'budget' }
-          %option{selected: true} Choose Budget
+          %option{ value: '', selected: selected_budget.blank? } Choose Budget
           - if current_user.ccas.first
             - current_user.ccas.first.budgets.each do |budget|
-              %option{value: budget.id}
+              - budget_value = budget.id.to_s
+              %option{ value: budget.id, selected: selected_budget == budget_value }
                 = "#{budget.cost_code} #{budget.budget_type} £#{budget.budget_data.first&.value || 0}"
 
       .form-column
         %label{for: 'no_of_items'} Total amount / number of items:
-        %input.form-input-sm{ type: 'number', name: 'no_of_items', id: 'no_of_items', placeholder: 'Enter no. of items' }
+        %input.form-input-sm{ type: 'number', name: 'no_of_items', id: 'no_of_items', placeholder: 'Enter no. of items', value: form_state[:no_of_items].to_s }
 
     .form-row
       .form-column
         %label{ for: 'risk-ass-covered' } Are all items covered by your CCA's risk assessment?
         %select.form-select-sm{ name: 'risk_ass_covered', id: 'risk-ass-covered' }
-          %option{ selected: true } Yes
-          %option{ value: 'no' } No
+          %option{ value: 'yes', selected: selected_risk == 'yes' } Yes
+          %option{ value: 'no', selected: selected_risk == 'no' } No
 
       .form-column
         %label{ for: 'tech-file-needed' } Do you want to include a link to a technical file along with this purchase request?
         %select.form-select-sm{ name: 'tech_file_needed', id: 'tech-file-needed' }
-          %option{ selected: true } No
-          %option{ value: 'yes' } Yes
+          %option{ value: 'no', selected: selected_tech_file == 'no' } No
+          %option{ value: 'yes', selected: selected_tech_file == 'yes' } Yes
 
     .form-row{ style: 'height: fit-content;' }
-      .form-column{ style: 'display: none;', id: "risk-ass" }
+      .form-column{ style: "display: #{selected_risk == 'no' ? 'flex' : 'none'};", id: 'risk-ass' }
         %label{ for: 'risk-ass-url' } Enter URL of the risk assessment for the items in this purchase:
         %textarea.form-textarea-sm{ name: 'risk_ass_url', id: 'risk-ass-url', placeholder: 'Enter risk assessment URL' }
+          = form_state[:risk_ass_url].to_s
 
-      .form-column{ style: 'display: none;', id: "tech-file" }
+      .form-column{ style: "display: #{selected_tech_file == 'yes' ? 'flex' : 'none'};", id: 'tech-file' }
         %label{ for: 'tech-file-url' } Enter URL of the technical file to include:
         %textarea.form-textarea-sm{ name: 'tech_file_url', id: 'tech-file-url', placeholder: 'Enter tech file URL' }
+          = form_state[:tech_file_url].to_s
 
     .form-row
       .form-column
         %label{for: 'purpose'} Purpose for new purchase:
         %textarea.form-textarea-sm{ name: 'purpose', id: 'purpose', placeholder: 'Enter purpose for new purchase' }
+          = form_state[:purpose].to_s
 
     .form-row
       .form-column
         %label{for: 'supplier'} Search for product supplier (enter 'Other' if supplier is not on the list):
-        %input.form-input-sm{ type: 'search', name: 'supplier', id: 'supplier', list: 'suppliers', placeholder: 'Search for supplier', title: 'Click white cross to clear' }
+        %input.form-input-sm{ type: 'search', name: 'supplier', id: 'supplier', list: 'suppliers', placeholder: 'Search for supplier', title: 'Click white cross to clear', value: supplier_value }
         %datalist{id: 'suppliers'}
 
-      .form-column.other{style: 'display: none;'}
+      .form-column.other{ style: "display: #{show_other_supplier_fields ? 'flex' : 'none'};" }
         %label{for: 'other_supplier'} Please specify other supplier name:
-        %input.form-input-sm{ type: 'text', name: 'other_supplier', id: 'other_supplier', placeholder: 'Enter other supplier name' }
+        %input.form-input-sm{ type: 'text', name: 'other_supplier', id: 'other_supplier', placeholder: 'Enter other supplier name', value: form_state[:other_supplier].to_s }
 
-      .form-column.other{style: 'display: none;'}
+      .form-column.other{ style: "display: #{show_other_supplier_fields ? 'flex' : 'none'};" }
         %label{for: 'other_supplier_code'} Please specify other supplier's code:
-        %input.form-input-sm{ type: 'text', name: 'other_supplier_code', id: 'other_supplier_code', placeholder: 'Enter other supplier code' }
+        %input.form-input-sm{ type: 'text', name: 'other_supplier_code', id: 'other_supplier_code', placeholder: 'Enter other supplier code', value: form_state[:other_supplier_code].to_s }
 
     .form-row
-      .form-column.other{id: "reason", style: 'display: none;'}
+      .form-column.other{ id: 'reason', style: "display: #{show_supplier_reason ? 'flex' : 'none'};" }
         %label{for: 'supplier_reason'} Reason for using other / non-trusted supplier:
         %textarea.form-textarea-sm{ name: 'supplier_reason', id: 'supplier_reason', placeholder: 'Enter reason for using other supplier' }
+          = form_state[:supplier_reason].to_s
 
-    .item-panel{ id: 'item-panel-1' }
-      %h2 Item 1
-      .form-row
-        .form-column
-          %label{for: 'description'} Brief Item Description:
-          %textarea.form-textarea-sm{ name: 'description_1', id: 'description', placeholder: 'Enter item description' }
+    - items.each do |item|
+      - index = item[:index].to_i
+      - selected_categories = Array(item[:categories]).map(&:to_s)
+      .item-panel{ id: "item-panel-#{index}" }
+        %h2= "Item #{index}"
+        .form-row
+          .form-column
+            %label{ for: "description_#{index}" } Brief Item Description:
+            %textarea.form-textarea-sm{ name: "description_#{index}", id: "description_#{index}", placeholder: 'Enter item description' }
+              = item[:description].to_s
 
-        .form-column
-          %label{for: 'categories', id: 'category-select'} Item Categories (control or command click a category to select multiple):
-          %select.form-select-sm{ name: 'categories_1', id: 'categories', size: '3', multiple: true }
-            - Category.all.each do |category|
-              %option{value: category}
-                = Category.humanise(category)
+          .form-column
+            %label{ for: "categories_#{index}", id: 'category-select' } Item Categories (control or command click a category to select multiple):
+            %select.form-select-sm{ name: "categories_#{index}", id: "categories_#{index}", size: '3', multiple: true }
+              - Category.all.each do |category|
+                %option{ value: category, selected: selected_categories.include?(category.to_s) }
+                  = Category.humanise(category)
 
-      .form-row
-        .form-column
-          %label{for: 'item_cost'} Product code:
-          %input.form-input-sm{ type: 'text', name: 'item_cost_1', id: 'item_cost', placeholder: 'Enter product code' }
+        .form-row
+          .form-column
+            %label{ for: "item_cost_#{index}" } Product code:
+            %input.form-input-sm{ type: 'text', name: "item_cost_#{index}", id: "item_cost_#{index}", placeholder: 'Enter product code', value: item[:item_cost].to_s }
 
-        .form-column
-          %label{for: 'item_url'} Item URL:
-          %input.form-input-sm{ type: 'text', name: 'item_url_1', id: 'item_url', placeholder: 'Enter item URL' }
+          .form-column
+            %label{ for: "item_url_#{index}" } Item URL:
+            %input.form-input-sm{ type: 'text', name: "item_url_#{index}", id: "item_url_#{index}", placeholder: 'Enter item URL', value: item[:item_url].to_s }
 
-      .form-row
-        .form-column
-          %label{for: 'quantity'} Quantity:
-          %input.form-input-sm{ type: 'number', name: 'quantity_1', id: 'quantity', placeholder: 'Enter quantity' }
+        .form-row
+          .form-column
+            %label{ for: "quantity_#{index}" } Quantity:
+            %input.form-input-sm{ type: 'number', name: "quantity_#{index}", id: "quantity_#{index}", placeholder: 'Enter quantity', value: item[:quantity].to_s }
 
-        .form-column
-          %label{for: 'unit_cost'} Unit cost (£):
-          %input.form-input-sm{ type: 'number', name: 'unit_cost_1', id: 'unit_cost', placeholder: 'Enter unit cost' }
+          .form-column
+            %label{ for: "unit_cost_#{index}" } Unit cost (£):
+            %input.form-input-sm{ type: 'number', name: "unit_cost_#{index}", id: "unit_cost_#{index}", placeholder: 'Enter unit cost', value: item[:unit_cost].to_s }
 
-        .form-column
-          %label{for: 'vat_included'} VAT included in unit cost (or not necessary for this item):
-          %select.form-select-sm{ name: 'vat_included_1', id: 'vat_included' }
-            %option{selected: true} Choose option
-            %option{value: 'yes'} Yes
-            %option{ value: 'no' } No
+          .form-column
+            %label{ for: "vat_included_#{index}" } VAT included in unit cost (or not necessary for this item):
+            %select.form-select-sm{ name: "vat_included_#{index}", id: "vat_included_#{index}" }
+              %option{ value: '', selected: item[:vat_included].blank? } Choose option
+              %option{ value: 'yes', selected: item[:vat_included].to_s == 'yes' } Yes
+              %option{ value: 'no', selected: item[:vat_included].to_s == 'no' } No
+
+        - if index > 1
+          .form-column
+            %button.rm-item-btn{ type: 'button', id: "rm-panel-btn-#{index}" } Remove this item
 
     .form-column{ id: 'add-item-btn' }
       %button.add-item-btn{ type: 'button' } Add another item

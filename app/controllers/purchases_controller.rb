@@ -8,6 +8,7 @@ class PurchasesController < ApplicationController
   def new
     @purchase = Purchase.new
     load_categories
+    @form_state = default_form_state
   end
 
   def create
@@ -45,7 +46,8 @@ class PurchasesController < ApplicationController
     end
 
     if errors.any?
-      flash.now[:alert] = errors.join(' ')
+      @form_state = build_form_state_from_params(params)
+      flash.now[:alert] = errors.join("\n")
       return render :new, status: :unprocessable_content
     end
 
@@ -88,6 +90,7 @@ class PurchasesController < ApplicationController
 
     redirect_to new_purchase_path, notice: 'Purchase request submitted successfully.'
   rescue ActiveRecord::RecordInvalid => e
+    @form_state = build_form_state_from_params(params)
     flash.now[:alert] = e.record.errors.full_messages.to_sentence
     render :new, status: :unprocessable_content
   end
@@ -165,9 +168,7 @@ class PurchasesController < ApplicationController
 
   def parse_items_payload(errors)
     unsafe_params = params.to_unsafe_h
-    item_indices = unsafe_params.keys.filter_map do |key|
-      key.match(/\A(?:description|item_cost|item_url|quantity|unit_cost|vat_included|categories)_(\d+)\z/)&.captures&.first
-    end.uniq.sort_by(&:to_i)
+    item_indices = item_indices_from_params(unsafe_params)
 
     if item_indices.empty?
       errors << 'At least one item is required.'
@@ -294,5 +295,74 @@ class PurchasesController < ApplicationController
 
   def extract_supplier_code(value)
     normalise_text(value.to_s.split.first, max_length: 100).to_s
+  end
+
+  def default_form_state
+    {
+      budget: nil,
+      no_of_items: nil,
+      risk_ass_covered: 'yes',
+      tech_file_needed: 'no',
+      risk_ass_url: nil,
+      tech_file_url: nil,
+      purpose: nil,
+      supplier: nil,
+      other_supplier: nil,
+      other_supplier_code: nil,
+      supplier_reason: nil,
+      items: [
+        {
+          index: 1,
+          description: nil,
+          categories: [],
+          item_cost: nil,
+          item_url: nil,
+          quantity: nil,
+          unit_cost: nil,
+          vat_included: nil
+        }
+      ]
+    }
+  end
+
+  def build_form_state_from_params(raw_params)
+    unsafe_params = raw_params.to_unsafe_h
+    state = {
+      budget: normalise_text(unsafe_params['budget']),
+      no_of_items: normalise_text(unsafe_params['no_of_items']),
+      risk_ass_covered: normalise_text(unsafe_params['risk_ass_covered'])&.downcase || 'yes',
+      tech_file_needed: normalise_text(unsafe_params['tech_file_needed'])&.downcase || 'no',
+      risk_ass_url: normalise_text(unsafe_params['risk_ass_url'], max_length: 2000),
+      tech_file_url: normalise_text(unsafe_params['tech_file_url'], max_length: 2000),
+      purpose: normalise_text(unsafe_params['purpose'], max_length: 1000),
+      supplier: normalise_text(unsafe_params['supplier'], max_length: 255),
+      other_supplier: normalise_text(unsafe_params['other_supplier'], max_length: 255),
+      other_supplier_code: normalise_text(unsafe_params['other_supplier_code'], max_length: 100),
+      supplier_reason: normalise_text(unsafe_params['supplier_reason'], max_length: 500),
+      items: []
+    }
+
+    item_indices = item_indices_from_params(unsafe_params)
+    state[:items] = item_indices.map do |index|
+      {
+        index: index.to_i,
+        description: normalise_text(unsafe_params["description_#{index}"], max_length: 1000),
+        categories: normalise_categories(unsafe_params["categories_#{index}"]),
+        item_cost: normalise_text(unsafe_params["item_cost_#{index}"], max_length: 255),
+        item_url: normalise_text(unsafe_params["item_url_#{index}"], max_length: 2000),
+        quantity: normalise_text(unsafe_params["quantity_#{index}"], max_length: 50),
+        unit_cost: normalise_text(unsafe_params["unit_cost_#{index}"], max_length: 50),
+        vat_included: normalise_text(unsafe_params["vat_included_#{index}"])&.downcase
+      }
+    end
+
+    state[:items] = default_form_state[:items] if state[:items].empty?
+    state
+  end
+
+  def item_indices_from_params(raw_params)
+    raw_params.keys.filter_map do |key|
+      key.match(/\A(?:description|item_cost|item_url|quantity|unit_cost|vat_included|categories)_(\d+)\z/)&.captures&.first
+    end.uniq.sort_by(&:to_i)
   end
 end

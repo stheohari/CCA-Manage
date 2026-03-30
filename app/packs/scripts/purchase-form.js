@@ -35,7 +35,11 @@ function addItemPanel() {
         return;
     }
 
-    const index = form.getElementsByClassName("item-panel").length + 1;
+    const existingIndexes = Array.from(form.getElementsByClassName("item-panel"))
+        .map((panel) => panel.id.match(/item-panel-(\d+)/))
+        .filter((match) => match)
+        .map((match) => Number.parseInt(match[1], 10));
+    const index = (Math.max(0, ...existingIndexes) || 0) + 1;
 
     const newPanel = document.createElement("div");
     const categories = window.categories
@@ -45,41 +49,41 @@ function addItemPanel() {
     <h2>Item ${index}</h2>
     <div class="form-row">
         <div class="form-column">
-            <label for="description">Brief Item Description:</label>
-            <textarea class="form-textarea-sm" name="description_${index}" id="description" placeholder="Enter item description"></textarea>
+            <label for="description_${index}">Brief Item Description:</label>
+            <textarea class="form-textarea-sm" name="description_${index}" id="description_${index}" placeholder="Enter item description"></textarea>
         </div>
         <div class="form-column">
-                <label for="categories" id="category-select">
+                <label for="categories_${index}" id="category-select">
                     Item Categories (control or command click a category to select multiple):
                 </label>
-                <select name="categories_${index}" id="categories" size="3" multiple>
+                <select class="form-select-sm" name="categories_${index}" id="categories_${index}" size="3" multiple>
                     ${categories.map(category => `<option value="${category.value}">${category.text}</option>`).join("")}
                 </select>
         </div>
     </div>
     <div class="form-row">
         <div class="form-column">
-            <label for="item_cost">Product code:</label>
-            <input class="form-input-sm" type="text" name="item_cost_${index}" id="item_cost" placeholder="Enter product code">
+            <label for="item_cost_${index}">Product code:</label>
+            <input class="form-input-sm" type="text" name="item_cost_${index}" id="item_cost_${index}" placeholder="Enter product code">
         </div>
         <div class="form-column">
-            <label for="item_url">Item URL:</label>
-            <input class="form-input-sm" type="text" name="item_url_${index}" id="item_url" placeholder="Enter item URL">
+            <label for="item_url_${index}">Item URL:</label>
+            <input class="form-input-sm" type="text" name="item_url_${index}" id="item_url_${index}" placeholder="Enter item URL">
         </div>
     </div>
     <div class="form-row">
         <div class="form-column">
-            <label for="quantity">Quantity:</label>
-            <input class="form-input-sm" type="number" name="quantity_${index}" id="quantity" placeholder="Enter quantity">
+            <label for="quantity_${index}">Quantity:</label>
+            <input class="form-input-sm" type="number" name="quantity_${index}" id="quantity_${index}" placeholder="Enter quantity">
         </div>
         <div class="form-column">
-            <label for="unit_cost">Unit cost (£):</label>
-            <input class="form-input-sm" type="number" name="unit_cost_${index}" id="unit_cost" placeholder="Enter unit cost">
+            <label for="unit_cost_${index}">Unit cost (£):</label>
+            <input class="form-input-sm" type="number" name="unit_cost_${index}" id="unit_cost_${index}" placeholder="Enter unit cost">
         </div>
         <div class="form-column">
-            <label for="vat_included">VAT included in unit cost (or not necessary for this item):</label>
-            <select class="form-select-sm" name="vat_included_${index}" id="vat_included">
-                <option selected>Choose option</option>
+            <label for="vat_included_${index}">VAT included in unit cost (or not necessary for this item):</label>
+            <select class="form-select-sm" name="vat_included_${index}" id="vat_included_${index}">
+                <option value="" selected>Choose option</option>
                 <option value="yes">Yes</option>
                 <option value="no">No</option>
             </select>
@@ -177,6 +181,35 @@ const debouncedElemUpdate = debounce(function() {
     }
 }, 300);
 
+function syncSupplierDependentFields() {
+    const supplierInput = document.getElementById("supplier");
+    if (!supplierInput) {
+        return;
+    }
+
+    const val = supplierInput.value.toString();
+    if (val === "Other") {
+        const elems = document.getElementsByClassName("other");
+        for (let elem of elems) {
+            elem.style.display = "flex";
+        }
+    } else if (val.includes("(Not trusted)")) {
+        const elems = document.getElementsByClassName("other");
+        for (let elem of elems) {
+            elem.style.display = "none";
+        }
+        const elem = document.getElementById("reason");
+        if (elem) {
+            elem.style.display = "flex";
+        }
+    } else {
+        const elems = document.getElementsByClassName("other");
+        for (let elem of elems) {
+            elem.style.display = "none";
+        }
+    }
+}
+
 function handleRiskAssessmentChange() {
     const val = this.value.toString();
     const elem = document.getElementById("risk-ass");
@@ -227,9 +260,17 @@ function initializePurchaseForm() {
 
     const riskAssessmentSelect = document.getElementById("risk-ass-covered");
     bindOnceForElement(riskAssessmentSelect, "change", handleRiskAssessmentChange, "riskBound");
+    if (riskAssessmentSelect) {
+        handleRiskAssessmentChange.call(riskAssessmentSelect);
+    }
 
     const techFileSelect = document.getElementById("tech-file-needed");
     bindOnceForElement(techFileSelect, "change", handleTechFileChange, "techBound");
+    if (techFileSelect) {
+        handleTechFileChange.call(techFileSelect);
+    }
+
+    syncSupplierDependentFields();
 
     if (!delegatedRemoveHandlerBound) {
         document.addEventListener("click", removeItemPanelOnClick);
@@ -237,4 +278,5 @@ function initializePurchaseForm() {
     }
 }
 
-document.addEventListener("turbo:render", initializePurchaseForm);
+document.addEventListener("turbo:load", initializePurchaseForm);
+document.addEventListener("turbo:render", initializePurchaseForm)
