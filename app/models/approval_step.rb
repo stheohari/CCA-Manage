@@ -6,12 +6,12 @@
 #
 #  id              :bigint           not null, primary key
 #  comment         :string
-#  reviewer_action :string           not null
+#  reviewer_action :string
 #  stage           :string           not null
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
 #  purchase_id     :bigint           not null
-#  reviewer_id     :bigint           not null
+#  reviewer_id     :bigint
 #
 # Indexes
 #
@@ -25,8 +25,6 @@
 #  fk_rails_...  (purchase_id => purchases.id)
 #  fk_rails_...  (reviewer_id => users.id)
 #
-# frozen_string_literal: true
-
 class ApprovalStep < ApplicationRecord
   belongs_to :purchase
   belongs_to :reviewer, class_name: 'User', optional: true

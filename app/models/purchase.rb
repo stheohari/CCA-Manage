@@ -34,6 +34,7 @@
 #  fk_rails_...  (supplier_id => suppliers.id)
 #
 class Purchase < ApplicationRecord
+  # Valid stage transitions: from => [allowed next stages]
   TRANSITIONS = {
     Stage::REQUESTED          => [Stage::MEE_SAFETY_REVIEW],
     Stage::MEE_SAFETY_REVIEW  => [Stage::MEE_FINANCE_REVIEW, Stage::MEE_SAFETY_REVIEW],
@@ -42,7 +43,10 @@ class Purchase < ApplicationRecord
     Stage::ORDER_PLACED       => []
   }.freeze
 
+  # Actions that end the request (no new step created)
   TERMINAL_ACTIONS = %w[decline withdraw].freeze
+
+  # Actions that keep the request at the same stage
   SAME_STAGE_ACTIONS = %w[request_more_info].freeze
 
   def self.editable_statuses
@@ -79,14 +83,17 @@ class Purchase < ApplicationRecord
   validates :brief_description, presence: true
   validates :purpose, presence: true
 
+  # Returns the current stage from the linked approval step
   def current_stage
     current_step&.stage
   end
 
+  # Returns true if the purchase is at a terminal state
   def terminal?
     current_step&.reviewer_action.in?(TERMINAL_ACTIONS)
   end
 
+  # Submit a new purchase request (creates first approval step)
   def submit!(user:)
     raise 'Purchase already submitted' if current_step.present?
 
@@ -98,31 +105,38 @@ class Purchase < ApplicationRecord
     update!(approval_step_id: step.id)
   end
 
+  # Transition the purchase to the next stage
+  # Called by controllers when a reviewer takes action
   def transition_to!(next_stage:, reviewer:, action:, comment: nil)
     raise 'No current step' unless current_step.present?
     raise 'Current step already reviewed' if current_step.completed?
     raise "Invalid action: #{action}" unless ReviewerAction.valid?(action)
 
     ActiveRecord::Base.transaction do
+      # Record the reviewer's action on the current step
       current_step.update!(
         reviewer_id: reviewer.id,
         reviewer_action: action,
         comment: comment
       )
 
+      # Terminal actions (decline) — no new step
       return if TERMINAL_ACTIONS.include?(action)
 
+      # Determine the actual next stage
       actual_next_stage = if SAME_STAGE_ACTIONS.include?(action)
                             current_step.stage
                           else
                             next_stage
                           end
 
+      # Validate transition
       allowed = TRANSITIONS[current_step.stage] || []
       unless allowed.include?(actual_next_stage)
         raise "Invalid transition from #{current_step.stage} to #{actual_next_stage}"
       end
 
+      # Create new pending step
       new_step = ApprovalStep.create!(
         purchase: self,
         stage: actual_next_stage
@@ -132,6 +146,7 @@ class Purchase < ApplicationRecord
     end
   end
 
+  # Student withdraws their request
   def withdraw!(user:, comment: nil)
     raise 'Cannot withdraw' unless current_stage.in?(self.class.withdrawable_statuses)
 
