@@ -26,6 +26,8 @@
 #  index_users_on_email     (email)
 #  index_users_on_username  (username) UNIQUE
 #
+# frozen_string_literal: true
+
 class User < ApplicationRecord
   include EpiCas::DeviseHelper
   include T05Permissions
@@ -45,6 +47,13 @@ class User < ApplicationRecord
   # --- Callbacks ---
   before_validation :set_default_user_type, on: :create
 
+  # --- Validations ---
+  validates :username, presence: true, uniqueness: true
+  validates :email, presence: true
+  validates :first_name, presence: true
+  validates :surname, presence: true
+  validates :user_type, presence: true, inclusion: { in: UserType.values }
+
   scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
@@ -62,8 +71,6 @@ class User < ApplicationRecord
     super
   end
 
-  # Overriding this method prevents us from getting all the default fields
-  # that we don't want/need.
   def update_ldap_info(ldap_info)
     ldap_info.each do |key, value|
       key = key.to_s
@@ -96,12 +103,10 @@ class User < ApplicationRecord
 
   # --- Training queries (REQ-32, REQ-33) ---
 
-  # Safety training is informational only (REQ-32)
   def safety_trained?
     training_completed?('Safety')
   end
 
-  # Check whether the user has completed a specific training module by title
   def training_completed?(title)
     assigned_trainings
       .joins(:training_module)

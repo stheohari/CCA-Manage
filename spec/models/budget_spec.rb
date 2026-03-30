@@ -27,43 +27,32 @@
 #
 require 'rails_helper'
 
-RSpec.describe Budget do
+RSpec.describe Budget, type: :model do
   it 'creates a single budget' do
-    cca = Cca.create!(
-      title: 'CCA 1',
-      description: 'This is a CCA',
-      risk_assessment_url: 'does not matter'
+    cca = create(:cca)
+    user = create(:user)
+    Budget.create_budget(
+      'super_cool_code', BudgetType::X_ACCOUNT, cca.id, 0.0, user.id, ''
     )
-    described_class.create_budget(
-      'super_cool_code', 'x_code', cca.id, 0.0, nil, ''
-    )
-
-    expect(described_class.count).to eq(1)
+    expect(Budget.count).to eq(1)
   end
 
   it 'makes sure budget creation adds a budget data' do
-    cca = Cca.create!(
-      title: 'CCA 1',
-      description: 'This is a CCA',
-      risk_assessment_url: 'does not matter'
+    cca = create(:cca)
+    user = create(:user)
+    Budget.create_budget(
+      'super_cool_code', BudgetType::X_ACCOUNT, cca.id, 0, user.id, ''
     )
-    described_class.create_budget(
-      'super_cool_code', 'x_code', cca.id, 0, nil, ''
-    )
-
     expect(BudgetDatum.count).to eq(1)
   end
 
-  it 'makes sure budget creation adds a budget data' do
-    cca = Cca.create!(
-      title: 'CCA 1',
-      description: 'This is a CCA',
-      risk_assessment_url: 'does not matter'
+  it 'makes sure update_budget adds another budget data' do
+    cca = create(:cca)
+    user = create(:user)
+    budget = Budget.create_budget(
+      'super_cool_code', BudgetType::X_ACCOUNT, cca.id, 0, user.id, ''
     )
-    budget = described_class.create_budget(
-      'super_cool_code', 'x_code', cca.id, 0, nil, ''
-    )
-    budget.update_budget(100, nil, nil)
+    budget.update_budget(100, user.id, nil)
     expect(BudgetDatum.count).to eq(2)
   end
 end
