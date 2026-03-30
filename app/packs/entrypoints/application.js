@@ -2,6 +2,8 @@ import Rails from "@rails/ujs";
 import "@hotwired/turbo-rails";
 import "bootstrap";
 
+import '../scripts/purchase-form';
+
 // layout / partials
 import '../scripts/hamburger_menu';
 import '../scripts/dismiss_alerts';
@@ -15,7 +17,6 @@ import '../scripts/filters/reset_filters';
 import '../scripts/filters/stop_override';
 import '../scripts/filters/force_uncheck_boolean';
 import '../scripts/filters/remove_filter_by_badge';
-import '../scripts/purchase-form';
 
 // other
 import '../scripts/manage_modals';

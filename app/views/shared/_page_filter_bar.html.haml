@@ -1,8 +1,8 @@
--# locals: (q: nil, searches: [], filters: [], sorts: [])
+-# locals: (q: nil, searches: [], filters: [], sorts: [], frame: '')
 
 = search_form_for q, url: request.path, method: :get, 
   html: { class: 'filter-form', id: 'search-form' }, 
-  data: { turbo_frame: 'items-table', turbo_action: 'advance' } do |f|
+  data: { turbo_frame: frame, turbo_action: 'advance' } do |f|
 
   = keep_filters_on_sort(q)
 

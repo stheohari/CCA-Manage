@@ -62,7 +62,7 @@
           -# actual nav links
           %ul.nav.nav-pills
             %li.nav-item
-              = link_to root_path, class: is_nav_link_active(root_path) do
+              = link_to root_path, class: get_nav_link_active(root_path) do
                 = bootstrap_icon 'house'
                 Dashboard
 
@@ -79,7 +79,7 @@
             -# only for students with finance training, implement later with can?
             -# - if current_user.finance_trained?
             %li.nav-item
-              = link_to '/purchases/new', class: is_nav_link_active('/purchases/new') do
+              = link_to '/purchases/new', class: get_nav_link_active('/purchases/new') do
                 = bootstrap_icon 'cart-plus'
                 Submit Request
 
@@ -93,12 +93,12 @@
             -# only for students and academic leads
             - if @cca.present? && can?(:read, Cca, id: @cca.id)
               %li.nav-item
-                = link_to cca_path(@cca), class: is_nav_link_active(cca_path) do
+                = link_to cca_path(@cca), class: get_nav_link_active(cca_path) do
                   = bootstrap_icon 'people'
                   Team Overview
 
             %li.nav-item
-              = link_to items_path, class: is_nav_link_active(items_path) do
+              = link_to items_path, class: get_nav_link_active(items_path) do
                 = bootstrap_icon 'shop'
                 Global Purchases
 

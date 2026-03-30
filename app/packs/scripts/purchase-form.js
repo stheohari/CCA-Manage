@@ -237,4 +237,4 @@ function initializePurchaseForm() {
     }
 }
 
-document.addEventListener("turbo:load", initializePurchaseForm);
+document.addEventListener("turbo:render", initializePurchaseForm);

@@ -26,6 +26,8 @@
 #  index_users_on_email     (email)
 #  index_users_on_username  (username) UNIQUE
 #
+# frozen_string_literal: true
+
 class User < ApplicationRecord
   include EpiCas::DeviseHelper
   include T05Permissions
@@ -63,52 +65,10 @@ class User < ApplicationRecord
     update_columns(discarded_at: Time.current)
   end
 
-  # --- User type ---
-  def student?
-    user_type == 'student'
-  end
+  def valid_ldap_authentication?(password)
+    return true if Rails.env.development?
 
-  # --- Training ---
-  def finance_trained?
-    assigned_trainings
-      .joins('INNER JOIN training_modules ON training_modules.id = assigned_trainings.training_id')
-      .where(training_modules: { title: 'Finance' })
-      .where.not(completed_at: nil)
-      .exists?(discarded_at: nil)
-  end
-
-  # --- Academic access ---
-  def academic_lead?
-    academic_accesses.exists?(revoked_at: nil, role_name_id: 'academic_lead')
-  end
-
-  def academic_coordinator?
-    staff_accesses.exists?(revoked_at: nil, role: 'academic_coordinator')
-  end
-
-  def led_cca_ids
-    academic_accesses.where(revoked_at: nil, role_name_id: 'academic_lead').pluck(:cca_id)
-  end
-
-  # --- Staff access ---
-  def safety_coordinator?
-    has_active_staff_role?('safety_coordinator')
-  end
-
-  def finance_coordinator?
-    has_active_staff_role?('finance_coordinator')
-  end
-
-  def cca_technician?
-    has_active_staff_role?('cca_technician')
-  end
-
-  def system_admin?
-    has_active_staff_role?('system_admin')
-  end
-
-  def global_manager?
-    has_active_staff_role?('global_manager')
+    super
   end
 
   def update_ldap_info(ldap_info)
@@ -126,6 +86,10 @@ class User < ApplicationRecord
         send :"#{key}=", value
       end
     end
+
+    return unless user_type.nil?
+
+    self.user_type = UserType::NONE
   end
 
   def full_name
@@ -148,7 +112,7 @@ class User < ApplicationRecord
 
   private
 
-  def has_active_staff_role?(role)
-    staff_accesses.exists?(revoked_at: nil, role: role)
+  def set_default_user_type
+    self.user_type ||= UserType::ACADEMIC
   end
 end
