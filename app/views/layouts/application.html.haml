@@ -115,20 +115,13 @@
               = bootstrap_icon 'box-arrow-right'
               Sign Out
           .footnotes
-            = link_to '/' do
-              Privacy
-            •
-            = link_to '/' do
-              Terms
-            •
-            = link_to '/' do
-              Accessibility
+            A University of Sheffield Service.
         
     - if flash.present?
       .flash-messages
         - flash.each do |message_type, message|
           - next unless %w[alert notice].include?(message_type)
-          .alert{ class: "alert-#{message_type == 'notice' ? 'success' : 'danger'}" }
+          .alert{ class: "fade show alert-#{message_type == 'notice' ? 'success' : 'danger'}" }
             = message
             %button.btn-close.ms-1.m-auto{ type: 'button', data: { bs_dismiss: 'alert' } }
 
