@@ -19,25 +19,36 @@ RSpec.describe 'Purchases' do
     login_as(user, scope: :user)
   end
 
+  def purchase_payload(overrides = {})
+    {
+      purchase: {
+        brief_description: "Vehicle components for autonomous project",
+        budget: budget.id,
+        purpose: 'Order parts for autonomous project',
+        no_of_items: '2',
+        total_cost: '137.00'
+      },
+      supplier: {
+        selected: 'SUP-1 (Trusted)'
+      },
+      item_1: {
+        description: 'Raspberry Pi 5',
+        item_cost: 'PI5-8GB',
+        item_url: 'https://example.com/pi5',
+        quantity: '2',
+        unit_cost: '68.50',
+        vat_included: 'yes',
+        categories: [Category::SOFTWARE]
+      }
+    }.deep_merge(overrides)
+  end
+
   describe 'POST /purchases' do
     it 'creates a purchase with one dynamic item for an existing supplier' do
       supplier = create(:supplier, supplier_code: 'SUP-1', trusted: true)
 
       expect do
-        post purchases_path, params: {
-          budget: budget.id,
-          purpose: 'Order parts for autonomous project',
-          supplier: 'SUP-1 (Trusted)',
-          description_1: 'Raspberry Pi 5',
-          item_cost_1: 'PI5-8GB',
-          item_url_1: 'https://example.com/pi5',
-          quantity_1: '2',
-          unit_cost_1: '68.50',
-          total_quantity: '2',
-          total_cost: '137.00',
-          vat_included_1: 'yes',
-          categories_1: Category::SOFTWARE
-        }
+        post purchases_path, params: purchase_payload
       end.to change(Purchase, :count).by(1)
                                      .and change(Item, :count).by(1)
                                                               .and change(ItemCategory, :count).by(1)
@@ -59,23 +70,29 @@ RSpec.describe 'Purchases' do
 
     it 'creates a non-trusted supplier when Other is selected' do
       expect do
-        post purchases_path, params: {
-          budget: budget.id,
-          purpose: 'Order specialist tools',
-          supplier: 'Other',
-          other_supplier: 'Custom Tools Ltd',
-          other_supplier_code: 'CUS-7',
-          supplier_reason: 'Only vendor with this specialist item',
-          description_1: 'Custom jig',
-          item_cost_1: 'JIG-01',
-          item_url_1: 'https://example.com/jig',
-          quantity_1: '1',
-          unit_cost_1: '120.00',
-          total_quantity: '1',
-          total_cost: '120.00',
-          vat_included_1: 'no',
-          categories_1: Category::MECHANICAL
-        }
+        post purchases_path, params: purchase_payload(
+          purchase: {
+            purpose: 'Order specialist tools',
+            no_of_items: '1',
+            total_quantity: '1',
+            total_cost: '120.00',
+            supplier_reason: 'Only vendor with this specialist item'
+          },
+          supplier: {
+            selected: 'Other',
+            other_supplier: 'Custom Tools Ltd',
+            other_supplier_code: 'CUS-7'
+          },
+          item_1: {
+            description: 'Custom jig',
+            item_cost: 'JIG-01',
+            item_url: 'https://example.com/jig',
+            quantity: '1',
+            unit_cost: '120.00',
+            vat_included: 'no',
+            categories: [Category::MECHANICAL]
+          }
+        )
       end.to change(Supplier, :count).by(1)
                                      .and change(Purchase, :count).by(1)
 
@@ -90,20 +107,27 @@ RSpec.describe 'Purchases' do
       supplier = create(:supplier, supplier_code: 'SUP-2')
 
       expect do
-        post purchases_path, params: {
-          budget: inaccessible_budget.id,
-          purpose: 'Attempted invalid budget request',
-          supplier: 'SUP-2 (Trusted)',
-          description_1: 'Cable reel',
-          item_cost_1: 'CAB-1',
-          item_url_1: 'https://example.com/cable',
-          quantity_1: '1',
-          unit_cost_1: '10.00',
-          total_quantity: '1',
-          total_cost: '10.00',
-          vat_included_1: 'yes',
-          categories_1: Category::WIRING
-        }
+        post purchases_path, params: purchase_payload(
+          purchase: {
+            budget: inaccessible_budget.id,
+            purpose: 'Attempted invalid budget request',
+            no_of_items: '1',
+            total_quantity: '1',
+            total_cost: '10.00'
+          },
+          supplier: {
+            selected: 'SUP-2 (Trusted)'
+          },
+          item_1: {
+            description: 'Cable reel',
+            item_cost: 'CAB-1',
+            item_url: 'https://example.com/cable',
+            quantity: '1',
+            unit_cost: '10.00',
+            vat_included: 'yes',
+            categories: [Category::WIRING]
+          }
+        )
       end.not_to change(Purchase, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
@@ -113,22 +137,28 @@ RSpec.describe 'Purchases' do
 
     it 'rejects the purchase when the supplier is Other but no reason is provided' do
       expect do
-        post purchases_path, params: {
-          budget: budget.id,
-          purpose: 'Order from untrusted supplier',
-          supplier: 'Other',
-          other_supplier: 'Untrusted Vendor Inc',
-          other_supplier_code: 'UNTR-9',
-          description_1: 'Special component',
-          item_cost_1: 'COMP-9',
-          item_url_1: 'https://example.com/component',
-          quantity_1: '3',
-          unit_cost_1: '45.00',
-          total_quantity: '3',
-          total_cost: '135.00',
-          vat_included_1: 'no',
-          categories_1: Category::ELECTRICAL
-        }
+        post purchases_path, params: purchase_payload(
+          purchase: {
+            purpose: 'Order from untrusted supplier',
+            no_of_items: '3',
+            total_quantity: '3',
+            total_cost: '135.00'
+          },
+          supplier: {
+            selected: 'Other',
+            other_supplier: 'Untrusted Vendor Inc',
+            other_supplier_code: 'UNTR-9'
+          },
+          item_1: {
+            description: 'Special component',
+            item_cost: 'COMP-9',
+            item_url: 'https://example.com/component',
+            quantity: '3',
+            unit_cost: '45.00',
+            vat_included: 'no',
+            categories: [Category::ELECTRICAL]
+          }
+        )
       end.not_to change(Purchase, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
@@ -137,22 +167,28 @@ RSpec.describe 'Purchases' do
 
     it 'rejects the purchase when the supplier is Other but no other supplier name is provided' do
       expect do
-        post purchases_path, params: {
-          budget: budget.id,
-          purpose: 'Order from untrusted supplier',
-          supplier: 'Other',
-          other_supplier_code: 'UNTR-9',
-          supplier_reason: 'Only vendor for this item',
-          description_1: 'Special component',
-          item_cost_1: 'COMP-9',
-          item_url_1: 'https://example.com/component',
-          quantity_1: '3',
-          unit_cost_1: '45.00',
-          total_quantity: '3',
-          total_cost: '135.00',
-          vat_included_1: 'no',
-          categories_1: Category::ELECTRICAL
-        }
+        post purchases_path, params: purchase_payload(
+          purchase: {
+            purpose: 'Order from untrusted supplier',
+            no_of_items: '3',
+            total_quantity: '3',
+            total_cost: '135.00',
+            supplier_reason: 'Only vendor for this item'
+          },
+          supplier: {
+            selected: 'Other',
+            other_supplier_code: 'UNTR-9'
+          },
+          item_1: {
+            description: 'Special component',
+            item_cost: 'COMP-9',
+            item_url: 'https://example.com/component',
+            quantity: '3',
+            unit_cost: '45.00',
+            vat_included: 'no',
+            categories: [Category::ELECTRICAL]
+          }
+        )
       end.not_to change(Purchase, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
@@ -161,22 +197,28 @@ RSpec.describe 'Purchases' do
 
     it 'rejects the purchase when the supplier is Other but no other supplier code is provided' do
       expect do
-        post purchases_path, params: {
-          budget: budget.id,
-          purpose: 'Order from untrusted supplier',
-          supplier: 'Other',
-          other_supplier: 'Untrusted Vendor Inc',
-          supplier_reason: 'Only vendor for this item',
-          description_1: 'Special component',
-          item_cost_1: 'COMP-9',
-          item_url_1: 'https://example.com/component',
-          quantity_1: '3',
-          unit_cost_1: '45.00',
-          total_quantity: '3',
-          total_cost: '135.00',
-          vat_included_1: 'no',
-          categories_1: Category::ELECTRICAL
-        }
+        post purchases_path, params: purchase_payload(
+          purchase: {
+            purpose: 'Order from untrusted supplier',
+            no_of_items: '3',
+            total_quantity: '3',
+            total_cost: '135.00',
+            supplier_reason: 'Only vendor for this item'
+          },
+          supplier: {
+            selected: 'Other',
+            other_supplier: 'Untrusted Vendor Inc'
+          },
+          item_1: {
+            description: 'Special component',
+            item_cost: 'COMP-9',
+            item_url: 'https://example.com/component',
+            quantity: '3',
+            unit_cost: '45.00',
+            vat_included: 'no',
+            categories: [Category::ELECTRICAL]
+          }
+        )
       end.not_to change(Purchase, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
@@ -188,20 +230,26 @@ RSpec.describe 'Purchases' do
     create(:supplier, supplier_code: 'OE002', trusted: false)
 
     expect do
-      post purchases_path, params: {
-        budget: budget.id,
-        purpose: 'Order from untrusted supplier',
-        supplier: 'OE002 (Not trusted)',
-        description_1: 'Special component',
-        item_cost_1: 'COMP-5',
-        item_url_1: 'https://example.com/component',
-        quantity_1: '2',
-        unit_cost_1: '30.00',
-        total_quantity: '2',
-        total_cost: '60.00',
-        vat_included_1: 'no',
-        categories_1: Category::ELECTRICAL
-      }
+      post purchases_path, params: purchase_payload(
+        purchase: {
+          purpose: 'Order from untrusted supplier',
+          no_of_items: '2',
+          total_quantity: '2',
+          total_cost: '60.00'
+        },
+        supplier: {
+          selected: 'OE002 (Not trusted)'
+        },
+        item_1: {
+          description: 'Special component',
+          item_cost: 'COMP-5',
+          item_url: 'https://example.com/component',
+          quantity: '2',
+          unit_cost: '30.00',
+          vat_included: 'no',
+          categories: [Category::ELECTRICAL]
+        }
+      )
     end.not_to change(Purchase, :count)
 
     expect(response).to have_http_status(:unprocessable_content)
@@ -212,21 +260,27 @@ RSpec.describe 'Purchases' do
     create(:supplier, supplier_code: 'SUP-3', trusted: true)
 
     expect do
-      post purchases_path, params: {
-        budget: budget.id,
-        purpose: 'Order items with insufficient risk assessment',
-        risk_ass_covered: 'no',
-        supplier: 'SUP-3 (Trusted)',
-        description_1: 'High-risk chemical',
-        item_cost_1: 'CHEM-1',
-        item_url_1: 'https://example.com/chemical',
-        quantity_1: '1',
-        unit_cost_1: '200.00',
-        total_quantity: '1',
-        total_cost: '200.00',
-        vat_included_1: 'no',
-        categories_1: Category::CHEMICAL
-      }
+      post purchases_path, params: purchase_payload(
+        purchase: {
+          purpose: 'Order items with insufficient risk assessment',
+          no_of_items: '1',
+          total_quantity: '1',
+          total_cost: '200.00',
+          risk_ass_covered: 'no'
+        },
+        supplier: {
+          selected: 'SUP-3 (Trusted)'
+        },
+        item_1: {
+          description: 'High-risk chemical',
+          item_cost: 'CHEM-1',
+          item_url: 'https://example.com/chemical',
+          quantity: '1',
+          unit_cost: '200.00',
+          vat_included: 'no',
+          categories: [Category::CHEMICAL]
+        }
+      )
     end.not_to change(Purchase, :count)
 
     expect(response).to have_http_status(:unprocessable_content)
@@ -237,21 +291,27 @@ RSpec.describe 'Purchases' do
     create(:supplier, supplier_code: 'SUP-3', trusted: true)
 
     expect do
-      post purchases_path, params: {
-        budget: budget.id,
-        purpose: 'Order items with insufficient risk assessment',
-        tech_file_needed: 'yes',
-        supplier: 'SUP-3 (Trusted)',
-        description_1: 'High-risk chemical',
-        item_cost_1: 'CHEM-1',
-        item_url_1: 'https://example.com/chemical',
-        quantity_1: '1',
-        unit_cost_1: '200.00',
-        total_quantity: '1',
-        total_cost: '200.00',
-        vat_included_1: 'no',
-        categories_1: Category::CHEMICAL
-      }
+      post purchases_path, params: purchase_payload(
+        purchase: {
+          purpose: 'Order items with insufficient risk assessment',
+          no_of_items: '1',
+          total_quantity: '1',
+          total_cost: '200.00',
+          tech_file_needed: 'yes'
+        },
+        supplier: {
+          selected: 'SUP-3 (Trusted)'
+        },
+        item_1: {
+          description: 'High-risk chemical',
+          item_cost: 'CHEM-1',
+          item_url: 'https://example.com/chemical',
+          quantity: '1',
+          unit_cost: '200.00',
+          vat_included: 'no',
+          categories: [Category::CHEMICAL]
+        }
+      )
     end.not_to change(Purchase, :count)
 
     expect(response).to have_http_status(:unprocessable_content)

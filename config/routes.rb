@@ -13,7 +13,6 @@ Rails.application.routes.draw do
   resources :cca, only: %i[show]
   resources :purchases, only: %i[index show new create]
 
-  resources :items
   resource :api do
     get 'suppliers(/:search_string)(/:num_rows)', to: 'suppliers#complete'
   end

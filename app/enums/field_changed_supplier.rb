@@ -1,5 +1,6 @@
-# class for field changed for suppliers - to track changes in the supplier logs
 # frozen_string_literal: true
+
+# class for field changed for suppliers - to track changes in the supplier logs
 
 class FieldChangedSupplier
   VALUES = [

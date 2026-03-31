@@ -1,11 +1,51 @@
 # frozen_string_literal: true
 
 class PurchasesController < ApplicationController
+  PURCHASE_FIELDS = %i[
+    brief_description
+    budget
+    no_of_items
+    purpose
+    risk_ass_covered
+    tech_file_needed
+    risk_ass_url
+    tech_file_url
+    supplier_reason
+    total_quantity
+    total_cost
+  ].freeze
+
+  SUPPLIER_FIELDS = %i[
+    selected
+    other_supplier
+    other_supplier_code
+  ].freeze
+
+  ITEM_FIELDS = [
+    :description,
+    :item_cost,
+    :item_url,
+    :quantity,
+    :unit_cost,
+    :vat_included,
+    { categories: [] }
+  ].freeze
+
   def index
     @purchases = Purchase.all
+    flash.now[:alert] = params[:alert] if params[:alert]
   end
 
   def new
+    cca = Cca.find(current_user.cca_ids).first.presence
+    unless cca
+      redirect_to(
+        '/',
+        alert: 'You are not currently authorised to make purchase requests.
+          Contact a system admin if this is unexpected.'
+      )
+    end
+
     @purchase = Purchase.new
     load_categories
     @form_state = default_form_state
@@ -20,15 +60,17 @@ class PurchasesController < ApplicationController
     supplier = resolve_supplier(errors)
     items_payload = parse_items_payload(errors)
 
-    purpose = normalise_text(params[:purpose], max_length: 1000)
+    brief_description = normalise_text(purchase_field(:brief_description), max_length: 1000)
+    purpose = normalise_text(purchase_field(:purpose), max_length: 1000)
+    errors << 'Brief description is required.' if brief_description.blank?
     errors << 'Purpose is required.' if purpose.blank?
 
-    risk_ass_covered = params[:risk_ass_covered]
-    tech_file_needed = params[:tech_file_needed]
+    risk_ass_covered = normalise_text(purchase_field(:risk_ass_covered))&.downcase
+    tech_file_needed = normalise_text(purchase_field(:tech_file_needed))&.downcase
 
-    risk_assessment_url = parse_optional_http_url(params[:risk_ass_url], field_name: 'Risk assessment URL',
+    risk_assessment_url = parse_optional_http_url(purchase_field(:risk_ass_url), field_name: 'Risk assessment URL',
                                                                          errors: errors)
-    technical_file_url = parse_optional_http_url(params[:tech_file_url], field_name: 'Technical file URL',
+    technical_file_url = parse_optional_http_url(purchase_field(:tech_file_url), field_name: 'Technical file URL',
                                                                          errors: errors)
 
     if risk_ass_covered == 'no' && risk_assessment_url.blank?
@@ -41,7 +83,7 @@ class PurchasesController < ApplicationController
 
     untrusted_supplier_reason = nil
     if supplier&.trusted == false
-      untrusted_supplier_reason = normalise_text(params[:supplier_reason], max_length: 500)
+      untrusted_supplier_reason = normalise_text(purchase_field(:supplier_reason), max_length: 500)
       errors << 'Reason for using a non-trusted supplier is required.' if untrusted_supplier_reason.blank?
     end
 
@@ -60,7 +102,7 @@ class PurchasesController < ApplicationController
         budget: budget,
         supplier: supplier,
         purpose: purpose,
-        brief_description: derive_brief_description(items_payload, purpose),
+        brief_description: brief_description,
         risk_assessment_url: risk_assessment_url,
         technical_file_url: technical_file_url,
         untrusted_supplier_reason: untrusted_supplier_reason
@@ -107,7 +149,7 @@ class PurchasesController < ApplicationController
   end
 
   def fetch_budget_for_current_user(errors)
-    budget_id = integer_param(params[:budget])
+    budget_id = integer_param(purchase_field(:budget))
     if budget_id.nil?
       errors << 'A valid budget must be selected.'
       return nil
@@ -128,7 +170,7 @@ class PurchasesController < ApplicationController
   end
 
   def resolve_supplier(errors)
-    supplier_input = normalise_text(params[:supplier], max_length: 255)
+    supplier_input = normalise_text(selected_supplier_value, max_length: 255)
     if supplier_input.blank?
       errors << 'Supplier is required.'
       return nil
@@ -149,8 +191,8 @@ class PurchasesController < ApplicationController
   end
 
   def build_other_supplier(errors)
-    supplier_name = normalise_text(params[:other_supplier], max_length: 255)
-    supplier_code = normalise_text(params[:other_supplier_code], max_length: 100)
+    supplier_name = normalise_text(supplier_field(:other_supplier), max_length: 255)
+    supplier_code = normalise_text(supplier_field(:other_supplier_code), max_length: 100)
 
     errors << 'Other supplier name is required.' if supplier_name.blank?
     errors << 'Other supplier code is required.' if supplier_code.blank?
@@ -167,8 +209,8 @@ class PurchasesController < ApplicationController
   end
 
   def parse_items_payload(errors)
-    unsafe_params = params.to_unsafe_h
-    item_indices = item_indices_from_params(unsafe_params)
+    item_indices = item_indices_from_params(params)
+    permitted_nested_items = permit_nested_items(params, item_indices)
 
     if item_indices.empty?
       errors << 'At least one item is required.'
@@ -179,14 +221,15 @@ class PurchasesController < ApplicationController
 
     item_indices.each do |index|
       item_errors = []
+      item_params = item_params_for_index(permitted_nested_items, index)
 
-      description = normalise_text(unsafe_params["description_#{index}"], max_length: 1000)
-      product_code = normalise_text(unsafe_params["item_cost_#{index}"], max_length: 255)
-      product_url = parse_http_url(unsafe_params["item_url_#{index}"])
-      quantity = decimal_param(unsafe_params["quantity_#{index}"])
-      unit_cost = decimal_param(unsafe_params["unit_cost_#{index}"])
-      vat_included = yes_no_param(unsafe_params["vat_included_#{index}"])
-      categories = normalise_categories(unsafe_params["categories_#{index}"])
+      description = normalise_text(item_params[:description], max_length: 1000)
+      product_code = normalise_text(item_params[:item_cost], max_length: 255)
+      product_url = parse_http_url(item_params[:item_url])
+      quantity = decimal_param(item_params[:quantity])
+      unit_cost = decimal_param(item_params[:unit_cost])
+      vat_included = yes_no_param(item_params[:vat_included])
+      categories = normalise_categories(item_params[:categories])
 
       item_errors << "Item #{index}: description is required." if description.blank?
       item_errors << "Item #{index}: product code is required." if product_code.blank?
@@ -214,19 +257,17 @@ class PurchasesController < ApplicationController
       }
     end
 
-    if items.any? && items.sum { |item| item[:quantity] } != decimal_param(params[:total_quantity])
+    submitted_total_quantity = decimal_param(purchase_field(:total_quantity) || purchase_field(:no_of_items))
+    if items.any? && !submitted_total_quantity.nil? && items.sum { |item| item[:quantity] } != submitted_total_quantity
       errors << 'Total quantity must equal the sum of item quantities.'
     end
-    if items.any? && items.sum { |item| item[:quantity] * item[:unit_cost] } != decimal_param(params[:total_cost])
+
+    submitted_total_cost = decimal_param(purchase_field(:total_cost))
+    if items.any? && !submitted_total_cost.nil? && items.sum { |item| item[:quantity] * item[:unit_cost] } != submitted_total_cost
       errors << 'Total cost must equal the sum of item costs.'
     end
 
     items
-  end
-
-  def derive_brief_description(items_payload, purpose)
-    base_text = items_payload.first&.dig(:description) || purpose || 'Purchase request'
-    base_text.to_s.truncate(120)
   end
 
   def normalise_categories(raw_value)
@@ -299,6 +340,7 @@ class PurchasesController < ApplicationController
 
   def default_form_state
     {
+      brief_description: nil,
       budget: nil,
       no_of_items: nil,
       risk_ass_covered: 'yes',
@@ -326,33 +368,39 @@ class PurchasesController < ApplicationController
   end
 
   def build_form_state_from_params(raw_params)
-    unsafe_params = raw_params.to_unsafe_h
+    source_params = ensure_params(raw_params)
+    permitted_purchase = permitted_purchase_from(source_params)
+    permitted_supplier = permitted_supplier_from(source_params)
+    item_indices = item_indices_from_params(source_params)
+    permitted_nested_items = permit_nested_items(source_params, item_indices)
+
     state = {
-      budget: normalise_text(unsafe_params['budget']),
-      no_of_items: normalise_text(unsafe_params['no_of_items']),
-      risk_ass_covered: normalise_text(unsafe_params['risk_ass_covered'])&.downcase || 'yes',
-      tech_file_needed: normalise_text(unsafe_params['tech_file_needed'])&.downcase || 'no',
-      risk_ass_url: normalise_text(unsafe_params['risk_ass_url'], max_length: 2000),
-      tech_file_url: normalise_text(unsafe_params['tech_file_url'], max_length: 2000),
-      purpose: normalise_text(unsafe_params['purpose'], max_length: 1000),
-      supplier: normalise_text(unsafe_params['supplier'], max_length: 255),
-      other_supplier: normalise_text(unsafe_params['other_supplier'], max_length: 255),
-      other_supplier_code: normalise_text(unsafe_params['other_supplier_code'], max_length: 100),
-      supplier_reason: normalise_text(unsafe_params['supplier_reason'], max_length: 500),
+      brief_description: normalise_text(permitted_purchase[:brief_description]),
+      budget: normalise_text(permitted_purchase[:budget]),
+      no_of_items: normalise_text(permitted_purchase[:no_of_items]),
+      risk_ass_covered: normalise_text(permitted_purchase[:risk_ass_covered])&.downcase || 'yes',
+      tech_file_needed: normalise_text(permitted_purchase[:tech_file_needed])&.downcase || 'no',
+      risk_ass_url: normalise_text(permitted_purchase[:risk_ass_url], max_length: 2000),
+      tech_file_url: normalise_text(permitted_purchase[:tech_file_url], max_length: 2000),
+      purpose: normalise_text(permitted_purchase[:purpose], max_length: 1000),
+      supplier: normalise_text(selected_supplier_value(source_params), max_length: 255),
+      other_supplier: normalise_text(permitted_supplier[:other_supplier], max_length: 255),
+      other_supplier_code: normalise_text(permitted_supplier[:other_supplier_code], max_length: 100),
+      supplier_reason: normalise_text(permitted_purchase[:supplier_reason], max_length: 500),
       items: []
     }
 
-    item_indices = item_indices_from_params(unsafe_params)
     state[:items] = item_indices.map do |index|
+      item_params = item_params_for_index(permitted_nested_items, index)
       {
         index: index.to_i,
-        description: normalise_text(unsafe_params["description_#{index}"], max_length: 1000),
-        categories: normalise_categories(unsafe_params["categories_#{index}"]),
-        item_cost: normalise_text(unsafe_params["item_cost_#{index}"], max_length: 255),
-        item_url: normalise_text(unsafe_params["item_url_#{index}"], max_length: 2000),
-        quantity: normalise_text(unsafe_params["quantity_#{index}"], max_length: 50),
-        unit_cost: normalise_text(unsafe_params["unit_cost_#{index}"], max_length: 50),
-        vat_included: normalise_text(unsafe_params["vat_included_#{index}"])&.downcase
+        description: normalise_text(item_params[:description], max_length: 1000),
+        categories: normalise_categories(item_params[:categories]),
+        item_cost: normalise_text(item_params[:item_cost], max_length: 255),
+        item_url: normalise_text(item_params[:item_url], max_length: 2000),
+        quantity: normalise_text(item_params[:quantity], max_length: 50),
+        unit_cost: normalise_text(item_params[:unit_cost], max_length: 50),
+        vat_included: normalise_text(item_params[:vat_included])&.downcase
       }
     end
 
@@ -360,9 +408,65 @@ class PurchasesController < ApplicationController
     state
   end
 
-  def item_indices_from_params(raw_params)
-    raw_params.keys.filter_map do |key|
-      key.match(/\A(?:description|item_cost|item_url|quantity|unit_cost|vat_included|categories)_(\d+)\z/)&.captures&.first
+  def item_indices_from_params(source_params)
+    source_params.keys.filter_map do |key|
+      key.match(/\Aitem_(\d+)\z/)&.captures&.first
     end.uniq.sort_by(&:to_i)
+  end
+
+  def permit_nested_items(source_params, item_indices)
+    item_indices.each_with_object({}) do |index, result|
+      item_key = "item_#{index}"
+      nested_item = source_params[item_key]
+      next unless nested_item.is_a?(ActionController::Parameters)
+
+      result[item_key] = nested_item.permit(*ITEM_FIELDS)
+    end
+  end
+
+  def item_params_for_index(permitted_nested_items, index)
+    nested_key = "item_#{index}"
+    nested_item = permitted_nested_items[nested_key]
+    return {} unless nested_item.present?
+
+    nested_item.to_h.symbolize_keys
+  end
+
+  def purchase_field(key)
+    permitted_purchase_from(params)[key]
+  end
+
+  def supplier_field(key)
+    permitted_supplier_from(params)[key]
+  end
+
+  def selected_supplier_value(source_params = params)
+    supplier_params = permitted_supplier_from(source_params)
+    return supplier_params[:selected] if supplier_params[:selected].present?
+
+    supplier_value = source_params[:supplier]
+    return supplier_value unless supplier_value.is_a?(ActionController::Parameters)
+
+    nil
+  end
+
+  def permitted_purchase_from(source_params)
+    purchase_params = source_params[:purchase]
+    return ActionController::Parameters.new unless purchase_params.is_a?(ActionController::Parameters)
+
+    purchase_params.permit(*PURCHASE_FIELDS)
+  end
+
+  def permitted_supplier_from(source_params)
+    supplier_params = source_params[:supplier]
+    return ActionController::Parameters.new unless supplier_params.is_a?(ActionController::Parameters)
+
+    supplier_params.permit(*SUPPLIER_FIELDS)
+  end
+
+  def ensure_params(raw_params)
+    return raw_params if raw_params.is_a?(ActionController::Parameters)
+
+    ActionController::Parameters.new(raw_params)
   end
 end

@@ -50,13 +50,13 @@ function addItemPanel() {
     <div class="form-row">
         <div class="form-column">
             <label for="description_${index}">Brief Item Description:</label>
-            <textarea class="form-textarea-sm" name="description_${index}" id="description_${index}" placeholder="Enter item description"></textarea>
+            <textarea class="form-textarea-sm" name="item_${index}[description]" id="description_${index}" placeholder="Enter item description"></textarea>
         </div>
         <div class="form-column">
                 <label for="categories_${index}" id="category-select">
                     Item Categories (control or command click a category to select multiple):
                 </label>
-                <select class="form-select-sm" name="categories_${index}" id="categories_${index}" size="3" multiple>
+                <select class="form-select-sm" name="item_${index}[categories]" id="categories_${index}" size="3" multiple>
                     ${categories.map(category => `<option value="${category.value}">${category.text}</option>`).join("")}
                 </select>
         </div>
@@ -64,25 +64,25 @@ function addItemPanel() {
     <div class="form-row">
         <div class="form-column">
             <label for="item_cost_${index}">Product code:</label>
-            <input class="form-input-sm" type="text" name="item_cost_${index}" id="item_cost_${index}" placeholder="Enter product code">
+            <input class="form-input-sm" type="text" name="item_${index}[item_cost]" id="item_cost_${index}" placeholder="Enter product code">
         </div>
         <div class="form-column">
             <label for="item_url_${index}">Item URL:</label>
-            <input class="form-input-sm" type="text" name="item_url_${index}" id="item_url_${index}" placeholder="Enter item URL">
+            <input class="form-input-sm" type="text" name="item_${index}[item_url]" id="item_url_${index}" placeholder="Enter item URL">
         </div>
     </div>
     <div class="form-row">
         <div class="form-column">
             <label for="quantity_${index}">Quantity:</label>
-            <input class="form-input-sm" type="number" name="quantity_${index}" id="quantity_${index}" placeholder="Enter quantity">
+            <input class="form-input-sm" type="number" name="item_${index}[quantity]" id="quantity_${index}" placeholder="Enter quantity">
         </div>
         <div class="form-column">
             <label for="unit_cost_${index}">Unit cost (£):</label>
-            <input class="form-input-sm" type="number" name="unit_cost_${index}" id="unit_cost_${index}" placeholder="Enter unit cost">
+            <input class="form-input-sm" type="number" name="item_${index}[unit_cost]" id="unit_cost_${index}" placeholder="Enter unit cost">
         </div>
         <div class="form-column">
             <label for="vat_included_${index}">VAT included in unit cost (or not necessary for this item):</label>
-            <select class="form-select-sm" name="vat_included_${index}" id="vat_included_${index}">
+            <select class="form-select-sm" name="item_${index}[vat_included]" id="vat_included_${index}">
                 <option value="" selected>Choose option</option>
                 <option value="yes">Yes</option>
                 <option value="no">No</option>
@@ -126,7 +126,7 @@ const debouncedSupplierSearch = debounce(function() {
     const searchTerm = encodeURIComponent(this.value.trim()).replaceAll(".", "%2E");
     const optionsContainer = document.getElementById("suppliers");
 
-    if (searchTerm.length >= 0) {
+    if (searchTerm.length > 0) {
         fetch(`/api/suppliers/${searchTerm}/5`, {
             method: "GET",
             headers: {
@@ -135,8 +135,6 @@ const debouncedSupplierSearch = debounce(function() {
         })
             .then((response) => response.json())
             .then((json) => {
-                console.log(json);
-
                 let options = [];
                 if (json.length !== 0) {
                     // html will be json rows of id, name, code, trusted (true / false):
