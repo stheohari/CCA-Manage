@@ -35,7 +35,11 @@ class Ability
 
     academic_coordinator_permissions if user.academic_coordinator?
 
+    safety_team_permissions if user.safety_team?
+
     safety_coordinator_permissions if user.safety_coordinator?
+
+    finance_team_permissions if user.finance_team?
 
     finance_coordinator_permissions if user.finance_coordinator?
 
@@ -67,8 +71,8 @@ class Ability
     if user.finance_trained?
       can :create, Purchase, cca_id: cca_ids
       can :read, Purchase, requestor_id: user.id
-      can :update, Purchase, requestor_id: user.id, status: Purchase.editable_statuses
-      can :withdraw, Purchase, requestor_id: user.id, status: Purchase.withdrawable_statuses
+      can :update, Purchase, requestor_id: user.id, current_step: { stage: Purchase.editable_statuses }
+      can :withdraw, Purchase, requestor_id: user.id, current_step: { stage: Purchase.withdrawable_statuses }
     end
 
     # Finance Officer: view own CCA budget (REQ-06, REQ-30)
@@ -111,8 +115,32 @@ class Ability
   end
 
   # =================================================================
+  # Safety Team (Section 3.3)
+  # No tiered access — all members have equal permissions.
+  # Separated from coordinator for easy maintenance if permissions do change.
+  # =================================================================
+  def safety_team_permissions
+    can :read, Cca
+    can :read, AcademicAccess
+    can :read, Purchase
+    can :read, Budget
+    can :read, :analytics_dashboard
+
+    # Safety stage actions (REQ-14, REQ-17)
+    can :approve,            Purchase, current_step: { stage: Stage::MEE_SAFETY_REVIEW }
+    can :decline,            Purchase, current_step: { stage: Stage::MEE_SAFETY_REVIEW }
+    can :request_more_info,  Purchase, current_step: { stage: Stage::MEE_SAFETY_REVIEW }
+    can :send_back,          Purchase, current_step: { stage: Stage::MEE_SAFETY_REVIEW }
+    can :escalate,           Purchase, current_step: { stage: Stage::MEE_SAFETY_REVIEW }
+
+    # Mark safety training complete (REQ-33)
+    can :mark_safety_training, AssignedTraining
+  end
+
+  # =================================================================
   # Safety Coordinator (Section 3.3)
   # No tiered access — all members have equal permissions.
+  # Separated from regular team for easy maintenance if permissions do change.
   # =================================================================
   def safety_coordinator_permissions
     can :read, Cca
@@ -122,18 +150,48 @@ class Ability
     can :read, :analytics_dashboard
 
     # Safety stage actions (REQ-14, REQ-17)
-    can :approve,            Purchase, status: Stage::MEE_SAFETY_REVIEW
-    can :decline,            Purchase, status: Stage::MEE_SAFETY_REVIEW
-    can :request_more_info,  Purchase, status: Stage::MEE_SAFETY_REVIEW
-    can :send_back,          Purchase, status: Stage::MEE_SAFETY_REVIEW
-    can :escalate,           Purchase, status: Stage::MEE_SAFETY_REVIEW
+    can :approve,            Purchase, current_step: { stage: Stage::MEE_SAFETY_REVIEW }
+    can :decline,            Purchase, current_step: { stage: Stage::MEE_SAFETY_REVIEW }
+    can :request_more_info,  Purchase, current_step: { stage: Stage::MEE_SAFETY_REVIEW }
+    can :send_back,          Purchase, current_step: { stage: Stage::MEE_SAFETY_REVIEW }
+    can :escalate,           Purchase, current_step: { stage: Stage::MEE_SAFETY_REVIEW }
 
     # Mark safety training complete (REQ-33)
     can :mark_safety_training, AssignedTraining
   end
 
   # =================================================================
+  # Finance Team (Section 3.3)
+  # No tiered access — all members have equal permissions.
+  # Separated from coordinator for easy maintenance if permissions do change.
+  # =================================================================
+  def finance_team_permissions
+    can :read, Cca
+    can :read, AcademicAccess
+    can :read, Purchase
+    can :read, Budget
+    can :read, :cca_budget
+    can :read, :analytics_dashboard
+
+    # Finance stage actions (REQ-14, REQ-17)
+    can :approve,            Purchase, current_step: { stage: Stage::MEE_FINANCE_REVIEW }
+    can :decline,            Purchase, current_step: { stage: Stage::MEE_FINANCE_REVIEW }
+    can :request_more_info,  Purchase, current_step: { stage: Stage::MEE_FINANCE_REVIEW }
+    can :send_back,          Purchase, current_step: { stage: Stage::MEE_FINANCE_REVIEW }
+    can :escalate,           Purchase, current_step: { stage: Stage::MEE_FINANCE_REVIEW }
+
+    # Budget management — no coordinator approval needed (REQ-28, REQ-30)
+    can :manage, Budget
+    can :manage, :cca_budget
+
+    # Import trusted supplier list via CSV (REQ-10)
+    can :import, Supplier
+  end
+
+  # =================================================================
   # Finance Coordinator (Section 3.3)
+  # No tiered access — all members have equal permissions.
+  # Separated from regular team for easy maintenance if permissions do change.
   # =================================================================
   def finance_coordinator_permissions
     can :read, Cca
@@ -144,11 +202,11 @@ class Ability
     can :read, :analytics_dashboard
 
     # Finance stage actions (REQ-14, REQ-17)
-    can :approve,            Purchase, status: Stage::MEE_FINANCE_REVIEW
-    can :decline,            Purchase, status: Stage::MEE_FINANCE_REVIEW
-    can :request_more_info,  Purchase, status: Stage::MEE_FINANCE_REVIEW
-    can :send_back,          Purchase, status: Stage::MEE_FINANCE_REVIEW
-    can :escalate,           Purchase, status: Stage::MEE_FINANCE_REVIEW
+    can :approve,            Purchase, current_step: { stage: Stage::MEE_FINANCE_REVIEW }
+    can :decline,            Purchase, current_step: { stage: Stage::MEE_FINANCE_REVIEW }
+    can :request_more_info,  Purchase, current_step: { stage: Stage::MEE_FINANCE_REVIEW }
+    can :send_back,          Purchase, current_step: { stage: Stage::MEE_FINANCE_REVIEW }
+    can :escalate,           Purchase, current_step: { stage: Stage::MEE_FINANCE_REVIEW }
 
     # Budget management — no coordinator approval needed (REQ-28, REQ-30)
     can :manage, Budget
@@ -169,13 +227,14 @@ class Ability
     can :read, :analytics_dashboard
 
     # Order placement (REQ-24)
-    can :mark_ordered,          Purchase, status: Stage::ORDER_APPROVED
+    can :mark_ordered,          Purchase, current_step: { stage: Stage::ORDER_APPROVED }
 
     # Unable to order — stock shortage (REQ-25)
-    can :mark_unable_to_order,  Purchase, status: Stage::ORDER_APPROVED
+    can :mark_unable_to_order,  Purchase, current_step: { stage: Stage::ORDER_APPROVED }
 
     # CCA academic access management (REQ-04)
-    can :manage, AcademicAccess
+    # Client requested change, CCA management now only for system admins
+    # can :manage, AcademicAccess
 
     # Mark training completion (REQ-33)
     can :mark_finance_training, AssignedTraining

@@ -157,11 +157,11 @@ lab_equipment = Supplier.create!(
 # TrainingModules
 
 health_safety = TrainingModule.create!(
-  title: 'Health and Safety Training',
+  title: 'Health and Safety',
   description: 'Mandatory health and safety training for all staff and students.'
 )
 finance = TrainingModule.create!(
-  title: 'Finance Training',
+  title: 'Finance',
   description: 'Training on data protection and privacy regulations.'
 )
 
@@ -329,7 +329,7 @@ pcb_purchase = Purchase.create!(
 ApprovalStep.create!(purchase: pcb_purchase, stage: Stage::REQUESTED)
 pcb_current_step = ApprovalStep.create!(
   purchase: pcb_purchase, stage: Stage::MEE_SAFETY_REVIEW,
-  reviewer: frank, reviewer_action: ReviewerAction::DECLINE, comment: 'Terrible product, will explode (as seen on the news).'
+  reviewer: frank, reviewer_action: ReviewerAction::REQUEST_MORE_INFO, comment: 'Are you sure the item cost is correct?'
 )
 pcb_purchase.update_columns(approval_step_id: pcb_current_step.id)
 

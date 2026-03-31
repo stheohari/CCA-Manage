@@ -6,6 +6,9 @@
 # TODO: add more filters to both
 
 class PurchasesController < ApplicationController
+  before_action :authenticate_user!
+  load_and_authorize_resource except: %i[pending]
+
   def index
     @purchases = Purchase.all
   end
@@ -14,58 +17,53 @@ class PurchasesController < ApplicationController
     @purchase = Purchase.new
   end
 
+  # GET /purchases/pending
   def pending
-    if current_user.student?
+    # students viewing their own submitted requests
+    if can?(:create, Purchase)
       @q = Purchase.joins(:current_step)
                    .where(requestor: current_user.id)
                    .ransack(params[:q])     
-    else
-      # i feel like this isn't how it should be done, but i got confused about
-      # the permissions and whatever, so it can stay like this for now.
-      review_stage = get_stage_for_staff_review(current_user.staff_accesses.active)
-      @q = Purchase.joins(:approval_steps)
-                   .where(approval_steps: { stage: review_stage, reviewer_action: nil })
+
+    # request reviewers
+    elsif can?(:approve, Purchase)
+      @q = Purchase.accessible_by(current_ability, :approve)
+                   .joins(:approval_steps)
+                   .where(approval_steps: { reviewer_action: nil })
                    .ransack(params[:q])
+
+    # deny access - unauthorised
+    else
+      raise CanCan::AccessDenied.new(
+        'You are not authorized to view this page.', :pending, Purchase)
     end
 
-    # @q = Purchase.ransack(params[:q])
+    # set results on page
     @q.sorts = 'updated_at asc' if @q.sorts.empty?
-
-    @requests = @q.result
+    @requests = @q.result(distinct: true)
     @pagy, @requests = pagy(@requests, limit: 10)
 
-    set_page_header_text(current_user.student?)
-
-    set_searches
-    set_filters
-    set_sorts
+    # set up page
+    set_page_header_text(can?(:create, Purchase))
+    set_searches(can?(:create, Purchase))
+    set_filters(can?(:create, Purchase))
+    set_sorts(can?(:create, Purchase))
   end
 
   private
 
-  def get_stage_for_staff_review(access_list)
-    access_list.each do |access|
-      staff_role = access.role
-      if ['safety_team', 'safety_coordinator'].include?(staff_role)
-        return Stage::MEE_SAFETY_REVIEW
-      elsif ['finance_team', 'finance_coordinator'].include?(staff_role)
-        return Stage::MEE_FINANCE_REVIEW
-      end
-    end
-  end
-
   def set_page_header_text(is_student)
     if is_student
       @page_title = 'Review Your Requests'
-      @small_text = "Showing #{@requests.size} open purchase requests made by you." 
+      @small_text = "Your active purchase requests. To view, edit, or withdraw a request, click the view request button." 
     else
       @page_title = 'Review Pending Requests'
       @small_text = "Showing #{@requests.size} purchase requests that require your review."
     end
   end
   
-  def set_searches
-    if current_user.student?
+  def set_searches(is_student)
+    if is_student
       @searches = [:brief_description_cont]
       @search_placeholder = 'Search purchase desc...'
     else
@@ -74,8 +72,8 @@ class PurchasesController < ApplicationController
     end
   end
 
-  def set_filters
-    if current_user.student?
+  def set_filters(is_student)
+    if is_student
       @filters = [
         {
           label: 'Status',
@@ -96,8 +94,8 @@ class PurchasesController < ApplicationController
     end
   end
 
-  def set_sorts
-    if current_user.student?
+  def set_sorts(is_student)
+    if is_student
       @sorts = [
         ['Recently Updated', 'updated_at desc'],
         ['Oldest Updated', 'updated_at asc'],

@@ -66,14 +66,15 @@
                 = bootstrap_icon 'house'
                 Dashboard
 
-            -# only for approval staff and students with finance training, implement later with can?
-            %li.nav-item
-              = link_to pending_purchases_path, class: get_nav_link_active(pending_purchases_path) do
-                = bootstrap_icon 'journal-text'
-                - if current_user.student?
-                  Your Requests
-                - unless current_user.student?
-                  Review Requests
+            -# only for students with finance training and approval staff
+            - if can?(:create, Purchase) || can?(:approve, Purchase)
+              %li.nav-item
+                = link_to pending_purchases_path, class: get_nav_link_active(pending_purchases_path) do
+                  = bootstrap_icon 'journal-text'
+                  - if can?(:create, Purchase)
+                    Your Requests
+                  - else
+                    Review Requests
 
             -# only for students with finance training, implement later with can?
             -# - if current_user.finance_trained?
@@ -83,7 +84,6 @@
                 Submit Request
 
             -# only for students and academic leads
-            -# - if @cca.present? && can?(:read, Purchase, cca_id: @cca.id)
             %li.nav-item
               = link_to '/', class: 'nav-link' do
                 = bootstrap_icon 'basket'
@@ -96,10 +96,11 @@
                   = bootstrap_icon 'people'
                   Team Overview
 
-            %li.nav-item
-              = link_to items_path, class: get_nav_link_active(items_path) do
-                = bootstrap_icon 'shop'
-                Global Purchases
+            - if can?(:read, :global_purchases)
+              %li.nav-item
+                = link_to items_path, class: get_nav_link_active(items_path) do
+                  = bootstrap_icon 'shop'
+                  Global Purchases
 
             -# Unsure who this should be for - adding and editing should be
             -# locked down to admins though.
