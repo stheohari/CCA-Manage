@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 # TODO: student can sort by most urgent first
-# TODO: student declined or order_placed requests are hidden if it's been longer than 7 days
 # TODO: add more filters to both
 # TODO: add little number next to review/your requests
 # TODO: why does going back from an error page make text size smaller???
@@ -25,15 +24,15 @@ class PurchasesController < ApplicationController
     if can?(:create, Purchase)
       @q = Purchase.joins(:current_step)
                    .where(requestor: current_user.id)
-                   .where.not(current_step: { reviewer_action: ReviewerAction::WITHDRAW })
+                   .open_or_recently_closed
                    .ransack(params[:q])
       @q.sorts = 'updated_at desc' if @q.sorts.empty?
 
     # request reviewers
     elsif can?(:approve, Purchase)
       @q = Purchase.accessible_by(current_ability, :approve)
-                   .joins(:approval_steps)
-                   .where(approval_steps: { reviewer_action: nil })
+                   .joins(:current_step)
+                   .merge(ApprovalStep.pending)
                    .ransack(params[:q])
       @q.sorts = 'updated_at asc' if @q.sorts.empty?
 
@@ -44,7 +43,7 @@ class PurchasesController < ApplicationController
     end
 
     # set results on page
-    @requests = @q.result(distinct: true)
+    @requests = @q.result
     @pagy, @requests = pagy(@requests, limit: 10)
 
     # set up page

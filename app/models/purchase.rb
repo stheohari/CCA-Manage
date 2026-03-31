@@ -83,6 +83,10 @@ class Purchase < ApplicationRecord
   validates :brief_description, presence: true
   validates :purpose, presence: true
 
+  scope :open_or_recently_closed, -> {
+    joins(:current_step).merge(ApprovalStep.open_or_recently_closed)
+  }
+
   # Returns the current stage from the linked approval step
   def current_stage
     current_step&.stage

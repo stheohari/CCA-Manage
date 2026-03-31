@@ -32,8 +32,22 @@ class ApprovalStep < ApplicationRecord
   validates :stage, presence: true, inclusion: { in: Stage.values }
   validates :reviewer_action, inclusion: { in: ReviewerAction.values }, allow_nil: true
 
-  scope :pending,   -> { where(reviewer_action: nil) }
-  scope :completed, -> { where.not(reviewer_action: nil) }
+  scope :pending,         -> { where(reviewer_action: nil) }
+  scope :completed,       -> { where.not(reviewer_action: nil) }
+  scope :terminal_action, -> { where(reviewer_action: Purchase::TERMINAL_ACTIONS) }
+  scope :terminal_stage,  -> { where(stage: Stage::ORDER_PLACED) }
+  
+  scope :open_request, -> { 
+    where.not(reviewer_action: Purchase::TERMINAL_ACTIONS)
+         .or(pending)
+         .where.not(stage: Stage::ORDER_PLACED) 
+  }
+
+  scope :open_or_recently_closed, -> { 
+    open_request.or(
+      terminal_action.or(terminal_stage).where(updated_at: 7.days.ago..)
+    ) 
+  }
 
   # custom attribute that allows ransack to filter by stage AND reviewer_action!
   ransacker :computed_status do

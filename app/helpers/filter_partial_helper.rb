@@ -89,6 +89,7 @@ module FilterPartialHelper
     end
   end
 
+  # humanises the complex filtering values for computed_status
   def humanise_computed_status_value(value)
     case value
 
