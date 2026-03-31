@@ -2,5 +2,5 @@
 
 require 'rails_helper'
 
-Rspec.describe BudgetDecorator do
+RSpec.describe BudgetDecorator do
 end

@@ -2,5 +2,5 @@
 
 require 'rails_helper'
 
-Rspec.describe SupplierDecorator do
+RSpec.describe SupplierDecorator do
 end
