@@ -3,12 +3,14 @@
 # class for reviewer action enum
 # Approve, Decline (comment required), Request More Info (comment required),
 #    Send to Previous Stage (comment required, dropdown to select which stage)
+#    Withdraw (done by student, comment required)
 class ReviewerAction
   VALUES = [
     APPROVE = 'approve',
     DECLINE = 'decline',
     REQUEST_MORE_INFO = 'request_more_info',
-    SEND_TO_PREVIOUS_STAGE = 'send_to_previous_stage'
+    SEND_TO_PREVIOUS_STAGE = 'send_to_previous_stage',
+    WITHDRAW = 'withdraw'
   ].freeze
 
   def self.values
@@ -40,6 +42,8 @@ class ReviewerAction
       'Request More Info'
     when 'send_to_previous_stage'
       'Send to Previous Stage'
+    when 'withdraw'
+      'Withdraw'
     else
       error "Invalid value for humanisation: #{value}"
     end

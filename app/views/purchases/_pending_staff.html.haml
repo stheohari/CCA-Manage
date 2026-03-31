@@ -33,7 +33,7 @@
             %td
               = request.brief_description
             %td
-              cost
+              = format_value_as_gbp(get_total_cost(request.items.active))
             %td
               = request.created_at.strftime("%d/%m/%y")
             %td
@@ -44,6 +44,12 @@
                   = bootstrap_icon 'box-arrow-right'
 
 - unless requests.any?
-  .d-flex.mt-5.justify-content-center.align-items-center
-    %h5.mt-5.text-center
-      There are no requests that require your review.
+  .no-pending-requests
+    .active-purchase-text
+      - if get_active_filters(@q).blank?
+        = 'There are no purchase requests that match the current filters.'
+      - else
+        = 'There are no purchase requests that need reviewing at your stage.'
+    .info-text
+      -# TODO replace page name here
+      = 'To see all purchase requests and their review history, please visit the PAGE NAME page.'

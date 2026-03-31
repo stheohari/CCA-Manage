@@ -25,6 +25,8 @@
 #  fk_rails_...  (purchase_id => purchases.id)
 #
 class Item < ApplicationRecord
+  VAT = 20
+
   include ItemLogChanges
   include LogChanges
 
@@ -41,6 +43,10 @@ class Item < ApplicationRecord
 
   scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
+
+  def calculate_item_total
+    quantity * unit_cost * (vat_included ? VAT : 1)
+  end
 
   def destroy
     update_columns(discarded_at: Time.current)

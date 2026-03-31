@@ -35,9 +35,21 @@ class ApprovalStep < ApplicationRecord
   scope :pending,   -> { where(reviewer_action: nil) }
   scope :completed, -> { where.not(reviewer_action: nil) }
 
+  # custom attribute that allows ransack to filter by stage AND reviewer_action!
+  ransacker :computed_status do
+    Arel.sql(<<-SQL.squish)
+      CASE 
+        WHEN approval_steps.reviewer_action IS NOT NULL THEN approval_steps.reviewer_action
+        WHEN approval_steps.stage = 'order_approved' THEN 'approved_status'
+        WHEN approval_steps.stage = 'order_placed' THEN 'placed_status'
+        ELSE 'pending_review'
+      END
+    SQL
+  end
+
   # Searchable attributes of the approval steps table
   def self.ransackable_attributes(_auth_object = nil)
-    %w[stage]
+    %w[stage reviewer_action computed_status]
   end
 
   def pending?

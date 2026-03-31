@@ -39,9 +39,9 @@
             %td
               = item.product_code
             %td
-              = item.item_categories.map(&:category).join(', ')
+              = format_categories(item.item_categories.active)
             %td
-              = item.unit_cost
+              = format_value_as_gbp(item.unit_cost)
             %td
               = purchase.cca.title
             %td

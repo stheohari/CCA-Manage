@@ -78,15 +78,32 @@ module FilterPartialHelper
       'Unit Cost >'
     when 'unit_cost_lteq'
       'Unit Cost <'
-    when 'purchase_supplier_trusted_eq'
-      'Trusted Supplier '
-    when 'trusted_eq'
+    when 'purchase_supplier_trusted_eq', 'trusted_eq'
       'Trusted Supplier '
     when 'purchase_cca_title_in'
       'Purchased By '
-
+    when 'current_step_computed_status_in'
+      'Status '
     else
       "label unset for #{attribute}, update helper"
+    end
+  end
+
+  def humanise_computed_status_value(value)
+    case value
+
+    when 'pending_review'
+      'Review Pending'
+    when 'request_more_info'
+      'Changes Required'
+    when 'decline'
+      'Request Declined'
+    when 'approved_status'
+      'Order Approved'
+    when 'placed_status'
+      'Order Placed'
+    else
+      "label unset for #{value}, update helper"
     end
   end
 end

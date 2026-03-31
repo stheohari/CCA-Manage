@@ -1,13 +1,15 @@
 # frozen_string_literal: true
 
 # TODO: student can sort by most urgent first
-# TODO: student fix status filter
 # TODO: student declined or order_placed requests are hidden if it's been longer than 7 days
 # TODO: add more filters to both
+# TODO: add little number next to review/your requests
+# TODO: why does going back from an error page make text size smaller???
+# TODO: perhaps create a date range filter
 
 class PurchasesController < ApplicationController
   before_action :authenticate_user!
-  load_and_authorize_resource except: %i[pending]
+  # load_and_authorize_resource except: %i[pending]
 
   def index
     @purchases = Purchase.all
@@ -23,7 +25,9 @@ class PurchasesController < ApplicationController
     if can?(:create, Purchase)
       @q = Purchase.joins(:current_step)
                    .where(requestor: current_user.id)
-                   .ransack(params[:q])     
+                   .where.not(current_step: { reviewer_action: ReviewerAction::WITHDRAW })
+                   .ransack(params[:q])
+      @q.sorts = 'updated_at desc' if @q.sorts.empty?
 
     # request reviewers
     elsif can?(:approve, Purchase)
@@ -31,15 +35,15 @@ class PurchasesController < ApplicationController
                    .joins(:approval_steps)
                    .where(approval_steps: { reviewer_action: nil })
                    .ransack(params[:q])
+      @q.sorts = 'updated_at asc' if @q.sorts.empty?
 
     # deny access - unauthorised
     else
       raise CanCan::AccessDenied.new(
-        'You are not authorized to view this page.', :pending, Purchase)
+        'You are not authorized to access this page.', :pending, Purchase)
     end
 
     # set results on page
-    @q.sorts = 'updated_at asc' if @q.sorts.empty?
     @requests = @q.result(distinct: true)
     @pagy, @requests = pagy(@requests, limit: 10)
 
@@ -58,7 +62,7 @@ class PurchasesController < ApplicationController
       @small_text = "Your active purchase requests. To view, edit, or withdraw a request, click the view request button." 
     else
       @page_title = 'Review Pending Requests'
-      @small_text = "Showing #{@requests.size} purchase requests that require your review."
+      @small_text = "Showing #{@requests.size} purchase requests that need reviewing."
     end
   end
   
@@ -78,8 +82,14 @@ class PurchasesController < ApplicationController
         {
           label: 'Status',
           type: :select,
-          attribute: :current_step_stage_in,
-          collection: ApprovalStep.distinct.order(:stage).pluck(:stage)
+          attribute: :current_step_computed_status_in,
+          collection: [
+            ['Review Pending', 'pending_review'],
+            ['Changes Required', ReviewerAction::REQUEST_MORE_INFO], 
+            ['Request Declined', ReviewerAction::DECLINE], 
+            ['Order Approved', 'approved_status'], 
+            ['Order Placed', 'placed_status']
+          ]
         }
       ]
     else

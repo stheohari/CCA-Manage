@@ -247,3 +247,24 @@
 .request-ordered {
   background-color: rgb(21, 153, 78);
 }
+
+.no-pending-requests {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+  margin-top: 40px;
+  color: var(--UOS-purple);
+
+  .active-purchase-text {
+    font-size: 1.25rem;
+    font-weight: bold;
+    width: 95%;
+    margin-bottom: 10px;
+  }
+
+  .info-text {
+    width: 75%;
+  }
+}

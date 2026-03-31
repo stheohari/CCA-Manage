@@ -33,100 +33,100 @@ User.delete_all
 
 alice = User.create!(
   username: 'Alice128', first_name: 'Alice', surname: 'Smith', email: 'alicesmith1@Sheffield.com',
-  user_type: 'academic'
+  user_type: UserType::ACADEMIC
 )
 bob = User.create!(
   username: 'Bob123', first_name: 'Bob', surname: 'Johnson', email: 'bob@example.com',
-  user_type: 'staff'
+  user_type: UserType::STAFF
 )
 charlie = User.create!(
   username: 'Charlie456', first_name: 'Charlie', surname: 'Brown', email: 'charlie@example.com',
-  user_type: 'academic'
+  user_type: UserType::ACADEMIC
 )
 david = User.create!(
   username: 'David789', first_name: 'David', surname: 'Wilson', email: 'david@example.com',
-  user_type: 'staff'
+  user_type: UserType::STAFF
 )
 eve = User.create!(
   username: 'Eve321', first_name: 'Eve', surname: 'Davis', email: 'eve@example.com',
-  user_type: 'academic'
+  user_type: UserType::ACADEMIC
 )
 frank = User.create!(
   username: 'Frank654', first_name: 'Frank', surname: 'Miller', email: 'frank@example.com',
-  user_type: 'staff'
+  user_type: UserType::STAFF
 )
 george = User.create!(
   username: 'George987', first_name: 'George', surname: 'Garcia', email: 'george@example.com',
-  user_type: 'staff'
+  user_type: UserType::STAFF
 )
 harry = User.create!(
   username: 'Harry111', first_name: 'Harry', surname: 'Martinez', email: 'harry@example.com',
-  user_type: 'staff'
+  user_type: UserType::STAFF
 )
 isobel = User.create!(
   username: 'Isobel222', first_name: 'Isobel', surname: 'Philpott', email: 'isobel@example.com',
-  user_type: 'staff'
+  user_type: UserType::STAFF
 )
 jacob = User.create!(
   username: 'Jacob333', first_name: 'Jacob', surname: 'Anderson', email: 'jacob@example.com',
-  user_type: 'academic'
+  user_type: UserType::ACADEMIC
 )
 kate = User.create!(
   username: 'Kate444', first_name: 'Kate', surname: 'Thomas', email: 'kate@example.com',
-  user_type: 'academic'
+  user_type: UserType::ACADEMIC
 )
 lisa = User.create!(
   username: 'Lisa555', first_name: 'Lisa', surname: 'Taylor', email: 'lisa@example.com',
-  user_type: 'academic'
+  user_type: UserType::ACADEMIC
 )
 michael = User.create!(
   username: 'Michael666', first_name: 'Michael', surname: 'Moore', email: 'michael@example.com',
-  user_type: 'academic'
+  user_type: UserType::ACADEMIC
 )
 nancy = User.create!(
   username: 'Nancy777', first_name: 'Nancy', surname: 'Jackson', email: 'nancy@example.com',
-  user_type: 'academic'
+  user_type: UserType::ACADEMIC
 )
 oscar = User.create!(
   username: 'Oscar888', first_name: 'Oscar', surname: 'White', email: 'oscar@example.com',
-  user_type: 'academic'
+  user_type: UserType::ACADEMIC
 )
 paul = User.create!(
   username: 'Paul999', first_name: 'Paul', surname: 'Harris', email: 'paul@example.com',
-  user_type: 'academic'
+  user_type: UserType::ACADEMIC
 )
 quincy = User.create!(
   username: 'Quincy000', first_name: 'Quincy', surname: 'Martin', email: 'quincy@example.com',
-  user_type: 'academic'
+  user_type: UserType::ACADEMIC
 )
 rachel = User.create!(
   username: 'Rachel111', first_name: 'Rachel', surname: 'Thompson', email: 'rachel@example.com',
-  user_type: 'academic'
+  user_type: UserType::ACADEMIC
 )
 User.create!(
   username: 'Steve222', first_name: 'Steve', surname: 'Garcia', email: 'steve@example.com',
-  user_type: 'none'
+  user_type: UserType::NONE
 )
 User.create!(
   username: 'aca24cr', first_name: 'Conrad', surname: 'Robinson',
-  email: 'crobinson6@sheffield.ac.uk', user_type: 'academic'
+  email: 'crobinson6@sheffield.ac.uk', user_type: UserType::ACADEMIC
 )
 saul = User.create!(
   username: 'ace23st', first_name: 'Saul', surname: 'Theohari', email: 'sigmaballs@eg.com',
-  user_type: 'academic'
+  user_type: UserType::ACADEMIC
 )
 estella = User.create!(
   username: 'acb23ep', first_name: 'Estella', surname: 'Perkons',
-  email: 'eperkons1@sheffield.ac.uk', user_type: 'staff'
+  email: 'eperkons1@sheffield.ac.uk', user_type: UserType::ACADEMIC
 )
 anna = User.create!(
   username: 'acd24ap', first_name: 'Anna', surname: 'Pakhaliuk',
-  email: 'apakhaliuk1@sheffield.ac.uk', user_type: 'academic'
+  email: 'apakhaliuk1@sheffield.ac.uk', user_type: UserType::ACADEMIC
 )
 # Owen
 User.create!(
   username: 'acb23ob', first_name: 'Owen', surname: 'Brooks', email: 'obrooks1@sheffield.ac.uk',
-  user_type: 'none'
+  user_type: UserType::NONE
 )
 
 # CCAs
@@ -221,8 +221,7 @@ staff_access_data = [
   { user_id: frank.id, role: RoleMee::SAFETY_TEAM, assigned_by_id: david.id },
   { user_id: george.id, role: RoleMee::FINANCE_COORDINATOR, assigned_by_id: david.id },
   { user_id: harry.id, role: RoleMee::SAFETY_COORDINATOR, assigned_by_id: david.id },
-  { user_id: isobel.id, role: RoleMee::READ_ONLY_REVIEWER, assigned_by_id: david.id },
-  { user_id: estella.id, role: RoleMee::SAFETY_TEAM, assigned_by_id: david.id }
+  { user_id: isobel.id, role: RoleMee::READ_ONLY_REVIEWER, assigned_by_id: david.id }
 ]
 StaffAccess.insert_all!(staff_access_data)
 
@@ -240,7 +239,9 @@ assigned_training = [
   { user_id: quincy.id, training_id: health_safety.id, marker_id: david.id, creator_id: david.id,
     completed_at: Time.zone.now },
   { user_id: rachel.id, training_id: health_safety.id, marker_id: david.id, creator_id: david.id,
-    completed_at: Time.zone.now }
+    completed_at: Time.zone.now },
+  { user_id: estella.id, training_id: finance.id, marker_id: david.id, creator_id: david.id,
+    completed_at: Time.zone.now },
 ]
 
 AssignedTraining.insert_all!(assigned_training)
@@ -261,7 +262,8 @@ academic_data = [
   { user_id: eve.id, cca_id: physics.id, team_role_id: 3, assigned_by_id: david.id },
   { user_id: rachel.id, cca_id: physics.id, team_role_id: 6, assigned_by_id: david.id },
   { user_id: saul.id, cca_id: comp_sci.id, team_role_id: 5, assigned_by_id: david.id },
-  { user_id: anna.id, cca_id: comp_sci.id, team_role_id: 1, assigned_by_id: david.id }
+  { user_id: anna.id, cca_id: comp_sci.id, team_role_id: 1, assigned_by_id: david.id },
+  { user_id: estella.id, cca_id: comp_sci.id, team_role_id: 3, assigned_by_id: david.id }
 ]
 
 AcademicAccess.insert_all!(academic_data)
@@ -269,7 +271,7 @@ AcademicAccess.insert_all!(academic_data)
 # Purchases
 
 engine_purchase = Purchase.create!(
-  requestor_id: oscar.id, cca: comp_sci, supplier: tech_supplier, budget: comp_sci_budget,
+  requestor_id: estella.id, cca: comp_sci, supplier: tech_supplier, budget: comp_sci_budget,
   brief_description: 'Engine for car', purpose: 'Make car go vroom'
 )
 coffee_purchase = Purchase.create!(
@@ -314,16 +316,17 @@ phn = Item.find_by(product_code: '2308934')
 # Item Category
 
 item_categories_data = [
-  { item_id: ex_man.id, category: 'Mechanical' },
-  { item_id: batt.id, category: 'Electrical' },
-  { item_id: coff.id, category: 'Other' },
-  { item_id: phn.id, category: 'System' }
+  { item_id: ex_man.id, category: Category::MECHANICAL },
+  { item_id: batt.id, category: Category::ELECTRICAL },
+  { item_id: coff.id, category: Category::OTHER },
+  { item_id: phn.id, category: Category::SYSTEM },
+  { item_id: phn.id, category: Category::ELECTRICAL }
 ]
 
 ItemCategory.insert_all!(item_categories_data)
 
 pcb_purchase = Purchase.create!(
-  requestor_id: oscar.id, cca: comp_sci, supplier: tech_supplier, budget: comp_sci_budget,
+  requestor_id: estella.id, cca: comp_sci, supplier: tech_supplier, budget: comp_sci_budget,
   brief_description: 'PCB Boards', purpose: 'PCB board stuff'
 )
 ApprovalStep.create!(purchase: pcb_purchase, stage: Stage::REQUESTED)

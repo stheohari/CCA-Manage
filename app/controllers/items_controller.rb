@@ -15,14 +15,23 @@ class ItemsController < ApplicationController
     @q = Item.active.includes(:item_categories, purchase: :supplier,
                                                 purchase: :cca).ransack(params[:q])
     @q.sorts = 'updated_at desc' if @q.sorts.empty?
-
     @items = @q.result
     @pagy, @items = pagy(@items)
 
+    set_searches
+    set_filters
+    set_sorts
+  end
+
+  private
+
+  def set_searches
     # search contains item.product_code or item.purchase.supplier.supplier_name
     @searches = [:product_code_or_purchase_supplier_supplier_name_cont]
     @search_placeholder = 'Search suppliers/products...'
+  end
 
+  def set_filters
     # filter: label, type of dropdown, attribute being filtered, what are the filter options
     @filters = [
       {
@@ -49,7 +58,9 @@ class ItemsController < ApplicationController
         collection: Cca.active.distinct.order(:title).pluck(:title)
       }
     ]
+  end
 
+  def set_sorts
     # sort options - purchase date, price, product code, supplier name
     @sorts = [
       ['Newest', 'updated_at desc'],

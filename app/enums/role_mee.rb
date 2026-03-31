@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # class for mee role enum
-# Finance Team, Safety Team, Admin Team, Finance Coord, Safety Coord, Read-only overview
+# Finance Team, Safety Team, Admin Team, CCA Technician, Finance Coord, Safety Coord, Read-only overview
 class RoleMee
   VALUES = [
     FINANCE_TEAM = 'finance_team',

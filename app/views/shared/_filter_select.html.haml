@@ -1,12 +1,13 @@
 %input.form-control.dropdown-search-input{ type: 'text', placeholder: 'Search...' }
 
 .filter-options-list
-  - filter[:collection].each do |item|
+  - filter[:collection].each do |item, res|
+    - next if item.blank?
     - safe_id = "#{id_prefix}-#{filter[:attribute]}-#{item.to_s.parameterize}"
     .option-item{ data: { name: item.to_s.downcase } }
-      = f.check_box filter[:attribute], { multiple: true, id: safe_id, class: 'btn-check', onchange: 'this.form.requestSubmit()' }, item, nil
+      = f.check_box filter[:attribute], { multiple: true, id: safe_id, class: 'btn-check', onchange: 'this.form.requestSubmit()' }, (res.present? ? res : item), nil
       %label.btn{ for: safe_id }
-        = item
+        = item.downcase.titleize
 
 %hr.mb-0.mt-2
 

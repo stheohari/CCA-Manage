@@ -10,6 +10,16 @@ module PurchasesHelper
     "#{days}d #{hours}h #{mins}m"
   end
 
+  # get the total cost of a purchase
+  def get_total_cost(purchase_items)
+    total = 0
+    purchase_items.each do |item|
+      total += item.calculate_item_total
+    end
+    return total
+  end
+
+  # get the message shown on the student 'your request' page
   def get_pending_request_info(step, date_created)    
     date_str = "<strong>#{date_created.strftime("%d/%m/%y")}</strong>"
     reviewer = "<strong>#{get_name_of_stage(step.stage)}</strong>"
@@ -32,6 +42,22 @@ module PurchasesHelper
     "Purchase request made on #{date_str} #{status_message}".html_safe
   end
 
+  # get the background, subtext, and icon for the student 'your requests' page
+  def get_stage_info(step)
+    if step.stage == 'order_placed'
+      ['ordered', 'Order Placed', 'cart-check-fill']
+    elsif step.pending?
+      ['pending', 'Review Pending', 'clock-fill']
+    elsif step.reviewer_action == 'decline'
+      ['declined', 'Request Declined', 'x-lg']
+    else
+      ['warning', 'Changes Required', 'exclamation-triangle-fill']
+    end
+  end
+
+  private
+
+  # humanise, but slightly different to the way that the enum provides
   def get_name_of_stage(stage)
     case stage
     when 'mee_safety_review'
@@ -42,18 +68,6 @@ module PurchasesHelper
       'a CCA technician'
     else
       'reviewer not found'
-    end
-  end
-
-  def get_stage_info(step)
-    if step.stage == 'order_placed'
-      ['ordered', 'Order Placed', 'cart-check-fill']
-    elsif step.pending?
-      ['pending', 'Review Pending', 'clock-fill']
-    elsif step.reviewer_action == 'decline'
-      ['declined', 'Request Declined', 'x-lg']
-    else
-      ['warning', 'Changes Required', 'exclamation-triangle-fill']
     end
   end
 end

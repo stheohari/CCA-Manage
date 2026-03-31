@@ -59,7 +59,7 @@ class Purchase < ApplicationRecord
 
   # Searchable attributes of the purchases table
   def self.ransackable_attributes(_auth_object = nil)
-    %w[brief_description purpose updated_at created_at]
+    %w[brief_description updated_at created_at]
   end
 
   # Allow searching through associated tables
