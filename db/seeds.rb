@@ -124,9 +124,9 @@ UserNotification.insert_all!(user_notifications_data)
 
 # Budgets
 
-comp_sci_budget = Budget.create!(cca: comp_sci, budget_type: 'X-Account', cost_code: 'X001')
-math_budget = Budget.create!(cca: math, budget_type: 'X-Account', cost_code: 'X002')
-physics_budget = Budget.create!(cca: physics, budget_type: 'CostCentre', cost_code: 'C003')
+comp_sci_budget = Budget.create!(cca: comp_sci, budget_type: 'x_account', cost_code: 'X001')
+math_budget = Budget.create!(cca: math, budget_type: 'x_account', cost_code: 'X002')
+physics_budget = Budget.create!(cca: physics, budget_type: 'cost_centre', cost_code: 'C003')
 
 # Budget Data
 
