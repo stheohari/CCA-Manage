@@ -24,3 +24,6 @@
 #  fk_rails_...  (purchase_id => purchases.id)
 #
 require 'rails_helper'
+
+RSpec.describe PurchaseLog do
+end
