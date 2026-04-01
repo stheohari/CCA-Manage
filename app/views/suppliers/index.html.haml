@@ -60,6 +60,6 @@
                 method: :delete do
                   = bootstrap_icon('trash-fill')
 
-  != @pagy.series_nav(:bootstrap)
+  = render 'shared/pagy_nav'
 
 = turbo_frame_tag 'remote_modal'

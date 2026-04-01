@@ -11,3 +11,5 @@
     = render 'pending_student', requests: @requests
   - unless current_user.student?
     = render 'pending_staff', requests: @requests
+
+  = render 'shared/pagy_nav'

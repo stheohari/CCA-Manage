@@ -3,7 +3,7 @@
 module FilterPartialHelper
   # helper to reduce length of code + redundant code
   def get_active_sort_key(q_s)
-    q_s ? "#{q_s.name} #{q_s.dir}" : 'updated_at desc'
+    q_s ? "#{q_s.name} #{q_s.dir}" : ''
   end
 
   # makes sure sorting doesn't erase filters/searches
@@ -16,7 +16,7 @@ module FilterPartialHelper
   def current_sort_label(q, sorts)
     active_sort_key = get_active_sort_key(q.sorts.first)
     active_sort = sorts.find { |_, sort_key| sort_key.to_s == active_sort_key }
-    active_sort ? "Sort: #{active_sort[0]}" : 'Sort: Newest'
+    active_sort ? "Sort: #{active_sort[0]}" : ''
   end
 
   # highlights current sort on dropdown list - runs on refresh
@@ -66,6 +66,11 @@ module FilterPartialHelper
 
     # rebuild the URL
     "#{request.path}?#{new_params.to_query}"
+  end
+
+  # for highlighting the active pagy result limit
+  def get_active_limit(value)
+    params[:per_page].to_i == value || (params[:per_page].blank? && value == 10)
   end
 
   # maps filter attributes to their category names (used for filter badges)

@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
-# TODO: student can sort by most urgent first
-# TODO: add more filters to both
-# TODO: why does going back from an error page make text size smaller???
+# TODO: student can sort by most urgent first?
 # TODO: fix presentation of website on mac...
 # TODO: sort any tests i may have screwed up
+# TODO: reset all filter button?
 
 class PurchasesController < ApplicationController
+  include Pagy::Method
   before_action :authenticate_user!
   # load_and_authorize_resource except: %i[pending]
 
@@ -44,7 +44,8 @@ class PurchasesController < ApplicationController
 
     # set results on page
     @requests = @q.result
-    @pagy, @requests = pagy(@requests, limit: 10)
+    result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 10
+    @pagy, @requests = pagy(@requests, limit: result_limit)
 
     # set up page
     set_page_header_text(can?(:create, Purchase))
@@ -113,15 +114,15 @@ class PurchasesController < ApplicationController
       @sorts = [
         ['Recently Updated', 'updated_at desc'],
         ['Oldest Updated', 'updated_at asc'],
-        ['Recently Created', 'created_at desc'],
-        ['Oldest Created', 'created_at asc']
+        ['Recently Submitted', 'created_at desc'],
+        ['Oldest Submitted', 'created_at asc']
       ]
     else
       @sorts = [
         ['Waiting Longest', 'updated_at asc'],
         ['Waiting Shortest', 'updated_at desc'],
-        ['Recently Created', 'created_at desc'],
-        ['Oldest Created', 'created_at asc']
+        ['Recently Submitted', 'created_at desc'],
+        ['Oldest Submitted', 'created_at asc']
       ]
     end
   end

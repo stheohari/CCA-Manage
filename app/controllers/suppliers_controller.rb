@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+# TODO: finish styling the show part
+
 # Controller for handling everything related to managing Suppliers in the system
 # Handles the CRUD operations, as well as CSV uploading functionality.
 class SuppliersController < ApplicationController
@@ -8,25 +10,17 @@ class SuppliersController < ApplicationController
 
   def index
     @q = Supplier.active.ransack(params[:q])
-    @q.sorts = 'updated_at desc' if @q.sorts.empty?
 
+    # sorts and pagination
+    result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 10
+    @q.sorts = 'supplier_code asc' if @q.sorts.empty?
+    
     @suppliers = @q.result
-    @pagy, @suppliers = pagy(@suppliers, limit: 10)
+    @pagy, @suppliers = pagy(@suppliers, limit: result_limit)
 
-    # search contains supplier code or supplier name
-    @searches = [:supplier_code_or_supplier_name_cont]
-    @search_placeholder = 'Search suppliers...'
-
-    @filters = [
-      {
-        label: 'Trusted Supplier',
-        type: :boolean,
-        attribute: :trusted_eq,
-        collection: [['Trusted', 'true'], ['Not Trusted', 'false']]
-      }
-    ]
-
+    set_searches
     set_sorts
+    set_filters
   end
 
   def show; end
@@ -103,17 +97,34 @@ class SuppliersController < ApplicationController
     @supplier = Supplier.find(params.expect(:id))
   end
 
+  def set_searches
+    # search contains supplier code or supplier name
+    @searches = [:supplier_code_or_supplier_name_cont]
+    @search_placeholder = 'Search code/name...'
+  end
+
+  def set_filters
+    @filters = [
+      {
+        label: 'Trusted Supplier',
+        type: :boolean,
+        attribute: :trusted_eq,
+        collection: [['Trusted', 'true'], ['Not Trusted', 'false']]
+      }
+    ]
+  end
+
   def set_sorts
-    # sort options - supplier code, supplier name, trusted?
+    # sort options - supplier code, supplier name, trusted?, updated_at
     @sorts = [
-      ['Newest', 'updated_at desc'],
-      ['Oldest', 'updated_at asc'],
       ['Code (A-Z)', 'supplier_code asc'],
       ['Code (Z-A)', 'supplier_code desc'],
       ['Name (A-Z)', 'supplier_name asc'],
       ['Name (Z-A)', 'supplier_name desc'],
-      ['Trusted first', 'trusted desc'],
-      ['Non-trusted first', 'trusted asc']
+      ['Trusted First', 'trusted desc'],
+      ['Non-Trusted First', 'trusted asc'],
+      ['Newest', 'updated_at desc'],
+      ['Oldest', 'updated_at asc']
     ]
   end
 

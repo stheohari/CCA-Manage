@@ -1,22 +1,27 @@
 # frozen_string_literal: true
 
 class ItemsController < ApplicationController
+  include Pagy::Method
+
   # GET items/ (global purchases page)
   def index
-    # leaving commented for now, but this shows only the items that have actually been ordered.
-    # currently, there is no seeded data which has purchases with the status 'order_placed', so
-    # i'm keeping the one below for now.
+    # atm the seeded data has no purchases with the status 'order_placed', so 
+    # i'm keeping the old code for now, and will uncomment this later
     # @q = Item.active
     #          .joins(purchase: :approval_steps)
     #          .where(approval_steps: { stage: Stage::ORDER_PLACED })
     #          .includes(:item_categories, purchase: [:supplier, :cca])
     #          .ransack(params[:q])
+    @q = Item.active.includes(:item_categories, 
+                              purchase: :supplier, 
+                              purchase: :cca).ransack(params[:q])
 
-    @q = Item.active.includes(:item_categories, purchase: :supplier,
-                                                purchase: :cca).ransack(params[:q])
+    # sorts and pagination
+    result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 10
     @q.sorts = 'updated_at desc' if @q.sorts.empty?
+
     @items = @q.result
-    @pagy, @items = pagy(@items)
+    @pagy, @items = pagy(@items, limit: result_limit)
 
     set_searches
     set_filters

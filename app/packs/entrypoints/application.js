@@ -19,5 +19,6 @@ import '../scripts/filters/remove_filter_by_badge';
 // other
 import '../scripts/manage_modals';
 import '../scripts/upload_handler';
+import '../scripts/persist_pagy_limit';
 
 Rails.start();

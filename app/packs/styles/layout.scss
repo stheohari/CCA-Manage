@@ -227,7 +227,7 @@ header {
 
 // for any icons in the top corner
 .icons-container {
-  position: fixed;
+  position: absolute;
   top: 12.5px;
   right: 12.5px;
   z-index: 100;
