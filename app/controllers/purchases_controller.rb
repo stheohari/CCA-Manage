@@ -119,17 +119,12 @@ class PurchasesController < ApplicationController
           vat_included: item_payload[:vat_included]
         )
 
-        # Bypass ItemCategory callbacks until ItemLog purchase association is fixed.
-        timestamp = Time.current
-        category_rows = item_payload[:categories].map do |category|
-          {
-            item_id: item.id,
+        item_payload[:categories].each do |category|
+          item.item_categories.create!(
             category: category,
-            created_at: timestamp,
-            updated_at: timestamp
-          }
+            log_creator_id: current_user.id
+          )
         end
-        ItemCategory.insert_all!(category_rows) if category_rows.any?
       end
     end
 

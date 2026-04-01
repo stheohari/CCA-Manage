@@ -79,7 +79,6 @@ class Purchase < ApplicationRecord
   has_many :approval_steps
   has_many :purchase_logs
   has_many :items
-  has_many :item_logs
 
   validates :brief_description, presence: true
   validates :purpose, presence: true
