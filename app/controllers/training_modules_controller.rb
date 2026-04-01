@@ -13,22 +13,22 @@ class TrainingModulesController < ApplicationController
     @training_module = TrainingModule.new
   end
 
+  def edit; end
+
   def create
     @training_module = TrainingModule.new(training_module_params)
     if @training_module.save
       redirect_to training_modules_path, notice: 'Training type created.'
     else
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
   end
-
-  def edit; end
 
   def update
     if @training_module.update(training_module_params)
       redirect_to training_modules_path, notice: 'Training type updated.'
     else
-      render :edit, status: :unprocessable_entity
+      render :edit, status: :unprocessable_content
     end
   end
 
@@ -40,6 +40,6 @@ class TrainingModulesController < ApplicationController
   private
 
   def training_module_params
-    params.require(:training_module).permit(:title, :description)
+    params.expect(training_module: %i[title description])
   end
 end

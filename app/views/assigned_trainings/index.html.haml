@@ -30,7 +30,7 @@
                     - if can? :mark_complete, at
                       = button_to 'Mark Complete', mark_complete_user_assigned_training_path(@user, at), method: :patch, class: 'btn btn-sm btn-outline-success me-1'
                   - if can? :destroy, at
-                    = button_to 'Remove', user_assigned_training_path(@user, at), method: :delete, class: 'btn btn-sm btn-outline-danger', data: { turbo_confirm: "Remove this training assignment?" }
+                    = button_to 'Remove', user_assigned_training_path(@user, at), method: :delete, class: 'btn btn-sm btn-outline-danger', data: { turbo_confirm: 'Remove this training assignment?' }
     - else
       %p.text-muted No training has been assigned yet.
 

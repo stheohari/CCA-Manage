@@ -35,8 +35,7 @@ module Project
     config.active_job.queue_adapter = :delayed_job
 
     # Handle invalid MIME types and URIs
-    config.action_dispatch.rescue_responses['ActionDispatch::Http::MimeNegotiation::InvalidType'] =
-      :bad_request
+    config.action_dispatch.rescue_responses['ActionDispatch::Http::MimeNegotiation::InvalidType'] = :bad_request
     config.action_dispatch.rescue_responses['Mime::Type::InvalidMimeType'] = :bad_request
     config.action_dispatch.rescue_responses['URI::InvalidURIError'] = :bad_request
     config.action_dispatch.rescue_responses['CanCan::AccessDenied'] = :forbidden

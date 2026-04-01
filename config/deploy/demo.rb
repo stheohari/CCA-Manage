@@ -8,8 +8,7 @@ set :branch,      'demo'
 set :application, fetch(:user)
 
 ## Server configuration
-server fetch(:server), user: fetch(:user), roles: %w[web app db],
-                       ssh_options: { forward_agent: true }
+server fetch(:server), user: fetch(:user), roles: %w[web app db], ssh_options: { forward_agent: true }
 
 ## Additional tasks
 namespace :deploy do
