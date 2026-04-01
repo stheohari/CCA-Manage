@@ -30,4 +30,7 @@ class ApplicationController < ActionController::Base
         @led_ccas = Cca.find(id: user.led_cca_ids)
       end
     end
+    def not_found
+      redirect_back_or_to("/404")
+    end
 end

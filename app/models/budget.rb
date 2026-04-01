@@ -62,6 +62,6 @@ class Budget < ApplicationRecord
         changer_id: created_by_id
       )
     new_budget.update!(budget_data_id: budget_data.id)
-    return new_budget
+    new_budget
   end
 end

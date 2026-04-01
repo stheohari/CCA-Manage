@@ -4,12 +4,12 @@
 #
 #  id              :bigint           not null, primary key
 #  comment         :string
-#  reviewer_action :string           not null
+#  reviewer_action :string
 #  stage           :string           not null
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
 #  purchase_id     :bigint           not null
-#  reviewer_id     :bigint           not null
+#  reviewer_id     :bigint
 #
 # Indexes
 #
@@ -25,5 +25,7 @@
 #
 class ApprovalStep < ApplicationRecord
   belongs_to :purchase
-  belongs_to :reviewer, class_name: 'User', foreign_key: :user_id
+  belongs_to :reviewer, class_name: 'User', foreign_key: :reviewer_id, optional: true
+
+
 end

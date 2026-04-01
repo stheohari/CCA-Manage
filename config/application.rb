@@ -11,7 +11,9 @@ require "action_mailer/railtie"
 require "action_mailbox/engine"
 require "action_text/engine"
 require "action_view/railtie"
-# require "action_cable/engine"
+if ENV["RAILS_ENV"] == "development" || ENV["RAILS_ENV"].nil?
+  require "action_cable/engine"
+end
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.

@@ -5,15 +5,17 @@
 #
 #   movies = Movie.create([{ name: "Star Wars" }, { name: "Lord of the Rings" }])
 #   Character.create(name: "Luke", movie: movies.first)
-
+ItemLog.delete_all
 UserNotification.delete_all
 ItemCategory.delete_all
 AssignedTraining.delete_all
 AcademicAccess.delete_all
+ApprovalStep.delete_all
 StaffAccess.delete_all
 Item.delete_all
 PurchaseLog.delete_all
 Purchase.delete_all
+Budget.update_all(budget_data_id: nil)
 BudgetDatum.delete_all
 Budget.delete_all
 Cca.delete_all
@@ -93,18 +95,9 @@ UserNotification.insert_all!(user_notifications_data)
 
 #Budgets 
 
-comp_sci_budget = Budget.create!(cca: comp_sci, budget_type: "X-Account", cost_code: "X001", )
-math_budget = Budget.create!(cca: math, budget_type: "X-Account", cost_code: "X002", )
-physics_budget = Budget.create!(cca: physics, budget_type: "CostCentre", cost_code: "C003", )
-
-#Budget Data
-
-budget_data = [
-  { budget_id: comp_sci_budget.id, value: 2990.0},
-  { budget_id: math_budget.id, value: 1020.0},
-  { budget_id: physics_budget.id, value: 1000.0}
-]
-BudgetDatum.insert_all!(budget_data)
+comp_sci_budget = Budget.create_budget("X001", "X-Account", comp_sci.id, 2990.0, david, "For comp sci")
+math_budget = Budget.create_budget("X002", "X-Account", math.id, 1020.0, david, "Maths budget")
+physics_budget = Budget.create_budget("C003", "CostCentre", physics.id, 1000.0, david, "Physics budget")
 
 # StaffAccess
 staff_access_data = [
@@ -152,13 +145,14 @@ AcademicAccess.insert_all!(academic_data)
 
 #Purchases
 
-engine_purchase = Purchase.create!(requestor_id: oscar.id, cca: comp_sci, supplier: tech_supplier, budget: comp_sci_budget, brief_description: "Engine for car", purpose: "Make car go vroom", )
+engine_purchase = Purchase.create!(requestor_id: oscar.id, cca: comp_sci, supplier: tech_supplier, budget: comp_sci_budget, brief_description: "Engine for car", purpose: "Make car go vroom", risk_assessment_url: "coolurl.com", technical_file_url: "othercoolurl.com")
 coffee_purchase = Purchase.create!(requestor_id: quincy.id, cca: math, supplier: office_essentials, budget: math_budget, brief_description: "Some Coffee for the team", purpose: "Coffee makes us productive", )
 phone_purchase = Purchase.create!(requestor_id: eve.id, cca: physics, supplier: lab_equipment, budget: physics_budget, brief_description: "Nuclear Reactor", purpose: "Purely work purposes, promise", )
 
 #Items 
 items_data = [
   { purchase_id: engine_purchase.id, description: "Exhaust Manifold", product_code: "2308930", product_url: "http://example.com/exhaust_manifold", quantity: 1, unit_cost: 800.00, vat_included: true},
+  { purchase_id: engine_purchase.id, description: "Other technical Thing", product_code: "2308938", product_url: "http://example.com/other_thing", quantity: 15, unit_cost: 33.65, vat_included: false},
   { purchase_id: engine_purchase.id, description: "Battery", product_code: "2308931", product_url: "http://example.com/battery", quantity: 1, unit_cost: 150.00, vat_included: true},
   { purchase_id: engine_purchase.id, description: "Intake Valve", product_code: "2308932", product_url: "http://example.com/intake_valve", quantity: 4, unit_cost: 50.00, vat_included: true},
   { purchase_id: coffee_purchase.id, description: "Coffee", product_code: "2308933", product_url: "http://example.com/coffee", quantity: 10, unit_cost: 10.00, vat_included: true},
@@ -170,6 +164,7 @@ Item.insert_all!(items_data)
 #Item Category
 
 ex_man = Item.find_by(product_code: "2308930")
+int_valve = Item.find_by(product_code: "2308932")
 batt = Item.find_by(product_code: "2308931")
 coff = Item.find_by(product_code: "2308933")
 phn = Item.find_by(product_code: "2308934")
@@ -177,12 +172,27 @@ phn = Item.find_by(product_code: "2308934")
 
 item_categories_data = [
   { item_id: ex_man.id, category: "Mechanical"},
+  { item_id: ex_man.id, category: "Exhaust Stuff"},
   { item_id: batt.id, category: "Electrical"},
   { item_id: coff.id, category: "Other"},
   { item_id: phn.id, category: "System"}
 ]
 
 ItemCategory.insert_all!(item_categories_data)
+
+# approval steps
+ApprovalStep.create!(reviewer: david, stage: Stage::MEE_SAFETY_REVIEW, reviewer_action: ReviewerAction::REQUEST_MORE_INFO, comment: "I am a safety officer and I want to know more about the purpose. \"make car go broom\" isn't very descriptive.", purchase: engine_purchase, updated_at: Time.now)
+engine_purchase.update!(purpose: "This is necessary to drive the car forwards", log_creator_id: oscar.id)
+ApprovalStep.create!(reviewer: david, stage: Stage::MEE_SAFETY_REVIEW, reviewer_action: ReviewerAction::APPROVE, comment: "Thank you, that makes more sense", purchase: engine_purchase, updated_at: Time.now)
+ApprovalStep.create!(reviewer: bob, stage: Stage::MEE_FINANCE_REVIEW, reviewer_action: ReviewerAction::REQUEST_MORE_INFO, comment: "This is not the correct budget", purchase: engine_purchase, updated_at: Time.now)
+engine_purchase.update!(budget: math_budget, log_creator_id: oscar.id)
+ItemCategory.create!(item: ex_man, category: "Engine Stuff", log_creator_id: oscar.id)
+int_valve.log_creator_id = oscar.id
+int_valve.save!
+int_valve.destroy!
+ApprovalStep.create!(reviewer: bob, stage: Stage::MEE_FINANCE_REVIEW, reviewer_action: ReviewerAction::APPROVE, comment: nil, purchase: engine_purchase, updated_at: Time.now)
+ApprovalStep.create!(reviewer: nil, stage: Stage::ORDER_APPROVED, reviewer_action: nil, comment: nil, purchase: engine_purchase, updated_at: Time.now)
+
 
 suppliers = []
 path = 'engineering_suppliers.csv'

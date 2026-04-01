@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_17_145345) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_21_231032) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -30,11 +30,11 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_17_145345) do
 
   create_table "approval_steps", force: :cascade do |t|
     t.string "stage", null: false
-    t.string "reviewer_action", null: false
+    t.string "reviewer_action"
     t.string "comment"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "reviewer_id", null: false
+    t.bigint "reviewer_id"
     t.bigint "purchase_id", null: false
     t.index ["purchase_id"], name: "index_approval_steps_on_purchase_id"
     t.index ["reviewer_action"], name: "index_approval_steps_on_reviewer_action"

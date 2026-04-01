@@ -16,7 +16,7 @@ module ItemCategoryLogChanges
     categories = ItemCategory.active.where!(:item_id => item_id).map(&:category)
     ItemLog.create!(
       item_id: item_id,
-      creator_id: self.log_creator_id,
+      creator_id: log_creator_id,
       field_changed: 'categories',
       old_value: categories.join(", "),
       new_value: categories.join(", ") + ", " + category

@@ -1,0 +1,19 @@
+.col.ps-0.pe-0
+  .position-relative
+    %div.pe-2.ps-2{style: "display: grid; grid-template-rows: 1fr 1fr 1fr 1fr;"}
+      %div
+      %div
+      .row
+        -# centre column
+        .col.p-0.border-top.border-1.border-black{style: "box-shadow: 0.5px 0 0 black;"}
+          - if current_stage
+            .rounded-circle.bg-primary{style: "width: 16px; height: 16px; transform: translate(-50%, -50%); margin-left: 100%; outline: 1px solid #204463;"}
+          - else
+            - if stage_found
+              .rounded-circle.bg-white{style: "width: 16px; height: 16px; transform: translate(-50%, -50%); margin-left: 100%; outline: 1px solid #666;"}
+            - else
+              .rounded-circle{style: "width: 16px; height: 16px; transform: translate(-50%, -50%); margin-left: 100%; outline: 1px solid #194014; background-color: #54bf5f"}
+
+        .col.p-0.border-top.border-1.border-black{style: "box-shadow: -0.5px 0 0 black;"}
+      .d-flex.justify-content-center.align-items-center.text-muted.small
+        = Stage.humanise(stage_name)

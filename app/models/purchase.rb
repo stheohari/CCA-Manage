@@ -57,7 +57,7 @@ class Purchase < ApplicationRecord
   belongs_to :requestor, class_name: 'User'
 
   has_many :approval_steps
-  has_many :purchase_logs
   has_many :items
-  has_many :item_logs
+  has_many :item_logs, through: :items
+  has_many :purchase_logs
 end

@@ -14,7 +14,7 @@ module ItemLogChanges
   def log_destroy
     ItemLog.create!(
       item_id: id,
-      creator_id: self.log_creator_id,
+      creator_id: log_creator_id,
       field_changed: 'item_removed',
       old_value: "",
       new_value: ""
