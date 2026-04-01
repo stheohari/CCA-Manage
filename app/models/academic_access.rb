@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: academic_accesses
@@ -27,7 +29,12 @@
 class AcademicAccess < ApplicationRecord
   include TrackableHistory
 
-  scope :active,  -> { where(revoked_at: nil) }
+  belongs_to :user
+  belongs_to :cca
+  belongs_to :team_role
+  belongs_to :assigned_by, class_name: 'User', optional: true
+
+  scope :active,    -> { where(revoked_at: nil) }
   scope :discarded, -> { where.not(revoked_at: nil) }
 
   def destroy
@@ -37,8 +44,4 @@ class AcademicAccess < ApplicationRecord
   def destroy!
     update_columns(revoked_at: Time.current)
   end
-
-  belongs_to :user
-  belongs_to :cca
-  belongs_to :team_role, class_name: 'TeamRole'
 end

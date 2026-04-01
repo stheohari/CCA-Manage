@@ -1,3 +1,8 @@
+input[type=number]::-webkit-inner-spin-button, 
+input[type=number]::-webkit-outer-spin-button { 
+  -webkit-appearance: none; 
+}
+
 // if anything needs to have top and bottom lines surrounding it
 .bordered {
   border-top: 2px solid var(--UOS-purple);
@@ -6,27 +11,14 @@
 
 // main container for all top-of-page partials
 .page-header-container {
-  margin-bottom: 10px;
-
-  @media (min-width: 768px) {
-    visibility: hidden;
-    opacity: 0;
-
-    &.is-loaded {
-      visibility: visible;
-      opacity: 1;
-    }
-  }
+  margin-bottom: 8px;
 }
 
 // container for individual top-of-page partials
 .top-container {
   display: flex;
+  flex-direction: column;
   color: var(--UOS-purple);
-
-  @media (max-width: 767.9px) {
-    flex-direction: column;
-  }
 
   // for the page title and additional info
   .title-container {
@@ -73,7 +65,7 @@
   }
 
   // for the search, filters, and sorts section
-  .filter-container {
+  .filter-bar-container {
     display: flex;
     width: 100%;
     align-items: center;
@@ -100,40 +92,180 @@
       }
 
       .search-bar {
-        // temporary css to fake a search bar
-        background-color: white;
-        color: var(--muted-text);
-        margin: 6px 0;
-        padding: 0 10px;
-        border-radius: 5px;
-        font-weight: normal;
+        margin: 4px 0;
+
+        input {
+          padding: 2px 10px;
+          min-width: 230px;
+        }
       }
     }
 
     // filter section
-    #split-filters {
-      display: flex;
-      gap: 1.5rem;
+    .filters {
+      
+      @media (min-width: 768px) {
+        visibility: hidden;
+        opacity: 0;
+        position: absolute;
 
-      @media (max-width: 767.9px) {
-        display: none;
+        &.is-loaded {
+          visibility: visible;
+          opacity: 1;
+          position: relative;
+        }
       }
-    }
 
-    #merged-filters {
-      display: none;
-      align-items: flex-end;
-
-      @media (max-width: 767.9px) {
+      // filters split into separate dropdowns
+      #split-filters {
         display: flex;
+        gap: 1rem;
+
+        // always hide on small res
+        @media (max-width: 767.9px) {
+          display: none;
+        }
       }
 
-      svg {
-        height: 20px;
-        width: 20px;
+      // filters under one single dropdown (accordion-style)
+      #merged-filters {
+        display: none;
+        align-items: end;
+
+        // always show on small res
+        @media (max-width: 767.9px) {
+          display: flex;
+
+          .dropdown-menu {
+            width: 100vw;
+          }
+        }        
+
+        svg {
+          height: 20px;
+          width: 20px;
+        }
+
+        .dropdown-menu {
+          min-width: 35vw;
+        }
+      }
+
+      // dropdown button/text
+      a.dropdown-toggle {
+        text-decoration: none;
+        color: var(--UOS-purple);
+        transition: color 0.15s ease-in-out;
+
+        &:hover {
+          color: rgba(var(--UOS-purple-rgb), 0.5);
+        }
+      }
+
+      // reset button in each dropdown section
+      .reset-btn {
+        padding: 0;
+        font-size: 14px;
+        transition: opacity 0.15s ease-in-out;
+        border: none;
+        
+        &:hover {
+          opacity: 0.65;
+        }
+      }
+
+      // for boolean filters
+      .options-container {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        width: max-content;
+        gap: 10px;
+
+        label {
+          background-color: rgba(var(--UOS-purple-rgb), 0.1);
+          border: none;
+          text-wrap: nowrap;
+          transition: background-color 0.15s ease-in-out;
+          color: var(--UOS-purple);
+
+          &:hover {
+            background-color: rgba(var(--UOS-purple-rgb), 0.2);
+          }
+        }
+      }
+
+      // for search/select filters
+      .dropdown-search-input {
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+        border: 1px solid lightgray;
+      }
+
+      // for search/select filters
+      .filter-options-list {
+        border: 1px solid lightgray;
+        display: flex;
+        flex-direction: column;
+        max-height: 106px;
+        overflow-y: auto;
+
+        // scrollbar styling
+        &::-webkit-scrollbar {
+          width: 6px;
+        }
+        &::-webkit-scrollbar-thumb {
+          background-color: rgba(lightgray, 0.75);
+          border-radius: 4px;
+        }
+
+        label {
+          text-wrap: nowrap;
+          transition: background-color 0.15s ease-in-out;
+          border: 1px solid lightgray;
+          border-left: none;
+          width: 100%;
+          border-radius: 0;
+          padding: 5px 25px;
+
+          &:hover {
+            background-color: rgba(lightgray, 0.5);
+          }
+        }
+
+        .option-item {
+          &:first-child {
+            label {
+              border-top: none;
+            }
+          }
+          &:last-child {
+            label {
+              border-bottom: none;
+            }
+          }
+        }
+      }
+
+      // if a box is selected, show it visually 
+      input[type="checkbox"]:checked + label {
+        background-color: var(--UOS-purple);
+        color: white;
+      }
+
+      // for range input filters
+      .range-container {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+
+        .range-input {
+          width: 75px;
+        }
       }
     }
 
+    // too many filters on the bar? squash them into merged form!
     &.is-squashed {
       #split-filters {
         display: none;
@@ -152,7 +284,6 @@
         color: var(--UOS-purple);
         transition: color 0.15s ease-in-out;
 
-        // looks weird on small screens, fix -----------------------------------
         &:hover {
           color: rgba(var(--UOS-purple-rgb), 0.5);
         }
@@ -169,8 +300,66 @@
           &:last-child {
             margin-bottom: 0;
           }
+
+          .dropdown-item {
+            color: var(--UOS-purple);
+
+            // additional active class - for showing the current sort
+            &.active {
+              background-color: var(--UOS-purple);
+              font-weight: bold;
+              color: white;
+            }
+
+            // hovering on the other sorts (except the active one)
+            &:hover:not(.active) {
+              background-color: rgba(var(--UOS-purple-rgb), 0.1);
+              color: var(--UOS-purple);
+            }
+          }
         }
       }
     }
+  }
+}
+
+.filter-badge-container {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+
+  &:not(:has(*)) {
+    display: none;
+  }
+
+  .filter-badge {
+    background-color: var(--UOS-purple);
+    text-decoration: none;
+    border-radius: 15px;
+    padding-left: 10px;
+    border: none;
+  }
+}
+
+// some basic styling for the pagy navigation
+nav.pagy-bootstrap.series-nav {
+  justify-self: flex-end;
+  margin-top: 15px;
+
+  @media (max-width: 767.9px) {
+    justify-self: center;
+    margin-bottom: 10px;
+  }
+
+  // fighting for my life just to change the colours here
+  .pagination {
+    margin: 0;
+    --bs-pagination-color: var(--UOS-purple);
+    --bs-pagination-hover-color: var(--UOS-purple);
+    --bs-pagination-focus-color: var(--UOS-purple);
+    --bs-pagination-active-bg: var(--UOS-purple);
+    --bs-pagination-active-border-color: var(--UOS-purple);
+    --bs-pagination-disabled-bg: rgb(219, 219, 219);
   }
 }

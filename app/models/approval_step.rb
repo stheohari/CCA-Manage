@@ -4,12 +4,12 @@
 #
 #  id              :bigint           not null, primary key
 #  comment         :string
-#  reviewer_action :string
+#  reviewer_action :string           not null
 #  stage           :string           not null
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
 #  purchase_id     :bigint           not null
-#  reviewer_id     :bigint
+#  reviewer_id     :bigint           not null
 #
 # Indexes
 #
@@ -26,6 +26,17 @@
 class ApprovalStep < ApplicationRecord
   belongs_to :purchase
   belongs_to :reviewer, class_name: 'User', foreign_key: :reviewer_id, optional: true
+  validates :stage, presence: true, inclusion: { in: Stage.values }
+  validates :reviewer_action, inclusion: { in: ReviewerAction.values }, allow_nil: true
 
+  scope :pending,   -> { where(reviewer_action: nil) }
+  scope :completed, -> { where.not(reviewer_action: nil) }
 
+  def pending?
+    reviewer_action.nil?
+  end
+
+  def completed?
+    reviewer_action.present?
+  end
 end

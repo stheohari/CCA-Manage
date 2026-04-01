@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: approval_steps
@@ -25,6 +27,5 @@
 #
 FactoryBot.define do
   factory :approval_step do
-    
   end
 end

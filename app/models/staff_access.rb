@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: staff_accesses
@@ -22,19 +24,25 @@
 #  fk_rails_...  (assigned_by_id => users.id)
 #  fk_rails_...  (user_id => users.id)
 #
+# frozen_string_literal: true
+
 class StaffAccess < ApplicationRecord
   include TrackableHistory
+
+  belongs_to :user
+  belongs_to :assigned_by, class_name: 'User', optional: true
+
+  validates :role, presence: true, inclusion: { in: RoleMee.values }
+
+  scope :active,    -> { where(revoked_at: nil) }
   scope :discarded, -> { where.not(revoked_at: nil) }
-  scope :active, -> { where(revoked_at: nil) }
 
   def destroy
     update_columns(revoked_at: Time.current)
   end
 
   def destroy!
-
     update_columns(revoked_at: Time.current)
   end
-
-  belongs_to :user
 end
+

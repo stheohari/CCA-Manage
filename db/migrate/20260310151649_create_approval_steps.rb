@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class CreateApprovalSteps < ActiveRecord::Migration[8.0]
   def change
     create_table :approval_steps do |t|

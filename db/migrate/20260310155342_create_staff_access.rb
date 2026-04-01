@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class CreateStaffAccess < ActiveRecord::Migration[8.0]
   def change
     create_table :staff_accesses do |t|

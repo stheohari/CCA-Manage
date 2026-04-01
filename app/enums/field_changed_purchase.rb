@@ -8,7 +8,7 @@ class FieldChangedPurchase
     RISK_ASSESSMENT_URL = 'risk_assessment_url',
     TECHNICAL_FILE_URL = 'technical_file_url',
     BRIEF_DESCRIPTION = 'brief_description',
-    PURPOSE = 'purpose',
+    PURPOSE = 'purpose'
   ].freeze
 
   def self.values

@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class PurchasesController < ApplicationController
   def index
     @purchases = Purchase.all
@@ -24,8 +26,6 @@ class PurchasesController < ApplicationController
 
   end
   def new
-
-
     @purchase = Purchase.new
   end
 

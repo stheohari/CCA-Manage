@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_21_231032) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_25_160425) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -45,10 +45,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_21_231032) do
   create_table "assigned_trainings", primary_key: ["training_id", "user_id"], force: :cascade do |t|
     t.bigint "training_id", null: false
     t.bigint "user_id", null: false
-    t.datetime "completed_at", precision: nil, default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.datetime "completed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "marker_id", null: false
+    t.bigint "marker_id"
     t.bigint "creator_id", null: false
     t.datetime "discarded_at", precision: nil
     t.index ["creator_id"], name: "index_assigned_trainings_on_creator_id"
@@ -220,7 +220,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_21_231032) do
   create_table "suppliers", force: :cascade do |t|
     t.string "supplier_name", null: false
     t.string "supplier_code", null: false
-    t.boolean "trusted", null: false
+    t.boolean "trusted", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "discarded_at", precision: nil
@@ -262,7 +262,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_21_231032) do
     t.string "user_type", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.datetime "discarded_at", precision: nil
     t.integer "sign_in_count", default: 0, null: false
     t.datetime "current_sign_in_at"
     t.datetime "last_sign_in_at"
@@ -270,6 +269,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_21_231032) do
     t.string "last_sign_in_ip"
     t.string "uid"
     t.string "mail"
+    t.datetime "discarded_at", precision: nil
     t.index ["email"], name: "index_users_on_email"
     t.index ["username"], name: "index_users_on_username", unique: true
   end

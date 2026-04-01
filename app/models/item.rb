@@ -28,11 +28,17 @@ class Item < ApplicationRecord
 
 
   belongs_to :purchase
-
   has_many :item_categories
   has_many :item_logs
 
-  scope :active,  -> { where(discarded_at: nil) }
+  validates :description, presence: true
+  validates :product_code, presence: true
+  validates :product_url, presence: true
+  validates :quantity, presence: true, numericality: { greater_than: 0 }
+  validates :unit_cost, presence: true, numericality: { greater_than_or_equal_to: 0 }
+  validates :vat_included, inclusion: { in: [true, false] }
+
+  scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   def destroy
@@ -58,5 +64,13 @@ class Item < ApplicationRecord
     url = URI(product_url)
     url.hostname
   end
+  # Searchable attributes of the items table
+  def self.ransackable_attributes(_auth_object = nil)
+    %w[description product_code unit_cost created_at updated_at]
+  end
 
+  # Allow searching through associated tables
+  def self.ransackable_associations(_auth_object = nil)
+    %w[item_categories purchase]
+  end
 end
