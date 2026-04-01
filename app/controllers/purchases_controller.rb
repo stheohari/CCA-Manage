@@ -28,7 +28,7 @@ class PurchasesController < ApplicationController
     :quantity,
     :unit_cost,
     :vat_included,
-    { categories: [] }
+    { category: {} }
   ].freeze
 
   def index
@@ -119,14 +119,17 @@ class PurchasesController < ApplicationController
           vat_included: item_payload[:vat_included]
         )
 
-        # Bypass ItemCategory callbacks here because ItemLog currently has a
-        # broken association requiring purchase_id, which causes category save
-        # failures despite valid item data.
-        now = Time.current
-        rows = item_payload[:categories].map do |category|
-          { item_id: item.id, category: category, created_at: now, updated_at: now }
+        # Bypass ItemCategory callbacks until ItemLog purchase association is fixed.
+        timestamp = Time.current
+        category_rows = item_payload[:categories].map do |category|
+          {
+            item_id: item.id,
+            category: category,
+            created_at: timestamp,
+            updated_at: timestamp
+          }
         end
-        ItemCategory.insert_all!(rows) unless rows.empty?
+        ItemCategory.insert_all!(category_rows) if category_rows.any?
       end
     end
 
@@ -229,7 +232,7 @@ class PurchasesController < ApplicationController
       quantity = decimal_param(item_params[:quantity])
       unit_cost = decimal_param(item_params[:unit_cost])
       vat_included = yes_no_param(item_params[:vat_included])
-      categories = normalise_categories(item_params[:categories])
+      categories = normalise_categories(item_params[:category])
 
       item_errors << "Item #{index}: description is required." if description.blank?
       item_errors << "Item #{index}: product code is required." if product_code.blank?
@@ -271,11 +274,37 @@ class PurchasesController < ApplicationController
   end
 
   def normalise_categories(raw_value)
-    Array(raw_value)
-      .map { |value| normalise_text(value, max_length: 50) }
+    raw_categories = if raw_value.is_a?(ActionController::Parameters)
+                       raw_value.to_h
+                     elsif raw_value.is_a?(Hash)
+                       raw_value
+                     else
+                       Array(raw_value)
+                     end
+
+    values = if raw_categories.is_a?(Hash)
+               raw_categories.filter_map do |category, selected|
+                 next unless category_selected?(selected)
+
+                 normalise_text(category, max_length: 50)
+               end
+             else
+               raw_categories.map { |value| normalise_text(value, max_length: 50) }
+             end
+
+    values
       .compact
       .select { |category| Category.valid?(category) }
       .uniq
+  end
+
+  def category_selected?(value)
+    case normalise_text(value)&.downcase
+    when nil, '', '0', 'false', 'off', 'no'
+      false
+    else
+      true
+    end
   end
 
   def parse_optional_http_url(raw_value, field_name:, errors:)
@@ -395,7 +424,7 @@ class PurchasesController < ApplicationController
       {
         index: index.to_i,
         description: normalise_text(item_params[:description], max_length: 1000),
-        categories: normalise_categories(item_params[:categories]),
+        categories: normalise_categories(item_params[:category]),
         item_cost: normalise_text(item_params[:item_cost], max_length: 255),
         item_url: normalise_text(item_params[:item_url], max_length: 2000),
         quantity: normalise_text(item_params[:quantity], max_length: 50),

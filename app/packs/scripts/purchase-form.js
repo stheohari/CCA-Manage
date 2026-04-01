@@ -53,12 +53,16 @@ function addItemPanel() {
             <textarea class="form-textarea-sm" name="item_${index}[description]" id="description_${index}" placeholder="Enter item description"></textarea>
         </div>
         <div class="form-column">
-                <label for="categories_${index}" id="category-select">
-                    Item Categories (control or command click a category to select multiple):
+                <label id="category-select">
+                    Item Categories (select all that apply):
                 </label>
-                <select class="form-select-sm" name="item_${index}[categories]" id="categories_${index}" size="3" multiple>
-                    ${categories.map(category => `<option value="${category.value}">${category.text}</option>`).join("")}
-                </select>
+                <div class="categories"  id="categories_${index}">
+                    ${categories.map(category => 
+                       `<input class="btn-check" type="checkbox" name="item_${index}[category][${category.value}]" id="item_${index}_${category.value}" value="${category.value}"/>
+                        <label class="btn" for="item_${index}_${category.value}">
+                            ${category.text}
+                        </label>`).join("")}
+                </div>
         </div>
     </div>
     <div class="form-row">

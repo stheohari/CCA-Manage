@@ -38,9 +38,16 @@ RSpec.describe 'Purchases' do
         quantity: '2',
         unit_cost: '68.50',
         vat_included: 'yes',
-        categories: [Category::SOFTWARE]
+        category: nested_category_params(Category::SOFTWARE)
       }
     }.deep_merge(overrides)
+  end
+
+  def nested_category_params(*categories)
+    categories.flatten.each_with_object({}) do |category, params|
+      category_value = category.to_s
+      params[category_value] = category_value
+    end
   end
 
   describe 'POST /purchases' do
@@ -90,7 +97,7 @@ RSpec.describe 'Purchases' do
             quantity: '1',
             unit_cost: '120.00',
             vat_included: 'no',
-            categories: [Category::MECHANICAL]
+            category: nested_category_params(Category::MECHANICAL)
           }
         )
       end.to change(Supplier, :count).by(1)
@@ -125,7 +132,7 @@ RSpec.describe 'Purchases' do
             quantity: '1',
             unit_cost: '10.00',
             vat_included: 'yes',
-            categories: [Category::WIRING]
+            category: nested_category_params(Category::WIRING)
           }
         )
       end.not_to change(Purchase, :count)
@@ -156,7 +163,7 @@ RSpec.describe 'Purchases' do
             quantity: '3',
             unit_cost: '45.00',
             vat_included: 'no',
-            categories: [Category::ELECTRICAL]
+            category: nested_category_params(Category::ELECTRICAL)
           }
         )
       end.not_to change(Purchase, :count)
@@ -186,7 +193,7 @@ RSpec.describe 'Purchases' do
             quantity: '3',
             unit_cost: '45.00',
             vat_included: 'no',
-            categories: [Category::ELECTRICAL]
+            category: nested_category_params(Category::ELECTRICAL, Category::MECHANICAL)
           }
         )
       end.not_to change(Purchase, :count)
@@ -216,7 +223,7 @@ RSpec.describe 'Purchases' do
             quantity: '3',
             unit_cost: '45.00',
             vat_included: 'no',
-            categories: [Category::ELECTRICAL]
+            category: nested_category_params(Category::ELECTRICAL)
           }
         )
       end.not_to change(Purchase, :count)
@@ -224,97 +231,97 @@ RSpec.describe 'Purchases' do
       expect(response).to have_http_status(:unprocessable_content)
       expect(flash[:alert]).to include('Other supplier code is required.')
     end
-  end
 
-  it 'rejects the purchase when the supplier is not trusted and no reason is provided' do
-    create(:supplier, supplier_code: 'OE002', trusted: false)
+    it 'rejects the purchase when the supplier is not trusted and no reason is provided' do
+      create(:supplier, supplier_code: 'OE002', trusted: false)
 
-    expect do
-      post purchases_path, params: purchase_payload(
-        purchase: {
-          purpose: 'Order from untrusted supplier',
-          no_of_items: '2',
-          total_quantity: '2',
-          total_cost: '60.00'
-        },
-        supplier: {
-          selected: 'OE002 (Not trusted)'
-        },
-        item_1: {
-          description: 'Special component',
-          item_cost: 'COMP-5',
-          item_url: 'https://example.com/component',
-          quantity: '2',
-          unit_cost: '30.00',
-          vat_included: 'no',
-          categories: [Category::ELECTRICAL]
-        }
-      )
-    end.not_to change(Purchase, :count)
+      expect do
+        post purchases_path, params: purchase_payload(
+          purchase: {
+            purpose: 'Order from untrusted supplier',
+            no_of_items: '2',
+            total_quantity: '2',
+            total_cost: '60.00'
+          },
+          supplier: {
+            selected: 'OE002 (Not trusted)'
+          },
+          item_1: {
+            description: 'Special component',
+            item_cost: 'COMP-5',
+            item_url: 'https://example.com/component',
+            quantity: '2',
+            unit_cost: '30.00',
+            vat_included: 'no',
+            category: nested_category_params(Category::ELECTRICAL)
+          }
+        )
+      end.not_to change(Purchase, :count)
 
-    expect(response).to have_http_status(:unprocessable_content)
-    expect(flash[:alert]).to include('Reason for using a non-trusted supplier is required.')
-  end
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(flash[:alert]).to include('Reason for using a non-trusted supplier is required.')
+    end
 
-  it 'rejects the purchase when items are not covered by risk assessment and no new url provided' do
-    create(:supplier, supplier_code: 'SUP-3', trusted: true)
+    it 'rejects the purchase when items are not covered by risk assessment and no new url provided' do
+      create(:supplier, supplier_code: 'SUP-3', trusted: true)
 
-    expect do
-      post purchases_path, params: purchase_payload(
-        purchase: {
-          purpose: 'Order items with insufficient risk assessment',
-          no_of_items: '1',
-          total_quantity: '1',
-          total_cost: '200.00',
-          risk_ass_covered: 'no'
-        },
-        supplier: {
-          selected: 'SUP-3 (Trusted)'
-        },
-        item_1: {
-          description: 'High-risk chemical',
-          item_cost: 'CHEM-1',
-          item_url: 'https://example.com/chemical',
-          quantity: '1',
-          unit_cost: '200.00',
-          vat_included: 'no',
-          categories: [Category::CHEMICAL]
-        }
-      )
-    end.not_to change(Purchase, :count)
+      expect do
+        post purchases_path, params: purchase_payload(
+          purchase: {
+            purpose: 'Order items with insufficient risk assessment',
+            no_of_items: '1',
+            total_quantity: '1',
+            total_cost: '200.00',
+            risk_ass_covered: 'no'
+          },
+          supplier: {
+            selected: 'SUP-3 (Trusted)'
+          },
+          item_1: {
+            description: 'High-risk chemical',
+            item_cost: 'CHEM-1',
+            item_url: 'https://example.com/chemical',
+            quantity: '1',
+            unit_cost: '200.00',
+            vat_included: 'no',
+            category: nested_category_params(Category::CHEMICAL)
+          }
+        )
+      end.not_to change(Purchase, :count)
 
-    expect(response).to have_http_status(:unprocessable_content)
-    expect(flash[:alert]).to include('Risk assessment URL is required for items not covered by CCA risk assessment.')
-  end
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(flash[:alert]).to include('Risk assessment URL is required for items not covered by CCA risk assessment.')
+    end
 
-  it 'rejects the purchase when technical file is required and url is not provided' do
-    create(:supplier, supplier_code: 'SUP-3', trusted: true)
+    it 'rejects the purchase when technical file is required and url is not provided' do
+      create(:supplier, supplier_code: 'SUP-3', trusted: true)
 
-    expect do
-      post purchases_path, params: purchase_payload(
-        purchase: {
-          purpose: 'Order items with insufficient risk assessment',
-          no_of_items: '1',
-          total_quantity: '1',
-          total_cost: '200.00',
-          tech_file_needed: 'yes'
-        },
-        supplier: {
-          selected: 'SUP-3 (Trusted)'
-        },
-        item_1: {
-          description: 'High-risk chemical',
-          item_cost: 'CHEM-1',
-          item_url: 'https://example.com/chemical',
-          quantity: '1',
-          unit_cost: '200.00',
-          vat_included: 'no',
-          categories: [Category::CHEMICAL]
-        }
-      )
-    end.not_to change(Purchase, :count)
+      expect do
+        post purchases_path, params: purchase_payload(
+          purchase: {
+            purpose: 'Order items with insufficient risk assessment',
+            no_of_items: '1',
+            total_quantity: '1',
+            total_cost: '200.00',
+            tech_file_needed: 'yes'
+          },
+          supplier: {
+            selected: 'SUP-3 (Trusted)'
+          },
+          item_1: {
+            description: 'High-risk chemical',
+            item_cost: 'CHEM-1',
+            item_url: 'https://example.com/chemical',
+            quantity: '1',
+            unit_cost: '200.00',
+            vat_included: 'no',
+            category: nested_category_params(Category::CHEMICAL)
+          }
+        )
+      end.not_to change(Purchase, :count)
 
-    expect(response).to have_http_status(:unprocessable_content)
-    expect(flash[:alert]).to include('You\'ve indicated a technical file is necessary for items in this request, please provide the file\'s URL in the correct field.')
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(flash[:alert]).to include('You\'ve indicated a technical file is necessary for items in this request, please provide the file\'s URL in the correct field.')
+    end
   end
 end
