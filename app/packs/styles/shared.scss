@@ -264,6 +264,11 @@ input[type=number]::-webkit-outer-spin-button {
           width: 75px;
         }
       }
+
+      .date-container {
+        display: flex;
+        flex-direction: column;
+      }
     }
 
     // too many filters on the bar? squash them into merged form!

@@ -33,4 +33,13 @@ document.addEventListener('click', e => {
     input.value = '';
     input.dispatchEvent(new Event('input', { bubbles: true }));
   });
+
+  // clear inputs (date)
+  const dateInputs = document.querySelectorAll(
+    `input[type="date"][name="q[${attr}]"]`
+  );
+  dateInputs.forEach(input => {
+    input.value = '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
 });

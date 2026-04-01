@@ -2,9 +2,9 @@
 
 # TODO: student can sort by most urgent first
 # TODO: add more filters to both
-# TODO: add little number next to review/your requests
 # TODO: why does going back from an error page make text size smaller???
-# TODO: perhaps create a date range filter
+# TODO: fix presentation of website on mac...
+# TODO: sort any tests i may have screwed up
 
 class PurchasesController < ApplicationController
   before_action :authenticate_user!
@@ -98,6 +98,11 @@ class PurchasesController < ApplicationController
           type: :select,
           attribute: :cca_title_in,
           collection: Cca.active.distinct.order(:title).pluck(:title)
+        },
+        {
+          label: 'Date Submit',
+          type: :date_range,
+          attribute: :created_at_date
         }
       ]
     end

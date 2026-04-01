@@ -59,7 +59,7 @@ class Purchase < ApplicationRecord
 
   # Searchable attributes of the purchases table
   def self.ransackable_attributes(_auth_object = nil)
-    %w[brief_description updated_at created_at]
+    %w[brief_description updated_at created_at created_at_date]
   end
 
   # Allow searching through associated tables
@@ -86,6 +86,11 @@ class Purchase < ApplicationRecord
   scope :open_or_recently_closed, -> {
     joins(:current_step).merge(ApprovalStep.open_or_recently_closed)
   }
+
+  # converts datetime to date for filtering
+  ransacker :created_at_date, type: :date do
+    Arel.sql('purchases.created_at::date')
+  end
 
   # Returns the current stage from the linked approval step
   def current_stage

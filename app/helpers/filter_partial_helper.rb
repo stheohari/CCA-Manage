@@ -84,6 +84,10 @@ module FilterPartialHelper
       'Purchased By '
     when 'current_step_computed_status_in'
       'Status '
+    when 'created_at_date_gteq'
+      'Submit After '
+    when 'created_at_date_lteq'
+      'Submit Before '
     else
       "label unset for #{attribute}, update helper"
     end
