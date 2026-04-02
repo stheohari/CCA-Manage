@@ -14,11 +14,11 @@
 
     = csrf_meta_tags
     = csp_meta_tag
-    = action_cable_meta_tag
 
     = capybara_lockstep if defined?(Capybara::Lockstep)
     - if Rails.env.development?
       = turbo_stream_from "dev_reloader"
+      = action_cable_meta_tag
     = turbo_refreshes_with method: :morph, scroll: :preserve
 
     = stylesheet_pack_tag 'styles', media: 'all', 'data-turbo-track': 'reload'
