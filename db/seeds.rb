@@ -16,6 +16,7 @@ StaffAccess.delete_all
 Item.delete_all
 PurchaseLog.delete_all
 Purchase.delete_all
+Budget.update_all(budget_data_id: nil)
 BudgetDatum.delete_all
 Budget.delete_all
 Cca.delete_all
@@ -291,6 +292,11 @@ item_categories_data = [
 ItemCategory.insert_all!(item_categories_data)
 
 # approval steps
+ApprovalStep.create!(reviewer: david, stage: Stage::REQUESTED, purchase: coffee_purchase)
+ApprovalStep.create!(reviewer: david, stage: Stage::REQUESTED, purchase: phone_purchase)
+
+
+
 ApprovalStep.create!(reviewer: david, stage: Stage::MEE_SAFETY_REVIEW, reviewer_action: ReviewerAction::REQUEST_MORE_INFO, comment: "I am a safety officer and I want to know more about the purpose. \"make car go broom\" isn't very descriptive.", purchase: engine_purchase, updated_at: Time.now)
 engine_purchase.update!(purpose: "This is necessary to drive the car forwards", log_creator_id: oscar.id)
 ApprovalStep.create!(reviewer: david, stage: Stage::MEE_SAFETY_REVIEW, reviewer_action: ReviewerAction::APPROVE, comment: "Thank you, that makes more sense", purchase: engine_purchase, updated_at: Time.now)
