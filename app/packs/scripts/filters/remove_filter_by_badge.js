@@ -10,36 +10,52 @@ document.addEventListener('click', e => {
 
   e.preventDefault();
 
-  // get the attribute and value of the filter badge
-  const attr = badge.dataset.filterAttribute;
-  const val = badge.dataset.filterValue;
+  let cbSelectors;
+  let inputElements;
 
-  // deselect checkbox selectors (multiselect, boolean)
-  const cbSelectors = [
-    `input[name="q[${attr}]"][value="${val}"]`,
-    `input[name="q[${attr}][]"][value="${val}"]`
-  ];
+  // clear everything
+  if (badge.id === 'clear-all-badge') {
+    cbSelectors = [
+      '.bool-checkbox', 
+      '.multiselect-box'
+    ];
+    inputElements = [
+      '.range-input', 
+      '.date-input',
+      '.filter-bar-search'
+    ];
+
+  // clear only specific badge/s
+  } else {
+    const attr = badge.dataset.filterAttribute;
+    const val = badge.dataset.filterValue;
+
+    cbSelectors = [
+      `input[name="q[${attr}]"][value="${val}"]`,
+      `input[name="q[${attr}][]"][value="${val}"]`
+    ];
+    inputElements = [
+      `input[type="number"][name="q[${attr}]"]`,
+      `input[type="date"][name="q[${attr}]"]`
+    ];
+  }
+
+  nullifyInputs(inputElements);
+  deselectCheckboxes(cbSelectors);
+});
+
+function nullifyInputs(inputElements) {
+  const inputs = document.querySelectorAll(inputElements.join(', '));
+  inputs.forEach(input => {
+    input.value = '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+}
+
+function deselectCheckboxes(cbSelectors) {
   const checkboxes = document.querySelectorAll(cbSelectors.join(', '));
   checkboxes.forEach(input => {
     input.checked = false;
     input.dispatchEvent(new Event('change', { bubbles: true })); 
   });
-
-  // clear text inputs (range)
-  const rangeInputs = document.querySelectorAll(
-    `input[type="number"][name="q[${attr}]"]`
-  );
-  rangeInputs.forEach(input => {
-    input.value = '';
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  });
-
-  // clear inputs (date)
-  const dateInputs = document.querySelectorAll(
-    `input[type="date"][name="q[${attr}]"]`
-  );
-  dateInputs.forEach(input => {
-    input.value = '';
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  });
-});
+}

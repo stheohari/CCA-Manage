@@ -5,7 +5,7 @@
     - next if item.blank?
     - safe_id = "#{id_prefix}-#{filter[:attribute]}-#{item.to_s.parameterize}"
     .option-item{ data: { name: item.to_s.downcase } }
-      = f.check_box filter[:attribute], { multiple: true, id: safe_id, class: 'btn-check', onchange: 'this.form.requestSubmit()' }, (res.present? ? res : item), nil
+      = f.check_box filter[:attribute], { multiple: true, id: safe_id, class: 'btn-check multiselect-box', onchange: 'this.form.requestSubmit()' }, (res.present? ? res : item), nil
       %label.btn{ for: safe_id }
         = item.downcase.titleize
 

@@ -2,8 +2,6 @@
 
 # TODO: student can sort by most urgent first?
 # TODO: fix presentation of website on mac...
-# TODO: sort any tests i may have screwed up
-# TODO: reset all filter button?
 
 class PurchasesController < ApplicationController
   include Pagy::Method
