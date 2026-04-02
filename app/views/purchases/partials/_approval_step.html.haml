@@ -4,7 +4,7 @@
       %small.text-black.text-uppercase.fw-bold
         %small=Stage.humanise(item.stage)
         %small
-          |
+        |
         %small{class: (if ReviewerAction::APPROVE == item.reviewer_action then "text-success" else "text-danger" end)}=ReviewerAction.humanise(item.reviewer_action)
       %small.text-muted
         = item.updated_at.strftime("%b %-d, %Y")

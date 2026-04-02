@@ -56,6 +56,7 @@ class PurchasesController < ApplicationController
     @total_number_items = @items.reduce(0) {|sum, item| sum + item.quantity}
 
   end
+
   def new
     cca = Cca.find(current_user.cca_ids).first.presence
     unless cca

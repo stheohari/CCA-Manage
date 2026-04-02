@@ -26,7 +26,7 @@
       %small.text-muted For
       %small.text-primary.fw-bold= @purchase.cca.title
       %span.m-0.text-muted
-        %i.bi.bi-person
+        = bootstrap_icon 'person'
         %span.fw-bold= @purchase.requestor.username
     .card-body.container
 
@@ -40,7 +40,7 @@
       .card.mb-4{style: "border: 1px solid #db781a66;"}
         .card-body.container
           .card-title{style: "color: #915013; font-weight: 600;"}
-            %i.bi.bi-shop
+            = bootstrap_icon 'shop'
             Supplier Details
             - if @purchase.supplier.trusted
               %span.badge.rounded-pill.ms-1{style: "background-color: #31b53377; border: 1px solid #164016; color: #164016"} Trusted
@@ -55,16 +55,16 @@
               %small.text-muted Supplier Code
               %br
               %span.fw-bold.text-black= @purchase.supplier.supplier_code
-        - if defined? @purchase.supplier_reason != nil and !@purchase.supplier_reason.nil?
+        - unless @purchase.untrusted_supplier_reason.nil?
           .card-footer{style: "border-top: 1px solid #b358cc66;"}
             %small.text-muted Alternative Supplier Reason
-            %p.m-0= @purchase.supplier_reason
+            %p.m-0= @purchase.untrusted_supplier_reason
 
       -# budget card
       .card.mb-4{style: "border: 1px solid #b358cc66;"}
         .card-body.container
           .card-title{style: "color: #632275; font-weight: 600;"}
-            %i.bi.bi-currency-pound
+            = bootstrap_icon 'currency-pound'
             Budget Details
           .row
             .col
@@ -91,11 +91,11 @@
       .fw-bold.small.pb-2 Supporting Documents
       - if !@purchase.risk_assessment_url.nil? then
         %a.btn.btn-light.btn-outline-secondary{href: @purchase.risk_assessment_url}
-          %i.bi.bi-shield
+          = bootstrap_icon 'shield'
           Risk Assessment
       - if !@purchase.technical_file_url.nil? then
         %a.btn.btn-light.btn-outline-secondary{href: @purchase.technical_file_url}
-          %i.bi.bi-file-earmark-text
+          = bootstrap_icon 'file-earmark-text'
           Technical File
     .card-footer.container
       .row
