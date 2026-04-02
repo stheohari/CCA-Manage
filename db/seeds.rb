@@ -199,9 +199,9 @@ UserNotification.insert_all!(user_notifications_data)
 
 # Budgets
 
-comp_sci_budget = Budget.create_budget("X001", "X-Account", comp_sci.id, 2990.0, david, "For comp sci")
-math_budget = Budget.create_budget("X002", "X-Account", math.id, 1020.0, david, "Maths budget")
-physics_budget = Budget.create_budget("C003", "CostCentre", physics.id, 1000.0, david, "Physics budget")
+comp_sci_budget = Budget.create_budget("X001", BudgetType::X_ACCOUNT, comp_sci.id, 2990.0, david, "For comp sci")
+math_budget = Budget.create_budget("X002", BudgetType::X_ACCOUNT, math.id, 1020.0, david, "Maths budget")
+physics_budget = Budget.create_budget("C003", BudgetType::COST_CENTRE, physics.id, 1000.0, david, "Physics budget")
 
 # StaffAccess
 staff_access_data = [
@@ -297,7 +297,7 @@ engine_purchase.update!(purpose: "This is necessary to drive the car forwards", 
 ApprovalStep.create!(reviewer: david, stage: Stage::MEE_SAFETY_REVIEW, reviewer_action: ReviewerAction::APPROVE, comment: "Thank you, that makes more sense", purchase: engine_purchase, updated_at: Time.now)
 ApprovalStep.create!(reviewer: bob, stage: Stage::MEE_FINANCE_REVIEW, reviewer_action: ReviewerAction::REQUEST_MORE_INFO, comment: "This is not the correct budget", purchase: engine_purchase, updated_at: Time.now)
 engine_purchase.update!(budget: math_budget, log_creator_id: oscar.id)
-ItemCategory.create!(item: ex_man, category: "Engine Stuff", log_creator_id: oscar.id)
+ItemCategory.create!(item: ex_man, category: Category::CIRCUITS, log_creator_id: oscar.id)
 int_valve.log_creator_id = oscar.id
 int_valve.save!
 int_valve.destroy!
