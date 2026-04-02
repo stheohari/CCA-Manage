@@ -39,7 +39,11 @@ class PurchasesController < ApplicationController
   def show
 
     id = params[:id]
-    @purchase = Purchase.find_by(id: id) or not_found
+    @purchase = Purchase.find_by(id: id)
+    if @purchase.nil?
+      not_found
+      return
+    end
     @budget_data = BudgetDatum.find(@purchase.budget.budget_data_id)
     @steps = ApprovalStep.where(purchase_id: id)
     @current_step = nil
