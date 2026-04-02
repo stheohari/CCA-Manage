@@ -53,7 +53,7 @@
             .dropdown
               %a.dropdown-toggle#cca-dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false' } } 
                 CCA:
-                = @cca
+                = @user_cca
               %ul.dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'cca-dropdown-toggle' } }
                 - @led_ccas.each do |cca|
                   %li
@@ -84,18 +84,18 @@
                 Submit Request
 
             -# only for students and academic leads
-            -# - if @cca.present? && can?(:read, Purchase, cca_id: @cca.id)
-            %li.nav-item
-              = link_to '/', class: 'nav-link' do
-                = bootstrap_icon 'basket'
-                Team Purchases
+            - if @user_cca.present? # && can?(:read, Purchase, cca_id: @cca.id)
+              %li.nav-item
+                = link_to '/ccas/purchases', class: get_nav_link_active('/ccas/purchases') do
+                  = bootstrap_icon 'basket'
+                  CCA Purchases
 
             -# only for students and academic leads
-            - if @cca.present? && can?(:read, Cca, id: @cca.id)
+            - if @user_cca.present? && can?(:read, Cca, id: @user_cca.id)
               %li.nav-item
-                = link_to cca_path(@cca), class: get_nav_link_active(cca_path) do
+                = link_to "/ccas/#{@user_cca.id}", class: get_nav_link_active(ccas_path) do
                   = bootstrap_icon 'people'
-                  Team Overview
+                  CCA Overview
 
             %li.nav-item
               = link_to items_path, class: get_nav_link_active(items_path) do
