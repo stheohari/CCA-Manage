@@ -48,8 +48,7 @@ SimpleForm.setup do |config|
   # vertical forms
   #
   # vertical default_wrapper
-  config.wrappers :vertical_form, tag: 'div', class: 'form-group',
-                                  error_class: 'form-group-invalid' do |b|
+  config.wrappers :vertical_form, tag: 'div', class: 'form-group', error_class: 'form-group-invalid' do |b|
     b.use :html5
     b.use :placeholder
     b.optional :maxlength
@@ -102,8 +101,7 @@ SimpleForm.setup do |config|
   end
 
   # vertical file input
-  config.wrappers :vertical_file, tag: 'div', class: 'form-group',
-                                  error_class: 'form-group-invalid' do |b|
+  config.wrappers :vertical_file, tag: 'div', class: 'form-group', error_class: 'form-group-invalid' do |b|
     b.use :html5
     b.use :placeholder
     b.optional :maxlength
@@ -116,13 +114,11 @@ SimpleForm.setup do |config|
   end
 
   # vertical multi select
-  config.wrappers :vertical_multi_select, tag: 'div', class: 'form-group',
-                                          error_class: 'form-group-invalid' do |b|
+  config.wrappers :vertical_multi_select, tag: 'div', class: 'form-group', error_class: 'form-group-invalid' do |b|
     b.use :html5
     b.optional :readonly
     b.use :label
-    b.wrapper tag: 'div',
-              class: 'd-flex flex-row justify-content-between align-items-center' do |ba|
+    b.wrapper tag: 'div', class: 'd-flex flex-row justify-content-between align-items-center' do |ba|
       ba.use :input, class: 'form-control mx-1', error_class: 'is-invalid'
     end
     b.use :full_error, wrap_with: { tag: 'div', class: 'invalid-feedback d-block' }
@@ -130,8 +126,7 @@ SimpleForm.setup do |config|
   end
 
   # vertical range input
-  config.wrappers :vertical_range, tag: 'div', class: 'form-group',
-                                   error_class: 'form-group-invalid' do |b|
+  config.wrappers :vertical_range, tag: 'div', class: 'form-group', error_class: 'form-group-invalid' do |b|
     b.use :html5
     b.use :placeholder
     b.optional :readonly
@@ -145,8 +140,7 @@ SimpleForm.setup do |config|
   # horizontal forms
   #
   # horizontal default_wrapper
-  config.wrappers :horizontal_form, tag: 'div', class: 'form-group row',
-                                    error_class: 'form-group-invalid' do |b|
+  config.wrappers :horizontal_form, tag: 'div', class: 'form-group row', error_class: 'form-group-invalid' do |b|
     b.use :html5
     b.use :placeholder
     b.optional :maxlength
@@ -163,8 +157,7 @@ SimpleForm.setup do |config|
   end
 
   # horizontal input for boolean
-  config.wrappers :horizontal_boolean, tag: 'div', class: 'form-group row',
-                                       error_class: 'form-group-invalid' do |b|
+  config.wrappers :horizontal_boolean, tag: 'div', class: 'form-group row', error_class: 'form-group-invalid' do |b|
     b.use :html5
     b.optional :readonly
     b.wrapper tag: 'label', class: 'col-sm-3' do |ba|
@@ -207,8 +200,7 @@ SimpleForm.setup do |config|
   end
 
   # horizontal file input
-  config.wrappers :horizontal_file, tag: 'div', class: 'form-group row',
-                                    error_class: 'form-group-invalid' do |b|
+  config.wrappers :horizontal_file, tag: 'div', class: 'form-group row', error_class: 'form-group-invalid' do |b|
     b.use :html5
     b.use :placeholder
     b.optional :maxlength
@@ -229,8 +221,7 @@ SimpleForm.setup do |config|
     b.optional :readonly
     b.use :label, class: 'col-sm-3 col-form-label'
     b.wrapper :grid_wrapper, tag: 'div', class: 'col-sm-9' do |ba|
-      ba.wrapper tag: 'div',
-                 class: 'd-flex flex-row justify-content-between align-items-center' do |bb|
+      ba.wrapper tag: 'div', class: 'd-flex flex-row justify-content-between align-items-center' do |bb|
         bb.use :input, class: 'form-control mx-1', error_class: 'is-invalid'
       end
       ba.use :full_error, wrap_with: { tag: 'div', class: 'invalid-feedback d-block' }
@@ -239,8 +230,7 @@ SimpleForm.setup do |config|
   end
 
   # horizontal range input
-  config.wrappers :horizontal_range, tag: 'div', class: 'form-group row',
-                                     error_class: 'form-group-invalid' do |b|
+  config.wrappers :horizontal_range, tag: 'div', class: 'form-group row', error_class: 'form-group-invalid' do |b|
     b.use :html5
     b.use :placeholder
     b.optional :readonly
@@ -297,8 +287,7 @@ SimpleForm.setup do |config|
   end
 
   # custom input switch for boolean
-  config.wrappers :custom_boolean_switch, class: 'form-group',
-                                          error_class: 'form-group-invalid' do |b|
+  config.wrappers :custom_boolean_switch, class: 'form-group', error_class: 'form-group-invalid' do |b|
     b.use :html5
     b.optional :readonly
     b.wrapper :form_check_wrapper, tag: 'div', class: 'custom-control custom-switch' do |bb|
@@ -336,8 +325,7 @@ SimpleForm.setup do |config|
   end
 
   # custom file input
-  config.wrappers :custom_file, tag: 'div', class: 'form-group',
-                                error_class: 'form-group-invalid' do |b|
+  config.wrappers :custom_file, tag: 'div', class: 'form-group', error_class: 'form-group-invalid' do |b|
     b.use :html5
     b.use :placeholder
     b.optional :maxlength
@@ -353,13 +341,11 @@ SimpleForm.setup do |config|
   end
 
   # custom multi select
-  config.wrappers :custom_multi_select, tag: 'div', class: 'form-group',
-                                        error_class: 'form-group-invalid' do |b|
+  config.wrappers :custom_multi_select, tag: 'div', class: 'form-group', error_class: 'form-group-invalid' do |b|
     b.use :html5
     b.optional :readonly
     b.use :label
-    b.wrapper tag: 'div',
-              class: 'd-flex flex-row justify-content-between align-items-center' do |ba|
+    b.wrapper tag: 'div', class: 'd-flex flex-row justify-content-between align-items-center' do |ba|
       ba.use :input, class: 'custom-select mx-1', error_class: 'is-invalid'
     end
     b.use :full_error, wrap_with: { tag: 'div', class: 'invalid-feedback d-block' }
@@ -367,8 +353,7 @@ SimpleForm.setup do |config|
   end
 
   # custom range input
-  config.wrappers :custom_range, tag: 'div', class: 'form-group',
-                                 error_class: 'form-group-invalid' do |b|
+  config.wrappers :custom_range, tag: 'div', class: 'form-group', error_class: 'form-group-invalid' do |b|
     b.use :html5
     b.use :placeholder
     b.optional :readonly
@@ -402,8 +387,7 @@ SimpleForm.setup do |config|
   # Floating Labels form
   #
   # floating labels default_wrapper
-  config.wrappers :floating_labels_form, tag: 'div', class: 'form-label-group',
-                                         error_class: 'form-group-invalid' do |b|
+  config.wrappers :floating_labels_form, tag: 'div', class: 'form-label-group', error_class: 'form-group-invalid' do |b|
     b.use :html5
     b.use :placeholder
     b.optional :maxlength

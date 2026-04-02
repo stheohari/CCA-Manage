@@ -4,6 +4,7 @@
 # Handles the CRUD operations, as well as CSV uploading functionality.
 class SuppliersController < ApplicationController
   include Pagy::Method
+
   before_action :set_supplier, only: %i[show edit update destroy]
 
   def index
@@ -90,9 +91,10 @@ class SuppliersController < ApplicationController
   end
 
   def complete
-    search_string = params[:search_string]
-    search_string = '' if search_string.nil?
-    rows = Supplier.search_name(search_string)
+    search_string = params[:search_string].to_s.strip
+    num_rows = params[:num_rows].to_i.positive? ? params[:num_rows].to_i : 10
+
+    rows = Supplier.search_name(search_string, num_rows)
     render json: rows
   end
 
@@ -149,5 +151,4 @@ class SuppliersController < ApplicationController
   end
 
   helper_method :list_params
-
 end

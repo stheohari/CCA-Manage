@@ -2,6 +2,8 @@ import Rails from "@rails/ujs";
 import "@hotwired/turbo-rails";
 import "bootstrap";
 
+import '../scripts/purchase-form';
+
 // layout / partials
 import '../scripts/hamburger_menu';
 import '../scripts/dismiss_alerts';

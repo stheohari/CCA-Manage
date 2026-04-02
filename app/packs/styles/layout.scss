@@ -201,15 +201,18 @@ header {
 
 // alerts
 .flash-messages {
-  position: absolute;
+  position: fixed;
   top: 15px;
   display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  width: 100vw;
+  width: 100%;
   z-index: 1000;
   pointer-events: none;
     
   .alert {
+    max-width: 75vw;
     pointer-events: auto;
     animation: slide-down-fade-in 0.25s ease;
     box-shadow: 0 5px 10px rgba(var(--UOS-purple-rgb), 0.1);

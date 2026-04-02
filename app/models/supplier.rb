@@ -8,7 +8,7 @@
 #  discarded_at  :datetime
 #  supplier_code :string           not null
 #  supplier_name :string           not null
-#  trusted       :boolean          default(FALSE), not null
+#  trusted       :boolean          not null
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
 #
@@ -38,15 +38,19 @@ class Supplier < ApplicationRecord
     update_columns(discarded_at: Time.current)
   end
 
-  def self.search_name(name)
-    safe_name = sanitize_sql_like(CGI.unescape_uri_component(name))
-    returned_rows = 10
+  def self.search_name(name, rows)
+    # Rails automatically URL-decodes route params, so just sanitize directly
+    safe_name = sanitize_sql_like(name.to_s.strip)
 
-    Supplier.active.select(
-      :id, :supplier_name, :trusted
-    ).where!(
-      'supplier_name ILIKE ?', "#{safe_name}%"
-    ).first(returned_rows)
+    # Return early if search term is empty
+    return [] if safe_name.blank?
+
+    # Search supplier_name OR supplier_code with prefix matching
+    Supplier
+      .active
+      .select(:id, :supplier_name, :supplier_code, :trusted)
+      .where('supplier_name ILIKE ? OR supplier_code ILIKE ?', "#{safe_name}%", "#{safe_name}%")
+      .first(rows)
   end
 
   # Searchable attributes of the suppliers table

@@ -5,18 +5,17 @@
 #
 #   movies = Movie.create([{ name: "Star Wars" }, { name: "Lord of the Rings" }])
 #   Character.create(name: "Luke", movie: movies.first)
-ItemLog.delete_all
 
 ItemLog.delete_all
 UserNotification.delete_all
 ItemCategory.delete_all
 AssignedTraining.delete_all
 AcademicAccess.delete_all
+ApprovalStep.delete_all
 StaffAccess.delete_all
 Item.delete_all
 PurchaseLog.delete_all
 Purchase.delete_all
-Budget.update_all(budget_data_id: nil)
 BudgetDatum.delete_all
 Budget.delete_all
 Cca.delete_all
@@ -128,18 +127,12 @@ User.create!(
 )
 
 # CCAs
-comp_sci = Cca.create!(
-  title: 'Computer Science', description: 'Department of Computer Science',
-  risk_assessment_url: 'http://example.com/risk_assessment_cs.pdf'
-)
-math = Cca.create!(
-  title: 'Mathematics', description: 'Department of Mathematics',
-  risk_assessment_url: 'http://example.com/risk_assessment_math.pdf'
-)
-physics = Cca.create!(
-  title: 'Physics', description: 'Department of Physics',
-  risk_assessment_url: 'http://example.com/risk_assessment_physics.pdf'
-)
+comp_sci = Cca.create!(title: 'Computer Science', description: 'Department of Computer Science',
+                       risk_assessment_url: 'http://example.com/risk_assessment_cs.pdf')
+math = Cca.create!(title: 'Mathematics', description: 'Department of Mathematics',
+                   risk_assessment_url: 'http://example.com/risk_assessment_math.pdf')
+physics = Cca.create!(title: 'Physics', description: 'Department of Physics',
+                      risk_assessment_url: 'http://example.com/risk_assessment_physics.pdf')
 
 # Suppliers
 tech_supplier = Supplier.create!(
@@ -219,8 +212,7 @@ StaffAccess.insert_all!(staff_access_data)
 assigned_training = [
   { user_id: alice.id, training_id: health_safety.id, marker_id: david.id, creator_id: david.id,
     completed_at: Time.zone.now },
-  { user_id: eve.id, training_id: finance.id, marker_id: david.id, creator_id: david.id,
-    completed_at: Time.zone.now },
+  { user_id: eve.id, training_id: finance.id, marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
   { user_id: paul.id, training_id: health_safety.id, marker_id: david.id, creator_id: david.id,
     completed_at: Time.zone.now },
   { user_id: oscar.id, training_id: finance.id, marker_id: david.id, creator_id: david.id,
@@ -262,12 +254,19 @@ phone_purchase = Purchase.create!(requestor_id: eve.id, cca: physics, supplier: 
 
 # Items
 items_data = [
-  { purchase_id: engine_purchase.id, description: "Exhaust Manifold", product_code: "2308930", product_url: "http://example.com/exhaust_manifold", quantity: 1, unit_cost: 800.00, vat_included: true},
+  { purchase_id: engine_purchase.id, description: 'Exhaust Manifold', product_code: '2308930',
+    product_url: 'http://example.com/exhaust_manifold', quantity: 1, unit_cost: 800.00,
+    vat_included: true },
   { purchase_id: engine_purchase.id, description: "Other technical Thing", product_code: "2308938", product_url: "http://example.com/other_thing", quantity: 15, unit_cost: 33.65, vat_included: false},
-  { purchase_id: engine_purchase.id, description: "Battery", product_code: "2308931", product_url: "http://example.com/battery", quantity: 1, unit_cost: 150.00, vat_included: true},
-  { purchase_id: engine_purchase.id, description: "Intake Valve", product_code: "2308932", product_url: "http://example.com/intake_valve", quantity: 4, unit_cost: 50.00, vat_included: true},
-  { purchase_id: coffee_purchase.id, description: "Coffee", product_code: "2308933", product_url: "http://example.com/coffee", quantity: 10, unit_cost: 10.00, vat_included: true},
-  { purchase_id: phone_purchase.id, description: "Phone", product_code: "2308934", product_url: "http://example.com/phone", quantity: 1, unit_cost: 200.00, vat_included: true}
+  { purchase_id: engine_purchase.id, description: 'Battery', product_code: '2308931',
+    product_url: 'http://example.com/battery', quantity: 1, unit_cost: 150.00, vat_included: true },
+  { purchase_id: engine_purchase.id, description: 'Intake Valve', product_code: '2308932',
+    product_url: 'http://example.com/intake_valve', quantity: 4, unit_cost: 50.00,
+    vat_included: true },
+  { purchase_id: coffee_purchase.id, description: 'Coffee', product_code: '2308933',
+    product_url: 'http://example.com/coffee', quantity: 10, unit_cost: 10.00, vat_included: true },
+  { purchase_id: phone_purchase.id, description: 'Phone', product_code: '2308934',
+    product_url: 'http://example.com/phone', quantity: 1, unit_cost: 200.00, vat_included: true }
 ]
 
 Item.insert_all!(items_data)

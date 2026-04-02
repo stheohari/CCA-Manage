@@ -3,6 +3,7 @@
 # class for reviewer action enum
 # Approve, Decline (comment required), Request More Info (comment required),
 #    Send to Previous Stage (comment required, dropdown to select which stage)
+
 class ReviewerAction
   VALUES = [
     APPROVE = 'approve',

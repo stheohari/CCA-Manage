@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_25_160425) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_31_120714) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -174,6 +174,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_25_160425) do
     t.bigint "approval_step_id"
     t.bigint "supplier_id", null: false
     t.bigint "budget_id", null: false
+    t.string "untrusted_supplier_reason"
     t.index ["approval_step_id"], name: "index_purchases_on_approval_step_id"
     t.index ["budget_id"], name: "index_purchases_on_budget_id"
     t.index ["cca_id"], name: "index_purchases_on_cca_id"
@@ -220,7 +221,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_25_160425) do
   create_table "suppliers", force: :cascade do |t|
     t.string "supplier_name", null: false
     t.string "supplier_code", null: false
-    t.boolean "trusted", default: false, null: false
+    t.boolean "trusted", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "discarded_at", precision: nil

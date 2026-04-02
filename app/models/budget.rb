@@ -53,9 +53,7 @@ class Budget < ApplicationRecord
     )
   end
 
-  def self.create_budget(
-    cost_code, budget_type, cca_id, initial_budget_amount, created_by_id, purpose
-  )
+  def self.create_budget(cost_code, budget_type, cca_id, initial_budget_amount, created_by_id, purpose)
     new_budget = Budget.create!(
       cca_id: cca_id,
       budget_type: budget_type,
