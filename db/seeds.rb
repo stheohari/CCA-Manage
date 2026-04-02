@@ -13,6 +13,7 @@ ItemCategory.delete_all
 AssignedTraining.delete_all
 AcademicAccess.delete_all
 StaffAccess.delete_all
+ItemLog.delete_all
 Item.delete_all
 PurchaseLog.delete_all
 Purchase.delete_all
