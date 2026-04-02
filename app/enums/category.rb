@@ -5,6 +5,7 @@ class Category
   VALUES = [
     ELECTRICAL = 'electrical',
     MECHANICAL = 'mechanical',
+    CHEMICAL = 'chemical',
     WIRING = 'wiring',
     MATERIAL = 'material',
     SYSTEM = 'system',
@@ -38,6 +39,8 @@ class Category
       'Electrical'
     when 'mechanical'
       'Mechanical'
+    when 'chemical'
+      'Chemical'
     when 'wiring'
       'Wiring'
     when 'material'

@@ -21,4 +21,7 @@ import '../scripts/manage_modals';
 import '../scripts/upload_handler';
 import '../scripts/persist_pagy_limit';
 
+// page-specific scripts
+import '../scripts/purchase-form';
+
 Rails.start();

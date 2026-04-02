@@ -4,6 +4,7 @@
 # Approve, Decline (comment required), Request More Info (comment required),
 #    Send to Previous Stage (comment required, dropdown to select which stage)
 #    Withdraw (done by student, comment required)
+
 class ReviewerAction
   VALUES = [
     APPROVE = 'approve',

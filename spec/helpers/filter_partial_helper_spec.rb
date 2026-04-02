@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe FilterPartialHelper, type: :helper do
+RSpec.describe FilterPartialHelper do
   describe '#get_active_sort_key' do
     it 'returns blank sort when nil' do
       expect(helper.get_active_sort_key(nil)).to eq('')
@@ -55,7 +55,7 @@ RSpec.describe FilterPartialHelper, type: :helper do
         )
       )
       result = helper.get_active_filters(nil)
-      expect(result).to eq([['trusted_eq', 'true']])
+      expect(result).to eq([%w[trusted_eq true]])
     end
 
     it 'expands array values' do
@@ -65,8 +65,8 @@ RSpec.describe FilterPartialHelper, type: :helper do
         )
       )
       result = helper.get_active_filters(nil)
-      expect(result).to include(['item_categories_category_in', 'electrical'])
-      expect(result).to include(['item_categories_category_in', 'mechanical'])
+      expect(result).to include(%w[item_categories_category_in electrical])
+      expect(result).to include(%w[item_categories_category_in mechanical])
     end
 
     it 'skips blank values' do
@@ -82,10 +82,9 @@ RSpec.describe FilterPartialHelper, type: :helper do
 
   describe '#remove_filter_path' do
     it 'returns a URL string' do
-      allow(helper.request).to receive(:query_parameters).and_return(
-        { 'q' => { 'trusted_eq' => 'true', 's' => 'updated_at desc' } }
+      allow(helper.request).to receive_messages(
+        query_parameters: { 'q' => { 'trusted_eq' => 'true', 's' => 'updated_at desc' } }, path: '/items'
       )
-      allow(helper.request).to receive(:path).and_return('/items')
       result = helper.remove_filter_path('trusted_eq', 'true')
       expect(result).to start_with('/items')
       expect(result).to be_a(String)
