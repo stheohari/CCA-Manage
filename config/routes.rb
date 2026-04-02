@@ -16,7 +16,7 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :purchases, only: %i[index show new]
+  resources :purchases, only: %i[index show new create]
 
   resource :api do
     get 'suppliers(/:search_string)(/:num_rows)', to: 'suppliers#complete'

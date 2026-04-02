@@ -37,7 +37,7 @@ class PurchasesController < ApplicationController
   end
 
   def new
-    cca = Cca.find(current_user.cca_ids).first.presence
+    cca = @user_cca
     unless cca
       redirect_to(
         '/',
