@@ -119,7 +119,7 @@ RSpec.describe T05Permissions do
 
     describe 'cca_technician?' do
       it 'returns true with active StaffAccess' do
-        StaffAccess.create!(user: staff_user, role: RoleMee::ADMIN_TEAM, assigned_by: staff_user)
+        StaffAccess.create!(user: staff_user, role: RoleMee::CCA_TECHNICIAN, assigned_by: staff_user)
         expect(staff_user.cca_technician?).to be true
       end
     end

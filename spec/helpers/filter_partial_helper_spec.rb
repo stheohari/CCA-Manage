@@ -4,8 +4,8 @@ require 'rails_helper'
 
 RSpec.describe FilterPartialHelper, type: :helper do
   describe '#get_active_sort_key' do
-    it 'returns default sort when nil' do
-      expect(helper.get_active_sort_key(nil)).to eq('updated_at desc')
+    it 'returns blank sort when nil' do
+      expect(helper.get_active_sort_key(nil)).to eq('')
     end
 
     it 'returns sort name and direction' do
@@ -18,8 +18,8 @@ RSpec.describe FilterPartialHelper, type: :helper do
     let(:q) { double(sorts: []) }
     let(:sorts) { [['Newest', 'updated_at desc'], ['Oldest', 'updated_at asc']] }
 
-    it 'returns default label when no active sort' do
-      expect(helper.current_sort_label(q, sorts)).to eq('Sort: Newest')
+    it 'returns blank label when no active sort' do
+      expect(helper.current_sort_label(q, sorts)).to eq('')
     end
 
     it 'returns matching sort label' do
