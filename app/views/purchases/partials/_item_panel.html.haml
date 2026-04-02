@@ -10,7 +10,7 @@
       %code.bg-body-secondary.rounded-2.p-1= item.product_code
     - unless item.item_categories.empty?
       %p
-        %i.bi.bi-tag.text-muted.small
+        = bootstrap_icon 'tag', class: 'text-muted small'
         - item.item_categories.each do |item_category|
           %span.bg-secondary.text-white.fw-bold.rounded-2.small.p-1= item_category.category
     %hr
