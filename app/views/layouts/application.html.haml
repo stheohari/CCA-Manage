@@ -7,6 +7,10 @@
     %meta{ 'http-equiv': 'X-UA-Compatible', content: 'IE=edge' }
     %meta{ name: 'viewport', content: 'width=device-width, initial-scale=1.0, shrink-to-fit=no' }
 
+    %link{ rel: 'preconnect', href: 'https://fonts.googleapis.com' }
+    %link{ rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: true }
+    %link{ rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&display=swap' }
+
     - if content_for(:description)
       %meta{ content: content_for(:description), name: 'description' }
 
@@ -25,10 +29,7 @@
     - unless devise_controller?
       %header.d-md-none
         = link_to '/', class: 'site-logo' do
-          = image_pack_tag 'images/UOS_logo.png', height: 30
-          .site-title
-            %span.fw-bolder CCA
-            %span manage
+          = image_pack_tag 'images/UOS_vector.svg', height: 35
         
         -# needs to link to notifs page, mobile view too small to show notifications dropdown
         .icons-container
@@ -42,11 +43,8 @@
       -# nav menu
       #nav-menu
         #nav-content
-          = link_to '/', class: 'site-logo d-none d-md-flex' do
-            = image_pack_tag 'images/UOS_logo.png', height: 30
-            .site-title
-              %span.fw-bolder CCA
-              %span manage
+          = link_to '/', class: 'site-logo d-none d-md-flex logo-padded' do
+            = image_pack_tag 'images/UOS_vector.svg', height: 35
 
           -# dropdown for academic leads to switch CCAs
           - if @led_ccas
@@ -153,8 +151,5 @@
       %main.center-main
         .container-fluid
           .site-logo.mb-3
-            = image_pack_tag 'images/UOS_logo.png', height: 55
-            .site-title.larger
-              %span.fw-bolder CCA
-              %span manage
+            = image_pack_tag 'images/UOS_vector.svg', height: 60
           = yield
