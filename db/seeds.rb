@@ -384,7 +384,7 @@ ItemCategory.insert_all!(item_categories_data)
 
 [engine_purchase, pcb_purchase, energy_purchase, coffee_purchase, phone_purchase].each do |purchase|
   ApprovalStep.create!(reviewer: purchase.requestor, purchase: purchase, stage: Stage::REQUESTED)
-  current_step = ApprovalStep.create!(purchase: purchase, stage: Stage::MEE_SAFETY_REVIEW)
+  current_step = ApprovalStep.create!(purchase: purchase, stage: Stage::MEE_SAFETY_REVIEW, updated_at: Time.now)
   purchase.update_columns(approval_step_id: current_step.id)
 end
 
@@ -417,28 +417,30 @@ ApprovalStep.create!(
   reviewer: bob, stage: Stage::MEE_FINANCE_REVIEW, reviewer_action: ReviewerAction::REQUEST_MORE_INFO, 
   comment: "This is not the correct budget to use; your X-account should only be used for 'unserious' purposes.", purchase: engine_purchase, updated_at: Time.now
 )
+before_step = ApprovalStep.create!(
+  stage: Stage::MEE_FINANCE_REVIEW, purchase: engine_purchase, updated_at: Time.now
+)
 # more info given to finance
 engine_purchase.update!(
   budget: comp_sci_budget, log_creator_id: oscar.id
 )
-# requestor edits the purchase, then deletes the change
+# requestor edits the purchase
 ItemCategory.create!(
   item: ex_man, category: Category::CIRCUITS, log_creator_id: oscar.id
 )
 int_valve.log_creator_id = oscar.id
 int_valve.save!
 int_valve.destroy!
-# finance approves the change
-ApprovalStep.create!(
-  reviewer: bob, stage: Stage::MEE_FINANCE_REVIEW, reviewer_action: ReviewerAction::APPROVE, 
-  comment: nil, purchase: engine_purchase, updated_at: Time.now
-)
+# finance approves the changes
+# before_step.update!(
+#   reviewer: bob, reviewer_action: ReviewerAction::APPROVE, updated_at: Time.now
+# )
 # ready to be ordered by CCA technician
-engine_recent_step = ApprovalStep.create!(
-  reviewer: nil, stage: Stage::ORDER_APPROVED, reviewer_action: nil, 
-  comment: nil, purchase: engine_purchase, updated_at: Time.now
-)
-engine_purchase.update_columns(approval_step_id: engine_recent_step.id)
+# engine_recent_step = ApprovalStep.create!(
+#   reviewer: nil, stage: Stage::ORDER_APPROVED, reviewer_action: nil, 
+#   comment: nil, purchase: engine_purchase, updated_at: Time.now
+# )
+engine_purchase.update_columns(approval_step_id: before_step.id)
 
 # ApprovalStep.create!(reviewer: david, stage: Stage::REQUESTED, purchase: coffee_purchase)
 # ApprovalStep.create!(reviewer: david, stage: Stage::REQUESTED, purchase: phone_purchase)

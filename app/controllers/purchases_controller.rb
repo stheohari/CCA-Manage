@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # TODO: student can sort by most urgent first?
-# TODO: show when a reviewer is waiting for more info at their stage
+# TODO: show requests that a reviewer is waiting for edits for
 
 class PurchasesController < ApplicationController
   include Pagy::Method
@@ -612,7 +612,7 @@ class PurchasesController < ApplicationController
           collection: Cca.active.distinct.order(:title).pluck(:title)
         },
         {
-          label: 'Date Submit',
+          label: 'Date Created',
           type: :date_range,
           attribute: :created_at_date
         }

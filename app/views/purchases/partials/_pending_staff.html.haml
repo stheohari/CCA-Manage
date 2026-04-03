@@ -1,5 +1,7 @@
 -# locals: (requests:)
 
+-# TODO get recent editor
+
 - if requests.any?
   .table-container
     %table.table
@@ -12,13 +14,15 @@
           %th
             Requestor
           %th
-            Purchase Description
+            Description
+          -# %th
+          -#   Total Cost
           %th
-            Total Cost
+            Created
           %th
-            Date Submit
+            Recent Editor
           %th
-            Waiting
+            Time Waiting
           %th.min-last
             Review
       %tbody
@@ -32,10 +36,12 @@
               = request.requestor.full_name
             %td
               = request.brief_description
-            %td
-              = format_value_as_gbp(get_total_cost(request.items.active))
+            -# %td
+            -#   = format_value_as_gbp(get_total_cost(request.items.active))
             %td
               = request.created_at.strftime("%d/%m/%y")
+            %td
+              recent editor
             %td
               = get_time_waiting(request.updated_at)
             %td
