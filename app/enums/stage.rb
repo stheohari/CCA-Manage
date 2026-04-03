@@ -44,7 +44,7 @@ class Stage
     when 'order_placed'
       'Order Placed'
     else
-      error "Invalid value for humanisation: #{value}"
+      raise(ArgumentError, "Invalid value for humanisation: #{value}")
     end
   end
 end

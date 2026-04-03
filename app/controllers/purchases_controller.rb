@@ -53,6 +53,8 @@ class PurchasesController < ApplicationController
 
   def create
     @purchase = Purchase.new
+    @approval_step_init = ApprovalStep.new
+    @approval_step_next = ApprovalStep.new
     load_categories
 
     errors = []
@@ -69,9 +71,9 @@ class PurchasesController < ApplicationController
     tech_file_needed = normalise_text(purchase_field(:tech_file_needed))&.downcase
 
     risk_assessment_url = parse_optional_http_url(purchase_field(:risk_ass_url), field_name: 'Risk assessment URL',
-                                                                         errors: errors)
+                                                                                 errors: errors)
     technical_file_url = parse_optional_http_url(purchase_field(:tech_file_url), field_name: 'Technical file URL',
-                                                                         errors: errors)
+                                                                                 errors: errors)
 
     if risk_ass_covered == 'no' && risk_assessment_url.blank?
       errors << 'Risk assessment URL is required for items not covered by CCA risk assessment.'
@@ -105,9 +107,28 @@ class PurchasesController < ApplicationController
         brief_description: brief_description,
         risk_assessment_url: risk_assessment_url,
         technical_file_url: technical_file_url,
-        untrusted_supplier_reason: untrusted_supplier_reason
+        untrusted_supplier_reason: untrusted_supplier_reason,
       )
       @purchase.save!
+
+      @approval_step_init.assign_attributes(
+        stage: Stage::REQUESTED,
+        purchase_id: @purchase.id,
+        reviewer_id: current_user.id,
+        reviewer_action: ReviewerAction::APPROVE
+      )
+      @approval_step_init.save!
+
+      @approval_step_next.assign_attributes(
+        stage: Stage::MEE_SAFETY_REVIEW,
+        purchase_id: @purchase.id
+      )
+      @approval_step_next.save!
+
+      # Purchase includes LogChanges, so the after_update callback needs
+      # the creator assigned before update! runs.
+      @purchase.log_creator_id = current_user.id
+      @purchase.update!(approval_step_id: @approval_step_next.id)
 
       items_payload.each do |item_payload|
         item = @purchase.items.create!(
@@ -128,7 +149,7 @@ class PurchasesController < ApplicationController
       end
     end
 
-    redirect_to new_purchase_path, notice: 'Purchase request submitted successfully.'
+    redirect_to('/', notice: 'Purchase request submitted successfully.')
   rescue ActiveRecord::RecordInvalid => e
     @form_state = build_form_state_from_params(params)
     flash.now[:alert] = e.record.errors.full_messages.to_sentence

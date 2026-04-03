@@ -102,12 +102,12 @@ budget_update = Notification.create!(title: 'Budget Update', message: 'Your budg
 
 # TeamRoles
 team_roles = [
-  { role_name: 'Project Lead', role_type: 'Project_Lead' }, # 1 - Project lead
-  { role_name: 'Student', role_type: 'Student' }, # 2 - Student
-  { role_name: 'Finance Officer', role_type: 'Finance_Officer' }, # 3 - Finance officer
-  { role_name: 'Academic Lead', role_type: 'Academic_Lead' }, # 4 - Academic lead
-  { role_name: 'Custom', role_type: 'Custom' }, # 5 - Custom role
-  { role_name: 'Safety Officer', role_type: 'Safety_Officer' } # 6 - Safety officer
+  { role_name: 'Project Lead', role_type: RoleTypeAcademic::PROJECT_LEAD }, # 1 - Project lead
+  { role_name: 'Student', role_type: RoleTypeAcademic::STUDENT }, # 2 - Student
+  { role_name: 'Finance Officer', role_type: RoleTypeAcademic::FINANCE_OFFICER }, # 3 - Finance officer
+  { role_name: 'Academic Lead', role_type: RoleTypeAcademic::ACADEMIC_LEAD }, # 4 - Academic lead
+  { role_name: 'Custom', role_type: RoleTypeAcademic::CUSTOM }, # 5 - Custom role
+  { role_name: 'Safety Officer', role_type: RoleTypeAcademic::SAFETY_OFFICER } # 6 - Safety officer
 ]
 
 TeamRole.upsert_all(team_roles)
@@ -139,12 +139,12 @@ BudgetDatum.insert_all!(budget_data)
 
 # StaffAccess
 staff_access_data = [
-  { user_id: bob.id, role: 'Finance Team', assigned_by_id: david.id },
-  { user_id: david.id, role: 'Admin Team', assigned_by_id: david.id },
-  { user_id: frank.id, role: 'Safety Team', assigned_by_id: david.id },
-  { user_id: george.id, role: 'Finance Coordinator', assigned_by_id: david.id },
-  { user_id: harry.id, role: 'Safety Coordinator', assigned_by_id: david.id },
-  { user_id: isobel.id, role: 'Read-only Reviewer', assigned_by_id: david.id }
+  { user_id: bob.id, role: RoleMee::FINANCE_TEAM, assigned_by_id: david.id },
+  { user_id: david.id, role: RoleMee::ADMIN_TEAM, assigned_by_id: david.id },
+  { user_id: frank.id, role: RoleMee::SAFETY_TEAM, assigned_by_id: david.id },
+  { user_id: george.id, role: RoleMee::FINANCE_COORDINATOR, assigned_by_id: david.id },
+  { user_id: harry.id, role: RoleMee::SAFETY_COORDINATOR, assigned_by_id: david.id },
+  { user_id: isobel.id, role: RoleMee::READ_ONLY_REVIEWER, assigned_by_id: david.id }
 ]
 StaffAccess.insert_all!(staff_access_data)
 
@@ -219,10 +219,10 @@ phn = Item.find_by(product_code: '2308934')
 # Item Category
 
 item_categories_data = [
-  { item_id: ex_man.id, category: 'Mechanical' },
-  { item_id: batt.id, category: 'Electrical' },
-  { item_id: coff.id, category: 'Other' },
-  { item_id: phn.id, category: 'System' }
+  { item_id: ex_man.id, category: Category::MECHANICAL },
+  { item_id: batt.id, category: Category::ELECTRICAL },
+  { item_id: coff.id, category: Category::OTHER },
+  { item_id: phn.id, category: Category::SOFTWARE }
 ]
 
 ItemCategory.insert_all!(item_categories_data)

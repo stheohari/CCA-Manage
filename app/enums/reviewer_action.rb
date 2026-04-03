@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# class for reviewer action enum
+# == class for reviewer action enum
 # Approve, Decline (comment required), Request More Info (comment required),
 #    Send to Previous Stage (comment required, dropdown to select which stage)
 
@@ -42,7 +42,7 @@ class ReviewerAction
     when 'send_to_previous_stage'
       'Send to Previous Stage'
     else
-      error "Invalid value for humanisation: #{value}"
+      raise(ArgumentError, "Invalid value for humanisation: #{value}")
     end
   end
 end

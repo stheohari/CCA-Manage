@@ -54,6 +54,54 @@ RSpec.describe Purchase do
     expect(described_class.count).to eq(1)
   end
 
+  it 'logs the creator when approval_step_id changes' do
+    user = create(:user, user_type: UserType::ACADEMIC)
+    cca = create(:cca)
+    supplier = create(:supplier)
+    budget = create(:budget, cca: cca)
+    purchase = described_class.create!(
+      brief_description: 'Test Purchase',
+      purpose: 'Testing',
+      cca: cca,
+      budget: budget,
+      supplier: supplier,
+      requestor: user
+    )
+    approval_step = create(:approval_step, purchase: purchase, stage: Stage::REQUESTED)
+
+    purchase.log_creator_id = user.id
+
+    expect do
+      purchase.update!(approval_step_id: approval_step.id)
+    end.to change(PurchaseLog, :count).by(1)
+
+    log = PurchaseLog.order(:id).last
+    expect(log).not_to be_nil
+    expect(log&.creator_id).to eq(user.id)
+  end
+
+  it 'logs the submitter when submitted' do
+    user = create(:user, user_type: UserType::ACADEMIC)
+    cca = create(:cca)
+    supplier = create(:supplier)
+    budget = create(:budget, cca: cca)
+    purchase = described_class.create!(
+      brief_description: 'Test Purchase',
+      purpose: 'Testing',
+      cca: cca,
+      budget: budget,
+      supplier: supplier,
+      requestor: user
+    )
+
+    expect { purchase.submit!(user: user) }.to change(PurchaseLog, :count).by(1)
+
+    log = PurchaseLog.order(:id).last
+    expect(log).not_to be_nil
+    expect(log&.field_changed).to eq('approval_step_id')
+    expect(log&.creator_id).to eq(user.id)
+  end
+
   it 'belongs to a cca' do
     expect(described_class.reflect_on_association(:cca).macro).to eq(:belongs_to)
   end
