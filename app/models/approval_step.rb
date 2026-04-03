@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 # == Schema Information
 #
 # Table name: approval_steps
@@ -27,8 +25,7 @@
 #
 class ApprovalStep < ApplicationRecord
   belongs_to :purchase
-  belongs_to :reviewer, class_name: 'User', optional: true
-
+  belongs_to :reviewer, class_name: 'User', foreign_key: :reviewer_id, optional: true
   validates :stage, presence: true, inclusion: { in: Stage.values }
   validates :reviewer_action, inclusion: { in: ReviewerAction.values }, allow_nil: true
 
