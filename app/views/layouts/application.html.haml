@@ -69,7 +69,7 @@
                 Dashboard
 
             -# only for students with finance training and approval staff
-            - if can?(:create, Purchase) || can?(:approve, Purchase)
+            - if can?(:create, Purchase) || can?(:approve, Purchase) || can?(:mark_ordered, Purchase)
               %li.nav-item
                 = link_to pending_purchases_path, class: get_nav_link_active(pending_purchases_path) do
                   = bootstrap_icon 'journal-text'

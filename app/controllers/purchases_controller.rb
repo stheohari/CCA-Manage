@@ -64,7 +64,6 @@ class PurchasesController < ApplicationController
     @stages = Stage.values
     @item_total_cost = @items.reduce(0) { |sum, item| sum + item.total_cost }
     @total_number_items = @items.reduce(0) {|sum, item| sum + item.quantity}
-
   end
 
   # GET /purchases/pending
@@ -80,6 +79,13 @@ class PurchasesController < ApplicationController
     # request reviewers
     elsif can?(:approve, Purchase)
       @q = Purchase.accessible_by(current_ability, :approve)
+                   .joins(:current_step)
+                  #  .merge(ApprovalStep.pending)
+                   .ransack(params[:q])
+      @q.sorts = 'updated_at asc' if @q.sorts.empty?
+
+    elsif can?(:mark_ordered, Purchase)
+      @q = Purchase.accessible_by(current_ability, :mark_ordered)
                    .joins(:current_step)
                    .merge(ApprovalStep.pending)
                    .ransack(params[:q])

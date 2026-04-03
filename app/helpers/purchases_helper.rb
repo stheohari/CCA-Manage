@@ -14,7 +14,7 @@ module PurchasesHelper
   def get_total_cost(purchase_items)
     total = 0
     purchase_items.each do |item|
-      total += item.calculate_item_total
+      total += item.total_cost
     end
     return total
   end

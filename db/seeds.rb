@@ -150,7 +150,7 @@ staff_access_data = [
   { user_id: frank.id, role: RoleMee::SAFETY_TEAM, assigned_by_id: david.id },
   { user_id: david.id, role: RoleMee::ADMIN_TEAM, assigned_by_id: david.id },
   { user_id: isobel.id, role: RoleMee::READ_ONLY_REVIEWER, assigned_by_id: david.id },
-  { user_id: estella.id, role: RoleMee::CCA_TECHNICIAN, assigned_by_id: david.id }
+  { user_id: estella.id, role: RoleMee::FINANCE_TEAM, assigned_by_id: david.id }
 ]
 StaffAccess.insert_all!(staff_access_data)
 
@@ -383,7 +383,7 @@ ItemCategory.insert_all!(item_categories_data)
 # Approval Steps ---------
 
 [engine_purchase, pcb_purchase, energy_purchase, coffee_purchase, phone_purchase].each do |purchase|
-  ApprovalStep.create!(purchase: purchase, stage: Stage::REQUESTED)
+  ApprovalStep.create!(reviewer: purchase.requestor, purchase: purchase, stage: Stage::REQUESTED)
   current_step = ApprovalStep.create!(purchase: purchase, stage: Stage::MEE_SAFETY_REVIEW)
   purchase.update_columns(approval_step_id: current_step.id)
 end
@@ -434,10 +434,11 @@ ApprovalStep.create!(
   comment: nil, purchase: engine_purchase, updated_at: Time.now
 )
 # ready to be ordered by CCA technician
-ApprovalStep.create!(
+engine_recent_step = ApprovalStep.create!(
   reviewer: nil, stage: Stage::ORDER_APPROVED, reviewer_action: nil, 
   comment: nil, purchase: engine_purchase, updated_at: Time.now
 )
+engine_purchase.update_columns(approval_step_id: engine_recent_step.id)
 
 # ApprovalStep.create!(reviewer: david, stage: Stage::REQUESTED, purchase: coffee_purchase)
 # ApprovalStep.create!(reviewer: david, stage: Stage::REQUESTED, purchase: phone_purchase)

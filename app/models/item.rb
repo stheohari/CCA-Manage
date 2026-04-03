@@ -28,7 +28,6 @@ class Item < ApplicationRecord
   include ItemLogChanges
   include LogChanges
 
-
   belongs_to :purchase
   has_many :item_categories
   has_many :item_logs
@@ -43,8 +42,8 @@ class Item < ApplicationRecord
   scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
-  def calculate_item_total
-    quantity * unit_cost * (vat_included ? VAT : 1)
+  def total_cost
+    quantity * unit_cost * (vat_included ? 1 : VAT)
   end
 
   def destroy
@@ -57,13 +56,6 @@ class Item < ApplicationRecord
     run_callbacks(:destroy) do
       update_columns(discarded_at: Time.current)
     end
-  end
-
-  def total_cost
-    unless vat_included
-      unit_cost * quantity * 1.2
-    end
-    unit_cost * quantity
   end
 
   def link_without_protocol_and_path
