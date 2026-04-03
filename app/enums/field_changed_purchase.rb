@@ -4,8 +4,7 @@
 
 class FieldChangedPurchase
   VALUES = [
-    APPROVAL_STEP_ID = 'approval_step_id',
-    SUPPLER_ID = 'supplier_id',
+    SUPPLIER_ID = 'supplier_id',
     BUDGET_ID = 'budget_id',
     RISK_ASSESSMENT_URL = 'risk_assessment_url',
     TECHNICAL_FILE_URL = 'technical_file_url',
@@ -34,8 +33,6 @@ class FieldChangedPurchase
     nil unless valid?(value)
 
     case value
-    when 'approval_step_id'
-      'Approval Step'
     when 'supplier_id'
       'Supplier'
     when 'budget_id'

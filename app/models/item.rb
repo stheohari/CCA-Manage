@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 # == Schema Information
 #
 # Table name: items
@@ -28,6 +26,7 @@ class Item < ApplicationRecord
   include ItemLogChanges
   include LogChanges
 
+
   belongs_to :purchase
   has_many :item_categories
   has_many :item_logs
@@ -43,13 +42,28 @@ class Item < ApplicationRecord
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   def destroy
-    update_columns(discarded_at: Time.current)
+    run_callbacks(:destroy) do
+      update_columns(discarded_at: Time.current)
+    end
   end
 
   def destroy!
-    update_columns(discarded_at: Time.current)
+    run_callbacks(:destroy) do
+      update_columns(discarded_at: Time.current)
+    end
   end
 
+  def total_cost
+    unless vat_included
+      unit_cost * quantity * 1.2
+    end
+    unit_cost * quantity
+  end
+
+  def link_without_protocol_and_path
+    url = URI(product_url)
+    url.hostname
+  end
   # Searchable attributes of the items table
   def self.ransackable_attributes(_auth_object = nil)
     %w[description product_code unit_cost created_at updated_at]
