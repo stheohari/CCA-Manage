@@ -19,7 +19,7 @@
           .content
             = get_pending_request_info(request.current_step, request.created_at)
 
-        = link_to purchase_path(request.id), class: 'icon-section action-link' do
+        = link_to purchase_path(request), data: { turbo_frame: "_top" }, class: 'icon-section action-link' do
           = bootstrap_icon 'eye-fill', class: 'icon'
           .subtext
             View Request
