@@ -84,18 +84,18 @@
                 Submit Request
 
             -# only for students and academic leads
+            - if @user_cca.present? && can?(:read, Cca, id: @user_cca.id)
+              %li.nav-item
+                = link_to "/ccas/#{@user_cca.id}", class: get_nav_link_active("/ccas/#{@user_cca.id}") do
+                  = bootstrap_icon 'people'
+                  CCA Overview
+
+            -# only for students and academic leads
             - if @user_cca.present? # && can?(:read, Purchase, cca_id: @cca.id)
               %li.nav-item
                 = link_to '/ccas/purchases', class: get_nav_link_active('/ccas/purchases') do
                   = bootstrap_icon 'basket'
                   CCA Purchases
-
-            -# only for students and academic leads
-            - if @user_cca.present? && can?(:read, Cca, id: @user_cca.id)
-              %li.nav-item
-                = link_to "/ccas/#{@user_cca.id}", class: get_nav_link_active(ccas_path) do
-                  = bootstrap_icon 'people'
-                  CCA Overview
 
             %li.nav-item
               = link_to items_path, class: get_nav_link_active(items_path) do
