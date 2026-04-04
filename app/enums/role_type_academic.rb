@@ -49,7 +49,7 @@ class RoleTypeAcademic
     when 'student'
       'Student'
     else
-      error "Invalid value for humanisation: #{value}"
+      raise(ArgumentError, "Invalid value for humanisation: #{value}")
     end
   end
 end

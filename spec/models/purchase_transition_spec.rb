@@ -20,8 +20,10 @@ RSpec.describe 'Purchase state machine', type: :model do
 
   describe '#submit!' do
     it 'creates the first approval step at requested stage' do
-      purchase.submit!(user: user)
-      expect(purchase.current_stage).to eq(Stage::REQUESTED)
+      expect do
+        purchase.submit!(user: user)
+      end.to change(ApprovalStep, :count).by(2)
+      expect(purchase.current_stage).to eq(Stage::MEE_SAFETY_REVIEW)
       expect(purchase.current_step).to be_pending
     end
 
@@ -69,13 +71,13 @@ RSpec.describe 'Purchase state machine', type: :model do
 
     it 'records the reviewer action on the previous step' do
       purchase.transition_to!(next_stage: Stage::MEE_SAFETY_REVIEW, reviewer: reviewer, action: ReviewerAction::APPROVE)
-      first_step = purchase.approval_steps.order(:created_at).first
-      expect(first_step.reviewer_id).to eq(reviewer.id)
-      expect(first_step.reviewer_action).to eq(ReviewerAction::APPROVE)
+      purchase.transition_to!(next_stage: Stage::MEE_FINANCE_REVIEW, reviewer: reviewer, action: ReviewerAction::APPROVE)
+      prev_step = purchase.approval_steps.order(:created_at).second
+      expect(prev_step.reviewer_id).to eq(reviewer.id)
+      expect(prev_step.reviewer_action).to eq(ReviewerAction::APPROVE)
     end
 
     it 'creates an audit trail of all steps' do
-      purchase.transition_to!(next_stage: Stage::MEE_SAFETY_REVIEW, reviewer: reviewer, action: ReviewerAction::APPROVE)
       purchase.transition_to!(next_stage: Stage::MEE_FINANCE_REVIEW, reviewer: reviewer, action: ReviewerAction::APPROVE)
       expect(purchase.approval_steps.count).to eq(3)
     end
@@ -125,7 +127,7 @@ RSpec.describe 'Purchase state machine', type: :model do
 
     it 'returns the stage of the current step' do
       purchase.submit!(user: user)
-      expect(purchase.current_stage).to eq(Stage::REQUESTED)
+      expect(purchase.current_stage).to eq(Stage::MEE_SAFETY_REVIEW)
     end
   end
 

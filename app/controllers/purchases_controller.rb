@@ -36,6 +36,31 @@ class PurchasesController < ApplicationController
     flash.now[:alert] = params[:alert] if params[:alert]
   end
 
+  def show
+
+    id = params[:id]
+    @purchase = Purchase.find_by(id: id)
+    if @purchase.nil?
+      not_found
+      return
+    end
+    @budget_data = BudgetDatum.find(@purchase.budget.budget_data_id)
+    @steps = ApprovalStep.where(purchase_id: id)
+    @current_step = nil
+    if @steps.length.positive?
+      @current_step = @steps[-1]
+      @steps = @steps[...-1]
+    end
+    @items = @purchase.items::active
+    @item_logs = @purchase.item_logs
+    @purchase_logs = @purchase.purchase_logs
+    @timeline_data = (@item_logs + @purchase_logs + @steps).sort_by(&:updated_at)
+    @stages = Stage.values
+    @item_total_cost = @items.reduce(0) { |sum, item| sum + item.total_cost }
+    @total_number_items = @items.reduce(0) {|sum, item| sum + item.quantity}
+
+  end
+
   def new
     cca = @user_cca
     unless cca
@@ -69,9 +94,9 @@ class PurchasesController < ApplicationController
     tech_file_needed = normalise_text(purchase_field(:tech_file_needed))&.downcase
 
     risk_assessment_url = parse_optional_http_url(purchase_field(:risk_ass_url), field_name: 'Risk assessment URL',
-                                                                         errors: errors)
+                                                                                 errors: errors)
     technical_file_url = parse_optional_http_url(purchase_field(:tech_file_url), field_name: 'Technical file URL',
-                                                                         errors: errors)
+                                                                                 errors: errors)
 
     if risk_ass_covered == 'no' && risk_assessment_url.blank?
       errors << 'Risk assessment URL is required for items not covered by CCA risk assessment.'
@@ -105,9 +130,9 @@ class PurchasesController < ApplicationController
         brief_description: brief_description,
         risk_assessment_url: risk_assessment_url,
         technical_file_url: technical_file_url,
-        untrusted_supplier_reason: untrusted_supplier_reason
+        untrusted_supplier_reason: untrusted_supplier_reason,
       )
-      @purchase.save!
+      @purchase.submit!(user: current_user)
 
       items_payload.each do |item_payload|
         item = @purchase.items.create!(
@@ -128,7 +153,7 @@ class PurchasesController < ApplicationController
       end
     end
 
-    redirect_to new_purchase_path, notice: 'Purchase request submitted successfully.'
+    redirect_to(root_path, notice: 'Purchase request submitted successfully.')
   rescue ActiveRecord::RecordInvalid => e
     @form_state = build_form_state_from_params(params)
     flash.now[:alert] = e.record.errors.full_messages.to_sentence
@@ -493,4 +518,6 @@ class PurchasesController < ApplicationController
 
     ActionController::Parameters.new(raw_params)
   end
+
+
 end

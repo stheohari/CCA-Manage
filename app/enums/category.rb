@@ -54,7 +54,7 @@ class Category
     when 'other'
       'Other'
     else
-      error "Invalid value for humanisation: #{value}"
+      raise(ArgumentError, "Invalid value for humanisation: #{value}")
     end
   end
 end
