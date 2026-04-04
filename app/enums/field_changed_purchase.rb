@@ -46,7 +46,7 @@ class FieldChangedPurchase
     when 'purpose'
       'Purpose'
     else
-      error "Invalid value for humanisation: #{value}"
+      raise(ArgumentError, "Invalid value for humanisation: #{value}")
     end
   end
 end

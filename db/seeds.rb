@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # This file should contain all the record creation needed to seed the database with its default values.
 # The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
 #
@@ -171,12 +173,12 @@ budget_update = Notification.create!(
 
 # TeamRoles
 team_roles = [
-  { role_name: RoleTypeAcademic::PROJECT_LEAD, role_type: RoleTypeAcademic::PROJECT_LEAD },
-  { role_name: RoleTypeAcademic::STUDENT, role_type: RoleTypeAcademic::STUDENT },
-  { role_name: RoleTypeAcademic::FINANCE_OFFICER, role_type: RoleTypeAcademic::FINANCE_OFFICER },
-  { role_name: RoleTypeAcademic::ACADEMIC_LEAD, role_type: RoleTypeAcademic::ACADEMIC_LEAD },
-  { role_name: RoleTypeAcademic::CUSTOM, role_type: RoleTypeAcademic::CUSTOM },
-  { role_name: RoleTypeAcademic::SAFETY_OFFICER, role_type: RoleTypeAcademic::SAFETY_OFFICER }
+  { role_name: 'Project Lead', role_type: RoleTypeAcademic::PROJECT_LEAD }, # 1 - Project lead
+  { role_name: 'Student', role_type: RoleTypeAcademic::STUDENT }, # 2 - Student
+  { role_name: 'Finance Officer', role_type: RoleTypeAcademic::FINANCE_OFFICER }, # 3 - Finance officer
+  { role_name: 'Academic Lead', role_type: RoleTypeAcademic::ACADEMIC_LEAD }, # 4 - Academic lead
+  { role_name: 'Custom', role_type: RoleTypeAcademic::CUSTOM }, # 5 - Custom role
+  { role_name: 'Safety Officer', role_type: RoleTypeAcademic::SAFETY_OFFICER } # 6 - Safety officer
 ]
 
 TeamRole.upsert_all(team_roles)
@@ -282,11 +284,10 @@ phn = Item.find_by(product_code: '2308934')
 # Item Category
 
 item_categories_data = [
-  { item_id: ex_man.id, category: 'Mechanical'},
-  { item_id: ex_man.id, category: 'Exhaust Stuff'},
-  { item_id: batt.id, category: 'Electrical'},
-  { item_id: coff.id, category: 'Other'},
-  { item_id: phn.id, category: 'System'}
+  { item_id: ex_man.id, category: Category::MECHANICAL },
+  { item_id: batt.id, category: Category::ELECTRICAL },
+  { item_id: coff.id, category: Category::OTHER },
+  { item_id: phn.id, category: Category::SOFTWARE }
 ]
 
 ItemCategory.insert_all!(item_categories_data)
@@ -322,4 +323,3 @@ if File.exist?(path)
     Supplier.insert_all!(suppliers)
   end
 end
-

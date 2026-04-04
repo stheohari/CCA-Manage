@@ -60,7 +60,7 @@ RSpec.describe 'Purchases' do
                                      .and change(Item, :count).by(1)
                                                               .and change(ItemCategory, :count).by(1)
 
-      expect(response).to redirect_to(new_purchase_path)
+      expect(response).to redirect_to('/')
 
       purchase = Purchase.last
       expect(purchase.supplier).to eq(supplier)
