@@ -21,41 +21,76 @@
         %thead
           %tr
             %th
-              Description
+              Brief Description
             %th
               Supplier
             %th
               Trusted?
             %th
-              Product Code
+              Purpose
             %th
-              Category
+              Risk Assessment
+              (if present)
             %th
-              Unit Cost
+              Technical File
+              (if present)
             %th
-              Item Link
+              Approval Process Stage
             %th
-              Link to Purchase
+              Categories
+            %th
+              Total Cost
+            %th
+              Requestor
+            %th
+              Purchase View
+            - if @user_cca.present? && can?(:read, Budget, id: @user_cca.budgets.ids)
+              %th
+                Budget Used
         %tbody
-          - @items.each do |item|
-            - purchase = item.purchase
+          - @purchases.each do |purchase|
             - supplier = purchase.supplier
+            - approval_step = purchase.current_step || purchase.approval_steps.order(:created_at).last
+            - purchase_categories = purchase.items.flat_map(&:item_categories).map(&:category).uniq
             %tr
               %td
-                = item.description
+                = purchase.brief_description
               %td
                 = supplier.supplier_name
               %td.centered
                 = bootstrap_icon(supplier.trusted ? 'check' : 'x')
               %td
-                = item.product_code
-              %td
-                = item.item_categories.map(&:category).join(', ')
-              %td
-                = item.unit_cost
+                = purchase.purpose
               %td.centered
-                = link_to item.product_url, target: '_blank', class: 'table-link', rel: 'noopener' do
-                  = bootstrap_icon 'link'
+                - if purchase.risk_assessment_url.present?
+                  = link_to purchase.risk_assessment_url, target: '_blank', class: 'table-link', rel: 'noopener' do
+                    = bootstrap_icon 'file-earmark-text'
+                - else
+                  = 'N/A'
+              %td.centered
+                - if purchase.technical_file_url.present?
+                  = link_to purchase.technical_file_url, target: '_blank', class: 'table-link', rel: 'noopener' do
+                    = bootstrap_icon 'file-earmark-text'
+                - else
+                  = 'N/A'
+              %td
+                = Stage.humanise(approval_step.stage)
+              %td
+                - if purchase_categories.any?
+                  = purchase_categories.map { |category| Category.humanise(category) }.join(', ')
+                - else
+                  = 'N/A'
+              %td
+                = purchase.items.sum { |purchase_item| purchase_item.unit_cost.to_d * purchase_item.quantity.to_d }
+              %td
+                = purchase.requestor.first_name + ' ' + purchase.requestor.surname
               %td.centered
                 = link_to purchase_path(purchase), target: '_blank', class: 'table-link', rel: 'noopener' do
                   = bootstrap_icon 'box-arrow-up-right'
+              - if @user_cca.present? && can?(:read, Budget, id: @user_cca.budgets.ids)
+                %td.centered
+                  = number_to_currency(purchase.budget.cost_code, unit: '£', precision: 2)
+
+    - if @pagy.pages > 1
+      .cca-purchases-pagination
+        != pagy_nav(@pagy)

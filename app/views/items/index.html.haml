@@ -20,6 +20,8 @@
       %thead
         %tr
           %th
+            Description
+          %th
             Supplier
           %th
             Trusted?
@@ -39,13 +41,19 @@
           - supplier = purchase.supplier
           %tr
             %td
+              = item.description
+            %td
               = supplier.supplier_name
             %td
               = bootstrap_icon(supplier.trusted ? 'check' : 'x')
             %td
               = item.product_code
             %td
-              = item.item_categories.map(&:category).join(', ')
+              - item.item_categories.each do |category|
+                - unless category == item.item_categories.last
+                  = Category.humanise(category.category) + ', '
+                - else
+                  = Category.humanise(category.category)
             %td
               = item.unit_cost
             %td

@@ -12,6 +12,11 @@ UserNotification.delete_all
 ItemCategory.delete_all
 AssignedTraining.delete_all
 AcademicAccess.delete_all
+
+# Break the Purchase <-> ApprovalStep FK cycle before bulk deletes.
+Purchase.unscoped.update_all(approval_step_id: nil)
+
+ApprovalStep.delete_all
 StaffAccess.delete_all
 ItemLog.delete_all
 Item.delete_all
@@ -195,6 +200,26 @@ coffee_purchase = Purchase.create!(requestor_id: quincy.id, cca: math, supplier:
                                    budget: math_budget, brief_description: 'Some Coffee for the team', purpose: 'Coffee makes us productive')
 phone_purchase = Purchase.create!(requestor_id: eve.id, cca: physics, supplier: lab_equipment, budget: physics_budget,
                                   brief_description: 'Nuclear Reactor', purpose: 'Purely work purposes, promise')
+hollow_purchase_one = Purchase.create!(requestor_id: alice.id,
+                                       cca: comp_sci,
+                                       supplier: tech_supplier,
+                                       budget: comp_sci_budget,
+                                       brief_description: 'Hollow Purchase 1',
+                                       purpose: 'Testing purposes')
+hollow_purchase_two = Purchase.create!(requestor_id: alice.id,
+                                       cca: comp_sci,
+                                       supplier: office_essentials,
+                                       budget: comp_sci_budget,
+                                       brief_description: 'Hollow Purchase 2',
+                                       purpose: 'Testing purposes',
+                                       technical_file_url: 'https://example.com/technical_file.pdf')
+hollow_purchase_three = Purchase.create!(requestor_id: alice.id,
+                                         cca: comp_sci,
+                                         supplier: lab_equipment,
+                                         budget: comp_sci_budget,
+                                         brief_description: 'Hollow Purchase 3',
+                                         purpose: 'Testing purposes',
+                                         risk_assessment_url: 'https://example.com/risk_assessment.pdf')
 
 # Items
 items_data = [
@@ -206,7 +231,62 @@ items_data = [
     product_url: 'http://example.com/intake_valve', quantity: 4, unit_cost: 50.00, vat_included: true },
   { purchase_id: coffee_purchase.id, description: 'Coffee', product_code: '2308933',
     product_url: 'http://example.com/coffee', quantity: 10, unit_cost: 10.00, vat_included: true },
-  { purchase_id: phone_purchase.id, description: 'Phone', product_code: '2308934', product_url: 'http://example.com/phone', quantity: 1, unit_cost: 200.00, vat_included: true }
+  { purchase_id: phone_purchase.id, description: 'Phone', product_code: '2308934', 
+    product_url: 'http://example.com/phone', quantity: 1, unit_cost: 200.00, vat_included: true },
+  {
+    purchase_id: hollow_purchase_one.id,
+    description: 'Hollow Item 1',
+    product_code: '0000001',
+    product_url: 'https://example.com/hollow_item',
+    quantity: 1,
+    unit_cost: 10.00,
+    vat_included: true
+  },
+  {
+    purchase_id: hollow_purchase_one.id,
+    description: 'Hollow Item 2',
+    product_code: '0000002',
+    product_url: 'https://example.com/hollow_item',
+    quantity: 2,
+    unit_cost: 10.00,
+    vat_included: false
+  },
+  {
+    purchase_id: hollow_purchase_two.id,
+    description: 'Hollow Item 3',
+    product_code: '0000003',
+    product_url: 'https://example.com/hollow_item',
+    quantity: 3,
+    unit_cost: 10.00,
+    vat_included: false
+  },
+  {
+    purchase_id: hollow_purchase_three.id,
+    description: 'Hollow Item 4',
+    product_code: '0000004',
+    product_url: 'https://example.com/hollow_item',
+    quantity: 2,
+    unit_cost: 10.00,
+    vat_included: true
+  },
+  {
+    purchase_id: hollow_purchase_three.id,
+    description: 'Hollow Item 5',
+    product_code: '0000005',
+    product_url: 'https://example.com/hollow_item',
+    quantity: 1,
+    unit_cost: 10.00,
+    vat_included: true
+  },
+  {
+    purchase_id: hollow_purchase_three.id,
+    description: 'Hollow Item 6',
+    product_code: '0000006',
+    product_url: 'https://example.com/hollow_item',
+    quantity: 1,
+    unit_cost: 10.00,
+    vat_included: true
+  }
 ]
 
 Item.insert_all!(items_data)
@@ -217,16 +297,77 @@ ex_man = Item.find_by(product_code: '2308930')
 batt = Item.find_by(product_code: '2308931')
 coff = Item.find_by(product_code: '2308933')
 phn = Item.find_by(product_code: '2308934')
+intake = Item.find_by(product_code: '2308933')
+hollow_one = Item.find_by(product_code: '0000001')
+hollow_two = Item.find_by(product_code: '0000002')
+hollow_three = Item.find_by(product_code: '0000003')
+hollow_four = Item.find_by(product_code: '0000004')
+hollow_five = Item.find_by(product_code: '0000005')
+hollow_six = Item.find_by(product_code: '0000006')
 # Item Category
 
 item_categories_data = [
-  { item_id: ex_man.id, category: 'Mechanical' },
-  { item_id: batt.id, category: 'Electrical' },
-  { item_id: coff.id, category: 'Other' },
-  { item_id: phn.id, category: 'System' }
+  { item_id: ex_man.id, category: Category::MECHANICAL },
+  { item_id: ex_man.id, category: Category::MATERIAL },
+  { item_id: batt.id, category: Category::ELECTRICAL },
+  { item_id: coff.id, category: Category::OTHER },
+  { item_id: phn.id, category: Category::SYSTEM },
+  { item_id: intake.id, category: Category::MECHANICAL },
+  {
+    item_id: hollow_one.id,
+    category: Category::SYSTEM
+  },
+  {
+    item_id: hollow_two.id,
+    category: Category::MATERIAL
+  },
+  {
+    item_id: hollow_two.id,
+    category: Category::OTHER
+  },
+  {
+    item_id: hollow_three.id,
+    category: Category::ELECTRICAL
+  },
+  {
+    item_id: hollow_three.id,
+    category: Category::MECHANICAL
+  },
+  {
+    item_id: hollow_three.id,
+    category: Category::CIRCUITS
+  },
+  {
+    item_id: hollow_four.id,
+    category: Category::SOFTWARE
+  },
+  {
+    item_id: hollow_five.id,
+    category: Category::CHEMICAL
+  },
+  {
+    item_id: hollow_five.id,
+    category: Category::OTHER
+  },
+  {
+    item_id: hollow_six.id,
+    category: Category::OTHER
+  }
 ]
 
 ItemCategory.insert_all!(item_categories_data)
+
+# Add ApprovalSteps for hollow purchases for cca purchases page testing
+ApprovalStep.create(purchase_id: hollow_purchase_one.id, stage: Stage::ORDER_PLACED)
+ApprovalStep.create(purchase_id: hollow_purchase_two.id, stage: Stage::ORDER_APPROVED, reviewer_action: ReviewerAction::APPROVE, reviewer_id: david.id)
+ApprovalStep.create(purchase_id: hollow_purchase_three.id, stage: Stage::ORDER_APPROVED, reviewer_action: ReviewerAction::DECLINE, reviewer_id: david.id, comment: 'This purchase is not approved due to safety concerns.')
+
+hollow_purchase_one.log_creator_id = david.id
+hollow_purchase_two.log_creator_id = david.id
+hollow_purchase_three.log_creator_id = david.id
+hollow_purchase_one.update_attribute(:approval_step_id, ApprovalStep.find_by(purchase_id: hollow_purchase_one.id).id)
+hollow_purchase_two.update_attribute(:approval_step_id, ApprovalStep.find_by(purchase_id: hollow_purchase_two.id).id)
+hollow_purchase_three.update_attribute(:approval_step_id, ApprovalStep.find_by(purchase_id: hollow_purchase_three.id).id)
 
 suppliers = []
 path = 'engineering_suppliers.csv'
