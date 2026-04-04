@@ -99,12 +99,16 @@ class Purchase < ApplicationRecord
   def submit!(user:)
     raise 'Purchase already submitted' if current_step.present?
 
-    step = ApprovalStep.create!(
+    ApprovalStep.create!(
       purchase: self,
       stage: Stage::REQUESTED
     )
+    safety_step = ApprovalStep.create!(
+      purchase: self,
+      stage: Stage::MEE_SAFETY_REVIEW
+    )
     self.log_creator_id = user.id
-    update!(approval_step_id: step.id)
+    update!(approval_step_id: safety_step.id)
   end
 
   # Transition the purchase to the next stage
