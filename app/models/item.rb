@@ -54,9 +54,8 @@ class Item < ApplicationRecord
   end
 
   def total_cost
-    unless vat_included
-      unit_cost * quantity * 1.2
-    end
+    return unit_cost * quantity * 1.2 unless vat_included
+
     unit_cost * quantity
   end
 
