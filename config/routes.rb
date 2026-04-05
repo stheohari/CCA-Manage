@@ -11,7 +11,19 @@ Rails.application.routes.draw do
 
   resources :items, only: %i[index]
   resources :cca, only: %i[show]
-  resources :purchases, only: %i[index show new create]
+
+  # Purchases with approval workflow actions (REQ-14, REQ-17, REQ-21, REQ-24, REQ-25)
+  resources :purchases, only: %i[index show new create] do
+    member do
+      patch :approve
+      patch :decline
+      patch :request_more_info
+      patch :send_back
+      patch :withdraw
+      patch :mark_ordered
+      patch :mark_unable_to_order
+    end
+  end
 
   resource :api do
     get 'suppliers(/:search_string)(/:num_rows)', to: 'suppliers#complete'

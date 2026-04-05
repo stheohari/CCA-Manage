@@ -160,6 +160,175 @@ class PurchasesController < ApplicationController
     render :new, status: :unprocessable_content
   end
 
+  # ---------------------------------------------------------------
+  # Approval workflow actions (REQ-14, REQ-17)
+  # ---------------------------------------------------------------
+
+  # Safety/Finance staff approve a purchase request.
+  # Safety approve -> moves to MEE Finance Review.
+  # Finance approve -> moves to Order Approved.
+  def approve
+    @purchase = Purchase.find(params[:id])
+    authorize! :approve, @purchase
+
+    next_stage = determine_next_stage_for_approve(@purchase)
+    @purchase.transition_to!(
+      next_stage: next_stage,
+      reviewer: current_user,
+      action: ReviewerAction::APPROVE,
+      comment: params[:comment].presence
+    )
+
+    redirect_to @purchase, notice: 'Purchase request approved.'
+  rescue StandardError => e
+    redirect_to @purchase, alert: "Could not approve: #{e.message}"
+  end
+
+  # Safety/Finance staff decline a purchase request (REQ-17, REQ-19).
+  # Comment required. Request is permanently closed.
+  def decline
+    @purchase = Purchase.find(params[:id])
+    authorize! :decline, @purchase
+
+    comment = params[:comment].to_s.strip
+    if comment.blank?
+      redirect_to @purchase, alert: 'A comment is required when declining a request.'
+      return
+    end
+
+    @purchase.transition_to!(
+      next_stage: nil,
+      reviewer: current_user,
+      action: ReviewerAction::DECLINE,
+      comment: comment
+    )
+
+    redirect_to @purchase, notice: 'Purchase request declined.'
+  rescue StandardError => e
+    redirect_to @purchase, alert: "Could not decline: #{e.message}"
+  end
+
+  # Safety/Finance staff request more information (REQ-17, REQ-18).
+  # Comment required. Stays at the same stage with a new pending step.
+  def request_more_info
+    @purchase = Purchase.find(params[:id])
+    authorize! :request_more_info, @purchase
+
+    comment = params[:comment].to_s.strip
+    if comment.blank?
+      redirect_to @purchase, alert: 'A comment is required when requesting more information.'
+      return
+    end
+
+    @purchase.transition_to!(
+      next_stage: nil,
+      reviewer: current_user,
+      action: ReviewerAction::REQUEST_MORE_INFO,
+      comment: comment
+    )
+
+    redirect_to @purchase, notice: 'More information requested from the student.'
+  rescue StandardError => e
+    redirect_to @purchase, alert: "Could not request more info: #{e.message}"
+  end
+
+  # Safety/Finance staff send request back to a previous stage (REQ-17).
+  # Comment required. Dropdown selects which stage to return to.
+  def send_back
+    @purchase = Purchase.find(params[:id])
+    authorize! :send_back, @purchase
+
+    comment = params[:comment].to_s.strip
+    target_stage = params[:target_stage].to_s.strip
+
+    if comment.blank?
+      redirect_to @purchase, alert: 'A comment is required when sending a request back.'
+      return
+    end
+
+    unless Stage.valid?(target_stage)
+      redirect_to @purchase, alert: 'A valid target stage must be selected.'
+      return
+    end
+
+    @purchase.transition_to!(
+      next_stage: target_stage,
+      reviewer: current_user,
+      action: ReviewerAction::SEND_TO_PREVIOUS_STAGE,
+      comment: comment
+    )
+
+    redirect_to @purchase, notice: "Request sent back to #{Stage.humanise(target_stage)}."
+  rescue StandardError => e
+    redirect_to @purchase, alert: "Could not send back: #{e.message}"
+  end
+
+  # Student withdraws their own request (REQ-21).
+  # Brief reason required. Cannot be reactivated.
+  def withdraw
+    @purchase = Purchase.find(params[:id])
+    authorize! :withdraw, @purchase
+
+    comment = params[:comment].to_s.strip
+    if comment.blank?
+      redirect_to @purchase, alert: 'A brief reason is required when withdrawing a request.'
+      return
+    end
+
+    @purchase.withdraw!(user: current_user, comment: comment)
+
+    redirect_to root_path, notice: 'Purchase request withdrawn.'
+  rescue StandardError => e
+    redirect_to @purchase, alert: "Could not withdraw: #{e.message}"
+  end
+
+  # CCA Technician marks an approved purchase as ordered (REQ-24).
+  def mark_ordered
+    @purchase = Purchase.find(params[:id])
+    authorize! :mark_ordered, @purchase
+
+    @purchase.mark_ordered!(user: current_user)
+
+    redirect_to @purchase, notice: 'Purchase marked as ordered.'
+  rescue StandardError => e
+    redirect_to @purchase, alert: "Could not mark as ordered: #{e.message}"
+  end
+
+  # CCA Technician marks an approved purchase as unable to order (REQ-25).
+  # Sends request back to student to find alternative supplier.
+  def mark_unable_to_order
+    @purchase = Purchase.find(params[:id])
+    authorize! :mark_unable_to_order, @purchase
+
+    comment = params[:comment].to_s.strip
+    if comment.blank?
+      redirect_to @purchase, alert: 'A reason is required when marking a purchase as unable to order.'
+      return
+    end
+
+    @purchase.mark_unable_to_order!(user: current_user, comment: comment)
+
+    redirect_to @purchase, notice: 'Purchase marked as unable to order. Student will be asked to provide an alternative supplier.'
+  rescue StandardError => e
+    redirect_to @purchase, alert: "Could not mark as unable to order: #{e.message}"
+  end
+
+  private
+
+  # Determines the next stage when a reviewer approves.
+  # Safety review -> Finance review.
+  # Finance review -> Order approved.
+  def determine_next_stage_for_approve(purchase)
+    case purchase.current_stage
+    when Stage::MEE_SAFETY_REVIEW
+      Stage::MEE_FINANCE_REVIEW
+    when Stage::MEE_FINANCE_REVIEW
+      Stage::ORDER_APPROVED
+    else
+      raise "Cannot approve from stage: #{purchase.current_stage}"
+    end
+  end
+
   private
 
   def load_categories
