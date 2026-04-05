@@ -1,0 +1,75 @@
+.page-header-container
+  = render 'shared/page_header', title: 'Audit Trail', small_text: 'Searchable history of all actions across all purchases.'
+
+%section.container
+  .card.mb-4
+    .card-body
+      = form_tag audit_trail_path, method: :get, class: 'd-flex gap-2 flex-wrap align-items-end' do
+        .flex-grow-1
+          %label.form-label.small.text-muted Search
+          = text_field_tag 'q[search]', params.dig(:q, :search),
+            class: 'form-control', placeholder: 'Search by user, CCA, description...', autocomplete: 'off'
+
+        .div
+          %label.form-label.small.text-muted CCA
+          = select_tag 'q[cca]',
+            options_for_select(Cca.active.order(:title).pluck(:title), params.dig(:q, :cca)),
+            include_blank: 'All CCAs', class: 'form-select'
+
+        .div
+          %label.form-label.small.text-muted Action Type
+          = select_tag 'q[action_type]',
+            options_for_select([['Approval Action', 'approval_action'], ['Field Change', 'field_change'], ['Item Change', 'item_change']], params.dig(:q, :action_type)),
+            include_blank: 'All Types', class: 'form-select'
+
+        .div
+          = submit_tag 'Filter', class: 'btn btn-primary'
+          = link_to 'Clear', audit_trail_path, class: 'btn btn-outline-secondary ms-1'
+
+.table-container
+  %table.table
+    %thead
+      %tr
+        %th Date
+        %th Actor
+        %th CCA
+        %th Purchase
+        %th Action
+        %th Comment
+    %tbody
+      - if @entries.empty?
+        %tr
+          %td.text-center.text-muted.py-4{ colspan: 6 } No audit trail entries found.
+      - else
+        - @entries.each do |entry|
+          %tr
+            %td.text-muted.text-nowrap= entry[:timestamp].strftime('%b %-d, %Y %H:%M')
+            %td.fw-bold= entry[:actor]
+            %td= entry[:cca]
+            %td
+              = link_to entry[:purchase_description].truncate(40), purchase_path(entry[:purchase_id]), class: 'table-link'
+              %br
+              %small.text-muted= "by #{entry[:requestor]}"
+            %td
+              - case entry[:action_type]
+              - when 'approval_action'
+                %span.badge.bg-primary= entry[:description]
+              - when 'field_change'
+                %span.badge.bg-warning.text-dark= entry[:description].truncate(60)
+              - when 'item_change'
+                %span.badge.bg-info.text-dark= entry[:description].truncate(60)
+            %td.text-muted= entry[:comment]&.truncate(80) || '—'
+
+- if @total_pages > 1
+  .d-flex.justify-content-center.mt-3
+    %nav
+      %ul.pagination.mb-0
+        - if @page > 1
+          %li.page-item
+            = link_to 'Previous', audit_trail_path(page: @page - 1, q: params[:q]), class: 'page-link'
+        - (1..@total_pages).each do |page_num|
+          %li.page-item{ class: ('active' if page_num == @page) }
+            = link_to page_num, audit_trail_path(page: page_num, q: params[:q]), class: 'page-link'
+        - if @page < @total_pages
+          %li.page-item
+            = link_to 'Next', audit_trail_path(page: @page + 1, q: params[:q]), class: 'page-link'
