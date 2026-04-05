@@ -18,30 +18,16 @@
 #  requestor_id              :bigint           not null
 #  supplier_id               :bigint           not null
 #
-# Indexes
-#
-#  index_purchases_on_approval_step_id  (approval_step_id)
-#  index_purchases_on_budget_id         (budget_id)
-#  index_purchases_on_cca_id            (cca_id)
-#  index_purchases_on_requestor_id      (requestor_id)
-#  index_purchases_on_supplier_id       (supplier_id)
-#
-# Foreign Keys
-#
-#  fk_rails_...  (approval_step_id => approval_steps.id)
-#  fk_rails_...  (budget_id => budgets.id)
-#  fk_rails_...  (cca_id => ccas.id)
-#  fk_rails_...  (requestor_id => users.id)
-#  fk_rails_...  (supplier_id => suppliers.id)
-#
 class Purchase < ApplicationRecord
   # Valid stage transitions: from => [allowed next stages]
   TRANSITIONS = {
     Stage::REQUESTED          => [Stage::MEE_SAFETY_REVIEW],
     Stage::MEE_SAFETY_REVIEW  => [Stage::MEE_FINANCE_REVIEW, Stage::MEE_SAFETY_REVIEW],
-    Stage::MEE_FINANCE_REVIEW => [Stage::ORDER_APPROVED, Stage::MEE_SAFETY_REVIEW, Stage::MEE_FINANCE_REVIEW],
-    Stage::ORDER_APPROVED     => [Stage::ORDER_PLACED],
-    Stage::ORDER_PLACED       => []
+    Stage::MEE_FINANCE_REVIEW => [Stage::ORDER_APPROVED, Stage::MEE_SAFETY_REVIEW,
+                                  Stage::MEE_FINANCE_REVIEW],
+    Stage::ORDER_APPROVED     => [Stage::ORDER_PLACED, Stage::UNABLE_TO_ORDER],
+    Stage::ORDER_PLACED       => [],
+    Stage::UNABLE_TO_ORDER    => [Stage::MEE_FINANCE_REVIEW]
   }.freeze
 
   # Actions that end the request (no new step created)
@@ -50,20 +36,20 @@ class Purchase < ApplicationRecord
   # Actions that keep the request at the same stage
   SAME_STAGE_ACTIONS = %w[request_more_info].freeze
 
+  # Stages where a student can edit their request (REQ-20)
   def self.editable_statuses
     [Stage::REQUESTED, Stage::MEE_SAFETY_REVIEW, Stage::MEE_FINANCE_REVIEW]
   end
 
+  # Stages where a student can withdraw their request (REQ-21)
   def self.withdrawable_statuses
     [Stage::REQUESTED, Stage::MEE_SAFETY_REVIEW, Stage::MEE_FINANCE_REVIEW, Stage::ORDER_APPROVED]
   end
 
-  # Searchable attributes of the purchases table
   def self.ransackable_attributes(_auth_object = nil)
     %w[brief_description purpose updated_at created_at]
   end
 
-  # Allow searching through associated tables
   def self.ransackable_associations(_auth_object = nil)
     %w[cca budget supplier requestor]
   end
@@ -76,11 +62,10 @@ class Purchase < ApplicationRecord
   belongs_to :requestor, class_name: 'User'
   belongs_to :current_step, class_name: 'ApprovalStep', foreign_key: :approval_step_id, optional: true
 
-  has_many :approval_steps
-  has_many :purchase_logs
-  has_many :items
+  has_many :approval_steps, dependent: :destroy
+  has_many :purchase_logs, dependent: :destroy
+  has_many :items, dependent: :destroy
   has_many :item_logs, through: :items
-  has_many :purchase_logs
 
   validates :brief_description, presence: true
   validates :purpose, presence: true
@@ -90,12 +75,24 @@ class Purchase < ApplicationRecord
     current_step&.stage
   end
 
-  # Returns true if the purchase is at a terminal state
+  # Returns true if the purchase has been terminally actioned (declined/withdrawn)
   def terminal?
     current_step&.reviewer_action.in?(TERMINAL_ACTIONS)
   end
 
-  # Submit a new purchase request (creates first approval step)
+  # Returns true if the purchase is declined
+  def declined?
+    current_step&.reviewer_action == ReviewerAction::DECLINE
+  end
+
+  # Returns true if the purchase is withdrawn
+  def withdrawn?
+    current_step&.reviewer_action == 'withdraw'
+  end
+
+  # Submit a new purchase request (REQ-09, REQ-26).
+  # Creates the initial REQUESTED record and the first pending
+  # MEE_SAFETY_REVIEW step.
   def submit!(user:)
     raise 'Purchase already submitted' if current_step.present?
 
@@ -111,8 +108,13 @@ class Purchase < ApplicationRecord
     update!(approval_step_id: safety_step.id)
   end
 
-  # Transition the purchase to the next stage
-  # Called by controllers when a reviewer takes action
+  # Transition the purchase to the next stage (REQ-14, REQ-17).
+  # Called by controller actions when a reviewer takes an action.
+  #
+  # For approve: next_stage must be the next stage in the workflow.
+  # For decline: terminal — no new step created.
+  # For request_more_info: stays at the same stage (new pending step).
+  # For send_to_previous_stage: next_stage is the stage to return to.
   def transition_to!(next_stage:, reviewer:, action:, comment: nil)
     raise 'No current step' unless current_step.present?
     raise 'Current step already reviewed' if current_step.completed?
@@ -152,9 +154,9 @@ class Purchase < ApplicationRecord
     end
   end
 
-  # Student withdraws their request
+  # Student withdraws their request (REQ-21).
   # Uses update_columns to bypass ApprovalStep reviewer_action validation,
-  # since 'withdraw' is a student action, not a reviewer action
+  # since 'withdraw' is a student action, not a ReviewerAction enum value.
   def withdraw!(user:, comment: nil)
     raise 'Cannot withdraw' unless current_stage.in?(self.class.withdrawable_statuses)
 
@@ -167,6 +169,39 @@ class Purchase < ApplicationRecord
           updated_at: Time.current
         )
       end
+    end
+  end
+
+  # CCA Technician marks purchase as ordered (REQ-24).
+  def mark_ordered!(user:)
+    raise 'Can only order approved purchases' unless current_stage == Stage::ORDER_APPROVED
+
+    transition_to!(
+      next_stage: Stage::ORDER_PLACED,
+      reviewer: user,
+      action: ReviewerAction::APPROVE,
+      comment: 'Order placed'
+    )
+  end
+
+  # CCA Technician marks purchase as unable to order (REQ-25).
+  # Sends request back to student to provide alternative supplier.
+  def mark_unable_to_order!(user:, comment:)
+    raise 'Can only mark approved purchases as unable to order' unless current_stage == Stage::ORDER_APPROVED
+
+    ActiveRecord::Base.transaction do
+      current_step.update!(
+        reviewer_id: user.id,
+        reviewer_action: ReviewerAction::DECLINE,
+        comment: comment
+      )
+
+      new_step = ApprovalStep.create!(
+        purchase: self,
+        stage: Stage::UNABLE_TO_ORDER
+      )
+      self.log_creator_id = user.id
+      update!(approval_step_id: new_step.id)
     end
   end
 end

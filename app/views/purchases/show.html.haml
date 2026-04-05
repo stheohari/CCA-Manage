@@ -133,3 +133,55 @@
   %h2.m-4.mb-2 Activity
   - @timeline_data.each do |item|
     = render partial: "purchases/partials/#{item.class.name.underscore}", locals: { item: item }
+
+
+
+-# Reviewer / Student action panel
+%section.container.mt-4.mb-4
+  - unless @purchase.terminal?
+    .card
+      .card-header
+        .text-muted.small Actions
+      .card-body
+
+        -# Reviewer actions: approve, decline, request more info, send back
+        - if can?(:approve, @purchase)
+          .d-flex.gap-2.mb-3
+            = button_to 'Approve', approve_purchase_path(@purchase), method: :patch,
+              class: 'btn btn-success', data: { turbo_confirm: 'Are you sure you want to approve this request?' }
+
+          = form_with url: decline_purchase_path(@purchase), method: :patch, class: 'mb-3' do |f|
+            .input-group
+              = f.text_field :comment, class: 'form-control', placeholder: 'Reason for declining (required)...'
+              = f.submit 'Decline', class: 'btn btn-danger'
+
+          = form_with url: request_more_info_purchase_path(@purchase), method: :patch, class: 'mb-3' do |f|
+            .input-group
+              = f.text_field :comment, class: 'form-control', placeholder: 'What information is needed? (required)...'
+              = f.submit 'Request More Info', class: 'btn btn-warning'
+
+          = form_with url: send_back_purchase_path(@purchase), method: :patch, class: 'mb-3' do |f|
+            .input-group
+              = f.select :target_stage, Stage.values.map { |s| [Stage.humanise(s), s] },
+                { prompt: 'Send back to...' }, class: 'form-select'
+              = f.text_field :comment, class: 'form-control', placeholder: 'Reason (required)...'
+              = f.submit 'Send Back', class: 'btn btn-secondary'
+
+        -# Technician actions: mark ordered, unable to order
+        - if can?(:mark_ordered, @purchase)
+          .d-flex.gap-2.mb-3
+            = button_to 'Mark as Ordered', mark_ordered_purchase_path(@purchase), method: :patch,
+              class: 'btn btn-success', data: { turbo_confirm: 'Confirm this purchase has been ordered?' }
+
+          = form_with url: mark_unable_to_order_purchase_path(@purchase), method: :patch, class: 'mb-3' do |f|
+            .input-group
+              = f.text_field :comment, class: 'form-control', placeholder: 'Reason unable to order (required)...'
+              = f.submit 'Unable to Order', class: 'btn btn-warning'
+
+        -# Student actions: withdraw
+        - if can?(:withdraw, @purchase)
+          %hr
+          = form_with url: withdraw_purchase_path(@purchase), method: :patch do |f|
+            .input-group
+              = f.text_field :comment, class: 'form-control', placeholder: 'Reason for withdrawal (required)...'
+              = f.submit 'Withdraw Request', class: 'btn btn-outline-danger'
