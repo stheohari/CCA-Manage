@@ -35,7 +35,7 @@
             %td
               = supplier.supplier_name
             %td
-              = bootstrap_icon(supplier.trusted ? 'check' : 'x')
+              = bootstrap_icon (supplier.trusted ? 'check' : 'x'), class: 'table-icon'
             %td
               = item.product_code
             %td
@@ -46,6 +46,6 @@
               = purchase.cca.title
             %td
               = link_to item.product_url, target: '_blank', class: 'table-link', rel: 'noopener' do
-                = bootstrap_icon 'link'
+                = bootstrap_icon 'link', class: 'table-icon'
 
   = render 'shared/pagy_nav'

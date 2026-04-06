@@ -1,8 +1,5 @@
 # frozen_string_literal: true
 
-# TODO: student can sort by most urgent first?
-# TODO: show requests that a reviewer is waiting for edits for
-
 class PurchasesController < ApplicationController
   include Pagy::Method
   before_action :authenticate_user!
@@ -80,7 +77,7 @@ class PurchasesController < ApplicationController
     elsif can?(:approve, Purchase)
       @q = Purchase.accessible_by(current_ability, :approve)
                    .joins(:current_step)
-                  #  .merge(ApprovalStep.pending)
+                   .merge(ApprovalStep.pending)
                    .ransack(params[:q])
       @q.sorts = 'updated_at asc' if @q.sorts.empty?
 

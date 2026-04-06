@@ -43,19 +43,19 @@
             %td
               = supplier.supplier_name
             %td
-              = bootstrap_icon(supplier.trusted ? 'check' : 'x')
+              = bootstrap_icon (supplier.trusted ? 'check' : 'x'), class: 'table-icon'
             %td
               .btn-toolbar.flex-nowrap.gap-1
                 = link_to supplier, 
-                class: 'table-link', 
+                class: 'table-link table-icon', 
                 data: { turbo: false } do
                   = bootstrap_icon('eye-fill')
                 = link_to edit_supplier_path(supplier, list_params), 
-                class: 'table-link ms-2', 
+                class: 'table-link table-icon ms-2', 
                 data: { turbo_frame: 'remote_modal' } do
                   = bootstrap_icon('pencil-square')
                 = link_to supplier_path(supplier, list_params), 
-                class: 'table-link ms-2', 
+                class: 'table-link table-icon ms-2', 
                 data: { confirm: 'Are you sure?', turbo: false },
                 method: :delete do
                   = bootstrap_icon('trash-fill')

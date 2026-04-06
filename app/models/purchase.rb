@@ -18,6 +18,22 @@
 #  requestor_id              :bigint           not null
 #  supplier_id               :bigint           not null
 #
+# Indexes
+#
+#  index_purchases_on_approval_step_id  (approval_step_id)
+#  index_purchases_on_budget_id         (budget_id)
+#  index_purchases_on_cca_id            (cca_id)
+#  index_purchases_on_requestor_id      (requestor_id)
+#  index_purchases_on_supplier_id       (supplier_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (approval_step_id => approval_steps.id)
+#  fk_rails_...  (budget_id => budgets.id)
+#  fk_rails_...  (cca_id => ccas.id)
+#  fk_rails_...  (requestor_id => users.id)
+#  fk_rails_...  (supplier_id => suppliers.id)
+#
 class Purchase < ApplicationRecord
   # Valid stage transitions: from => [allowed next stages]
   TRANSITIONS = {

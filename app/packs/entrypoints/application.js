@@ -1,10 +1,12 @@
 import Rails from "@rails/ujs";
 import "@hotwired/turbo-rails";
+import "@popperjs/core";
 import "bootstrap";
 
 // layout / partials
 import '../scripts/hamburger_menu';
 import '../scripts/dismiss_alerts';
+import '../scripts/enable_tooltips';
 
 // filters
 import '../scripts/filters/load_header_squash_filters';

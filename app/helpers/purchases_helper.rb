@@ -19,6 +19,32 @@ module PurchasesHelper
     return total
   end
 
+  # finds the name and user type of the person who made the most recent changes
+  #   to a purchase request (i.e. reviewed or edited)
+  def get_recent_editor(purchase)
+    recent_actions = [
+      purchase.approval_steps.completed.order(updated_at: :desc).first,
+      purchase.purchase_logs.order(updated_at: :desc).first,
+      ItemLog.where(item_id: purchase.item_ids).order(updated_at: :desc).first
+    ].compact
+
+    recent = recent_actions.max_by(&:updated_at)
+
+    return "Unknown" unless recent
+
+    editor = recent.class == ApprovalStep ? recent.reviewer : recent.creator
+
+    return "Unknown" unless editor
+
+    if editor.user_type == UserType::ACADEMIC
+      user_msg = editor.id == purchase.requestor_id ? 'Requestor' : 'Academic'
+    else
+      user_msg = editor.id == current_user.id ? 'You' : 'Staff'
+    end
+
+    "#{editor.name_with_initial} (#{user_msg})"
+  end
+
   # get the message shown on the student 'your request' page
   def get_pending_request_info(step, date_created)    
     date_str = "<strong>#{date_created.strftime("%d/%m/%y")}</strong>"

@@ -451,3 +451,21 @@ input[type=number]::-webkit-outer-spin-button {
     }
   }
 }
+
+.tooltip-container {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  line-height: 1.2;
+
+  svg {
+    color: white !important;
+    transition: color 0.15s ease-in-out;
+    height: 1.1em;
+    width: 1.1em;
+
+    &:hover {
+      color: var(--med-contrast-purple) !important;
+    }
+  }
+}
