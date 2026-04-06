@@ -13,6 +13,7 @@ Rails.application.routes.draw do
   resources :cca, only: %i[show]
 
   # Purchases with approval workflow actions (REQ-14, REQ-17, REQ-21, REQ-24, REQ-25)
+  get 'audit_trail', to: 'audit_trail#index'
   resources :purchases, only: %i[index show new create] do
     member do
       patch :approve
