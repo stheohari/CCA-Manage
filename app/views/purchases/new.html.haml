@@ -32,11 +32,11 @@
             - current_user.ccas.first.budgets.each do |budget|
               - budget_value = budget.id.to_s
               %option{ value: budget.id, selected: selected_budget == budget_value }
-                = "#{budget.cost_code} #{budget.budget_type} £#{budget.budget_data.first&.value || 0}"
+                = "#{budget.cost_code} #{BudgetType::humanise(budget.budget_type)} £#{budget.budget_data.first&.value || 0}"
 
       .form-column
         %label{for: 'no_of_items'} Total amount / number of items:
-        %input.form-input-sm{ type: 'number', name: 'purchase[no_of_items]', id: 'no_of_items', placeholder: 'Enter no. of items', value: form_state[:no_of_items].to_s }
+        %input.form-input-sm{ type: 'number', name: 'purchase[no_of_items]', id: 'no_of_items', placeholder: 'Enter no. of items', value: form_state[:no_of_items].to_s, min: 0, step: 'any' }
 
     .form-row
       .form-column
@@ -119,11 +119,11 @@
         .form-row
           .form-column
             %label{ for: "quantity_#{index}" } Quantity:
-            %input.form-input-sm{ type: 'number', name: "item_#{index}[quantity]", id: "quantity_#{index}", placeholder: 'Enter quantity', value: item[:quantity].to_s }
+            %input.form-input-sm{ type: 'number', name: "item_#{index}[quantity]", id: "quantity_#{index}", placeholder: 'Enter quantity', value: item[:quantity].to_s, min: 0, step: 'any' }
 
           .form-column
             %label{ for: "unit_cost_#{index}" } Unit cost (£):
-            %input.form-input-sm{ type: 'number', name: "item_#{index}[unit_cost]", id: "unit_cost_#{index}", placeholder: 'Enter unit cost', value: item[:unit_cost].to_s }
+            %input.form-input-sm{ type: 'number', name: "item_#{index}[unit_cost]", id: "unit_cost_#{index}", placeholder: 'Enter unit cost', value: item[:unit_cost].to_s, min: 0, step: 'any' }
 
           .form-column
             %label{ for: "vat_included_#{index}" } VAT included in unit cost (or not necessary for this item):

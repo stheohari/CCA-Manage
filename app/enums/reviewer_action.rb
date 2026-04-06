@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# class for reviewer action enum
+# == class for reviewer action enum
 # Approve, Decline (comment required), Request More Info (comment required),
 #    Send to Previous Stage (comment required, dropdown to select which stage)
 #    Withdraw (done by student, comment required)
@@ -46,7 +46,7 @@ class ReviewerAction
     when 'withdraw'
       'Withdraw'
     else
-      error "Invalid value for humanisation: #{value}"
+      raise(ArgumentError, "Invalid value for humanisation: #{value}")
     end
   end
 end

@@ -23,7 +23,7 @@
 #  fk_rails_...  (purchase_id => purchases.id)
 #
 class Item < ApplicationRecord
-  VAT = 20
+  VAT = 1.2
 
   include ItemLogChanges
   include LogChanges
