@@ -111,6 +111,12 @@
                 = bootstrap_icon 'buildings'
                 Suppliers
 
+            - if can?(:read, :audit_trail)
+              %li.nav-item
+                = link_to audit_trail_path, class: get_nav_link_active(audit_trail_path) do
+                  = bootstrap_icon 'clock-history'
+                  Audit Trail
+
         #nav-footer
           .sign-out
             = link_to destroy_user_session_path, method: :delete do

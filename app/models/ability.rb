@@ -133,27 +133,14 @@ class Ability
     can :read, Purchase
     can :read, Budget
     can :read, :analytics_dashboard
+    can :read, :audit_trail
 
     # Safety stage actions (REQ-14, REQ-17)
-    can :approve, Purchase do |purchase|
-      purchase.current_stage == Stage::MEE_SAFETY_REVIEW
-    end
-
-    can :decline, Purchase do |purchase|
-      purchase.current_stage == Stage::MEE_SAFETY_REVIEW
-    end
-
-    can :request_more_info, Purchase do |purchase|
-      purchase.current_stage == Stage::MEE_SAFETY_REVIEW
-    end
-
-    can :send_back, Purchase do |purchase|
-      purchase.current_stage == Stage::MEE_SAFETY_REVIEW
-    end
-
-    can :escalate, Purchase do |purchase|
-      purchase.current_stage == Stage::MEE_SAFETY_REVIEW
-    end
+    can :approve,           Purchase, current_step: { stage: Stage::MEE_SAFETY_REVIEW }
+    can :decline,           Purchase, current_step: { stage: Stage::MEE_SAFETY_REVIEW }
+    can :request_more_info, Purchase, current_step: { stage: Stage::MEE_SAFETY_REVIEW }
+    can :send_back,         Purchase, current_step: { stage: Stage::MEE_SAFETY_REVIEW }
+    can :escalate,          Purchase, current_step: { stage: Stage::MEE_SAFETY_REVIEW }
 
     # Mark safety training complete (REQ-33)
     can :mark_complete, AssignedTraining
@@ -169,27 +156,14 @@ class Ability
     can :read, Budget
     can :read, :cca_budget
     can :read, :analytics_dashboard
+    can :read, :audit_trail
 
     # Finance stage actions (REQ-14, REQ-17)
-    can :approve, Purchase do |purchase|
-      purchase.current_stage == Stage::MEE_FINANCE_REVIEW
-    end
-
-    can :decline, Purchase do |purchase|
-      purchase.current_stage == Stage::MEE_FINANCE_REVIEW
-    end
-
-    can :request_more_info, Purchase do |purchase|
-      purchase.current_stage == Stage::MEE_FINANCE_REVIEW
-    end
-
-    can :send_back, Purchase do |purchase|
-      purchase.current_stage == Stage::MEE_FINANCE_REVIEW
-    end
-
-    can :escalate, Purchase do |purchase|
-      purchase.current_stage == Stage::MEE_FINANCE_REVIEW
-    end
+    can :approve,           Purchase, current_step: { stage: Stage::MEE_FINANCE_REVIEW }
+    can :decline,           Purchase, current_step: { stage: Stage::MEE_FINANCE_REVIEW }
+    can :request_more_info, Purchase, current_step: { stage: Stage::MEE_FINANCE_REVIEW }
+    can :send_back,         Purchase, current_step: { stage: Stage::MEE_FINANCE_REVIEW }
+    can :escalate,          Purchase, current_step: { stage: Stage::MEE_FINANCE_REVIEW }
 
     # Budget management — no coordinator approval needed (REQ-28, REQ-30)
     can :manage, Budget
@@ -208,16 +182,13 @@ class Ability
     can :read, Purchase
     can :read, Budget
     can :read, :analytics_dashboard
+    can :read, :audit_trail
 
     # Order placement (REQ-24)
-    can :mark_ordered, Purchase do |purchase|
-      purchase.current_stage == Stage::ORDER_APPROVED
-    end
+    can :mark_ordered,          Purchase, current_step: { stage: Stage::ORDER_APPROVED }
 
     # Unable to order — stock shortage (REQ-25)
-    can :mark_unable_to_order, Purchase do |purchase|
-      purchase.current_stage == Stage::ORDER_APPROVED
-    end
+    can :mark_unable_to_order,  Purchase, current_step: { stage: Stage::ORDER_APPROVED }
 
     # CCA academic access management (REQ-04)
     # Client requested change, CCA management now only for system admins
@@ -243,6 +214,7 @@ class Ability
     can :read, Purchase
     can :read, AcademicAccess
     can :read, User
+    can :read, :audit_trail
   end
 
   # =================================================================

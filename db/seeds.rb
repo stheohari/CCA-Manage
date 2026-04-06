@@ -232,6 +232,54 @@ team_roles = [
 ]
 TeamRole.upsert_all(team_roles)
 
+# UserNotifications
+
+user_notifications_data = [
+  { receiver_id: alice.id, notification_id: purchase_request_approved.id },
+  { receiver_id: bob.id, notification_id: purchase_request_rejected.id },
+  { receiver_id: charlie.id, notification_id: budget_update.id }
+]
+
+UserNotification.insert_all!(user_notifications_data)
+
+# Budgets
+
+comp_sci_budget = Budget.create_budget("X001", BudgetType::X_ACCOUNT, comp_sci.id, 2990.0, david, "For comp sci")
+math_budget = Budget.create_budget("X002", BudgetType::X_ACCOUNT, math.id, 1020.0, david, "Maths budget")
+physics_budget = Budget.create_budget("C003", BudgetType::COST_CENTRE, physics.id, 1000.0, david, "Physics budget")
+
+# StaffAccess
+staff_access_data = [
+  { user_id: bob.id, role: RoleMee::FINANCE_TEAM, assigned_by_id: david.id },
+  { user_id: david.id, role: RoleMee::ADMIN_TEAM, assigned_by_id: david.id },
+  { user_id: frank.id, role: RoleMee::SAFETY_TEAM, assigned_by_id: david.id },
+  { user_id: george.id, role: RoleMee::FINANCE_COORDINATOR, assigned_by_id: david.id },
+  { user_id: harry.id, role: RoleMee::SAFETY_COORDINATOR, assigned_by_id: david.id },
+  { user_id: isobel.id, role: RoleMee::READ_ONLY_REVIEWER, assigned_by_id: david.id },
+  { user_id: anna.id, role: RoleMee::SAFETY_COORDINATOR, assigned_by_id: david.id }
+]
+StaffAccess.insert_all!(staff_access_data)
+
+# Assigned Trainings
+
+assigned_training = [
+  { user_id: alice.id, training_id: health_safety.id, marker_id: david.id, creator_id: david.id,
+    completed_at: Time.zone.now },
+  { user_id: eve.id, training_id: finance.id, marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
+  { user_id: paul.id, training_id: health_safety.id, marker_id: david.id, creator_id: david.id,
+    completed_at: Time.zone.now },
+  { user_id: oscar.id, training_id: finance.id, marker_id: david.id, creator_id: david.id,
+    completed_at: Time.zone.now },
+  { user_id: quincy.id, training_id: health_safety.id, marker_id: david.id, creator_id: david.id,
+    completed_at: Time.zone.now },
+  { user_id: rachel.id, training_id: health_safety.id, marker_id: david.id, creator_id: david.id,
+    completed_at: Time.zone.now }
+]
+
+AssignedTraining.insert_all!(assigned_training)
+
+# Academic Access
+
 academic_data = [
   { user_id: alice.id, cca_id: comp_sci.id, team_role_id: 1, assigned_by_id: david.id },
   { user_id: charlie.id, cca_id: comp_sci.id, team_role_id: 4, assigned_by_id: david.id },
