@@ -172,8 +172,8 @@ RSpec.describe Ability do
       expect(subject).to be_able_to(:read, :analytics_dashboard)
     end
 
-    it 'can mark safety training' do
-      expect(subject).to be_able_to(:mark_safety_training, AssignedTraining)
+    it 'can mark training complete' do
+      expect(subject).to be_able_to(:mark_complete, AssignedTraining)
     end
   end
 
