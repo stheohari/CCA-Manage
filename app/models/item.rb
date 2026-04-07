@@ -23,7 +23,7 @@
 #  fk_rails_...  (purchase_id => purchases.id)
 #
 class Item < ApplicationRecord
-  VAT = 1.2
+  FIXED_VAT = 1.2
 
   include ItemLogChanges
   include LogChanges
@@ -42,10 +42,6 @@ class Item < ApplicationRecord
   scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
-  def total_cost
-    quantity * unit_cost * (vat_included ? 1 : VAT)
-  end
-
   def destroy
     run_callbacks(:destroy) do
       update_columns(discarded_at: Time.current)
@@ -56,6 +52,12 @@ class Item < ApplicationRecord
     run_callbacks(:destroy) do
       update_columns(discarded_at: Time.current)
     end
+  end
+
+  def total_cost
+    return unit_cost * quantity * FIXED_VAT unless vat_included
+
+    unit_cost * quantity
   end
 
   def link_without_protocol_and_path
