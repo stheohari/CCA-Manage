@@ -109,7 +109,7 @@
             -# Unsure who this should be for - adding and editing should be
             -# locked down to admins though.
             %li.nav-item
-              = link_to suppliers_path, class: 'nav-link' do
+              = link_to suppliers_path, class: get_nav_link_active(suppliers_path) do
                 = bootstrap_icon 'buildings'
                 Suppliers
 
