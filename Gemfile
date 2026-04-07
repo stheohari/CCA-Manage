@@ -59,6 +59,11 @@ gem 'epi_cas', git: 'git@git.shefcompsci.org.uk:gems/epi_cas.git'
 gem 'activerecord-import'
 gem 'smarter_csv'
 
+# Excel Export
+gem 'caxlsx'
+gem 'caxlsx_rails'
+# gem 'acts_as_caxlsx'
+
 gem 'daemons'
 gem 'delayed_job'
 gem 'delayed_job_active_record'
