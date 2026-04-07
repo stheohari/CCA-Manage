@@ -54,4 +54,13 @@ class ItemsController < ApplicationController
       ['Supplier (Z-A)', 'purchase_supplier_supplier_name desc']
     ]
   end
+
+  respond_to do |format|
+    format.html
+    format.xlsx {
+      response.headers[
+        'Content-Disposition'
+      ] = 'attachment; filename=global-purchases.xlsx'
+    }
+  end
 end

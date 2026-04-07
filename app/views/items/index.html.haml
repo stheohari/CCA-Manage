@@ -1,3 +1,11 @@
+- content_for :extra_icons do
+  = link_to items_path(format: :xlsx), data: { turbo_frame: 'remote_modal' },
+  class: 'sliding-container' do
+    .icon-btn
+      = bootstrap_icon 'download'
+    .span-container
+      %span Export
+
 .page-header-container
   = render 'shared/page_header', title: 'Global CCA Purchases', small_text: 'Purchases successfully made by all CCAs.'
   = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'items-table'
