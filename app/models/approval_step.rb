@@ -46,6 +46,8 @@ class ApprovalStep < ApplicationRecord
     ) 
   }
 
+  scope :reviewer_present, -> { where.not(reviewer: nil) }
+
   # custom attribute that allows ransack to filter by stage AND reviewer_action!
   ransacker :computed_status do
     Arel.sql(<<-SQL.squish)

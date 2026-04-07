@@ -23,7 +23,7 @@ module PurchasesHelper
   #   to a purchase request (i.e. reviewed or edited)
   def get_recent_editor(purchase)
     recent_actions = [
-      purchase.approval_steps.completed.order(updated_at: :desc).first,
+      purchase.approval_steps.reviewer_present.order(updated_at: :desc).first,
       purchase.purchase_logs.order(updated_at: :desc).first,
       ItemLog.where(item_id: purchase.item_ids).order(updated_at: :desc).first
     ].compact

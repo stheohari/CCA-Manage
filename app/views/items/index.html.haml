@@ -1,5 +1,5 @@
 .page-header-container
-  = render 'shared/page_header', title: 'Global CCA Purchases', small_text: 'Showing purchases successfully made by all CCAs.'
+  = render 'shared/page_header', title: 'Global CCA Purchases', small_text: 'Showing purchases successfully made by all (anonymous) CCAs.'
   = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'items-table'
 
 -# turbo frame to ensure only item table is re-rendered when filters/search/sort change
@@ -14,17 +14,19 @@
       %thead
         %tr
           %th
-            Supplier
+            Description
           %th
-            Trusted?
+            Code
           %th
-            Product Code
-          %th
-            Category
+            Categories
           %th
             Unit Cost
           %th
-            Purchased By
+            Supplier
+          %th
+            Trusted?
+          -# %th
+          -#   Purchased By
           %th
             Link
       %tbody
@@ -33,9 +35,7 @@
           - supplier = purchase.supplier
           %tr
             %td
-              = supplier.supplier_name
-            %td
-              = bootstrap_icon (supplier.trusted ? 'check' : 'x'), class: 'table-icon'
+              = item.description
             %td
               = item.product_code
             %td
@@ -43,7 +43,11 @@
             %td
               = format_value_as_gbp(item.unit_cost)
             %td
-              = purchase.cca.title
+              = supplier.supplier_name
+            %td
+              = bootstrap_icon (supplier.trusted ? 'check' : 'x'), class: 'table-icon'
+            -# %td
+            -#   = purchase.cca.title
             %td
               = link_to item.product_url, target: '_blank', class: 'table-link', rel: 'noopener' do
                 = bootstrap_icon 'link', class: 'table-icon'

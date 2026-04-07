@@ -66,6 +66,10 @@ isobel = User.create!(
   username: 'Isobel222', first_name: 'Isobel', surname: 'Philpott', 
   email: 'isobel@example.com', user_type: UserType::STAFF
 )
+jordan = User.create!(
+  username: 'Jordan284', first_name: 'Jordan', surname: 'Kalman', 
+  email: 'jordan@example.com', user_type: UserType::STAFF
+)
 
 # Academic Users ---------
 
@@ -152,8 +156,9 @@ staff_access_data = [
   { user_id: frank.id, role: RoleMee::SAFETY_TEAM, assigned_by_id: david.id },
   { user_id: david.id, role: RoleMee::ADMIN_TEAM, assigned_by_id: david.id },
   { user_id: isobel.id, role: RoleMee::READ_ONLY_REVIEWER, assigned_by_id: david.id },
+  { user_id: jordan.id, role: RoleMee::CCA_TECHNICIAN, assigned_by_id: david.id },
   { user_id: anna.id, role: RoleMee::SAFETY_COORDINATOR, assigned_by_id: david.id },
-  { user_id: estella.id, role: RoleMee::FINANCE_TEAM, assigned_by_id: david.id }
+  { user_id: estella.id, role: RoleMee::SAFETY_COORDINATOR, assigned_by_id: david.id }
 ]
 StaffAccess.insert_all!(staff_access_data)
 
@@ -295,15 +300,26 @@ pcb_purchase = Purchase.create!(
 )
 energy_purchase = Purchase.create!(
   requestor_id: oscar.id, cca: comp_sci, supplier: office_essentials, budget: comp_sci_budget,
-  brief_description: 'Energy Drinks', purpose: 'Will give the team energy to complete their tasks.'
+  brief_description: 'Energy Drinks', purpose: 'Will give the team energy to complete their tasks.',
+  untrusted_supplier_reason: 'They seemed fine in my opinion, they were so much cheaper than every other supplier'
+)
+peripherals_purchase = Purchase.create!(
+  requestor_id: oscar.id, cca: comp_sci, supplier: office_essentials, budget: comp_sci_budget,
+  brief_description: 'Peripherals for our custom setups', purpose: "Needed in order to be able to interact with the custom, homemade setups we're building",
+  untrusted_supplier_reason: 'They are the only supplier who seem to sell keyboards with kettle plug connectors (trust me, we need them to be kettle plugs)'
 )
 coffee_purchase = Purchase.create!(
   requestor_id: quincy.id, cca: math, supplier: office_essentials, budget: math_budget,
-  brief_description: 'Some Coffee for the team', purpose: 'Coffee makes us productive'
+  brief_description: 'Some Coffee for the team', purpose: 'Coffee makes us productive',
+  untrusted_supplier_reason: 'comffee'
 )
 phone_purchase = Purchase.create!(
   requestor_id: eve.id, cca: physics, supplier: lab_equipment, budget: physics_budget,
   brief_description: 'Nuclear Reactor', purpose: 'Purely work purposes, promise'
+)
+filament_purchase = Purchase.create!(
+  requestor_id: eve.id, cca: physics, supplier: tech_supplier, budget: physics_budget,
+  brief_description: 'Filament for 3D-printed physics models', purpose: 'Used for academic demonstrations'
 )
 
 # Items ---------
@@ -336,6 +352,15 @@ items_data = [
   { purchase_id: energy_purchase.id, description: 'Redbull Zero Sugar', 
     product_code: '1112', product_url: 'http://example.com/redbull-zero-sugar', 
     quantity: 10, unit_cost: 1.99, vat_included: true },
+  { purchase_id: peripherals_purchase.id, description: 'Keyboard', 
+    product_code: 'qwerty', product_url: 'http://example.com/qwerty-keyboard', 
+    quantity: 3, unit_cost: 21.99, vat_included: true },
+  { purchase_id: peripherals_purchase.id, description: 'Razer Mouse', 
+    product_code: 'R001', product_url: 'http://example.com/razer-mouse', 
+    quantity: 3, unit_cost: 23.59, vat_included: true },
+  { purchase_id: peripherals_purchase.id, description: 'HP Monitor', 
+    product_code: 'HPZ2', product_url: 'http://example.com/hp-monitor', 
+    quantity: 3, unit_cost: 49.99, vat_included: true },
   { purchase_id: coffee_purchase.id, description: 'Coffee', 
     product_code: '2308933', product_url: 'http://example.com/coffee', 
     quantity: 2, unit_cost: 10.00, vat_included: true },
@@ -344,7 +369,13 @@ items_data = [
     quantity: 1, unit_cost: 10.00, vat_included: true },
   { purchase_id: phone_purchase.id, description: 'Phone', 
     product_code: '2308934', product_url: 'http://example.com/phone', 
-    quantity: 1, unit_cost: 200.00, vat_included: true }
+    quantity: 1, unit_cost: 200.00, vat_included: true },
+  { purchase_id: filament_purchase.id, description: 'Red Filament', 
+    product_code: '1234', product_url: 'http://example.com/red_filament', 
+    quantity: 5, unit_cost: 5.50, vat_included: true },
+  { purchase_id: filament_purchase.id, description: 'Grey Filament', 
+    product_code: '1235', product_url: 'http://example.com/grey_filament', 
+    quantity: 5, unit_cost: 5.50, vat_included: true }
 ]
 Item.insert_all!(items_data)
 
@@ -359,9 +390,14 @@ blue = Item.find_by(product_code: '234234')
 white = Item.find_by(product_code: '233454')
 rb = Item.find_by(product_code: '1111')
 rb_zs = Item.find_by(product_code: '1112')
+keyboard = Item.find_by(product_code: 'qwerty')
+mouse = Item.find_by(product_code: 'R001')
+monitor = Item.find_by(product_code: 'HPZ2')
 coff = Item.find_by(product_code: '2308933')
 decaf = Item.find_by(product_code: '2308532')
 phn = Item.find_by(product_code: '2308934')
+fil_r = Item.find_by(product_code: '1234')
+fil_g = Item.find_by(product_code: '1235')
 
 item_categories_data = [
   { item_id: ex_man.id, category: Category::MECHANICAL },
@@ -376,30 +412,27 @@ item_categories_data = [
   { item_id: white.id, category: Category::WIRING },
   { item_id: rb.id, category: Category::OTHER },
   { item_id: rb_zs.id, category: Category::OTHER },
+  { item_id: keyboard.id, category: Category::ELECTRICAL },
+  { item_id: mouse.id, category: Category::ELECTRICAL },
+  { item_id: monitor.id, category: Category::ELECTRICAL },
   { item_id: coff.id, category: Category::OTHER },
   { item_id: decaf.id, category: Category::OTHER },
   { item_id: phn.id, category: Category::SYSTEM },
-  { item_id: phn.id, category: Category::ELECTRICAL }
+  { item_id: phn.id, category: Category::ELECTRICAL },
+  { item_id: fil_r.id, category: Category::MATERIAL },
+  { item_id: fil_g.id, category: Category::MATERIAL }
 ]
 ItemCategory.insert_all!(item_categories_data)
 
 # Approval Steps ---------
 
-[engine_purchase, pcb_purchase, energy_purchase, coffee_purchase, phone_purchase].each do |purchase|
+[engine_purchase, pcb_purchase, energy_purchase, peripherals_purchase, coffee_purchase, phone_purchase, filament_purchase].each do |purchase|
   ApprovalStep.create!(reviewer: purchase.requestor, purchase: purchase, stage: Stage::REQUESTED)
   current_step = ApprovalStep.create!(purchase: purchase, stage: Stage::MEE_SAFETY_REVIEW, updated_at: Time.now)
   purchase.update_columns(approval_step_id: current_step.id)
 end
 
-# PCB ---
-
-# safety asks for more info
-pcb_purchase.current_step.update!(
-  reviewer: frank, reviewer_action: ReviewerAction::REQUEST_MORE_INFO, 
-  comment: "Aren't these going to blow up?", updated_at: Time.now
-)
-
-# ENGINE ---
+# ENGINE --- ready to be ordered by CCA technician
 
 # safety asks for more info
 engine_purchase.current_step.update!(
@@ -445,6 +478,7 @@ engine_recent_step = ApprovalStep.create!(
 )
 engine_purchase.update_columns(approval_step_id: before_step.id)
 
+# the old steps that i didn't just want to get rid of, but i think they're incorrect vv
 # ApprovalStep.create!(reviewer: david, stage: Stage::REQUESTED, purchase: coffee_purchase)
 # ApprovalStep.create!(reviewer: david, stage: Stage::REQUESTED, purchase: phone_purchase)
 # ApprovalStep.create!(reviewer: david, purchase: engine_purchase, stage: Stage::REQUESTED)
@@ -459,6 +493,56 @@ engine_purchase.update_columns(approval_step_id: before_step.id)
 # int_valve.destroy!
 # ApprovalStep.create!(reviewer: bob, stage: Stage::MEE_FINANCE_REVIEW, reviewer_action: ReviewerAction::APPROVE, comment: nil, purchase: engine_purchase, updated_at: Time.now)
 # ApprovalStep.create!(reviewer: nil, stage: Stage::ORDER_APPROVED, reviewer_action: nil, comment: nil, purchase: engine_purchase, updated_at: Time.now)
+
+# PCB --- requestor needs to provide info to safety
+
+# safety asks for more info
+pcb_purchase.current_step.update!(
+  reviewer: frank, reviewer_action: ReviewerAction::REQUEST_MORE_INFO, 
+  comment: "Aren't these going to blow up?", updated_at: Time.now
+)
+
+# ENERGY --- request declined
+
+# safety declines
+energy_purchase.current_step.update!(
+  reviewer: frank, reviewer_action: ReviewerAction::DECLINE, 
+  comment: 'This much caffeine and sugar is unsafe, and cannot be paid for or approved in any way by the university.', updated_at: Time.now
+)
+
+# PHONE --- purchase request completed
+
+# safety approves
+phone_purchase.current_step.update!(
+  reviewer: frank, reviewer_action: ReviewerAction::APPROVE, updated_at: Time.now
+)
+# finance approves
+ApprovalStep.create!(
+  reviewer: bob, stage: Stage::MEE_FINANCE_REVIEW, reviewer_action: ReviewerAction::APPROVE, 
+  purchase: phone_purchase, updated_at: Time.now
+)
+# technician orders the item
+ApprovalStep.create!(
+  stage: Stage::ORDER_APPROVED, purchase: phone_purchase, updated_at: Time.now,
+  reviewer: jordan, reviewer_action: ReviewerAction::APPROVE
+)
+# purchase request complete
+phone_recent_step = ApprovalStep.create!(
+  stage: Stage::ORDER_PLACED, purchase: phone_purchase, updated_at: Time.now
+)
+phone_purchase.update_columns(approval_step_id: phone_recent_step.id)
+
+# FILAMENT --- needs reviewing by finance
+
+# safety approves
+filament_purchase.current_step.update!(
+  reviewer: frank, reviewer_action: ReviewerAction::APPROVE, updated_at: Time.now
+)
+# finance step created
+fil_recent_step = ApprovalStep.create!(
+  stage: Stage::MEE_FINANCE_REVIEW, purchase: filament_purchase, updated_at: Time.now
+)
+filament_purchase.update_columns(approval_step_id: fil_recent_step.id)
 
 # ------------------------------------------------------------------------------
 # Notifications
