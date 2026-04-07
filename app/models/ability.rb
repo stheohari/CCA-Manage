@@ -34,7 +34,11 @@ class Ability
 
     academic_coordinator_permissions if user.academic_coordinator?
 
+    safety_permissions if user.safety_team?
+
     safety_permissions if user.safety_coordinator?
+
+    finance_permissions if user.finance_team?
 
     finance_permissions if user.finance_coordinator?
 
@@ -120,7 +124,7 @@ class Ability
   end
 
   # =================================================================
-  # Safety Team (Section 3.3)
+  # Safety Team and Safety Coordinator (Section 3.3)
   # No tiered access — all safety staff have equal permissions.
   # =================================================================
   def safety_permissions
@@ -143,9 +147,7 @@ class Ability
   end
 
   # =================================================================
-  # Finance Team (Section 3.3)
-  # All finance staff can approve/decline/manage budgets without
-  # coordinator approval.
+  # Finance Team and Finance Coordinator (Section 3.3)
   # =================================================================
   def finance_permissions
     can :read, Cca
@@ -189,7 +191,8 @@ class Ability
     can :mark_unable_to_order,  Purchase, current_step: { stage: Stage::ORDER_APPROVED }
 
     # CCA academic access management (REQ-04)
-    can :manage, AcademicAccess
+    # Client requested change, CCA management now only for system admins
+    # can :manage, AcademicAccess
 
     # Mark training completion (REQ-33)
     can :mark_complete, AssignedTraining

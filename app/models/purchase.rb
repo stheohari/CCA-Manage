@@ -18,6 +18,22 @@
 #  requestor_id              :bigint           not null
 #  supplier_id               :bigint           not null
 #
+# Indexes
+#
+#  index_purchases_on_approval_step_id  (approval_step_id)
+#  index_purchases_on_budget_id         (budget_id)
+#  index_purchases_on_cca_id            (cca_id)
+#  index_purchases_on_requestor_id      (requestor_id)
+#  index_purchases_on_supplier_id       (supplier_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (approval_step_id => approval_steps.id)
+#  fk_rails_...  (budget_id => budgets.id)
+#  fk_rails_...  (cca_id => ccas.id)
+#  fk_rails_...  (requestor_id => users.id)
+#  fk_rails_...  (supplier_id => suppliers.id)
+#
 class Purchase < ApplicationRecord
   # Valid stage transitions: from => [allowed next stages]
   TRANSITIONS = {
@@ -47,11 +63,11 @@ class Purchase < ApplicationRecord
   end
 
   def self.ransackable_attributes(_auth_object = nil)
-    %w[brief_description purpose updated_at created_at]
+    %w[brief_description updated_at created_at created_at_date]
   end
 
   def self.ransackable_associations(_auth_object = nil)
-    %w[cca budget supplier requestor]
+    %w[cca budget supplier requestor current_step approval_steps]
   end
 
   include LogChanges
@@ -69,6 +85,15 @@ class Purchase < ApplicationRecord
 
   validates :brief_description, presence: true
   validates :purpose, presence: true
+
+  scope :open_or_recently_closed, -> {
+    joins(:current_step).merge(ApprovalStep.open_or_recently_closed)
+  }
+
+  # converts datetime to date for filtering
+  ransacker :created_at_date, type: :date do
+    Arel.sql('purchases.created_at::date')
+  end
 
   # Returns the current stage from the linked approval step
   def current_stage

@@ -1,0 +1,18 @@
+.page-header-container
+  = render 'shared/page_header', title: @page_title, small_text: @small_text
+  = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'pending'
+
+= turbo_frame_tag 'pending', data: { turbo_action: 'advance' } do
+
+  -# badges displaying any active filters
+  = render 'shared/filter_badges', q: @q
+
+  - if can?(:create, Purchase)
+    = render 'purchases/partials/pending_student', requests: @requests
+  - if can?(:approve, Purchase) || can?(:mark_ordered, Purchase)
+    = render 'purchases/partials/pending_staff', requests: @requests
+  -# - if can?(:mark_ordered, Purchase)
+  -#   %p yet to be implemented, CCA technician
+
+  - if @requests.any? && @requests.size > 5
+    = render 'shared/pagy_nav'

@@ -23,9 +23,10 @@
 #  fk_rails_...  (purchase_id => purchases.id)
 #
 class Item < ApplicationRecord
+  FIXED_VAT = 1.2
+
   include ItemLogChanges
   include LogChanges
-
 
   belongs_to :purchase
   has_many :item_categories
@@ -54,7 +55,7 @@ class Item < ApplicationRecord
   end
 
   def total_cost
-    return unit_cost * quantity * 1.2 unless vat_included
+    return unit_cost * quantity * FIXED_VAT unless vat_included
 
     unit_cost * quantity
   end

@@ -14,7 +14,7 @@
           .search-bar
             = f.search_field searches.first, 
               id: 'search-input',
-              class: 'form-control',
+              class: 'form-control filter-bar-search',
               placeholder: @search_placeholder,
               autocomplete: 'off'
     
@@ -48,7 +48,8 @@
       - if sorts.any?
         .sort.dropdown
           %a.dropdown-toggle#sort-dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false' } } 
-            = current_sort_label(q, sorts)
+            %span.sort-label
+              = current_sort_label(q, sorts)
           %ul.dropdown-menu.dropdown-menu-end
             - sorts.each do |label, sort_key|
               %li

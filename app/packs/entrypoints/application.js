@@ -1,12 +1,12 @@
 import Rails from "@rails/ujs";
 import "@hotwired/turbo-rails";
+import "@popperjs/core";
 import "bootstrap";
-
-import '../scripts/purchase-form';
 
 // layout / partials
 import '../scripts/hamburger_menu';
 import '../scripts/dismiss_alerts';
+import '../scripts/enable_tooltips';
 
 // filters
 import '../scripts/filters/load_header_squash_filters';
@@ -21,5 +21,9 @@ import '../scripts/filters/remove_filter_by_badge';
 // other
 import '../scripts/manage_modals';
 import '../scripts/upload_handler';
+import '../scripts/persist_pagy_limit';
+
+// page-specific scripts
+import '../scripts/purchase-form';
 
 Rails.start();

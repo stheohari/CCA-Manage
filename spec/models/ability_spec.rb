@@ -163,6 +163,21 @@ RSpec.describe Ability do
   end
 
   # ================================================================
+  # Safety Team
+  # ================================================================
+  describe 'safety team' do
+    let(:user) { create(:user, :safety_team, user_type: UserType::STAFF) }
+
+    it 'can view analytics dashboard' do
+      expect(subject).to be_able_to(:read, :analytics_dashboard)
+    end
+
+    it 'can mark training complete' do
+      expect(subject).to be_able_to(:mark_complete, AssignedTraining)
+    end
+  end
+
+  # ================================================================
   # Safety Coordinator
   # ================================================================
   describe 'safety coordinator' do
@@ -174,6 +189,25 @@ RSpec.describe Ability do
 
     it 'can mark training complete' do
       expect(subject).to be_able_to(:mark_complete, AssignedTraining)
+    end
+  end
+
+  # ================================================================
+  # Finance Team
+  # ================================================================
+  describe 'finance team' do
+    let(:user) { create(:user, :finance_team, user_type: UserType::STAFF) }
+
+    it 'can manage budgets' do
+      expect(subject).to be_able_to(:manage, Budget)
+    end
+
+    it 'can import suppliers via CSV' do
+      expect(subject).to be_able_to(:import, Supplier)
+    end
+
+    it 'can view analytics dashboard' do
+      expect(subject).to be_able_to(:read, :analytics_dashboard)
     end
   end
 
@@ -202,9 +236,10 @@ RSpec.describe Ability do
   describe 'CCA technician' do
     let(:user) { create(:user, :cca_technician, user_type: UserType::STAFF) }
 
-    it 'can manage academic accesses' do
-      expect(subject).to be_able_to(:manage, AcademicAccess)
-    end
+    # Commented due to change in requirements as requested by client
+    # it 'can manage academic accesses' do
+    #   expect(subject).to be_able_to(:manage, AcademicAccess)
+    # end
 
     it 'can mark training completion' do
       expect(subject).to be_able_to(:mark_complete, AssignedTraining)
