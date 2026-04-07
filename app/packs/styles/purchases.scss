@@ -92,22 +92,24 @@
   font-size: 0.875rem;
 }
 
-[type="search"]::-webkit-search-cancel-button {
-  -webkit-appearance: none;
-  appearance: none;
-  --bkg-img-size: 1.5vw;
-  width: var(--bkg-img-size);
-  height: var(--bkg-img-size);
-  background-image: url("../images/clear-icon.png");
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  background-position: center;
-  cursor: pointer;
-}
+.new-purchase-form {
+  [type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+    --bkg-img-size: 1.5vw;
+    width: var(--bkg-img-size);
+    height: var(--bkg-img-size);
+    background-image: url("../images/clear-icon.png");
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-position: center;
+    cursor: pointer;
+  }
 
-[type="search"]::-webkit-search-cancel-button:hover {
-  border: 2px solid #a6b4cdFF;
-  border-radius: 50%;
+  [type="search"]::-webkit-search-cancel-button:hover {
+    border: 2px solid #a6b4cdFF;
+    border-radius: 50%;
+  }
 }
 
 .item-panel {
@@ -270,7 +272,7 @@
 
       .subtext {
         font-weight: bold;
-        font-size: 1.3rem;
+        font-size: 1.25rem;
         line-height: 1.2;
         text-align: center;
         margin-top: 5px;
@@ -386,4 +388,8 @@
   .info-text {
     width: 75%;
   }
+}
+
+.timeline-line:last-child {
+  display: none;
 }

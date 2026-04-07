@@ -50,9 +50,18 @@ class PurchasesController < ApplicationController
     @budget_data = BudgetDatum.find(@purchase.budget.budget_data_id)
     @steps = ApprovalStep.where(purchase_id: id)
     @current_step = nil
+    @asked_for_changes = nil
     if @steps.length.positive?
       @current_step = @steps[-1]
       @steps = @steps[...-1]
+
+      # i know this seems odd, but i feel like for every situation except this 
+      #   one case, all steps should be shown
+      if @steps.length > 0 && @current_step.pending? && @steps[-1].reviewer_action == ReviewerAction::REQUEST_MORE_INFO
+        @asked_for_changes = true
+      end
+
+      # @steps = @steps[...-1]
     end
     @items = @purchase.items::active
     @item_logs = @purchase.item_logs
@@ -736,7 +745,7 @@ class PurchasesController < ApplicationController
   def set_page_header_text(is_student)
     if is_student
       @page_title = 'Review Your Requests'
-      @small_text = "Your active purchase requests. To view, edit, or withdraw a request, click the view request button." 
+      @small_text = 'Your active (and recently closed) purchase requests.'
     else
       @page_title = 'Review Pending Requests'
       @small_text = "Showing #{@requests.size} purchase requests that need reviewing."

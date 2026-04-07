@@ -52,4 +52,5 @@
               = link_to item.product_url, target: '_blank', class: 'table-link', rel: 'noopener' do
                 = bootstrap_icon 'link', class: 'table-icon'
 
-  = render 'shared/pagy_nav'
+  - if @items.any? && @items.size > 5
+    = render 'shared/pagy_nav'

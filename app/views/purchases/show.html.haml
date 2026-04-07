@@ -133,7 +133,8 @@
   %h2.m-4.mb-2 Activity
   - @timeline_data.each do |item|
     = render partial: "purchases/partials/#{item.class.name.underscore}", locals: { item: item }
-
+  - if @current_step.present?
+    = render partial: 'purchases/partials/approval_step', locals: { item: @current_step, is_current: true }
 
 
 -# Reviewer / Student action panel

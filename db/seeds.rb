@@ -158,7 +158,7 @@ staff_access_data = [
   { user_id: isobel.id, role: RoleMee::READ_ONLY_REVIEWER, assigned_by_id: david.id },
   { user_id: jordan.id, role: RoleMee::CCA_TECHNICIAN, assigned_by_id: david.id },
   { user_id: anna.id, role: RoleMee::SAFETY_COORDINATOR, assigned_by_id: david.id },
-  { user_id: estella.id, role: RoleMee::SAFETY_COORDINATOR, assigned_by_id: david.id }
+  { user_id: estella.id, role: RoleMee::FINANCE_TEAM, assigned_by_id: david.id }
 ]
 StaffAccess.insert_all!(staff_access_data)
 
@@ -424,7 +424,7 @@ item_categories_data = [
 ]
 ItemCategory.insert_all!(item_categories_data)
 
-# Approval Steps ---------
+# Base Approval Steps ---------
 
 [engine_purchase, pcb_purchase, energy_purchase, peripherals_purchase, coffee_purchase, phone_purchase, filament_purchase].each do |purchase|
   ApprovalStep.create!(reviewer: purchase.requestor, purchase: purchase, stage: Stage::REQUESTED)
@@ -476,7 +476,7 @@ engine_recent_step = ApprovalStep.create!(
   reviewer: nil, stage: Stage::ORDER_APPROVED, reviewer_action: nil, 
   comment: nil, purchase: engine_purchase, updated_at: Time.now
 )
-engine_purchase.update_columns(approval_step_id: before_step.id)
+engine_purchase.update_columns(approval_step_id: engine_recent_step.id)
 
 # the old steps that i didn't just want to get rid of, but i think they're incorrect vv
 # ApprovalStep.create!(reviewer: david, stage: Stage::REQUESTED, purchase: coffee_purchase)
