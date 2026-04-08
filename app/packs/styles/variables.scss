@@ -3,10 +3,12 @@
 
 :root {
   --UOS-purple: #440099;
-  --UOS-purple-rgb: 68, 0, 153;  // for when wanting to use it at lower opacity
+  --UOS-purple-rgb: 68, 0, 153;  // for when wanting to use it at lower opacity#
+  --UOS-purple-dark: #2d0066;
 
   --background: #F2EEFA;
   --muted-text: #A193B6;
   --low-contrast-purple: #e8e0f5;
   --med-contrast-purple: #b19ad8;
+  --high-contrast-purple: rgb(145, 111, 205);
 }

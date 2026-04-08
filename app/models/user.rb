@@ -95,19 +95,13 @@ class User < ApplicationRecord
     "#{first_name} #{surname}".strip
   end
 
-  def self.ransackable_attributes(auth_object = nil)
-    %w[
-      created_at
-      current_sign_in_at
-      discarded_at
-      email
-      first_name
-      id
-      surname
-      updated_at
-      user_type
-      username
-    ]
+  def name_with_initial
+    "#{first_name.first}. #{surname}"
+  end
+
+  # Searchable attributes of the users table
+  def self.ransackable_attributes(_auth_object = nil)
+    %w[first_name surname]
   end
 
   def self.ransackable_associations(auth_object = nil)

@@ -18,6 +18,24 @@ Rails.application.routes.draw do
 
   resources :purchases, only: %i[index show new create]
 
+  # Purchases with approval workflow actions (REQ-14, REQ-17, REQ-21, REQ-24, REQ-25)
+  get 'audit_trail', to: 'audit_trail#index'
+  resources :purchases, only: %i[index show new create] do
+    member do
+      patch :approve
+      patch :decline
+      patch :request_more_info
+      patch :send_back
+      patch :withdraw
+      patch :mark_ordered
+      patch :mark_unable_to_order
+    end
+
+    collection do
+      get :pending
+    end
+  end
+
   resource :api do
     get 'suppliers(/:search_string)(/:num_rows)', to: 'suppliers#complete'
   end

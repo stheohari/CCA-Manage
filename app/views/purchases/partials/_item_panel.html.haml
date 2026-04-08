@@ -12,7 +12,8 @@
       %p
         = bootstrap_icon 'tag', class: 'text-muted small'
         - item.item_categories.each do |item_category|
-          %span.bg-secondary.text-white.fw-bold.rounded-2.small.p-1= item_category.category
+          %span.bg-secondary.text-white.fw-bold.rounded-2.small.p-1.me-1
+            = Category.humanise(item_category.category)
     %hr
     .item-container
       .row

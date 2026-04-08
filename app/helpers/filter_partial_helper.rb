@@ -3,7 +3,7 @@
 module FilterPartialHelper
   # helper to reduce length of code + redundant code
   def get_active_sort_key(q_s)
-    q_s ? "#{q_s.name} #{q_s.dir}" : 'updated_at desc'
+    q_s ? "#{q_s.name} #{q_s.dir}" : ''
   end
 
   # makes sure sorting doesn't erase filters/searches
@@ -16,7 +16,7 @@ module FilterPartialHelper
   def current_sort_label(q, sorts)
     active_sort_key = get_active_sort_key(q.sorts.first)
     active_sort = sorts.find { |_, sort_key| sort_key.to_s == active_sort_key }
-    active_sort ? "Sort: #{active_sort[0]}" : 'Sort: Newest'
+    active_sort ? "Sort: #{active_sort[0]}" : ''
   end
 
   # highlights current sort on dropdown list - runs on refresh
@@ -68,6 +68,11 @@ module FilterPartialHelper
     "#{request.path}?#{new_params.to_query}"
   end
 
+  # for highlighting the active pagy result limit
+  def get_active_limit(value)
+    params[:per_page].to_i == value || (params[:per_page].blank? && value == 10)
+  end
+
   # maps filter attributes to their category names (used for filter badges)
   def attr_to_label(attribute)
     case attribute
@@ -78,17 +83,40 @@ module FilterPartialHelper
       'Unit Cost >'
     when 'unit_cost_lteq'
       'Unit Cost <'
-    when 'purchase_supplier_trusted_eq'
-      'Trusted Supplier '
-    when 'trusted_eq'
+    when 'purchase_supplier_trusted_eq', 'trusted_eq'
       'Trusted Supplier '
     when 'purchase_cca_title_in'
       'Purchased By '
+    when 'current_step_computed_status_in'
+      'Status '
+    when 'created_at_date_gteq'
+      'Submit After '
+    when 'created_at_date_lteq'
+      'Submit Before '
     when 'purchase_current_step_stage_eq'
       'Approval Status '
 
     else
       "label unset for #{attribute}, update helper"
+    end
+  end
+
+  # humanises the complex filtering values for computed_status
+  def humanise_computed_status_value(value)
+    case value
+
+    when 'pending_review'
+      'Review Pending'
+    when 'request_more_info'
+      'Changes Required'
+    when 'decline'
+      'Request Declined'
+    when 'approved_status'
+      'Order Approved'
+    when 'placed_status'
+      'Order Placed'
+    else
+      "label unset for #{value}, update helper"
     end
   end
 end

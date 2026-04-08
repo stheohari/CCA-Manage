@@ -1,18 +1,12 @@
 .page-header-container
-  = render 'shared/page_header', title: 'Global CCA Purchases', small_text: 'Purchases successfully made by all CCAs.'
+  = render 'shared/page_header', title: 'Global CCA Purchases', small_text: 'Showing purchases successfully made by all (anonymous) CCAs.'
   = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'items-table'
 
 -# turbo frame to ensure only item table is re-rendered when filters/search/sort change
 = turbo_frame_tag 'items-table', data: { turbo_action: 'advance' } do
 
   -# badges displaying any active filters
-  .filter-badge-container
-    - active_filters = get_active_filters(@q)
-    - if active_filters.present?
-      - active_filters.each do |attribute, value|
-        %button.badge.filter-badge{ type: 'button', data: { filter_attribute: attribute, filter_value: value } }
-          = "#{attr_to_label(attribute)}= #{value}"
-          = bootstrap_icon 'x'
+  = render 'shared/filter_badges', q: @q
 
   -# global purchases table
   .table-container
@@ -22,17 +16,17 @@
           %th
             Description
           %th
-            Supplier
+            Code
           %th
-            Trusted?
-          %th
-            Product Code
-          %th
-            Category
+            Categories
           %th
             Unit Cost
           %th
-            Purchased By
+            Supplier
+          %th
+            Trusted?
+          -# %th
+          -#   Purchased By
           %th
             Link
       %tbody
@@ -43,21 +37,20 @@
             %td
               = item.description
             %td
-              = supplier.supplier_name
-            %td
-              = bootstrap_icon(supplier.trusted ? 'check' : 'x')
-            %td
               = item.product_code
             %td
-              - item.item_categories.each do |category|
-                - unless category == item.item_categories.last
-                  = Category.humanise(category.category) + ', '
-                - else
-                  = Category.humanise(category.category)
+              = format_categories(item.item_categories.active)
             %td
-              = item.unit_cost
+              = format_value_as_gbp(item.unit_cost)
             %td
-              = purchase.cca.title
+              = supplier.supplier_name
+            %td
+              = bootstrap_icon (supplier.trusted ? 'check' : 'x'), class: 'table-icon'
+            -# %td
+            -#   = purchase.cca.title
             %td
               = link_to item.product_url, target: '_blank', class: 'table-link', rel: 'noopener' do
-                = bootstrap_icon 'link'
+                = bootstrap_icon 'link', class: 'table-icon'
+
+  - if @items.any? && @items.size > 5
+    = render 'shared/pagy_nav'

@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 class PurchasesController < ApplicationController
+  include Pagy::Method
+  before_action :authenticate_user!
+  # load_and_authorize_resource except: %i[pending]
+
   PURCHASE_FIELDS = %i[
     brief_description
     budget
@@ -37,7 +41,6 @@ class PurchasesController < ApplicationController
   end
 
   def show
-
     id = params[:id]
     @purchase = Purchase.find_by(id: id)
     if @purchase.nil?
@@ -47,9 +50,18 @@ class PurchasesController < ApplicationController
     @budget_data = BudgetDatum.find(@purchase.budget.budget_data_id)
     @steps = ApprovalStep.where(purchase_id: id)
     @current_step = nil
+    @asked_for_changes = nil
     if @steps.length.positive?
       @current_step = @steps[-1]
       @steps = @steps[...-1]
+
+      # i know this seems odd, but i feel like for every situation except this 
+      #   one case, all steps should be shown
+      if @steps.length > 0 && @current_step.pending? && @steps[-1].reviewer_action == ReviewerAction::REQUEST_MORE_INFO
+        @asked_for_changes = true
+      end
+
+      # @steps = @steps[...-1]
     end
     @items = @purchase.items::active
     @item_logs = @purchase.item_logs
@@ -58,7 +70,49 @@ class PurchasesController < ApplicationController
     @stages = Stage.values
     @item_total_cost = @items.reduce(0) { |sum, item| sum + item.total_cost }
     @total_number_items = @items.reduce(0) {|sum, item| sum + item.quantity}
+  end
 
+  # GET /purchases/pending
+  def pending
+    # students viewing their own submitted requests
+    if can?(:create, Purchase)
+      @q = Purchase.joins(:current_step)
+                   .where(requestor: current_user.id)
+                   .open_or_recently_closed
+                   .ransack(params[:q])
+      @q.sorts = 'updated_at desc' if @q.sorts.empty?
+
+    # request reviewers
+    elsif can?(:approve, Purchase)
+      @q = Purchase.accessible_by(current_ability, :approve)
+                   .joins(:current_step)
+                   .merge(ApprovalStep.pending)
+                   .ransack(params[:q])
+      @q.sorts = 'updated_at asc' if @q.sorts.empty?
+
+    elsif can?(:mark_ordered, Purchase)
+      @q = Purchase.accessible_by(current_ability, :mark_ordered)
+                   .joins(:current_step)
+                   .merge(ApprovalStep.pending)
+                   .ransack(params[:q])
+      @q.sorts = 'updated_at asc' if @q.sorts.empty?
+
+    # deny access - unauthorised
+    else
+      raise CanCan::AccessDenied.new(
+        'You are not authorized to access this page.', :pending, Purchase)
+    end
+
+    # set results on page
+    @requests = @q.result
+    result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 10
+    @pagy, @requests = pagy(@requests, limit: result_limit)
+
+    # set up page
+    set_page_header_text(can?(:create, Purchase))
+    set_searches(can?(:create, Purchase))
+    set_filters(can?(:create, Purchase))
+    set_sorts(can?(:create, Purchase))
   end
 
   def new
@@ -158,6 +212,175 @@ class PurchasesController < ApplicationController
     @form_state = build_form_state_from_params(params)
     flash.now[:alert] = e.record.errors.full_messages.to_sentence
     render :new, status: :unprocessable_content
+  end
+
+  # ---------------------------------------------------------------
+  # Approval workflow actions (REQ-14, REQ-17)
+  # ---------------------------------------------------------------
+
+  # Safety/Finance staff approve a purchase request.
+  # Safety approve -> moves to MEE Finance Review.
+  # Finance approve -> moves to Order Approved.
+  def approve
+    @purchase = Purchase.find(params[:id])
+    authorize! :approve, @purchase
+
+    next_stage = determine_next_stage_for_approve(@purchase)
+    @purchase.transition_to!(
+      next_stage: next_stage,
+      reviewer: current_user,
+      action: ReviewerAction::APPROVE,
+      comment: params[:comment].presence
+    )
+
+    redirect_to @purchase, notice: 'Purchase request approved.'
+  rescue StandardError => e
+    redirect_to @purchase, alert: "Could not approve: #{e.message}"
+  end
+
+  # Safety/Finance staff decline a purchase request (REQ-17, REQ-19).
+  # Comment required. Request is permanently closed.
+  def decline
+    @purchase = Purchase.find(params[:id])
+    authorize! :decline, @purchase
+
+    comment = params[:comment].to_s.strip
+    if comment.blank?
+      redirect_to @purchase, alert: 'A comment is required when declining a request.'
+      return
+    end
+
+    @purchase.transition_to!(
+      next_stage: nil,
+      reviewer: current_user,
+      action: ReviewerAction::DECLINE,
+      comment: comment
+    )
+
+    redirect_to @purchase, notice: 'Purchase request declined.'
+  rescue StandardError => e
+    redirect_to @purchase, alert: "Could not decline: #{e.message}"
+  end
+
+  # Safety/Finance staff request more information (REQ-17, REQ-18).
+  # Comment required. Stays at the same stage with a new pending step.
+  def request_more_info
+    @purchase = Purchase.find(params[:id])
+    authorize! :request_more_info, @purchase
+
+    comment = params[:comment].to_s.strip
+    if comment.blank?
+      redirect_to @purchase, alert: 'A comment is required when requesting more information.'
+      return
+    end
+
+    @purchase.transition_to!(
+      next_stage: nil,
+      reviewer: current_user,
+      action: ReviewerAction::REQUEST_MORE_INFO,
+      comment: comment
+    )
+
+    redirect_to @purchase, notice: 'More information requested from the student.'
+  rescue StandardError => e
+    redirect_to @purchase, alert: "Could not request more info: #{e.message}"
+  end
+
+  # Safety/Finance staff send request back to a previous stage (REQ-17).
+  # Comment required. Dropdown selects which stage to return to.
+  def send_back
+    @purchase = Purchase.find(params[:id])
+    authorize! :send_back, @purchase
+
+    comment = params[:comment].to_s.strip
+    target_stage = params[:target_stage].to_s.strip
+
+    if comment.blank?
+      redirect_to @purchase, alert: 'A comment is required when sending a request back.'
+      return
+    end
+
+    unless Stage.valid?(target_stage)
+      redirect_to @purchase, alert: 'A valid target stage must be selected.'
+      return
+    end
+
+    @purchase.transition_to!(
+      next_stage: target_stage,
+      reviewer: current_user,
+      action: ReviewerAction::SEND_TO_PREVIOUS_STAGE,
+      comment: comment
+    )
+
+    redirect_to @purchase, notice: "Request sent back to #{Stage.humanise(target_stage)}."
+  rescue StandardError => e
+    redirect_to @purchase, alert: "Could not send back: #{e.message}"
+  end
+
+  # Student withdraws their own request (REQ-21).
+  # Brief reason required. Cannot be reactivated.
+  def withdraw
+    @purchase = Purchase.find(params[:id])
+    authorize! :withdraw, @purchase
+
+    comment = params[:comment].to_s.strip
+    if comment.blank?
+      redirect_to @purchase, alert: 'A brief reason is required when withdrawing a request.'
+      return
+    end
+
+    @purchase.withdraw!(user: current_user, comment: comment)
+
+    redirect_to root_path, notice: 'Purchase request withdrawn.'
+  rescue StandardError => e
+    redirect_to @purchase, alert: "Could not withdraw: #{e.message}"
+  end
+
+  # CCA Technician marks an approved purchase as ordered (REQ-24).
+  def mark_ordered
+    @purchase = Purchase.find(params[:id])
+    authorize! :mark_ordered, @purchase
+
+    @purchase.mark_ordered!(user: current_user)
+
+    redirect_to @purchase, notice: 'Purchase marked as ordered.'
+  rescue StandardError => e
+    redirect_to @purchase, alert: "Could not mark as ordered: #{e.message}"
+  end
+
+  # CCA Technician marks an approved purchase as unable to order (REQ-25).
+  # Sends request back to student to find alternative supplier.
+  def mark_unable_to_order
+    @purchase = Purchase.find(params[:id])
+    authorize! :mark_unable_to_order, @purchase
+
+    comment = params[:comment].to_s.strip
+    if comment.blank?
+      redirect_to @purchase, alert: 'A reason is required when marking a purchase as unable to order.'
+      return
+    end
+
+    @purchase.mark_unable_to_order!(user: current_user, comment: comment)
+
+    redirect_to @purchase, notice: 'Purchase marked as unable to order. Student will be asked to provide an alternative supplier.'
+  rescue StandardError => e
+    redirect_to @purchase, alert: "Could not mark as unable to order: #{e.message}"
+  end
+
+  private
+
+  # Determines the next stage when a reviewer approves.
+  # Safety review -> Finance review.
+  # Finance review -> Order approved.
+  def determine_next_stage_for_approve(purchase)
+    case purchase.current_stage
+    when Stage::MEE_SAFETY_REVIEW
+      Stage::MEE_FINANCE_REVIEW
+    when Stage::MEE_FINANCE_REVIEW
+      Stage::ORDER_APPROVED
+    else
+      raise "Cannot approve from stage: #{purchase.current_stage}"
+    end
   end
 
   private
@@ -519,5 +742,74 @@ class PurchasesController < ApplicationController
     ActionController::Parameters.new(raw_params)
   end
 
+  def set_page_header_text(is_student)
+    if is_student
+      @page_title = 'Review Your Requests'
+      @small_text = 'Your active (and recently closed) purchase requests.'
+    else
+      @page_title = 'Review Pending Requests'
+      @small_text = "Showing #{@requests.size} purchase requests that need reviewing."
+    end
+  end
+  
+  def set_searches(is_student)
+    if is_student
+      @searches = [:brief_description_cont]
+      @search_placeholder = 'Search purchase desc...'
+    else
+      @searches = [:brief_description_cont]
+      @search_placeholder = 'Search purchase desc...'
+    end
+  end
 
+  def set_filters(is_student)
+    if is_student
+      @filters = [
+        {
+          label: 'Status',
+          type: :select,
+          attribute: :current_step_computed_status_in,
+          collection: [
+            ['Review Pending', 'pending_review'],
+            ['Changes Required', ReviewerAction::REQUEST_MORE_INFO], 
+            ['Request Declined', ReviewerAction::DECLINE], 
+            ['Order Approved', 'approved_status'], 
+            ['Order Placed', 'placed_status']
+          ]
+        }
+      ]
+    else
+      @filters = [
+        {
+          label: 'CCA',
+          type: :select,
+          attribute: :cca_title_in,
+          collection: Cca.active.distinct.order(:title).pluck(:title)
+        },
+        {
+          label: 'Date Created',
+          type: :date_range,
+          attribute: :created_at_date
+        }
+      ]
+    end
+  end
+
+  def set_sorts(is_student)
+    if is_student
+      @sorts = [
+        ['Recently Updated', 'updated_at desc'],
+        ['Oldest Updated', 'updated_at asc'],
+        ['Recently Submitted', 'created_at desc'],
+        ['Oldest Submitted', 'created_at asc']
+      ]
+    else
+      @sorts = [
+        ['Waiting Longest', 'updated_at asc'],
+        ['Waiting Shortest', 'updated_at desc'],
+        ['Recently Submitted', 'created_at desc'],
+        ['Oldest Submitted', 'created_at asc']
+      ]
+    end
+  end
 end
