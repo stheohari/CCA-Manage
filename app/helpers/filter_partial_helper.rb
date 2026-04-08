@@ -84,6 +84,8 @@ module FilterPartialHelper
       'Trusted Supplier '
     when 'purchase_cca_title_in'
       'Purchased By '
+    when 'purchase_current_step_stage_eq'
+      'Approval Status '
 
     else
       "label unset for #{attribute}, update helper"

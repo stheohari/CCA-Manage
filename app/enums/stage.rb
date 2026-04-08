@@ -12,6 +12,11 @@ class Stage
     ORDER_PLACED = 'order_placed'
   ].freeze
 
+  COMPLETED_STAGES = [
+    Stage::ORDER_PLACED,
+    Stage::ORDER_APPROVED
+  ].freeze
+
   def self.values
     VALUES
   end

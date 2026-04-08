@@ -26,7 +26,6 @@
 #  index_users_on_email     (email)
 #  index_users_on_username  (username) UNIQUE
 #
-# frozen_string_literal: true
 
 class User < ApplicationRecord
   include EpiCas::DeviseHelper
@@ -94,6 +93,36 @@ class User < ApplicationRecord
 
   def full_name
     "#{first_name} #{surname}".strip
+  end
+
+  def self.ransackable_attributes(auth_object = nil)
+    %w[
+      created_at
+      current_sign_in_at
+      discarded_at
+      email
+      first_name
+      id
+      surname
+      updated_at
+      user_type
+      username
+    ]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    %w[
+      academic_accesses
+      approval_steps
+      assigned_trainings
+      ccas
+      notifications
+      purchases
+      staff_accesses
+      team_roles
+      training_modules
+      user_notifications
+    ]
   end
 
   # --- Training queries (REQ-32, REQ-33) ---
