@@ -1,7 +1,26 @@
+.team-overview-container {
+  margin: 3vw;
+  padding: 1vw;
+
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  gap: 2vh;
+
+  border: 2px solid var(--UOS-purple);
+  border-radius: 25px;
+
+  background: ghostwhite;
+}
+
 .cca-purchases .centered {
   text-align: center;
 }
 
 .cca-purchases {
   font-size: 0.8rem;
+}
+
+#cca-purchases-header #search-input {
+  width:20vw;
 }

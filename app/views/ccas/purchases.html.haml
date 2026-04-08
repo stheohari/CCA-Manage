@@ -1,4 +1,4 @@
-.page-header-container
+.page-header-container{id: 'cca-purchases-header'}
   = render 'shared/page_header', title: "#{@user_cca.title} Purchases", small_text: "Purchases successfully made by the #{@user_cca.title} CCA."
   = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'items-table'
 
