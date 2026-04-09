@@ -24,7 +24,9 @@ class ItemCategory < ApplicationRecord
 
   belongs_to :item
 
-  scope :active, -> { where(discarded_at: nil) }
+  validates :category, presence: true, inclusion: { in: Category.all }
+
+  scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   def destroy

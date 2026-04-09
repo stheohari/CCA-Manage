@@ -12,7 +12,10 @@
 #  updated_at   :datetime         not null
 #
 class TeamRole < ApplicationRecord
-  scope :active, -> { where(discarded_at: nil) }
+  validates :role_name, presence: true
+  validates :role_type, presence: true
+
+  scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   def destroy

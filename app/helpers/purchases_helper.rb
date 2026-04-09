@@ -1,0 +1,103 @@
+# frozen_string_literal: true
+
+module PurchasesHelper
+  # get the time a request has been waiting in 0d 0h 0m format
+  def get_time_waiting(submission_date)
+    total_mins = ((Time.current - submission_date) / 60).to_i
+    hours, mins = total_mins.divmod(60)
+    days, hours = hours.divmod(24)
+
+    "#{days}d #{hours}h #{mins}m"
+  end
+
+  # get the total cost of a purchase
+  def get_total_cost(purchase_items)
+    total = 0
+    purchase_items.each do |item|
+      total += item.total_cost
+    end
+    return total
+  end
+
+  # finds the name and user type of the person who made the most recent changes
+  #   to a purchase request (i.e. reviewed or edited)
+  def get_recent_editor(purchase)
+    recent_actions = [
+      purchase.approval_steps.reviewer_present.order(updated_at: :desc).first,
+      purchase.purchase_logs.order(updated_at: :desc).first,
+      ItemLog.where(item_id: purchase.item_ids).order(updated_at: :desc).first
+    ].compact
+
+    recent = recent_actions.max_by(&:updated_at)
+
+    return "Unknown" unless recent
+
+    editor = recent.class == ApprovalStep ? recent.reviewer : recent.creator
+
+    return "Unknown" unless editor
+
+    if editor.user_type == UserType::ACADEMIC
+      user_msg = editor.id == purchase.requestor_id ? 'Requestor' : 'Academic'
+    else
+      user_msg = editor.id == current_user.id ? 'You' : 'Staff'
+    end
+
+    "#{editor.name_with_initial} (#{user_msg})"
+  end
+
+  # get the message shown on the student 'your request' page
+  def get_pending_request_info(step, date_created)    
+    date_str = date_created.strftime("%d/%m/%y")
+    reviewer = "<strong>#{get_name_of_stage(step.stage)}</strong>"
+
+    status_message = if step.pending?
+      case step.stage
+      when 'order_approved'
+        "has been <strong>approved</strong> at all stages and is <strong>waiting to be ordered</strong> by #{reviewer}."
+      when 'order_placed'
+        "has been ordered by #{reviewer}, and does not require any further action from you."
+      else
+        "is currently <strong>awaiting review</strong> by #{reviewer}. Go to the request to view it in full or edit it."
+      end
+    elsif step.reviewer_action == 'decline'
+      "has been <strong>declined</strong> and closed by #{reviewer}. For more information, please go to the request."
+    else
+      "has been marked as <strong>needing changes</strong> by #{reviewer}. Please edit the request soon in order to progress the purchasing process."
+    end
+
+    "Purchase request made on #{date_str} #{status_message}".html_safe
+  end
+
+  # get the background, subtext, and icon for the student 'your requests' page
+  def get_stage_info(step)
+    if step.stage == 'order_placed'
+      ['ordered', 'Order Placed', 'bag-check-fill']
+    elsif step.pending?
+      if step.stage == 'order_approved'
+        ['approved', 'Purchase Pending', 'cart-fill']
+      else
+        ['pending', 'Review Pending', 'clock-fill']
+      end
+    elsif step.reviewer_action == 'decline'
+      ['declined', 'Request Declined', 'x-lg']
+    else
+      ['warning', 'Changes Required', 'exclamation-triangle-fill']
+    end
+  end
+
+  private
+
+  # humanise, but slightly different to the way that the enum provides
+  def get_name_of_stage(stage)
+    case stage
+    when 'mee_safety_review'
+      'MEE Safety'
+    when 'mee_finance_review'
+      'MEE Finance'
+    when 'order_approved', 'order_placed'
+      'a CCA technician'
+    else
+      'reviewer not found'
+    end
+  end
+end

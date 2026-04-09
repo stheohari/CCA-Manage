@@ -13,7 +13,7 @@
 #
 require 'rails_helper'
 
-RSpec.describe TrainingModule, type: :model do
+RSpec.describe TrainingModule do
   describe 'validations' do
     it 'requires a title' do
       tm = build(:training_module, title: nil)
@@ -47,13 +47,13 @@ RSpec.describe TrainingModule, type: :model do
     let!(:discarded_module) { create(:training_module, :discarded) }
 
     it '.active returns non-discarded records' do
-      expect(TrainingModule.active).to include(active_module)
-      expect(TrainingModule.active).not_to include(discarded_module)
+      expect(described_class.active).to include(active_module)
+      expect(described_class.active).not_to include(discarded_module)
     end
 
     it '.discarded returns discarded records' do
-      expect(TrainingModule.discarded).to include(discarded_module)
-      expect(TrainingModule.discarded).not_to include(active_module)
+      expect(described_class.discarded).to include(discarded_module)
+      expect(described_class.discarded).not_to include(active_module)
     end
   end
 
@@ -62,7 +62,7 @@ RSpec.describe TrainingModule, type: :model do
       tm = create(:training_module)
       tm.destroy
       expect(tm.reload.discarded_at).to be_present
-      expect(TrainingModule.unscoped.find(tm.id)).to be_present
+      expect(described_class.unscoped.find(tm.id)).to be_present
     end
   end
 end

@@ -1,15 +1,21 @@
 # frozen_string_literal: true
 
-# class stage enum for stages of purchase request process
-# Requestor -> MEE Safety Review -> MEE Finance Review -> Order Approved -> Order Placed
+# Stage enum for the purchase request approval workflow.
+# Main flow: Requested -> MEE Safety Review -> MEE Finance Review -> Order Approved -> Order Placed
+# Additional states: Unable to Order (REQ-25)
+
 class Stage
   VALUES = [
     REQUESTED = 'requested',
     MEE_SAFETY_REVIEW = 'mee_safety_review',
     MEE_FINANCE_REVIEW = 'mee_finance_review',
     ORDER_APPROVED = 'order_approved',
-    ORDER_PLACED = 'order_placed'
+    ORDER_PLACED = 'order_placed',
+    UNABLE_TO_ORDER = 'unable_to_order'
   ].freeze
+
+  # Terminal states — purchase cannot progress further
+  TERMINAL = [ORDER_PLACED].freeze
 
   def self.values
     VALUES
@@ -17,6 +23,10 @@ class Stage
 
   def self.valid?(value)
     VALUES.include?(value)
+  end
+
+  def self.terminal?(value)
+    TERMINAL.include?(value)
   end
 
   def self.from_symbol(sym)
@@ -42,8 +52,10 @@ class Stage
       'Order Approved'
     when 'order_placed'
       'Order Placed'
+    when 'unable_to_order'
+      'Unable to Order'
     else
-      error "Invalid value for humanisation: #{value}"
+      raise(ArgumentError, "Invalid value for humanisation: #{value}")
     end
   end
 end

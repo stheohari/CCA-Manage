@@ -20,13 +20,7 @@
 = turbo_frame_tag 'suppliers-table', data: { turbo_action: 'advance' } do
 
   -# badges displaying any active filters
-  .filter-badge-container
-    - active_filters = get_active_filters(@q)
-    - if active_filters.present?
-      - active_filters.each do |attribute, value|
-        %button.badge.filter-badge{ type: 'button', data: { filter_attribute: attribute, filter_value: value } }
-          = "#{attr_to_label(attribute)}= #{value}"
-          = bootstrap_icon 'x'
+  = render 'shared/filter_badges', q: @q
 
   -# suppliers table
   .table-container
@@ -49,23 +43,24 @@
             %td
               = supplier.supplier_name
             %td
-              = bootstrap_icon(supplier.trusted ? 'check' : 'x')
+              = bootstrap_icon (supplier.trusted ? 'check' : 'x'), class: 'table-icon'
             %td
               .btn-toolbar.flex-nowrap.gap-1
                 = link_to supplier, 
-                class: 'table-link', 
+                class: 'table-link table-icon', 
                 data: { turbo: false } do
                   = bootstrap_icon('eye-fill')
                 = link_to edit_supplier_path(supplier, list_params), 
-                class: 'table-link ms-2', 
+                class: 'table-link table-icon ms-2', 
                 data: { turbo_frame: 'remote_modal' } do
                   = bootstrap_icon('pencil-square')
                 = link_to supplier_path(supplier, list_params), 
-                class: 'table-link ms-2', 
+                class: 'table-link table-icon ms-2', 
                 data: { confirm: 'Are you sure?', turbo: false },
                 method: :delete do
                   = bootstrap_icon('trash-fill')
 
-  != @pagy.series_nav(:bootstrap)
+  - if @suppliers.any? && @suppliers.size > 5
+    = render 'shared/pagy_nav'
 
 = turbo_frame_tag 'remote_modal'

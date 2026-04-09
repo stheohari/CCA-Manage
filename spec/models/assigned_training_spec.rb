@@ -29,7 +29,7 @@
 #
 require 'rails_helper'
 
-RSpec.describe AssignedTraining, type: :model do
+RSpec.describe AssignedTraining do
   describe 'associations' do
     it 'belongs to a user' do
       assoc = described_class.reflect_on_association(:user)
@@ -62,13 +62,13 @@ RSpec.describe AssignedTraining, type: :model do
     let!(:pending_training)   { create(:assigned_training, :pending, user: user, training_module: tm2) }
 
     it '.completed returns only completed trainings' do
-      expect(AssignedTraining.completed).to include(completed_training)
-      expect(AssignedTraining.completed).not_to include(pending_training)
+      expect(described_class.completed).to include(completed_training)
+      expect(described_class.completed).not_to include(pending_training)
     end
 
     it '.pending returns only pending trainings' do
-      expect(AssignedTraining.pending).to include(pending_training)
-      expect(AssignedTraining.pending).not_to include(completed_training)
+      expect(described_class.pending).to include(pending_training)
+      expect(described_class.pending).not_to include(completed_training)
     end
   end
 

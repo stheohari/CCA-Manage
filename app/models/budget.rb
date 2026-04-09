@@ -30,7 +30,10 @@ class Budget < ApplicationRecord
   has_many :budget_data
   has_many :purchases
 
-  scope :active, -> { where(discarded_at: nil) }
+  validates :cost_code, presence: true, uniqueness: true
+  validates :budget_type, presence: true, inclusion: { in: BudgetType::VALUES }
+
+  scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   def destroy
@@ -50,9 +53,7 @@ class Budget < ApplicationRecord
     )
   end
 
-  def self.create_budget(
-    cost_code, budget_type, cca_id, initial_budget_amount, created_by_id, purpose
-  )
+  def self.create_budget(cost_code, budget_type, cca_id, initial_budget_amount, created_by_id, purpose)
     new_budget = Budget.create!(
       cca_id: cca_id,
       budget_type: budget_type,

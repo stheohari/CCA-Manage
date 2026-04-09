@@ -10,12 +10,29 @@ Rails.application.routes.draw do
   resources :suppliers
 
   resources :items, only: %i[index]
+  resources :cca, only: %i[show]
   resources :ccas
-  resources :purchases, only: %i[index show new]
 
-  resources :items
+  # Purchases with approval workflow actions (REQ-14, REQ-17, REQ-21, REQ-24, REQ-25)
+  get 'audit_trail', to: 'audit_trail#index'
+  resources :purchases, only: %i[index show new create] do
+    member do
+      patch :approve
+      patch :decline
+      patch :request_more_info
+      patch :send_back
+      patch :withdraw
+      patch :mark_ordered
+      patch :mark_unable_to_order
+    end
+
+    collection do
+      get :pending
+    end
+  end
+
   resource :api do
-    get 'suppliers(/:search_string)', to: 'suppliers#complete'
+    get 'suppliers(/:search_string)(/:num_rows)', to: 'suppliers#complete'
   end
 
   # Training type management (REQ-34)
@@ -23,7 +40,7 @@ Rails.application.routes.draw do
 
   # Training assignment and completion (REQ-32, REQ-33)
   resources :users, only: [] do
-    resources :assigned_trainings, only: [:index, :new, :create, :destroy] do
+    resources :assigned_trainings, only: %i[index new create destroy] do
       member do
         patch :mark_complete
       end

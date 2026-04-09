@@ -18,4 +18,8 @@ module ApplicationHelper
       'nav-link'
     end
   end
+
+  def format_value_as_gbp(value)
+    "£#{number_with_precision(value, precision: 2)}"
+  end
 end

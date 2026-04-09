@@ -1,6 +1,6 @@
 /**
  * enables live searching functionality (for enhanced user experience)
- *    only sends requests every 200ms, so as not to overload the server
+ *    only sends requests every 100ms, so as not to overload the server
  * also makes filters and searches persist when being sorting. without this,
  *    sorting after filtering/searching will remove the search/filters
  */
@@ -18,12 +18,12 @@ document.addEventListener('turbo:load', () => {
 
   if (searchInput && searchForm) {
     
-    // handles the live search with rate limiting (200ms)
+    // handles the live search with rate limiting (100ms)
     searchInput.addEventListener('input', () => {
       clearTimeout(timer);
       timer = setTimeout(() => {
         searchForm.requestSubmit();
-      }, 200);
+      }, 100);
     });
 
     // stops sorting from deleting all other active filters

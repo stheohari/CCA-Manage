@@ -4,6 +4,7 @@
 # this is used to validate the role name of an academic access and
 #    to provide a list of valid role names for selection in the UI.
 # Custom, Project_Lead, Finance_Officer, Academic_Lead, Safety_Officer, Student
+
 class RoleTypeAcademic
   VALUES = [
     CUSTOM = 'custom',
@@ -48,7 +49,7 @@ class RoleTypeAcademic
     when 'student'
       'Student'
     else
-      error "Invalid value for humanisation: #{value}"
+      raise(ArgumentError, "Invalid value for humanisation: #{value}")
     end
   end
 end

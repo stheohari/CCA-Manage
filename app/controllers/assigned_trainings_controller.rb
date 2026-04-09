@@ -7,8 +7,8 @@ class AssignedTrainingsController < ApplicationController
 
   def index
     @assigned_trainings = @user.assigned_trainings.active
-                              .includes(:training_module)
-                              .order('training_modules.title')
+                               .includes(:training_module)
+                               .order('training_modules.title')
     authorize! :read, AssignedTraining
   end
 
@@ -27,7 +27,7 @@ class AssignedTrainingsController < ApplicationController
       redirect_to user_assigned_trainings_path(@user), notice: 'Training assigned.'
     else
       @available_modules = available_training_modules
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
   end
 
@@ -58,7 +58,7 @@ class AssignedTrainingsController < ApplicationController
   end
 
   def assigned_training_params
-    params.require(:assigned_training).permit(:training_id)
+    params.expect(assigned_training: [:training_id])
   end
 
   def available_training_modules

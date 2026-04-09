@@ -42,4 +42,7 @@ class ApplicationController < ActionController::Base
       @cca_id = current_user.led_cca_ids.first
     end
   end
+  def not_found
+    redirect_back_or_to("/404")
+  end
 end
