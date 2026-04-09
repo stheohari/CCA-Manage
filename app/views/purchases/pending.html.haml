@@ -14,5 +14,5 @@
   - if can?(:mark_ordered, Purchase)
     = render 'purchases/partials/pending_technician', requests: @requests
 
-  - if @requests.any? && @requests.size > 5
+  - if @requests.any?
     = render 'shared/pagy_nav'
