@@ -63,12 +63,14 @@
 
           -# actual nav links
           %ul.nav.nav-pills
+
+            -# DASHBOARD
             %li.nav-item
               = link_to root_path, class: get_nav_link_active(root_path) do
                 = bootstrap_icon 'house'
                 Dashboard
 
-            -# only for students with finance training and approval staff
+            -# PENDING REQUESTS - students with finance training and approval staff
             - if can?(:create, Purchase) || can?(:approve, Purchase) || can?(:mark_ordered, Purchase)
               %li.nav-item
                 = link_to pending_purchases_path, class: get_nav_link_active(pending_purchases_path) do
@@ -78,12 +80,12 @@
                   - else
                     Review Requests
 
-            -# only for students with finance training, implement later with can?
-            -# - if current_user.finance_trained?
-            %li.nav-item
-              = link_to '/purchases/new', class: get_nav_link_active('/purchases/new') do
-                = bootstrap_icon 'cart-plus'
-                Submit Request
+            -# SUBMIT REQUEST - students with finance training
+            - if can?(:create, Purchase)
+              %li.nav-item
+                = link_to '/purchases/new', class: get_nav_link_active('/purchases/new') do
+                  = bootstrap_icon 'cart-plus'
+                  Submit Request
 
             -# only for students and academic leads
             %li.nav-item
@@ -98,6 +100,7 @@
                   = bootstrap_icon 'people'
                   Team Overview
 
+            -# GLOBAL PURCHASES
             - if can?(:read, :global_purchases)
               %li.nav-item
                 = link_to items_path, class: get_nav_link_active(items_path) do
@@ -111,6 +114,7 @@
                 = bootstrap_icon 'buildings'
                 Suppliers
 
+            -# AUDIT TRAIL
             - if can?(:read, :audit_trail)
               %li.nav-item
                 = link_to audit_trail_path, class: get_nav_link_active(audit_trail_path) do

@@ -33,7 +33,7 @@ class ItemsController < ApplicationController
   def set_searches
     # search contains item.product_code, item.description, or item.purchase.supplier.supplier_name
     @searches = [:product_code_or_description_or_purchase_supplier_supplier_name_cont]
-    @search_placeholder = 'Search suppliers/products...'
+    @search_placeholder = 'Search desc/code/supplier...'
   end
 
   def set_filters
