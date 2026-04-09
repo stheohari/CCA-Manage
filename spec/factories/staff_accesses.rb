@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: staff_accesses
@@ -24,7 +26,7 @@
 #
 FactoryBot.define do
   factory :staff_access do
-    user_id { association(:user).id }
+    user
     role { 'safety_coordinator' }
   end
 end

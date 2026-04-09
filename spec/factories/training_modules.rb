@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: training_modules
@@ -11,7 +13,19 @@
 #
 FactoryBot.define do
   factory :training_module do
-    title { 'Finance' }
-    description { 'Mandatory finance training' }
+    sequence(:title) { |n| "Training Module #{n}" }
+    description { 'A training module description' }
+
+    trait :finance do
+      title { 'Finance' }
+    end
+
+    trait :safety do
+      title { 'Safety' }
+    end
+
+    trait :discarded do
+      discarded_at { Time.current }
+    end
   end
 end

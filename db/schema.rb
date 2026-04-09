@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_17_145345) do
+ActiveRecord::Schema[8.0].define(version: 2026_03_31_120714) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -30,11 +30,11 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_17_145345) do
 
   create_table "approval_steps", force: :cascade do |t|
     t.string "stage", null: false
-    t.string "reviewer_action", null: false
+    t.string "reviewer_action"
     t.string "comment"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "reviewer_id", null: false
+    t.bigint "reviewer_id"
     t.bigint "purchase_id", null: false
     t.index ["purchase_id"], name: "index_approval_steps_on_purchase_id"
     t.index ["reviewer_action"], name: "index_approval_steps_on_reviewer_action"
@@ -45,10 +45,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_17_145345) do
   create_table "assigned_trainings", primary_key: ["training_id", "user_id"], force: :cascade do |t|
     t.bigint "training_id", null: false
     t.bigint "user_id", null: false
-    t.datetime "completed_at", precision: nil, default: -> { "CURRENT_TIMESTAMP" }, null: false
+    t.datetime "completed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "marker_id", null: false
+    t.bigint "marker_id"
     t.bigint "creator_id", null: false
     t.datetime "discarded_at", precision: nil
     t.index ["creator_id"], name: "index_assigned_trainings_on_creator_id"
@@ -174,6 +174,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_17_145345) do
     t.bigint "approval_step_id"
     t.bigint "supplier_id", null: false
     t.bigint "budget_id", null: false
+    t.string "untrusted_supplier_reason"
     t.index ["approval_step_id"], name: "index_purchases_on_approval_step_id"
     t.index ["budget_id"], name: "index_purchases_on_budget_id"
     t.index ["cca_id"], name: "index_purchases_on_cca_id"
@@ -262,7 +263,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_17_145345) do
     t.string "user_type", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.datetime "discarded_at", precision: nil
     t.integer "sign_in_count", default: 0, null: false
     t.datetime "current_sign_in_at"
     t.datetime "last_sign_in_at"
@@ -270,6 +270,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_17_145345) do
     t.string "last_sign_in_ip"
     t.string "uid"
     t.string "mail"
+    t.datetime "discarded_at", precision: nil
     t.index ["email"], name: "index_users_on_email"
     t.index ["username"], name: "index_users_on_username", unique: true
   end

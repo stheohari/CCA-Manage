@@ -3,55 +3,57 @@
   %head
     %title Project
 
-    %meta{ :'http-equiv' => "content-type", content: "text/html; charset=utf-8" }
-    %meta{ :'http-equiv' => 'X-UA-Compatible', content: 'IE=edge' }
-    %meta{ name: "viewport", content: "width=device-width, initial-scale=1.0, shrink-to-fit=no" }
+    %meta{ 'http-equiv': 'content-type', content: 'text/html; charset=utf-8' }
+    %meta{ 'http-equiv': 'X-UA-Compatible', content: 'IE=edge' }
+    %meta{ name: 'viewport', content: 'width=device-width, initial-scale=1.0, shrink-to-fit=no' }
+
+    %link{ rel: 'preconnect', href: 'https://fonts.googleapis.com' }
+    %link{ rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: true }
+    %link{ rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&display=swap' }
 
     - if content_for(:description)
       %meta{ content: content_for(:description), name: 'description' }
 
-    %title= ["Project", content_for(:title)].compact.join(' - ')
+    %title= ['CCAmanage', content_for(:title)].compact.join(' - ')
 
     = csrf_meta_tags
     = csp_meta_tag
 
     = capybara_lockstep if defined?(Capybara::Lockstep)
+    -# - if Rails.env.development?
+    -#   = turbo_stream_from "dev_reloader"
+    -#   = action_cable_meta_tag
+    -# = turbo_refreshes_with method: :morph, scroll: :preserve
 
-    = stylesheet_pack_tag 'styles', media: 'all'
-    = javascript_pack_tag 'application'
+    = stylesheet_pack_tag 'styles', media: 'all', 'data-turbo-track': 'reload'
+    = javascript_pack_tag 'application', 'data-turbo-track': 'reload'
 
   %body
     -# mobile-only header
     - unless devise_controller?
       %header.d-md-none
         = link_to '/', class: 'site-logo' do
-          = image_pack_tag 'images/UOS_logo.png', height: 30
-          .site-title
-            %span.fw-bolder CCA
-            %span manage
+          = image_pack_tag 'images/UOS_vector.svg', height: 35
         
         -# needs to link to notifs page, mobile view too small to show notifications dropdown
-        .notification-icon
-          = link_to '/', class: 'dropdown-toggle' do
+        .icons-container
+          = link_to '/', class: 'icon-btn dropdown-toggle' do
             = bootstrap_icon 'bell-fill'
 
         -# hamburger button
-        %button#nav-toggle.btn{ type: "button" }
+        %button#nav-toggle.btn{ type: 'button' }
           = bootstrap_icon 'list'
 
       -# nav menu
       #nav-menu
         #nav-content
-          = link_to '/', class: 'site-logo d-none d-md-flex' do
-            = image_pack_tag 'images/UOS_logo.png', height: 30
-            .site-title
-              %span.fw-bolder CCA
-              %span manage
+          = link_to '/', class: 'site-logo d-none d-md-flex logo-padded' do
+            = image_pack_tag 'images/UOS_vector.svg', height: 35
 
           -# dropdown for academic leads to switch CCAs
           - if @led_ccas
             .dropdown
-              %a.dropdown-toggle#cca-dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown'}, aria: { expanded: 'false' } } 
+              %a.dropdown-toggle#cca-dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false' } } 
                 CCA:
                 = @cca
               %ul.dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'cca-dropdown-toggle' } }
@@ -62,45 +64,58 @@
           -# actual nav links
           %ul.nav.nav-pills
             %li.nav-item
-              = link_to root_path, class: is_nav_link_active(root_path) do
+              = link_to root_path, class: get_nav_link_active(root_path) do
                 = bootstrap_icon 'house'
                 Dashboard
 
-            -# only for approval staff and students with finance training, implement later with can?
-            %li.nav-item
-              = link_to '/', class: 'nav-link' do
-                = bootstrap_icon 'journal-text'
-                Your Requests
-                -# - if current_user.student?
-                -#   Your Requests
-                -# - unless current_user.student?
-                -#   Review Requests
+            -# only for students with finance training and approval staff
+            - if can?(:create, Purchase) || can?(:approve, Purchase) || can?(:mark_ordered, Purchase)
+              %li.nav-item
+                = link_to pending_purchases_path, class: get_nav_link_active(pending_purchases_path) do
+                  = bootstrap_icon 'journal-text'
+                  - if can?(:create, Purchase)
+                    Your Requests
+                  - else
+                    Review Requests
 
             -# only for students with finance training, implement later with can?
             -# - if current_user.finance_trained?
             %li.nav-item
-              = link_to '/', class: 'nav-link' do
+              = link_to '/purchases/new', class: get_nav_link_active('/purchases/new') do
                 = bootstrap_icon 'cart-plus'
                 Submit Request
 
             -# only for students and academic leads
-            -# - if @cca.present? && can?(:read, Purchase, cca_id: @cca.id)
             %li.nav-item
               = link_to '/', class: 'nav-link' do
                 = bootstrap_icon 'basket'
                 Team Purchases
 
             -# only for students and academic leads
-            - if can?(:read, Cca, cca_id: @cca.id)
+            - if @cca.present? && can?(:read, Cca, id: @cca.id)
               %li.nav-item
-                = link_to cca_path(@cca), class: is_nav_link_active(cca_path) do
+                = link_to cca_path(@cca), class: get_nav_link_active(cca_path) do
                   = bootstrap_icon 'people'
                   Team Overview
 
+            - if can?(:read, :global_purchases)
+              %li.nav-item
+                = link_to items_path, class: get_nav_link_active(items_path) do
+                  = bootstrap_icon 'shop'
+                  Global Purchases
+
+            -# Unsure who this should be for - adding and editing should be
+            -# locked down to admins though.
             %li.nav-item
-              = link_to '/', class: 'nav-link' do
-                = bootstrap_icon 'shop'
-                Global Purchases
+              = link_to suppliers_path, class: 'nav-link' do
+                = bootstrap_icon 'buildings'
+                Suppliers
+
+            - if can?(:read, :audit_trail)
+              %li.nav-item
+                = link_to audit_trail_path, class: get_nav_link_active(audit_trail_path) do
+                  = bootstrap_icon 'clock-history'
+                  Audit Trail
 
         #nav-footer
           .sign-out
@@ -108,40 +123,36 @@
               = bootstrap_icon 'box-arrow-right'
               Sign Out
           .footnotes
-            = link_to '/' do
-              Privacy
-            •
-            = link_to '/' do
-              Terms
-            •
-            = link_to '/' do
-              Accessibility
+            A University of Sheffield Service.
         
     - if flash.present?
-      .container-fluid.flash-messages
+      .flash-messages
         - flash.each do |message_type, message|
-          - next unless message_type == 'alert' || message_type == 'notice'
-          .alert{ class: "alert-#{ message_type == 'notice' ? 'success' : 'danger' }" }
+          - next unless %w[alert notice].include?(message_type)
+          .alert{ class: "fade show alert-#{message_type == 'notice' ? 'success' : 'danger'}" }
             = message
             %button.btn-close.ms-1.m-auto{ type: 'button', data: { bs_dismiss: 'alert' } }
 
     - unless devise_controller?
       %main.offset-main
-        .notification-icon.dropdown.d-none.d-md-block
-          = link_to '#', class: 'dropdown-toggle', id: 'notification-dropdown', role: 'button', data: { bs_toggle: 'dropdown', bs_display: 'static' }, aria: { expanded: 'false' } do
-            = bootstrap_icon 'bell-fill'
-        
-          %ul.dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'notification-dropdown' } }
+        .icons-container.d-none.d-md-flex
+          = yield :extra_icons
 
-            -# need to add dynamic notification logic here
+          .dropdown
+            = link_to '#', class: 'dropdown-toggle icon-btn', id: 'notification-dropdown', role: 'button', data: { bs_toggle: 'dropdown', bs_display: 'static' }, aria: { expanded: 'false' } do
+              = bootstrap_icon 'bell-fill'
+          
+            %ul.dropdown-menu.notifications-dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'notification-dropdown' } }
 
-            -# when there's no notifications, show this
-            %li.no-new-notif
-              No new notifications to display.
+              -# need to add dynamic notification logic here
 
-            %li
-              = link_to '/', class: 'dropdown-item dropdown-inner-button' do
-                Go to Notifications
+              -# when there's no notifications, show this
+              %li.no-new-notif
+                No new notifications to display.
+
+              %li
+                = link_to '/', class: 'dropdown-item dropdown-inner-button' do
+                  Go to Notifications
         
         .container-fluid.px-3.py-2.py-md-3
           = yield
@@ -150,8 +161,5 @@
       %main.center-main
         .container-fluid
           .site-logo.mb-3
-            = image_pack_tag 'images/UOS_logo.png', height: 55
-            .site-title.larger
-              %span.fw-bolder CCA
-              %span manage
+            = image_pack_tag 'images/UOS_vector.svg', height: 60
           = yield

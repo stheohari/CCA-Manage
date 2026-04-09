@@ -1,19 +1,22 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: purchases
 #
-#  id                  :bigint           not null, primary key
-#  brief_description   :string           not null
-#  purpose             :string           not null
-#  risk_assessment_url :string
-#  technical_file_url  :string
-#  created_at          :datetime         not null
-#  updated_at          :datetime         not null
-#  approval_step_id    :bigint
-#  budget_id           :bigint           not null
-#  cca_id              :bigint           not null
-#  requestor_id        :bigint           not null
-#  supplier_id         :bigint           not null
+#  id                        :bigint           not null, primary key
+#  brief_description         :string           not null
+#  purpose                   :string           not null
+#  risk_assessment_url       :string
+#  technical_file_url        :string
+#  untrusted_supplier_reason :string
+#  created_at                :datetime         not null
+#  updated_at                :datetime         not null
+#  approval_step_id          :bigint
+#  budget_id                 :bigint           not null
+#  cca_id                    :bigint           not null
+#  requestor_id              :bigint           not null
+#  supplier_id               :bigint           not null
 #
 # Indexes
 #
@@ -33,67 +36,33 @@
 #
 require 'rails_helper'
 
-RSpec.describe Purchase, type: :model do
-  pending "create a purchase" do
-    cca = Cca.create!(
-      title: "Test CCA",
-      description: "A test CCA",
-      risk_assessment_url: "",
-      created_at: Time.current,
-      updated_at: Time.current
-    )
+RSpec.describe Purchase do
+  it 'creates a purchase' do
+    user = create(:user, user_type: UserType::ACADEMIC)
+    cca = create(:cca)
+    supplier = create(:supplier)
+    budget = create(:budget, cca: cca)
 
-    user = User.create!(
-      username: "aaa22bb",
-      email: "example@sheffield.ac.uk",
-      first_name: "Shaun",
-      last_name: "Sheffield",
-      user_type: "student",
-      created_at: Time.current,
-      updated_at: Time.current,
-      current_sign_in_at: Time.current,
-      last_sign_in_at: Time.current,
-      sign_in_count: 2,
-      uid: "crunkadunk",
-      mail: ""
+    described_class.create!(
+      brief_description: 'Test Purchase',
+      purpose: 'Testing',
+      cca: cca,
+      requestor: user,
+      budget: budget,
+      supplier: supplier
     )
-
-    budget = Budget.create!(
-      name: "Test Budget",
-      cca_id: cca.id,
-      created_at: Time.current,
-      updated_at: Time.current
-    )
-
-    supplier = Supplier.create!(
-      name: "Test Supplier",
-      created_at: Time.current,
-      updated_at: Time.current
-    )
-
-    approval_step = ApprovalStep.create!(
-      name: "Test Approval Step",
-      created_at: Time.current,
-      updated_at: Time.current
-    )
-
-    purchase = Purchase.create!(
-      brief_description: "Test Purchase",
-      purpose: "Testing",
-      risk_assessment_url: "http://example.com/risk_assessment",
-      technical_file_url: "http://example.com/technical_file",
-      cca_id: cca.id,
-      requestor_id: user.id,
-      budget_id: budget.id,
-      supplier_id: supplier.id,
-      approval_step_id: approval_step.id,
-      created_at: Time.current,
-      updated_at: Time.current
-    )
-    expect(Purchase.count).to eq(1)
+    expect(described_class.count).to eq(1)
   end
 
-  it "" do
+  it 'belongs to a cca' do
+    expect(described_class.reflect_on_association(:cca).macro).to eq(:belongs_to)
+  end
 
+  it 'belongs to a supplier' do
+    expect(described_class.reflect_on_association(:supplier).macro).to eq(:belongs_to)
+  end
+
+  it 'belongs to a budget' do
+    expect(described_class.reflect_on_association(:budget).macro).to eq(:belongs_to)
   end
 end

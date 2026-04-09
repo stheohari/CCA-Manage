@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: team_roles
@@ -10,9 +12,10 @@
 #  updated_at   :datetime         not null
 #
 class TeamRole < ApplicationRecord
-  has_many :academic_accesses, foreign_key: :role_name_id
+  validates :role_name, presence: true
+  validates :role_type, presence: true
 
-  scope :active,  -> { where(discarded_at: nil) }
+  scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   def destroy

@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: budget_data
@@ -22,5 +24,6 @@
 #
 class BudgetDatum < ApplicationRecord
   belongs_to :budget
-  
+
+  validates :value, presence: true, numericality: true
 end

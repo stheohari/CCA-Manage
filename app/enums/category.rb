@@ -1,10 +1,11 @@
-# class Category enum for categorising items in purchase requests
 # frozen_string_literal: true
 
+# class Category enum for categorising items in purchase requests
 class Category
   VALUES = [
     ELECTRICAL = 'electrical',
     MECHANICAL = 'mechanical',
+    CHEMICAL = 'chemical',
     WIRING = 'wiring',
     MATERIAL = 'material',
     SYSTEM = 'system',
@@ -38,6 +39,8 @@ class Category
       'Electrical'
     when 'mechanical'
       'Mechanical'
+    when 'chemical'
+      'Chemical'
     when 'wiring'
       'Wiring'
     when 'material'
@@ -51,7 +54,7 @@ class Category
     when 'other'
       'Other'
     else
-      error "Invalid value for humanisation: #{value}"
+      raise(ArgumentError, "Invalid value for humanisation: #{value}")
     end
   end
 end

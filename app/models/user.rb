@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: users
@@ -25,58 +26,55 @@
 #  index_users_on_email     (email)
 #  index_users_on_username  (username) UNIQUE
 #
-#  index_users_on_email                 (email)
-#  index_users_on_reset_password_token  (reset_password_token) UNIQUE
-#  index_users_on_username              (username)
+# frozen_string_literal: true
 
-# User model. Builds on the ActiveRecord and Devise parent classes, with it
-# providing methods to only import the values that we actually care about.
 class User < ApplicationRecord
   include EpiCas::DeviseHelper
   include T05Permissions
 
-  has_many :staff_accesses
-
-  has_many :academic_accesses
+  # --- Associations ---
+  has_many :staff_accesses, dependent: :restrict_with_error
+  has_many :academic_accesses, dependent: :restrict_with_error
+  has_many :assigned_trainings, dependent: :restrict_with_error
   has_many :ccas, through: :academic_accesses
   has_many :team_roles, through: :academic_accesses
-
-  has_many :assigned_trainings
   has_many :training_modules, through: :assigned_trainings
-
   has_many :user_notifications, inverse_of: :receiver
   has_many :notifications, through: :user_notifications
-
   has_many :purchases, inverse_of: :requestor
-
   has_many :approval_steps, inverse_of: :reviewer
 
-  scope :active,  -> { where(discarded_at: nil) }
+  # --- Callbacks ---
+  before_validation :set_default_user_type, on: :create
+
+  # --- Validations ---
+  validates :username, presence: true, uniqueness: true
+  validates :email, presence: true
+  validates :first_name, presence: true
+  validates :surname, presence: true
+  validates :user_type, presence: true, inclusion: { in: UserType.values }
+
+  scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   def destroy
     update_columns(discarded_at: Time.current)
-
   end
 
   def destroy!
     update_columns(discarded_at: Time.current)
   end
 
+  def valid_ldap_authentication?(password)
+    return true if Rails.env.development?
 
-  # We need "uid" and "mail" keys for epiCAS to be able to authenticate, even if
-  # we don't then use them/rename them for our use
+    super
+  end
 
-  # Overriding this method prevents us from getting all the default fields
-  # that we don't want/need. This is significantly less clean than the provided
-  # method in epiCAS, but we only need specific values
   def update_ldap_info(ldap_info)
     ldap_info.each do |key, value|
-      # Convert the key to a string, so that we can match it properly
       key = key.to_s
 
-      # Check that the LDAP key corresponds to a database column, or, will be
-      # renamed to a column in the database
       next unless respond_to?(:"#{key}=") || %w[givenname sn].include?(key)
 
       case key
@@ -88,11 +86,42 @@ class User < ApplicationRecord
         send :"#{key}=", value
       end
     end
+
+    return unless user_type.nil?
+
+    self.user_type = UserType::NONE
   end
 
-  # Shortcut for getting a user's full name, rather than having to do the
-  # concatenation every time
   def full_name
-    "#{first_name} #{surname}"
+    "#{first_name} #{surname}".strip
+  end
+
+  def name_with_initial
+    "#{first_name.first}. #{surname}"
+  end
+
+  # Searchable attributes of the users table
+  def self.ransackable_attributes(_auth_object = nil)
+    %w[first_name surname]
+  end
+
+  # --- Training queries (REQ-32, REQ-33) ---
+
+  def safety_trained?
+    training_completed?('Safety')
+  end
+
+  def training_completed?(title)
+    assigned_trainings
+      .joins(:training_module)
+      .where(training_modules: { title: title })
+      .where.not(completed_at: nil)
+      .exists?(assigned_trainings: { discarded_at: nil })
+  end
+
+  private
+
+  def set_default_user_type
+    self.user_type ||= UserType::ACADEMIC
   end
 end

@@ -1,4 +1,4 @@
-@keyframes ringBell {
+@keyframes ring-bell {
   0% { transform: rotate(0); }
   20% { transform: rotate(15deg); }
   40% { transform: rotate(-10deg); }
@@ -7,7 +7,7 @@
   100% { transform: rotate(0); }
 }
 
-@keyframes slideDownFadeIn {
+@keyframes slide-down-fade-in {
   0% {
     opacity: 0;
     transform: translateY(-20px);
@@ -31,6 +31,7 @@ body {
   display: flex;
   flex-direction: column;
   background-color: var(--background);
+  font-family: 'Open Sans', 'Helvetica', 'Arial', sans-serif;
 }
 
 // small-screen-only header
@@ -40,11 +41,12 @@ header {
   align-items: center;
   justify-content: space-between;
   height: 72px;
-  padding: 10px 16.75px;
+  padding: 10px 14px;
   position: sticky;
   top: 0;
   background-color: white;
   box-shadow: 0 0 10px rgba(var(--UOS-purple-rgb), 0.1);
+  z-index: 999;
 
   #nav-toggle {
     padding: 0;
@@ -64,18 +66,10 @@ header {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  margin: 0;
-  text-decoration: none;
-
-  .site-title {
-    display: flex;
-    font-size: 1.75rem;
-    color: var(--UOS-purple);
-
-    &.larger {
-      font-size: 3rem;
-    }
+  
+  &.logo-padded {
+    padding-top: 0.225rem;
+    padding-bottom: 0.5rem;
   }
 }
 
@@ -90,7 +84,7 @@ header {
 
   // sidebar for larger screens
   @media (min-width: 768px) {
-    width: 220px;
+    width: 230px;
     height: 100vh;
     padding: 15px 10px;
     position: fixed;
@@ -127,6 +121,8 @@ header {
       align-items: center;
       gap: 0.5rem;
       color: var(--UOS-purple);
+      font-size: 1rem;
+      padding: 0.45rem 0.7rem;
 
       &:hover {
         background-color: rgba(var(--UOS-purple-rgb), 0.2);
@@ -184,7 +180,7 @@ header {
 // stop content from hiding behind sidebar
 .offset-main {
   @media (min-width: 768px) {
-    margin-left: 220px;
+    margin-left: 230px;
   }
 }
 
@@ -195,19 +191,97 @@ header {
   height: 85vh;
 }
 
-// notification bell icon in corner
-.notification-icon {
+// alerts
+.flash-messages {
   position: fixed;
+  top: 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  z-index: 1000;
+  pointer-events: none;
+    
+  .alert {
+    max-width: 75vw;
+    pointer-events: auto;
+    animation: slide-down-fade-in 0.25s ease;
+    box-shadow: 0 5px 10px rgba(var(--UOS-purple-rgb), 0.1);
+
+    &.fade {
+      opacity: 0;
+      transition: opacity 0.25s ease-out;
+
+      &.show {
+        opacity: 1;
+      }
+    }
+  }
+}
+
+// for any icons in the top corner
+.icons-container {
+  position: absolute;
   top: 12.5px;
   right: 12.5px;
   z-index: 100;
+  gap: 0.5rem;
+
+  // when the container is positioned in the title partial (smaller resolutions)
+  &.static {
+    top: 85px;
+    right: 12.5px;
+    position: absolute;
+    z-index: 0;
+  }
 
   @media (max-width: 767.9px) {
+    position: fixed;
     top: 10px;
     right: 60px;
   }
 
-  .dropdown-toggle {
+  // animation for sliding things!!
+  .sliding-container {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    max-width: 45px;
+    width: auto;
+    height: 45px;
+    border-radius: 25px;
+    background-color: rgb(98, 49, 212);
+    transition: max-width 0.5s ease-out; 
+    cursor: pointer;
+    
+    &:hover {
+      max-width: 175px;
+    }
+
+    &:focus {
+      cursor: default;
+      max-width: 45px;
+    }
+
+    .icon-btn {
+      flex-shrink: 0;
+      background-color: var(--UOS-purple);
+      color: white;
+    }
+
+    .span-container {
+      overflow: hidden;
+
+      span {
+        padding: 0 10px 0 5px;
+        font-weight: bold;
+        color: white;
+      }
+    }
+  }
+
+  .icon-btn {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -217,27 +291,28 @@ header {
     color: var(--UOS-purple);
     background-color: white;
     box-shadow: 0 5px 10px rgba(var(--UOS-purple-rgb), 0.1);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    
+
     svg {
       width: 25px;
       height: 25px;
     }
 
+    @media (min-width: 768px) {
+      &:hover {
+        box-shadow: 0 5px 10px rgba(var(--UOS-purple-rgb), 0.15);
+      }
+    }
+  }
+
+  .dropdown-toggle {
+    // gets rid of dropdown icon
     &::after {
-      display: none;  // gets rid of dropdown icon
+      display: none;
     }
 
     // animation
     &:hover svg {
-      animation: ringBell 0.5s ease-in-out;
-    }
-
-    @media (min-width: 768px) {
-      &:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 5px 10px rgba(var(--UOS-purple-rgb), 0.15);
-      }
+      animation: ring-bell 0.5s ease-in-out;
     }
 
     @media (max-width: 767.9px) {
@@ -246,74 +321,58 @@ header {
       width: 50px;
     }
   }
-
-  .dropdown-menu {
-    min-width: 400px;
-    border: none;
-    border-radius: 10px;
-    box-shadow: 0 5px 10px rgba(var(--UOS-purple-rgb), 0.1);
-
-    // adds triangle to notif dropdown menu
-    &::before {
-      content: '';
-      position: absolute;
-      top: -10px;
-      right: 12.5px;
-      border-left: 10px solid transparent;
-      border-right: 10px solid transparent;
-      border-bottom: 10px solid white;
-    }
-
-    .no-new-notif {
-      text-align: center;
-      font-size: 1.1rem;
-      margin-top: 5px;
-    }
-    
-    .dropdown-inner-button {
-      width: auto;
-      border-radius: 5px;
-      margin: 10px 0 5px 0;
-      justify-self: center;
-      text-align: center;
-      background-color: var(--UOS-purple);
-      color: white;
-      transition: color 0.2s ease-in-out, background-color 0.2s ease-in-out;
-    
-      &:hover {
-        background-color: rgba(var(--UOS-purple-rgb), 0.25);
-        color: var(--UOS-purple);
-      }
-    }
-
-    // for animation
-    display: block;
-    right: 0;
-    visibility: hidden;
-    opacity: 0;
-    transform: translateY(10px);
-    transition: all 0.2s;
-    
-    &.show {
-      visibility: visible;
-      opacity: 1;
-      transform: translateY(20px);
-    }
-  }
 }
 
-.flash-messages {
-  position: absolute;
-  top: 15px;
-  display: flex;
-  justify-content: center;
-  width: 100vw;
-  z-index: 1000;
-  pointer-events: none;
-    
-  .alert {
-    pointer-events: auto;
-    animation: slideDownFadeIn 0.25s ease;
-    box-shadow: 0 5px 10px rgba(var(--UOS-purple-rgb), 0.1);
+.notifications-dropdown-menu {
+  min-width: 400px;
+  border: none;
+  border-radius: 10px;
+  box-shadow: 0 5px 10px rgba(var(--UOS-purple-rgb), 0.1);
+
+  // adds triangle to notif dropdown menu
+  &::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    right: 12.5px;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-bottom: 10px solid white;
+  }
+
+  .no-new-notif {
+    text-align: center;
+    font-size: 1.1rem;
+    margin-top: 5px;
+  }
+  
+  .dropdown-inner-button {
+    width: auto;
+    border-radius: 5px;
+    margin: 10px 0 5px 0;
+    justify-self: center;
+    text-align: center;
+    background-color: var(--UOS-purple);
+    color: white;
+    transition: color 0.2s ease-in-out, background-color 0.2s ease-in-out;
+  
+    &:hover {
+      background-color: rgba(var(--UOS-purple-rgb), 0.25);
+      color: var(--UOS-purple);
+    }
+  }
+
+  // for animation
+  display: block;
+  right: 0;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.2s;
+  
+  &.show {
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(20px);
   }
 }

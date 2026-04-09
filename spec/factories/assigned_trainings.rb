@@ -1,13 +1,15 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: assigned_trainings
 #
-#  completed_at :datetime         not null
+#  completed_at :datetime
 #  discarded_at :datetime
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
 #  creator_id   :bigint           not null
-#  marker_id    :bigint           not null
+#  marker_id    :bigint
 #  training_id  :bigint           not null, primary key
 #  user_id      :bigint           not null, primary key
 #
@@ -27,9 +29,24 @@
 #
 FactoryBot.define do
   factory :assigned_training do
-    training_id { association(:training_module).id }
-    user_id { association(:user).id }
-    completed_at { nil }
-    invalidated_at { nil }
+    user
+    training_module
+    completed_at { Time.current }
+    marker factory: %i[user]
+    creator factory: %i[user]
+
+    trait :completed do
+      completed_at { Time.current }
+      marker factory: %i[user]
+    end
+
+    trait :pending do
+      completed_at { nil }
+      marker { nil }
+    end
+
+    trait :discarded do
+      discarded_at { Time.current }
+    end
   end
 end

@@ -1,11 +1,11 @@
-# class for enum budget type, which can be either cost_centre or x_account.
-# this is used in the Budget model to specify the type of budget.
 # frozen_string_literal: true
 
+# class for enum budget type, which can be either cost_centre or x_account.
+# this is used in the Budget model to specify the type of budget.
 class BudgetType
   VALUES = [
     COST_CENTRE = 'cost_centre',
-    X_ACCOUNT = 'x_account',
+    X_ACCOUNT = 'x_account'
   ].freeze
 
   def self.valid?(value)
@@ -25,12 +25,12 @@ class BudgetType
     nil unless valid?(value)
 
     case value
-    when :cost_centre
+    when 'cost_centre'
       'Cost Centre'
-    when :x_account
+    when 'x_account'
       'X Account'
     else
-      error "Invalid value for humanisation: #{value}"
+      raise(ArgumentError, "Invalid value for humanisation: #{value}")
     end
   end
 end

@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: notifications
@@ -9,6 +11,11 @@
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
 #
+# frozen_string_literal: true
+
 class Notification < ApplicationRecord
   has_many :user_notifications
+
+  validates :title, presence: true
+  validates :message, presence: true
 end

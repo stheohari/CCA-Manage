@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: suppliers
@@ -17,6 +19,19 @@
 #
 require 'rails_helper'
 
-RSpec.describe Supplier, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+RSpec.describe Supplier do
+  it 'creates a supplier' do
+    supplier = create(:supplier)
+    expect(supplier).to be_persisted
+  end
+
+  it 'has many purchases' do
+    expect(described_class.reflect_on_association(:purchases).macro).to eq(:has_many)
+  end
+
+  it 'soft deletes with discarded_at' do
+    supplier = create(:supplier)
+    supplier.destroy
+    expect(supplier.reload.discarded_at).to be_present
+  end
 end

@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: suppliers
@@ -21,7 +23,11 @@ class Supplier < ApplicationRecord
   has_many :purchases
   has_many :supplier_logs
 
-  scope :active,  -> { where(discarded_at: nil) }
+  validates :supplier_name, presence: true
+  validates :supplier_code, presence: true, uniqueness: true
+  validates :trusted, inclusion: { in: [true, false] }
+
+  scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   def destroy
@@ -30,5 +36,30 @@ class Supplier < ApplicationRecord
 
   def destroy!
     update_columns(discarded_at: Time.current)
+  end
+
+  def self.search_name(name, rows)
+    # Rails automatically URL-decodes route params, so just sanitize directly
+    safe_name = sanitize_sql_like(name.to_s.strip)
+
+    # Return early if search term is empty
+    return [] if safe_name.blank?
+
+    # Search supplier_name OR supplier_code with prefix matching
+    Supplier
+      .active
+      .select(:id, :supplier_name, :supplier_code, :trusted)
+      .where('supplier_name ILIKE ? OR supplier_code ILIKE ?', "#{safe_name}%", "#{safe_name}%")
+      .first(rows)
+  end
+
+  # Searchable attributes of the suppliers table
+  def self.ransackable_attributes(_auth_object = nil)
+    %w[supplier_code supplier_name trusted]
+  end
+
+  # Allow searching through associated tables
+  def self.ransackable_associations(_auth_object = nil)
+    %w[]
   end
 end

@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: user_notifications
@@ -20,6 +22,20 @@
 #
 require 'rails_helper'
 
-RSpec.describe UserNotification, type: :model do
-  pending "add some examples to (or delete) #{__FILE__}"
+RSpec.describe UserNotification do
+  it 'belongs to a receiver' do
+    expect(described_class.reflect_on_association(:receiver).macro).to eq(:belongs_to)
+  end
+
+  it 'belongs to a notification' do
+    expect(described_class.reflect_on_association(:notification).macro).to eq(:belongs_to)
+  end
+
+  it 'soft deletes with discarded_at' do
+    user = create(:user)
+    notification = Notification.create!(title: 'Test', message: 'Test')
+    un = described_class.create!(receiver_id: user.id, notification_id: notification.id)
+    un.destroy
+    expect(un.reload.discarded_at).to be_present
+  end
 end

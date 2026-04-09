@@ -1,35 +1,57 @@
--# locals: (searches: [], filters: [], sorts: [])
+-# locals: (q: nil, searches: [], filters: [], sorts: [], frame: '')
 
--# passing things between does work (the local stuff ^)
--# search bar not implemented
--# individual filter dropdowns not implemented
--# combined filter dropdown not implemented
--# sort dropdown exists, but sorting functionality itself is not implemented (including sort options being clickable)
+= search_form_for q, url: request.path, method: :get, 
+  html: { class: 'filter-form', id: 'search-form' }, 
+  data: { turbo_frame: frame, turbo_action: 'advance' } do |f|
 
-.top-container
-  .filter-container.bordered
-    - if searches.any?
-      .search.bordered#search
-        .search-bar
-          PLACEHOLDER SEARCH BAR
-  
-    - if filters.any?
-      -# on large screens/when filters don't wrap, each filter has its own dropdown
-      .filter#split-filters
-        - filters.each do |filter|
-          .filter-dropdown
-            = filter
-          
-      -# on small screens/when filters wrap, one dropdown covers all filters
-      .filter-icon#merged-filters
-        = bootstrap_icon 'filter'
-        Filters
+  = keep_filters_on_sort(q)
 
-    - if sorts.any?
-      .sort.dropdown
-        %a.dropdown-toggle#sort-dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown'}, aria: { expanded: 'false' } } 
-          Sort: PLACEHOLDER
-        %ul.dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'sort-dropdown-toggle' } }
-          - sorts.each do |sort|
-            %li
-              = sort
+  .top-container
+    .filter-bar-container.bordered
+
+      - if searches.any?
+        .search.bordered#search
+          .search-bar
+            = f.search_field searches.first, 
+              id: 'search-input',
+              class: 'form-control filter-bar-search',
+              placeholder: @search_placeholder,
+              autocomplete: 'off'
+    
+      - if filters.any?
+        .filters
+          -# on large screens/when filters don't wrap, each filter has its own dropdown
+          #split-filters
+            - filters.each do |filter|
+              .dropdown-center 
+                %a.dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown', bs_auto_close: 'outside' }, aria: { expanded: 'false' } }
+                  = filter[:label]
+                .dropdown-menu.p-3
+                  = render "shared/filter_#{filter[:type]}", f: f, filter: filter, id_prefix: 'split'
+              
+          -# on small screens/when filters wrap, one dropdown contains all filters
+          #merged-filters
+            %a.dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown', bs_auto_close: 'outside' }, aria: { expanded: 'false' } }
+              = bootstrap_icon 'filter'
+              Filters
+            .dropdown-menu
+              .accordion
+                - filters.each do |filter|
+                  .accordion-item
+                    %h2.accordion-header
+                      %button.accordion-button.collapsed{ type: 'button', data: { bs_toggle: 'collapse', bs_target: "#filter-accordion-#{filter[:attribute]}" }, aria: { expanded: 'false', controls: "filter-accordion-#{filter[:attribute]}" } }
+                        = filter[:label]
+                    .accordion-collapse.collapse{ id: "filter-accordion-#{filter[:attribute]}" }
+                      .accordion-body
+                        = render "shared/filter_#{filter[:type]}", f: f, filter: filter, id_prefix: 'merged'
+
+      - if sorts.any?
+        .sort.dropdown
+          %a.dropdown-toggle#sort-dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false' } } 
+            %span.sort-label
+              = current_sort_label(q, sorts)
+          %ul.dropdown-menu.dropdown-menu-end
+            - sorts.each do |label, sort_key|
+              %li
+                %button{ type: 'button', class: toggle_current(q, sort_key), data: { sort_key: sort_key, label: label } }
+                  = label

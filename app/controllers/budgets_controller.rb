@@ -1,5 +1,14 @@
+# frozen_string_literal: true
+
 class BudgetsController < ApplicationController
   before_action :set_cca
+  before_action :set_budget, only: %i[show edit update discard]
+
+  def index
+    @budgets = @cca.budgets
+  end
+
+  def show; end
   before_action :set_budget, only: [:show, :edit, :update, :destroy]
 
   def index
@@ -21,7 +30,13 @@ class BudgetsController < ApplicationController
     @budget = @cca.budgets.new(budget_params)
     @budget.created_by_id = current_user.id
     if @budget.save
-      redirect_to cca_budget_path(@cca, @budget), notice: 'Budget was successfully created.'
+      BudgetData.create(
+        budget_id: @budget.id,
+        budget: budget_params[:initial_amount],
+        changer_id: current_user.id,
+        comment: 'Initial budget allocation'
+      )
+      redirect_to cca_budgets_path(@cca), notice: 'Budget was successfully created.'
     else
       render :new
     end
@@ -51,6 +66,6 @@ class BudgetsController < ApplicationController
   end
 
   def budget_params
-    params.expect(budget: [:cost_code, :budget_type, :purpose, :initial_budget_amount])
+    params.expect(budget: %i[cost_code budget_type purpose initial_amount])
   end
 end

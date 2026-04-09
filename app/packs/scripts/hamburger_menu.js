@@ -3,23 +3,25 @@ allows sidebar menu to be collapsible on smaller resolutions,
 and stops dropdown menu from animating when resizing the window
 */
 
-document.addEventListener('turbo:load', () => {
-  const toggleBtn = document.getElementById('nav-toggle');
-  const navMenu = document.getElementById('nav-menu');
+document.addEventListener('click', (e) => {
+  const toggleBtn = e.target.closest('#nav-toggle');
 
-  if (toggleBtn && navMenu) {
-    toggleBtn.replaceWith(toggleBtn.cloneNode(true));
-    const newToggleBtn = document.getElementById('nav-toggle');
+  if (toggleBtn) {
+    const navMenu = document.getElementById('nav-menu');
 
-    newToggleBtn.addEventListener('click', () => {
+    if (navMenu) {
       navMenu.classList.add('animate-menu');
       navMenu.classList.toggle('open');
-    });
+    }
+  }
+});
 
-    window.addEventListener('resize', () => {
-      if (window.innerWidth >= 768) {
-        navMenu.classList.remove('open', 'animate-menu');
-      }
-    });
+window.addEventListener('resize', () => {
+  if (window.innerWidth >= 768) {
+    const navMenu = document.getElementById('nav-menu');
+
+    if (navMenu) {
+      navMenu.classList.remove('open', 'animate-menu');
+    }
   }
 });

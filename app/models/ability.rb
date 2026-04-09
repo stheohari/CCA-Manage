@@ -3,70 +3,52 @@
 # Permissions for the CCA Management System (REQ-03).
 #
 # Role reference (Section 3 of requirements):
-#   Students:             member of exactly one CCA; elevated roles: finance_officer, safety_officer, project_lead
+#   Students:             member of one or more CCAs; elevated roles: finance_officer,
+#                         safety_officer, project_lead
 #   Academic Lead:        oversees assigned CCA(s), view-only
 #   Academic Coordinator: view-only across all CCAs
 #   Safety Coordinator:   safety stage approvals (no tiered access)
 #   Finance Coordinator:  finance stage approvals, budget management
 #   CCA Technician:       order placement, CCA admin
-#   System Administrator: role/training/membership admin
+#   System Administrator: role/training/access admin
 #   Global Manager:       read-only summary dashboards (stretch goal)
 
 class Ability
   include CanCan::Ability
 
   def initialize(user)
-    return unless user.present?
+    return if user.blank?
 
     # ---------------------------------------------------------------
     # Baseline: every authenticated user (REQ-02, REQ-13)
     # ---------------------------------------------------------------
-    # Global purchases view - limited fields enforced at controller/view layer
     can :read, :global_purchases
 
-    # Own notifications (linked via user_notifications join table)
-    can :read,   Notification, user_notifications: { receiver_id: user.id }
-    can :update, Notification, user_notifications: { receiver_id: user.id }
+    # Own notifications
+    can :read,   Notification, user_id: user.id
+    can :update, Notification, user_id: user.id
 
-    # ---------------------------------------------------------------
-    # Students (REQ-03, Section 3.1)
-    # ---------------------------------------------------------------
     student_permissions(user) if user.student?
 
-    # ---------------------------------------------------------------
-    # Academic Lead (REQ-07, REQ-08, REQ-30)
-    # ---------------------------------------------------------------
     academic_lead_permissions(user) if user.academic_lead?
 
-    # ---------------------------------------------------------------
-    # Academic Coordinator (Section 3.2)
-    # ---------------------------------------------------------------
     academic_coordinator_permissions if user.academic_coordinator?
 
-    # ---------------------------------------------------------------
-    # Safety Coordinator (Section 3.3 — no tiered access)
-    # ---------------------------------------------------------------
-    safety_coordinator_permissions if user.safety_coordinator?
+    safety_permissions if user.safety_team?
 
-    # ---------------------------------------------------------------
-    # Finance Coordinator (Section 3.3)
-    # ---------------------------------------------------------------
-    finance_coordinator_permissions if user.finance_coordinator?
+    safety_permissions if user.safety_coordinator?
 
-    # ---------------------------------------------------------------
-    # CCA Technician (Section 3.3)
-    # ---------------------------------------------------------------
+    finance_permissions if user.finance_team?
+
+    finance_permissions if user.finance_coordinator?
+
     cca_technician_permissions if user.cca_technician?
 
-    # ---------------------------------------------------------------
-    # System Administrator (Section 3.3)
-    # ---------------------------------------------------------------
     system_admin_permissions if user.system_admin?
 
-    # ---------------------------------------------------------------
-    # Global Manager — stretch goal (Section 3.4, REQ-40)
-    # ---------------------------------------------------------------
-    global_manager_permissions if user.global_manager?
+    return unless user.global_manager?
+
+    global_manager_permissions
   end
 
   private
@@ -75,40 +57,48 @@ class Ability
   # Student permissions
   # =================================================================
   def student_permissions(user)
-    cca_id = user.cca_id
+    cca_ids = user.cca_ids
 
     # View own CCA purchases — full details (REQ-12)
-    can :read, Purchase, cca_id: cca_id
+    can :read, Purchase, cca_id: cca_ids
 
     # View own CCA team members (REQ-07, REQ-08)
-    can :read, AcademicAccess, cca_id: cca_id
-    can :read, Cca, id: cca_id
+    can :read, AcademicAccess, cca_id: cca_ids
+    can :read, Cca, id: cca_ids
 
     # --- Requires completed finance training (REQ-09, REQ-26) ---
     if user.finance_trained?
-      # Submit purchase requests for own CCA
-      can :create, Purchase, cca_id: cca_id
-
-      # View own requests and status (REQ-11)
+      can :create, Purchase, cca_id: cca_ids
       can :read, Purchase, requestor_id: user.id
 
-      # Edit own requests before "Ordered" (REQ-20)
-      can :update, Purchase, requestor_id: user.id, status: Purchase.editable_statuses
+      # Edit own requests before ordered (REQ-20)
+      can :update, Purchase do |purchase|
+        purchase.requestor_id == user.id &&
+          Purchase.editable_statuses.include?(purchase.current_stage)
+      end
 
-      # Withdraw own requests before "Ordered" (REQ-21)
-      can :withdraw, Purchase, requestor_id: user.id, status: Purchase.withdrawable_statuses
+      # Withdraw own requests before ordered (REQ-21)
+      can :withdraw, Purchase do |purchase|
+        purchase.requestor_id == user.id &&
+          Purchase.withdrawable_statuses.include?(purchase.current_stage)
+      end
     end
 
     # Finance Officer: view own CCA budget (REQ-06, REQ-30)
-    if user.cca_role == 'finance_officer'
-      can :read, Budget, cca_id: cca_id
-      can :read, :cca_budget, cca_id: cca_id
+    if user.cca_roles.include?(RoleTypeAcademic::FINANCE_OFFICER)
+      can :read, Budget, cca_id: cca_ids
+      can :read, :cca_budget, cca_id: cca_ids
     end
 
     # Elevated roles: take over another student's request (REQ-22)
-    if user.cca_role&.in?(%w[finance_officer safety_officer project_lead]) && user.finance_trained?
-      can :takeover, Purchase, cca_id: cca_id
-    end
+    elevated_roles = [
+      RoleTypeAcademic::FINANCE_OFFICER,
+      RoleTypeAcademic::SAFETY_OFFICER,
+      RoleTypeAcademic::PROJECT_LEAD
+    ]
+    return unless (user.cca_roles & elevated_roles).any? && user.finance_trained?
+
+    can :takeover, Purchase, cca_id: cca_ids
   end
 
   # =================================================================
@@ -134,46 +124,46 @@ class Ability
   end
 
   # =================================================================
-  # Safety Coordinator (Section 3.3)
-  # No tiered access — all members have equal permissions.
+  # Safety Team and Safety Coordinator (Section 3.3)
+  # No tiered access — all safety staff have equal permissions.
   # =================================================================
-  def safety_coordinator_permissions
-    # View all data
+  def safety_permissions
     can :read, Cca
     can :read, AcademicAccess
     can :read, Purchase
     can :read, Budget
     can :read, :analytics_dashboard
+    can :read, :audit_trail
 
     # Safety stage actions (REQ-14, REQ-17)
-    can :approve,            Purchase, status: 'safety_review'
-    can :decline,            Purchase, status: 'safety_review'
-    can :request_more_info,  Purchase, status: 'safety_review'
-    can :send_back,          Purchase, status: 'safety_review'
-    can :escalate,           Purchase, status: 'safety_review'
+    can :approve,           Purchase, current_step: { stage: Stage::MEE_SAFETY_REVIEW }
+    can :decline,           Purchase, current_step: { stage: Stage::MEE_SAFETY_REVIEW }
+    can :request_more_info, Purchase, current_step: { stage: Stage::MEE_SAFETY_REVIEW }
+    can :send_back,         Purchase, current_step: { stage: Stage::MEE_SAFETY_REVIEW }
+    can :escalate,          Purchase, current_step: { stage: Stage::MEE_SAFETY_REVIEW }
 
     # Mark safety training complete (REQ-33)
-    can :mark_safety_training, AssignedTraining
+    can :mark_complete, AssignedTraining
   end
 
   # =================================================================
-  # Finance Coordinator (Section 3.3)
+  # Finance Team and Finance Coordinator (Section 3.3)
   # =================================================================
-  def finance_coordinator_permissions
-    # View all data
+  def finance_permissions
     can :read, Cca
     can :read, AcademicAccess
     can :read, Purchase
     can :read, Budget
     can :read, :cca_budget
     can :read, :analytics_dashboard
+    can :read, :audit_trail
 
     # Finance stage actions (REQ-14, REQ-17)
-    can :approve,            Purchase, status: 'finance_review'
-    can :decline,            Purchase, status: 'finance_review'
-    can :request_more_info,  Purchase, status: 'finance_review'
-    can :send_back,          Purchase, status: 'finance_review'
-    can :escalate,           Purchase, status: 'finance_review'
+    can :approve,           Purchase, current_step: { stage: Stage::MEE_FINANCE_REVIEW }
+    can :decline,           Purchase, current_step: { stage: Stage::MEE_FINANCE_REVIEW }
+    can :request_more_info, Purchase, current_step: { stage: Stage::MEE_FINANCE_REVIEW }
+    can :send_back,         Purchase, current_step: { stage: Stage::MEE_FINANCE_REVIEW }
+    can :escalate,          Purchase, current_step: { stage: Stage::MEE_FINANCE_REVIEW }
 
     # Budget management — no coordinator approval needed (REQ-28, REQ-30)
     can :manage, Budget
@@ -187,51 +177,48 @@ class Ability
   # CCA Technician (Section 3.3)
   # =================================================================
   def cca_technician_permissions
-    # View all data
     can :read, Cca
     can :read, AcademicAccess
     can :read, Purchase
     can :read, Budget
     can :read, :analytics_dashboard
+    can :read, :audit_trail
 
     # Order placement (REQ-24)
-    can :mark_ordered,          Purchase, status: 'approved'
+    can :mark_ordered,          Purchase, current_step: { stage: Stage::ORDER_APPROVED }
 
     # Unable to order — stock shortage (REQ-25)
-    can :mark_unable_to_order,  Purchase, status: 'approved'
+    can :mark_unable_to_order,  Purchase, current_step: { stage: Stage::ORDER_APPROVED }
 
-    # CCA membership management (REQ-04)
-    can :manage, AcademicAccess
+    # CCA academic access management (REQ-04)
+    # Client requested change, CCA management now only for system admins
+    # can :manage, AcademicAccess
 
     # Mark training completion (REQ-33)
-    can :mark_finance_training, AssignedTraining
-    can :mark_safety_training,  AssignedTraining
+    can :mark_complete, AssignedTraining
   end
 
   # =================================================================
   # System Administrator (Section 3.3)
   # =================================================================
   def system_admin_permissions
-    # Membership management (REQ-04)
     can :manage, AcademicAccess
-
-    # Role assignment for students and staff (REQ-06)
     can :assign_role, User
 
     # Training management (REQ-32, REQ-33, REQ-34)
-    can :mark_finance_training, AssignedTraining
-    can :manage,                TrainingModule
+    can :mark_complete, AssignedTraining
+    can :manage,        TrainingModule
 
     # View all data for admin purposes
     can :read, Cca
     can :read, Purchase
     can :read, AcademicAccess
     can :read, User
+    can :read, :audit_trail
   end
 
   # =================================================================
   # Global Manager — stretch goal (Section 3.4, REQ-40)
-  # Read-only summary dashboards and exportable reports.
   # =================================================================
   def global_manager_permissions
     can :read, :global_manager_dashboard

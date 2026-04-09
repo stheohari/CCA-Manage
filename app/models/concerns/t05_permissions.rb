@@ -1,88 +1,93 @@
 # frozen_string_literal: true
 
-# Role-checking and permission helper methods for the User model.
-# Added by T-05 (Permissions System). These methods are consumed by Ability.
 module T05Permissions
   extend ActiveSupport::Concern
 
   FINANCE_TRAINING_TITLE = 'Finance'
 
-  # Primary type predicates (from users.user_type column)
-
   def student?
-    user_type == 'student'
+    user_type == UserType::ACADEMIC && !academic_lead?
   end
 
   def academic_lead?
-    academic_accesses.where(revoked_at: nil, role_name_id: 'academic_lead').exists?
+    user_type == UserType::ACADEMIC &&
+      academic_accesses
+        .joins(:team_role)
+        .exists?(revoked_at: nil, team_roles: { role_type: RoleTypeAcademic::ACADEMIC_LEAD })
   end
 
   def academic_coordinator?
-    staff_accesses.where(revoked_at: nil, role: 'academic_coordinator').exists?
+    active_staff_role?(RoleMee::READ_ONLY_REVIEWER)
   end
 
   def global_manager?
-    active_staff_role?('global_manager')
+    active_staff_role?(RoleMee::READ_ONLY_REVIEWER)
   end
 
-  # Staff role predicates (from staff_accesses table)
-  # Staff can hold multiple roles. Roles can be soft-revoked via revoked_at.
-
   def safety_coordinator?
-    active_staff_role?('safety_coordinator')
+    active_staff_role?(RoleMee::SAFETY_COORDINATOR)
+  end
+
+  def safety_team?
+    active_staff_role?(RoleMee::SAFETY_TEAM)
   end
 
   def finance_coordinator?
-    active_staff_role?('finance_coordinator')
+    active_staff_role?(RoleMee::FINANCE_COORDINATOR)
+  end
+
+  def finance_team?
+    active_staff_role?(RoleMee::FINANCE_TEAM)
   end
 
   def cca_technician?
-    active_staff_role?('cca_technician')
+    active_staff_role?(RoleMee::CCA_TECHNICIAN)
   end
 
   def system_admin?
-    active_staff_role?('system_admin')
+    active_staff_role?(RoleMee::ADMIN_TEAM)
   end
 
-  # CCA membership helpers (from academic_accesses table)
-
-  # Returns the CCA ID for this user's single active CCA membership.
-  # Students belong to exactly one CCA (REQ-04).
-  def cca_id
-    Membership
-      .where(user_id: id, revoked_at: nil)
-      .pick(:cca_id)
-  end
-
-  # Returns the user's functional role within their CCA (e.g. "finance_officer").
-  def cca_role
-    Membership
-      .where(user_id: id, revoked_at: nil)
-      .pick(:role_name_id)
-  end
-
-  # Returns CCA IDs where this user is assigned as academic lead.
-  def led_cca_ids
+  def cca_ids
     AcademicAccess
-      .where(user_id: id, role_name_id: 'academic_lead', revoked_at: nil)
+      .where(user_id: id, revoked_at: nil)
       .pluck(:cca_id)
   end
 
-  # Checks whether the user has completed finance training (REQ-09, REQ-26).
+  def cca_role(cca_id = nil)
+    scope = AcademicAccess
+            .joins(:team_role)
+            .where(user_id: id, revoked_at: nil)
+    scope = scope.where(cca_id: cca_id) if cca_id
+    scope.pick('team_roles.role_type')
+  end
+
+  def led_cca_ids
+    AcademicAccess
+      .joins(:team_role)
+      .where(user_id: id, revoked_at: nil, team_roles: { role_type: RoleTypeAcademic::ACADEMIC_LEAD })
+      .pluck(:cca_id)
+  end
+
+  def cca_roles
+    AcademicAccess
+      .joins(:team_role)
+      .where(user_id: id, revoked_at: nil)
+      .pluck('team_roles.role_type')
+  end
+
   def finance_trained?
     AssignedTraining
       .joins('INNER JOIN training_modules ON training_modules.id = assigned_trainings.training_id')
       .where(user_id: id, discarded_at: nil)
       .where.not(completed_at: nil)
-      .where(training_modules: { title: FINANCE_TRAINING_TITLE })
-      .exists?
+      .exists?(training_modules: { title: FINANCE_TRAINING_TITLE })
   end
 
   private
 
   def active_staff_role?(role_name)
     StaffAccess
-      .where(user_id: id, role: role_name, revoked_at: nil)
-      .exists?
+      .exists?(user_id: id, role: role_name, revoked_at: nil)
   end
 end

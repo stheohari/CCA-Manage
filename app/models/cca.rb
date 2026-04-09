@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: ccas
@@ -17,8 +19,11 @@ class Cca < ApplicationRecord
   has_many :budgets
   has_many :budget_data, through: :budgets
 
+  validates :title, presence: true
+  validates :description, presence: true
+  validates :risk_assessment_url, presence: true
 
-  scope :active,  -> { where(discarded_at: nil) }
+  scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   def destroy
@@ -35,7 +40,11 @@ class Cca < ApplicationRecord
       budget_data = BudgetDatum.find(b.budget_data_id)
       total += budget_data.value
     end
-    total
+    total  end
+
+  # Searchable attributes of the items table
+  def self.ransackable_attributes(_auth_object = nil)
+    %w[title]
   end
 
 end
