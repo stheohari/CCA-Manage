@@ -121,6 +121,34 @@ rachel = User.create!(
   username: 'Rachel111', first_name: 'Rachel', surname: 'Thompson', 
   email: 'rachel@example.com', user_type: UserType::ACADEMIC
 )
+abe = User.create!(
+  username: 'Abe341', first_name: 'Abe', surname: 'Labe', 
+  email: 'abe@example.com', user_type: UserType::ACADEMIC
+)
+graham = User.create!(
+  username: 'Graham633', first_name: 'Graham', surname: 'White', 
+  email: 'graham@example.com', user_type: UserType::ACADEMIC
+)
+candy = User.create!(
+  username: 'Candy222', first_name: 'Candy', surname: 'Morris', 
+  email: 'candy@example.com', user_type: UserType::ACADEMIC
+)
+lola = User.create!(
+  username: 'Lola330', first_name: 'Lola', surname: 'Plant', 
+  email: 'lola@example.com', user_type: UserType::ACADEMIC
+)
+orson = User.create!(
+  username: 'Orson533', first_name: 'Orson', surname: 'Maxwell', 
+  email: 'orson@example.com', user_type: UserType::ACADEMIC
+)
+jax = User.create!(
+  username: 'Jax678', first_name: 'Jax', surname: 'Jackson', 
+  email: 'jax@example.com', user_type: UserType::ACADEMIC
+)
+maia = User.create!(
+  username: 'maia222', first_name: 'Maia', surname: 'Maeson', 
+  email: 'maia@example.com', user_type: UserType::ACADEMIC
+)
 
 # Team 29 Users ---------
 
@@ -134,7 +162,7 @@ saul = User.create!(
 )
 estella = User.create!(
   username: 'acb23ep', first_name: 'Estella', surname: 'Perkons',
-  email: 'eperkons1@sheffield.ac.uk', user_type: UserType::STAFF
+  email: 'eperkons1@sheffield.ac.uk', user_type: UserType::ACADEMIC
 )
 anna = User.create!(
   username: 'acd24ap', first_name: 'Anna', surname: 'Pakhaliuk',
@@ -157,8 +185,7 @@ staff_access_data = [
   { user_id: david.id, role: RoleMee::ADMIN_TEAM, assigned_by_id: david.id },
   { user_id: isobel.id, role: RoleMee::READ_ONLY_REVIEWER, assigned_by_id: david.id },
   { user_id: jordan.id, role: RoleMee::CCA_TECHNICIAN, assigned_by_id: david.id },
-  { user_id: anna.id, role: RoleMee::SAFETY_COORDINATOR, assigned_by_id: david.id },
-  { user_id: estella.id, role: RoleMee::FINANCE_TEAM, assigned_by_id: david.id }
+  { user_id: anna.id, role: RoleMee::SAFETY_COORDINATOR, assigned_by_id: david.id }
 ]
 StaffAccess.insert_all!(staff_access_data)
 
@@ -242,7 +269,14 @@ academic_data = [
   { user_id: alice.id, cca_id: comp_sci.id, team_role_id: 1, assigned_by_id: david.id },
   { user_id: charlie.id, cca_id: comp_sci.id, team_role_id: 4, assigned_by_id: david.id },
   { user_id: oscar.id, cca_id: comp_sci.id, team_role_id: 3, assigned_by_id: david.id },
-  { user_id: lisa.id, cca_id: comp_sci.id, team_role_id: 1, assigned_by_id: david.id },
+  { user_id: lisa.id, cca_id: comp_sci.id, team_role_id: 2, assigned_by_id: david.id },
+  { user_id: abe.id, cca_id: comp_sci.id, team_role_id: 2, assigned_by_id: david.id },
+  { user_id: graham.id, cca_id: comp_sci.id, team_role_id: 2, assigned_by_id: david.id },
+  { user_id: candy.id, cca_id: comp_sci.id, team_role_id: 2, assigned_by_id: david.id },
+  { user_id: lola.id, cca_id: comp_sci.id, team_role_id: 2, assigned_by_id: david.id },
+  { user_id: orson.id, cca_id: comp_sci.id, team_role_id: 2, assigned_by_id: david.id },
+  { user_id: jax.id, cca_id: comp_sci.id, team_role_id: 2, assigned_by_id: david.id },
+  { user_id: maia.id, cca_id: comp_sci.id, team_role_id: 2, assigned_by_id: david.id },
   { user_id: paul.id, cca_id: math.id, team_role_id: 6, assigned_by_id: david.id },
   { user_id: nancy.id, cca_id: math.id, team_role_id: 4, assigned_by_id: david.id },
   { user_id: kate.id, cca_id: math.id, team_role_id: 1, assigned_by_id: david.id },

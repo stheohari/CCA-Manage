@@ -4,6 +4,18 @@
 .div
   .row
     .col-lg-6
+      .row.p-2
+        %h4
+          About Your CCA
+        %p
+          = @cca.description
+      
+      .row.p-2
+        = link_to @cca.risk_assessment_url, target: '_blank', rel: 'noopener' do
+          = bootstrap_icon 'link'
+          Main Risk Assessment
+    
+    .col-lg-6
       .table-container
         %table.table
           %thead
@@ -20,14 +32,5 @@
                 %td
                   = RoleTypeAcademic.humanise(member.cca_role(@cca_id))
 
-    .col-lg-6
-      .row.p-2
-        %h4
-          About Your CCA
-        %p
-          = @cca.description
-      
-      .row.p-2
-        = link_to @cca.risk_assessment_url, target: '_blank', rel: 'noopener' do
-          = bootstrap_icon 'link'
-          Main Risk Assessment
+      - if @cca_members.any?
+        = render 'shared/pagy_nav', options: [6, 12], default: 12
