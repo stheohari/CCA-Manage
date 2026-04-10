@@ -46,5 +46,8 @@ Rails.application.routes.draw do
     end
   end
 
+  # Accessibility statement (REQ-43)
+  get 'accessibility', to: 'pages#accessibility'
+
   root 'pages#home'
 end
