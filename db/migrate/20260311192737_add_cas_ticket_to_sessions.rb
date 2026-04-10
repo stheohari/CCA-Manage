@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 class AddCasTicketToSessions < ActiveRecord::Migration[8.0]
   def change
     add_column :sessions, :cas_ticket, :string

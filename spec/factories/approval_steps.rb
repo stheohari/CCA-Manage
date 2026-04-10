@@ -1,15 +1,17 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: approval_steps
 #
 #  id              :bigint           not null, primary key
 #  comment         :string
-#  reviewer_action :string           not null
+#  reviewer_action :string
 #  stage           :string           not null
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
 #  purchase_id     :bigint           not null
-#  reviewer_id     :bigint           not null
+#  reviewer_id     :bigint
 #
 # Indexes
 #
@@ -25,6 +27,5 @@
 #
 FactoryBot.define do
   factory :approval_step do
-    
   end
 end

@@ -1,0 +1,40 @@
+= turbo_frame_tag 'remote_modal' do
+
+  .modal.fade#turbo-modal{ tabindex: -1 }
+    .modal-dialog
+      .modal-content
+        .modal-header.align-items-start
+          .p-1
+            %h1.modal-title.fs-5 
+              = @supplier.supplier_name
+            %span.small
+              Showing supplier details.
+          %button.btn-close.pe-4.pt-4{ type: 'button', data: { bs_dismiss: 'modal' } }
+  
+        .modal-body
+          %dl.row.mb-0
+            %dt.col-sm-4 
+              Code:
+            %dd.col-sm-8
+              = @supplier.supplier_code
+            %dt.col-sm-4 
+              Name:
+            %dd.col-sm-8
+              = @supplier.supplier_name
+            %dt.col-sm-4 
+              Trusted:
+            %dd.col-sm-8
+              = @supplier.trusted ? 'Yes' : 'No'
+            %dt.col-sm-4 
+              Created:
+            %dd.col-sm-8
+              = @supplier.created_at.strftime("%D %I:%M%P")
+            %dt.col-sm-4 
+              Last Updated:
+            %dd.col-sm-8
+              = @supplier.updated_at.strftime("%D %I:%M%P")
+
+        .modal-footer.d-flex.justify-content-between
+          %button.btn.btn-secondary{ type: 'button', data: { bs_dismiss: 'modal' } }
+            Close
+              

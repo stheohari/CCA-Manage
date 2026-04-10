@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: purchase_logs
@@ -23,4 +25,5 @@
 #
 class PurchaseLog < ApplicationRecord
   belongs_to :purchase
+  belongs_to :creator, class_name: 'User'
 end

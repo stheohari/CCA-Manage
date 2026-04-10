@@ -1,14 +1,6 @@
 # frozen_string_literal: true
 
 RSpec.describe 'BUDGET_TYPE' do
-  before do
-    # Do nothing
-  end
-
-  after do
-    # Do nothing
-  end
-
   context 'budget type enum functionality' do
     require_relative '../../app/enums/budget_type'
 
@@ -39,8 +31,8 @@ RSpec.describe 'BUDGET_TYPE' do
     end
 
     it 'can humanise an ugly database value' do
-      expect(BudgetType.humanise(:cost_centre)).to eq('Cost Centre')
-      expect(BudgetType.humanise(:x_account)).to eq('X Account')
+      expect(BudgetType.humanise(BudgetType::COST_CENTRE)).to eq('Cost Centre')
+      expect(BudgetType.humanise(BudgetType::X_ACCOUNT)).to eq('X Account')
     end
   end
 end

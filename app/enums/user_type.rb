@@ -1,5 +1,6 @@
-# class user type enum for mee staff, student or nothing - defines access for many
 # frozen_string_literal: true
+
+# class user type enum for mee staff, student or nothing - defines access for many
 
 class UserType
   # student and academic staff are both covered under ACADEMIC, only mee / admin stored as STAFF,
@@ -38,7 +39,7 @@ class UserType
     when 'none'
       'None'
     else
-      error "Invalid value for humanisation: #{value}"
+      raise(ArgumentError, "Invalid value for humanisation: #{value}")
     end
   end
 end

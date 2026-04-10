@@ -1,0 +1,61 @@
+-# locals: (requests:)
+
+- if requests.any?
+  .table-container
+    %table.table
+      %thead
+        %tr
+          %th
+            ID
+          %th
+            CCA
+          -# %th
+          -#   Requestor
+          %th
+            Description
+          %th
+            Total Cost
+          -# %th
+          -#   Created
+          %th
+            Recent Editor
+          %th
+            .d-flex.gap-2
+              Waiting
+              = render 'shared/tooltip_table_header', text: 'The time since the request was most recently changed, including edits to the request and changes to its approval status.'
+          %th.min-last
+            View
+      %tbody
+        - requests.each do |request|
+          %tr
+            %td
+              = request.id
+            %td
+              = request.cca.title
+            -# %td
+            -#   = request.requestor.name_with_initial
+            %td
+              = request.brief_description
+            %td
+              = format_value_as_gbp(get_total_cost(request.items.active))
+            -# %td
+            -#   = request.created_at.strftime("%d/%m/%y")
+            %td
+              = get_recent_editor(request)
+            %td
+              = get_time_waiting(request.updated_at)
+            %td
+              .d-flex.justify-content-center
+                = link_to purchase_path(request), data: { turbo_frame: "_top" }, class: 'table-link' do
+                  = bootstrap_icon 'box-arrow-right', class: 'table-icon'
+
+- unless requests.any?
+  .no-pending-requests
+    .active-purchase-text
+      - if get_active_filters(@q).blank?
+        = 'There are no purchase requests that need ordering.' 
+      - else
+        = 'There are no purchase requests that match the current filters.'
+    .info-text
+      -# TODO replace page name here when it exists
+      = 'To see all purchase requests and their review history, please visit the PAGE NAME page.'

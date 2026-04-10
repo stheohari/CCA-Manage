@@ -1,19 +1,22 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: purchases
 #
-#  id                  :bigint           not null, primary key
-#  brief_description   :string           not null
-#  purpose             :string           not null
-#  risk_assessment_url :string
-#  technical_file_url  :string
-#  created_at          :datetime         not null
-#  updated_at          :datetime         not null
-#  approval_step_id    :bigint
-#  budget_id           :bigint           not null
-#  cca_id              :bigint           not null
-#  requestor_id        :bigint           not null
-#  supplier_id         :bigint           not null
+#  id                        :bigint           not null, primary key
+#  brief_description         :string           not null
+#  purpose                   :string           not null
+#  risk_assessment_url       :string
+#  technical_file_url        :string
+#  untrusted_supplier_reason :string
+#  created_at                :datetime         not null
+#  updated_at                :datetime         not null
+#  approval_step_id          :bigint
+#  budget_id                 :bigint           not null
+#  cca_id                    :bigint           not null
+#  requestor_id              :bigint           not null
+#  supplier_id               :bigint           not null
 #
 # Indexes
 #
@@ -32,31 +35,39 @@
 #  fk_rails_...  (supplier_id => suppliers.id)
 #
 class Purchase < ApplicationRecord
-  # T-05: Workflow states used by Ability for permission checks.
-  STATUSES = %w[
-    draft submitted safety_review finance_review
-    more_info_required revised approved
-    unable_to_order ordered declined withdrawn escalated
-  ].freeze
+  # Valid stage transitions: from => [allowed next stages]
+  TRANSITIONS = {
+    Stage::REQUESTED          => [Stage::MEE_SAFETY_REVIEW],
+    Stage::MEE_SAFETY_REVIEW  => [Stage::MEE_FINANCE_REVIEW, Stage::MEE_SAFETY_REVIEW],
+    Stage::MEE_FINANCE_REVIEW => [Stage::ORDER_APPROVED, Stage::MEE_SAFETY_REVIEW,
+                                  Stage::MEE_FINANCE_REVIEW],
+    Stage::ORDER_APPROVED     => [Stage::ORDER_PLACED, Stage::UNABLE_TO_ORDER],
+    Stage::ORDER_PLACED       => [],
+    Stage::UNABLE_TO_ORDER    => [Stage::MEE_FINANCE_REVIEW]
+  }.freeze
 
-  # Statuses where a student can still edit their request (REQ-20)
+  # Actions that end the request (no new step created)
+  TERMINAL_ACTIONS = %w[decline withdraw].freeze
+
+  # Actions that keep the request at the same stage
+  SAME_STAGE_ACTIONS = %w[request_more_info].freeze
+
+  # Stages where a student can edit their request (REQ-20)
   def self.editable_statuses
-    %w[draft submitted safety_review finance_review more_info_required revised]
+    [Stage::REQUESTED, Stage::MEE_SAFETY_REVIEW, Stage::MEE_FINANCE_REVIEW]
   end
 
-  # Statuses where a student can withdraw their request (REQ-21)
+  # Stages where a student can withdraw their request (REQ-21)
   def self.withdrawable_statuses
-    %w[draft submitted safety_review finance_review more_info_required revised approved]
+    [Stage::REQUESTED, Stage::MEE_SAFETY_REVIEW, Stage::MEE_FINANCE_REVIEW, Stage::ORDER_APPROVED]
   end
 
-  # Searchable attributes of the purchases table
-  def self.ransackable_attributes(auth_object = nil)
-    %w[brief_description purpose status updated_at created_at]
+  def self.ransackable_attributes(_auth_object = nil)
+    %w[brief_description updated_at created_at created_at_date]
   end
 
-  # Allow searching through associated tables
-  def self.ransackable_associations(auth_object = nil)
-    %w[cca budget supplier requestor]
+  def self.ransackable_associations(_auth_object = nil)
+    %w[cca budget supplier requestor current_step approval_steps]
   end
 
   include LogChanges
@@ -65,9 +76,157 @@ class Purchase < ApplicationRecord
   belongs_to :budget, optional: true
   belongs_to :supplier, optional: true
   belongs_to :requestor, class_name: 'User'
+  belongs_to :current_step, class_name: 'ApprovalStep', foreign_key: :approval_step_id, optional: true
 
-  has_many :approval_steps
-  has_many :purchase_logs
-  has_many :items
-  has_many :item_logs
+  has_many :approval_steps, dependent: :destroy
+  has_many :purchase_logs, dependent: :destroy
+  has_many :items, dependent: :destroy
+  has_many :item_logs, through: :items
+
+  validates :brief_description, presence: true
+  validates :purpose, presence: true
+
+  scope :open_or_recently_closed, -> {
+    joins(:current_step).merge(ApprovalStep.open_or_recently_closed)
+  }
+
+  # converts datetime to date for filtering
+  ransacker :created_at_date, type: :date do
+    Arel.sql('purchases.created_at::date')
+  end
+
+  # Returns the current stage from the linked approval step
+  def current_stage
+    current_step&.stage
+  end
+
+  # Returns true if the purchase has been terminally actioned (declined/withdrawn)
+  def terminal?
+    current_step&.reviewer_action.in?(TERMINAL_ACTIONS)
+  end
+
+  # Returns true if the purchase is declined
+  def declined?
+    current_step&.reviewer_action == ReviewerAction::DECLINE
+  end
+
+  # Returns true if the purchase is withdrawn
+  def withdrawn?
+    current_step&.reviewer_action == 'withdraw'
+  end
+
+  # Submit a new purchase request (REQ-09, REQ-26).
+  # Creates the initial REQUESTED record and the first pending
+  # MEE_SAFETY_REVIEW step.
+  def submit!(user:)
+    raise 'Purchase already submitted' if current_step.present?
+
+    ApprovalStep.create!(
+      purchase: self,
+      stage: Stage::REQUESTED
+    )
+    safety_step = ApprovalStep.create!(
+      purchase: self,
+      stage: Stage::MEE_SAFETY_REVIEW
+    )
+    self.log_creator_id = user.id
+    update!(approval_step_id: safety_step.id)
+  end
+
+  # Transition the purchase to the next stage (REQ-14, REQ-17).
+  # Called by controller actions when a reviewer takes an action.
+  #
+  # For approve: next_stage must be the next stage in the workflow.
+  # For decline: terminal — no new step created.
+  # For request_more_info: stays at the same stage (new pending step).
+  # For send_to_previous_stage: next_stage is the stage to return to.
+  def transition_to!(next_stage:, reviewer:, action:, comment: nil)
+    raise 'No current step' unless current_step.present?
+    raise 'Current step already reviewed' if current_step.completed?
+    raise "Invalid action: #{action}" unless ReviewerAction.valid?(action)
+
+    ActiveRecord::Base.transaction do
+      # Record the reviewer's action on the current step
+      current_step.update!(
+        reviewer_id: reviewer.id,
+        reviewer_action: action,
+        comment: comment
+      )
+
+      # Terminal actions (decline) — no new step
+      return if TERMINAL_ACTIONS.include?(action)
+
+      # Determine the actual next stage
+      actual_next_stage = if SAME_STAGE_ACTIONS.include?(action)
+                            current_step.stage
+                          else
+                            next_stage
+                          end
+
+      # Validate transition
+      allowed = TRANSITIONS[current_step.stage] || []
+      unless allowed.include?(actual_next_stage)
+        raise "Invalid transition from #{current_step.stage} to #{actual_next_stage}"
+      end
+
+      # Create new pending step
+      new_step = ApprovalStep.create!(
+        purchase: self,
+        stage: actual_next_stage
+      )
+      self.log_creator_id = reviewer.id
+      update!(approval_step_id: new_step.id)
+    end
+  end
+
+  # Student withdraws their request (REQ-21).
+  # Uses update_columns to bypass ApprovalStep reviewer_action validation,
+  # since 'withdraw' is a student action, not a ReviewerAction enum value.
+  def withdraw!(user:, comment: nil)
+    raise 'Cannot withdraw' unless current_stage.in?(self.class.withdrawable_statuses)
+
+    ActiveRecord::Base.transaction do
+      if current_step.present?
+        current_step.update_columns(
+          reviewer_id: user.id,
+          reviewer_action: 'withdraw',
+          comment: comment,
+          updated_at: Time.current
+        )
+      end
+    end
+  end
+
+  # CCA Technician marks purchase as ordered (REQ-24).
+  def mark_ordered!(user:)
+    raise 'Can only order approved purchases' unless current_stage == Stage::ORDER_APPROVED
+
+    transition_to!(
+      next_stage: Stage::ORDER_PLACED,
+      reviewer: user,
+      action: ReviewerAction::APPROVE,
+      comment: 'Order placed'
+    )
+  end
+
+  # CCA Technician marks purchase as unable to order (REQ-25).
+  # Sends request back to student to provide alternative supplier.
+  def mark_unable_to_order!(user:, comment:)
+    raise 'Can only mark approved purchases as unable to order' unless current_stage == Stage::ORDER_APPROVED
+
+    ActiveRecord::Base.transaction do
+      current_step.update!(
+        reviewer_id: user.id,
+        reviewer_action: ReviewerAction::DECLINE,
+        comment: comment
+      )
+
+      new_step = ApprovalStep.create!(
+        purchase: self,
+        stage: Stage::UNABLE_TO_ORDER
+      )
+      self.log_creator_id = user.id
+      update!(approval_step_id: new_step.id)
+    end
+  end
 end

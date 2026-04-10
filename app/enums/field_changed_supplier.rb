@@ -1,5 +1,6 @@
-# class for field changed for suppliers - to track changes in the supplier logs
 # frozen_string_literal: true
+
+# class for field changed for suppliers - to track changes in the supplier logs
 
 class FieldChangedSupplier
   VALUES = [
@@ -39,7 +40,7 @@ class FieldChangedSupplier
     when 'deleted_at'
       'Deleted At'
     else
-      error "Invalid value for humanisation: #{value}"
+      raise(ArgumentError, "Invalid value for humanisation: #{value}")
     end
   end
 end

@@ -22,11 +22,16 @@
     th, td {
       border: none;
       background-color: transparent;
+
+      &.min-last {
+        width: 1%;
+      }
     }
 
     th {
       background-color: var(--UOS-purple);
       color: white;
+      text-wrap: nowrap;
 
       &:not(:last-child) {
         border-right: 1.5px solid white;
@@ -47,7 +52,7 @@
       }
     }
     
-    svg {
+    .table-icon, .table-icon svg {
       color: var(--UOS-purple);
       height: 25px;
       width: 25px;

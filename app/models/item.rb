@@ -23,33 +23,54 @@
 #  fk_rails_...  (purchase_id => purchases.id)
 #
 class Item < ApplicationRecord
+  FIXED_VAT = 1.2
+
   include ItemLogChanges
   include LogChanges
 
   belongs_to :purchase
-
   has_many :item_categories
   has_many :item_logs
 
-  scope :active,  -> { where(discarded_at: nil) }
+  validates :description, presence: true
+  validates :product_code, presence: true
+  validates :product_url, presence: true
+  validates :quantity, presence: true, numericality: { greater_than: 0 }
+  validates :unit_cost, presence: true, numericality: { greater_than_or_equal_to: 0 }
+  validates :vat_included, inclusion: { in: [true, false] }
+
+  scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   def destroy
-    update_columns(discarded_at: Time.current)
+    run_callbacks(:destroy) do
+      update_columns(discarded_at: Time.current)
+    end
   end
 
   def destroy!
-    update_columns(discarded_at: Time.current)
+    run_callbacks(:destroy) do
+      update_columns(discarded_at: Time.current)
+    end
   end
 
+  def total_cost
+    return unit_cost * quantity * FIXED_VAT unless vat_included
+
+    unit_cost * quantity
+  end
+
+  def link_without_protocol_and_path
+    url = URI(product_url)
+    url.hostname
+  end
   # Searchable attributes of the items table
-  def self.ransackable_attributes(auth_object = nil)
+  def self.ransackable_attributes(_auth_object = nil)
     %w[description product_code unit_cost created_at updated_at]
   end
 
   # Allow searching through associated tables
-  def self.ransackable_associations(auth_object = nil)
+  def self.ransackable_associations(_auth_object = nil)
     %w[item_categories purchase]
   end
-
 end

@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'rails_helper'
 
 describe 'Logging out' do
@@ -9,14 +11,13 @@ describe 'Logging out' do
       email: 'obrooks1@sheffield.ac.uk',
       user_type: UserType::NONE
     )
+    login_as User.find_by(username: 'acb23ob'), scope: :user
   end
-
-  before { login_as User.find_by(username: 'acb23ob'), scope: :user }
 
   specify 'I can log out' do
     visit '/'
-    expect(current_path).to eq('/')
+    expect(page).to have_current_path('/', ignore_query: true)
     click_on 'Sign Out'
-    expect(current_path).to eq('/users/sign_in')
+    expect(page).to have_current_path('/users/sign_in', ignore_query: true)
   end
 end

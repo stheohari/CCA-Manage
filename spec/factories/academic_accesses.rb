@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: academic_accesses
@@ -26,8 +28,8 @@
 #
 FactoryBot.define do
   factory :academic_access do
-    association :user
-    association :cca
+    user
+    cca
     role_name_id { 'member' }
   end
 end

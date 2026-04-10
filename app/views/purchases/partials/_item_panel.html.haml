@@ -1,0 +1,38 @@
+.card
+  .card-body
+    .d-flex.align-content-center.justify-content-between
+      %h4.card-title= item.description
+      %a{href: item.product_url}
+        = bootstrap_icon 'link'
+        %span=item.link_without_protocol_and_path.first(15)
+    %p
+      %span.text-muted.small Product Code:
+      %code.bg-body-secondary.rounded-2.p-1= item.product_code
+    - unless item.item_categories.empty?
+      %p
+        = bootstrap_icon 'tag', class: 'text-muted small'
+        - item.item_categories.each do |item_category|
+          %span.bg-secondary.text-white.fw-bold.rounded-2.small.p-1.me-1
+            = Category.humanise(item_category.category)
+    %hr
+    .item-container
+      .row
+        .col
+          %small.text-muted Quantity
+          %br
+          %span.fs-4.text-black.fw-bold= item.quantity.round
+        .col
+          %small.text-muted Unit Cost
+          %br
+          %span.fs-4.text-black.fw-bold= number_to_currency(item.unit_cost, unit: '£')
+        .col
+          %small.text-muted Total
+          %br
+          %span.fs-4.text-black.fw-bold= number_to_currency(item.total_cost, unit: '£')
+        .col
+          %small.text-muted VAT Included
+          %br
+          - if item.vat_included
+            %span.fs-4.text-success.fw-bold Included
+          - else
+            %span.fs-4.text-warning.fw-bold Excluded

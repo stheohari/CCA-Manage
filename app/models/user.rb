@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: users
@@ -25,6 +26,8 @@
 #  index_users_on_email     (email)
 #  index_users_on_username  (username) UNIQUE
 #
+# frozen_string_literal: true
+
 class User < ApplicationRecord
   include EpiCas::DeviseHelper
   include T05Permissions
@@ -43,6 +46,13 @@ class User < ApplicationRecord
 
   # --- Callbacks ---
   before_validation :set_default_user_type, on: :create
+
+  # --- Validations ---
+  validates :username, presence: true, uniqueness: true
+  validates :email, presence: true
+  validates :first_name, presence: true
+  validates :surname, presence: true
+  validates :user_type, presence: true, inclusion: { in: UserType.values }
 
   scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
@@ -77,13 +87,22 @@ class User < ApplicationRecord
       end
     end
 
-    if user_type.nil?
-      self.user_type = UserType::NONE
-    end
+    return unless user_type.nil?
+
+    self.user_type = UserType::NONE
   end
 
   def full_name
     "#{first_name} #{surname}".strip
+  end
+
+  def name_with_initial
+    "#{first_name.first}. #{surname}"
+  end
+
+  # Searchable attributes of the users table
+  def self.ransackable_attributes(_auth_object = nil)
+    %w[first_name surname]
   end
 
   # --- Training queries (REQ-32, REQ-33) ---
@@ -97,8 +116,7 @@ class User < ApplicationRecord
       .joins(:training_module)
       .where(training_modules: { title: title })
       .where.not(completed_at: nil)
-      .where(assigned_trainings: { discarded_at: nil })
-      .exists?
+      .exists?(assigned_trainings: { discarded_at: nil })
   end
 
   private

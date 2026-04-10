@@ -69,11 +69,12 @@ input[type=number]::-webkit-outer-spin-button {
     display: flex;
     width: 100%;
     align-items: center;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 1rem;
     font-weight: bold;
 
     @media (max-width: 767.9px) {
+      flex-wrap: wrap;
       gap: 0.25rem;
       &.bordered {
         border: none;
@@ -97,6 +98,7 @@ input[type=number]::-webkit-outer-spin-button {
         input {
           padding: 2px 10px;
           min-width: 230px;
+          font-size: 0.875rem;
         }
       }
     }
@@ -260,7 +262,16 @@ input[type=number]::-webkit-outer-spin-button {
         gap: 10px;
 
         .range-input {
-          width: 75px;
+          width: 6em;
+        }
+      }
+
+      .date-container {
+        display: flex;
+        flex-direction: column;
+
+        .date-input {
+          width: 12em;
         }
       }
     }
@@ -278,11 +289,24 @@ input[type=number]::-webkit-outer-spin-button {
     // sort section
     .sort {
       margin-left: auto;
+      min-width: 0;
 
       #sort-dropdown-toggle {
         text-decoration: none;
         color: var(--UOS-purple);
         transition: color 0.15s ease-in-out;
+        display: flex;
+        align-items: center;
+
+        .sort-label {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        &::after {
+          margin-left: 0.5rem;
+        }
 
         &:hover {
           color: rgba(var(--UOS-purple-rgb), 0.5);
@@ -339,5 +363,114 @@ input[type=number]::-webkit-outer-spin-button {
     border-radius: 15px;
     padding-left: 10px;
     border: none;
+  }
+}
+
+// styling for the navigation and item limits
+.pagy-nav-container {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  margin-top: 15px;
+  gap: 0.25rem;
+
+  @media (max-width: 576px) {
+    flex-direction: column-reverse;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .page-limit-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    max-width: fit-content;
+    gap: 0.25rem;
+
+    span {
+      color: var(--UOS-purple);
+      font-weight: bold;
+    }
+
+    .limit-options {
+      white-space: nowrap;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      
+      border: 1px solid var(--low-contrast-purple);
+      border-radius: 0.5rem;
+      overflow: hidden;
+
+      .limit-button {
+        background-color: white;
+        border: none;
+        border-right: 1px solid var(--low-contrast-purple);
+        padding: 0.2rem 0.55rem;
+        color: var(--UOS-purple);
+        transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out;
+        text-decoration: none;
+        text-align: center;
+
+        &:last-child {
+          border-right: none; 
+        }
+
+        &:hover {
+          background-color: var(--med-contrast-purple);
+        }
+        
+        &.active {
+          background-color: var(--UOS-purple);
+          color: white;
+        }
+      }
+    }
+  }
+
+  nav.pagy-bootstrap.series-nav .pagination {
+    margin: 0;
+
+    // usual look
+    --bs-pagination-color: var(--UOS-purple);
+    --bs-pagination-border-color: var(--low-contrast-purple);
+
+    // active look
+    --bs-pagination-active-bg: var(--UOS-purple);
+    --bs-pagination-active-border-color: var(--UOS-purple);
+
+    // disabled look
+    --bs-pagination-disabled-color: var(--med-contrast-purple); 
+    --bs-pagination-disabled-bg: var(--low-contrast-purple);
+    --bs-pagination-disabled-border-color: var(--low-contrast-purple);
+
+    // hovered look
+    --bs-pagination-hover-color: var(--UOS-purple);
+    --bs-pagination-hover-bg: var(--med-contrast-purple);
+    --bs-pagination-hover-border-color: var(--med-contrast-purple);
+    --bs-pagination-focus-color: var(--UOS-purple);
+    --bs-pagination-focus-bg: var(--med-contrast-purple);
+    
+    .page-item a {
+      padding: 0.2rem 0.55rem;
+    }
+  }
+}
+
+.tooltip-container {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  line-height: 1.2;
+
+  svg {
+    color: white !important;
+    transition: color 0.15s ease-in-out;
+    height: 1.1em;
+    width: 1.1em;
+
+    &:hover {
+      color: var(--med-contrast-purple) !important;
+    }
   }
 }

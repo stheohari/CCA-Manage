@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # == Schema Information
 #
 # Table name: budget_data
@@ -22,6 +24,5 @@
 #
 FactoryBot.define do
   factory :budget_datum do
-    
   end
 end
