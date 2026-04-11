@@ -28,6 +28,16 @@
 #
 # frozen_string_literal: true
 
+# Central user entity. All users authenticate via university SSO (MUSE/epiCAS).
+# Passwords are not stored — authentication is handled by the university.
+# User details (name, email) are populated from LDAP on first login.
+#
+# Users access the system through two role mechanisms:
+# - AcademicAccess: links a user to a CCA with a team role (student, lead, etc.)
+# - StaffAccess: grants MEE staff permissions (safety, finance, admin, etc.)
+#
+# See T05Permissions concern for role-checking methods.
+
 class User < ApplicationRecord
   include EpiCas::DeviseHelper
   include T05Permissions

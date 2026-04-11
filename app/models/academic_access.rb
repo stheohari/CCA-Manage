@@ -26,6 +26,12 @@
 #  fk_rails_...  (cca_id => ccas.id)
 #  fk_rails_...  (user_id => users.id)
 #
+
+# Links a user to a CCA with a specific team role.
+# This is the primary membership table
+# Uses soft-revocation (revoked_at) rather than deletion.
+# Records who assigned the access (assigned_by_id) for auditing.
+
 class AcademicAccess < ApplicationRecord
   include TrackableHistory
 

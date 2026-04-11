@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+# Handles CCA team information pages.
+# Show action displays CCA description, members with roles, and risk assessment link.
+
 class CcasController < ApplicationController
   before_action :authenticate_user!
   before_action :set_cca, only: %i[show]

@@ -11,6 +11,12 @@
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
 #
+
+# A type of training that can be assigned to students.
+# Examples: Finance Training (mandatory for purchase submission), Safety Training.
+# Managed by system administrators. Uses soft-delete (discarded_at).
+# Training assignments are tracked via AssignedTraining.
+
 class TrainingModule < ApplicationRecord
   has_many :assigned_trainings, foreign_key: :training_id, dependent: :restrict_with_error
 

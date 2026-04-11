@@ -1,5 +1,11 @@
 # frozen_string_literal: true
 
+# Handles the Global CCA Purchases page.
+# Shows items from purchases that have reached the ORDER_PLACED stage.
+# Supports search (by product code, description, supplier name),
+# filtering (by category, unit cost range, trusted supplier status),
+# sorting, and pagination via Ransack and Pagy.
+
 class ItemsController < ApplicationController
   include Pagy::Method
 

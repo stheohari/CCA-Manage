@@ -19,6 +19,12 @@
 #
 #  fk_rails_...  (item_id => items.id)
 #
+
+# Join table linking items to their categories.
+# Composite primary key (item_id, category).
+# Categories are defined in the Category enum (electrical, mechanical, chemical, etc.).
+# Uses soft-delete (discarded_at). Changes tracked via ItemCategoryLogChanges.
+
 class ItemCategory < ApplicationRecord
   include ItemCategoryLogChanges
 

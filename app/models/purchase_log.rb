@@ -23,6 +23,11 @@
 #  fk_rails_...  (creator_id => users.id)
 #  fk_rails_...  (purchase_id => purchases.id)
 #
+
+# Audit log for changes to purchase fields. Created automatically by the
+# LogChanges concern whenever a purchase is updated.
+# Records the field changed, old value, new value, and who made the change.
+
 class PurchaseLog < ApplicationRecord
   belongs_to :purchase
   belongs_to :creator, class_name: 'User'

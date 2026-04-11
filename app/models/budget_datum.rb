@@ -22,6 +22,12 @@
 #  fk_rails_...  (budget_id => budgets.id)
 #  fk_rails_...  (changer_id => users.id)
 #
+
+# A historical record of a budget's value at a point in time.
+# Each time a budget total is updated, a new BudgetDatum is created
+# rather than overwriting, providing a full audit trail.
+# Records who made the change (changer_id) and why (comment).
+
 class BudgetDatum < ApplicationRecord
   belongs_to :budget
 

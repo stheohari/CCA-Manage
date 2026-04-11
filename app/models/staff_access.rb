@@ -26,6 +26,11 @@
 #
 # frozen_string_literal: true
 
+# Links a user to an MEE staff role. A user can have multiple staff roles.
+# Roles are defined in the RoleMee enum (safety_team, finance_team, admin_team, etc.).
+# Uses soft-revocation (revoked_at) rather than deletion to maintain history.
+# Records who assigned the role (assigned_by_id) for auditing.
+
 class StaffAccess < ApplicationRecord
   include TrackableHistory
 
