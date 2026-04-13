@@ -74,7 +74,7 @@ class PurchasesController < ApplicationController
 
   # GET /purchases/pending
   def pending
-    # students viewing their own submitted requests
+    # students viewing their own requests
     if can?(:create, Purchase)
       @q = Purchase.joins(:current_step)
                    .where(requestor: current_user.id)
@@ -90,6 +90,7 @@ class PurchasesController < ApplicationController
                    .ransack(params[:q])
       @q.sorts = 'updated_at asc' if @q.sorts.empty?
 
+    # cca technicians
     elsif can?(:mark_ordered, Purchase)
       @q = Purchase.accessible_by(current_ability, :mark_ordered)
                    .joins(:current_step)
@@ -109,7 +110,7 @@ class PurchasesController < ApplicationController
     @pagy, @requests = pagy(@requests, limit: result_limit)
 
     # set up page
-    set_page_header_text(can?(:create, Purchase))
+    set_page_header_text(can?(:create, Purchase), can?(:approve, Purchase))
     set_searches(can?(:create, Purchase))
     set_filters(can?(:create, Purchase))
     set_sorts(can?(:create, Purchase))
@@ -742,13 +743,16 @@ class PurchasesController < ApplicationController
     ActionController::Parameters.new(raw_params)
   end
 
-  def set_page_header_text(is_student)
+  def set_page_header_text(is_student, is_approver)
     if is_student
       @page_title = 'Review Your Requests'
       @small_text = 'Your active (and recently closed) purchase requests.'
-    else
+    elsif is_approver
       @page_title = 'Review Pending Requests'
       @small_text = "Showing #{@requests.size} purchase requests that need reviewing."
+    else
+      @page_title = 'Requests To Be Ordered'
+      @small_text = "Showing #{@requests.size} purchase requests that need ordering."
     end
   end
   

@@ -4,15 +4,9 @@ require 'rails_helper'
 
 describe 'Uploading CSV files' do
   before do
-    User.create!(
-      username: 'acb23ob',
-      first_name: 'Owen',
-      surname: 'Brooks',
-      email: 'obrooks1@sheffield.ac.uk',
-      # TODO: this will need updating once permissions are fully implemented.
-      user_type: UserType::NONE
-    )
-    login_as User.find_by(username: 'acb23ob'), scope: :user
+    # TODO: this will need updating once permissions are fully implemented.
+    user = create(:user, :finance_coordinator, username: 'acb23ob')
+    login_as user, scope: :user
   end
 
   # === VALID ===
