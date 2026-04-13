@@ -36,7 +36,7 @@ class Cca < ApplicationRecord
 
   def total_budget
     total = 0
-    budgets.each do |b|
+    budgets.active.each do |b|
       latest_data = b.budget_data.last
       total += latest_data.value if latest_data
     end
