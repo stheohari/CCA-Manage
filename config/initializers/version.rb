@@ -1,4 +1,2 @@
-# frozen_string_literal: true
-
-APP_VERSION = '1'
-LATEST_RELEASE_TAG = '2026mar11-0847-794a1b1-v1'
+APP_VERSION = '2'
+LATEST_RELEASE_TAG = '2026apr13-1145-0bbaee8-v2'
