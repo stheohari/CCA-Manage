@@ -1,10 +1,9 @@
-= form_with(model: [@cca, @budget]) do |f|
+= form_with(model: [@cca, @budget],local: true) do |f|
   - if @budget.errors.any?
-    #error_explanation
-      %h2= "#{pluralize(@budget.errors.count, "error")} prohibited this budget from being saved:"
-      %ul
-        - @budget.errors.full_messages.each do |msg|
-          %li= msg
+    %h2= "#{pluralize(@budget.errors.count, "error")} prevented this budget from being saved:"
+    %ul
+      - @budget.errors.full_messages.each do |message|
+        %li= message
 
   .field
     = f.label :cost_code
@@ -12,15 +11,15 @@
 
   .field
     = f.label :budget_type
-    = f.text_field :budget_type
+    = f.select :budget_type, BudgetType::VALUES.map { |v| [BudgetType.humanise(v), v] }
 
   .field
     = f.label :purpose
     = f.text_area :purpose
 
   .field
-    = f.label :initial_budget_amount, "Value"
-    = f.number_field :initial_budget_amount, step: 0.01
+    = f.label :inital_amount, "Value"
+    = f.number_field :initial_amount, step: 0.01
 
   .actions
     = f.submit

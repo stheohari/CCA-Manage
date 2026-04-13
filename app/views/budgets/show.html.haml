@@ -14,7 +14,7 @@
 
 %p
   %strong Value:
-  = @budget.value
+  = @budget.budget_data.last&.value
 
 = link_to 'Edit', edit_cca_budget_path(@cca, @budget)
 |

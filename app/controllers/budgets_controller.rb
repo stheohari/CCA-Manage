@@ -2,14 +2,7 @@
 
 class BudgetsController < ApplicationController
   before_action :set_cca
-  before_action :set_budget, only: %i[show edit update discard]
-
-  def index
-    @budgets = @cca.budgets
-  end
-
-  def show; end
-  before_action :set_budget, only: [:show, :edit, :update, :destroy]
+  before_action :set_budget, only: %i[show edit update destroy]
 
   def index
     @budgets = @cca.budgets.active
@@ -21,36 +14,43 @@ class BudgetsController < ApplicationController
   end
 
   def new
-    @budget = Budget.new
+    @budget = @cca.budgets.new
   end
 
   def edit; end
 
   def create
-    @budget = @cca.budgets.new(budget_params)
-    @budget.created_by_id = current_user.id
+    @budget = @cca.budgets.new(budget_params.except(:initial_amount))
     if @budget.save
-      BudgetData.create(
+      BudgetDatum.create(
         budget_id: @budget.id,
-        budget: budget_params[:initial_amount],
+        value: budget_params[:initial_amount],
         changer_id: current_user.id,
         comment: 'Initial budget allocation'
       )
       redirect_to cca_budgets_path(@cca), notice: 'Budget was successfully created.'
     else
-      render :new
+      render :new, status: :unprocessable_content
     end
   end
 
   def update
-    if @cca.budgets.update(budget_params)
+    @budget = @cca.budgets.find(params[:id])
+    if @budget.update(budget_params.except(:initial_amount))
+      latest = @budget.budget_data.order(created_at: :desc).first
+      latest.update!(
+        value: budget_params[:initial_amount].to_i,
+        changer_id: current_user.id,
+        comment: 'Budget updated'
+      )
       redirect_to cca_budget_path(@cca, @budget), notice: 'Budget was successfully updated.'
     else
-      render :edit
+      render :edit, status: :unprocessable_content
     end
   end
 
   def destroy
+    @budget = @cca.budgets.find(params[:id])
     @budget.destroy
     redirect_to cca_budgets_path(@cca), notice: 'Budget was successfully discarded.'
   end

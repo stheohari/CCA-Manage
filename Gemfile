@@ -70,7 +70,7 @@ gem 'sentry-rails'
 gem 'sentry-ruby'
 
 gem 'bootstrap-icons-helper'
-gem 'pagy'
+gem 'pagy', '~> 9.3'
 gem 'ransack'
 gem 'turbo-rails'
 

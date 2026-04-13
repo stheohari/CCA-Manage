@@ -37,10 +37,11 @@ class Cca < ApplicationRecord
   def total_budget
     total = 0
     budgets.each do |b|
-      budget_data = BudgetDatum.find(b.budget_data_id)
-      total += budget_data.value
+      latest_data = b.budget_data.last
+      total += latest_data.value if latest_data
     end
-    total  end
+    total
+  end
 
   # Searchable attributes of the items table
   def self.ransackable_attributes(_auth_object = nil)

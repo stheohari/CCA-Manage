@@ -9,7 +9,7 @@ class CcasController < ApplicationController
   private
 
   def set_cca
-    @cca = Cca.find(id: current_user.cca_id)
+    @cca = Cca.find(params[:id])
   end
 
   def cca_params

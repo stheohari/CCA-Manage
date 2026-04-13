@@ -45,6 +45,10 @@ Rails.application.routes.draw do
       end
     end
   end
-
+  
+  resources :ccas do
+    resources :budgets
+  end
+  
   root 'pages#home'
 end
