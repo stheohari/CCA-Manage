@@ -10,6 +10,9 @@ Rails.application.routes.draw do
   resources :suppliers
 
   resources :items, only: %i[index]
+
+  # CCA stuff
+  resources :ccas
   resources :cca, only: %i[show]
 
   # Purchases with approval workflow actions (REQ-14, REQ-17, REQ-21, REQ-24, REQ-25)

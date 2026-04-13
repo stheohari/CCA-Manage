@@ -1,41 +1,36 @@
 .page-header-container
-  = render 'shared/page_header', title: 'Team Overview', small_text: 'An overview of your CCA team.'
+  = render 'shared/page_header', title: @cca.title, small_text: 'An overview of your CCA team.'
 
 .div
   .row
-    .col-md-6
-      %h4
-        = @cca.title
-      %p
-        = @cca.description
-      %p
-        = @cca.risk_assessment_url
-
-    .col-md-6
-      %h4
-        Members
+    .col-lg-6
+      .row.p-2
+        %h4
+          About Your CCA
+        %p
+          = @cca.description
+      
+      .row.p-2
+        = link_to @cca.risk_assessment_url, target: '_blank', rel: 'noopener' do
+          = bootstrap_icon 'link'
+          Main Risk Assessment
+    
+    .col-lg-6
       .table-container
         %table.table
           %thead
             %tr
               %th
-                Name
+                Member Name
               %th
-                Role
+                CCA Role
           %tbody
-            -# need to make it iterate through members of the CCA
-            %tr
-              %td
-                Jane Doe
-              %td
-                Project Lead
-            %tr
-              %td
-                John Doe
-              %td
-                Finance Officer
-            %tr
-              %td
-                Forename Surname
-              %td
-                Member
+            - @cca_members.each do |member|
+              %tr
+                %td
+                  = member.full_name
+                %td
+                  = RoleTypeAcademic.humanise(member.cca_role(@cca_id))
+
+      - if @cca_members.any?
+        = render 'shared/pagy_nav', options: [6, 12], default: 12
