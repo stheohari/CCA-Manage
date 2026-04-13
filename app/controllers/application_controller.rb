@@ -44,6 +44,7 @@ class ApplicationController < ActionController::Base
 
     @user_cca = current_user.academic_accesses.first.cca
   end
+
   def not_found
     redirect_back_or_to("/404")
   end
