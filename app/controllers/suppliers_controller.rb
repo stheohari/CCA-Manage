@@ -1,15 +1,16 @@
 # frozen_string_literal: true
 
-# TODO: finish styling the show part
-
 # Controller for handling everything related to managing Suppliers in the system
 # Handles the CRUD operations, as well as CSV uploading functionality.
 class SuppliersController < ApplicationController
   include Pagy::Method
+  before_action :authenticate_user!
 
   before_action :set_supplier, only: %i[show edit update destroy]
 
   def index
+    authorize! :read, Supplier
+
     @q = Supplier.active.ransack(params[:q])
 
     # sorts and pagination
@@ -24,15 +25,21 @@ class SuppliersController < ApplicationController
     set_filters
   end
 
-  def show; end
+  def show
+    authorize! :read, @supplier
+  end
 
   def new
+    authorize! :import, Supplier
     @supplier = Supplier.new
   end
 
-  def edit; end
+  def edit
+    authorize! :import, @supplier
+  end
 
   def create
+    authorize! :import, Supplier
     @supplier = Supplier.new(supplier_params)
 
     if @supplier.save
@@ -45,6 +52,7 @@ class SuppliersController < ApplicationController
   end
 
   def update
+    authorize! :import, @supplier
     @supplier.log_creator_id = current_user.id
 
     if @supplier.update(supplier_params)
@@ -57,15 +65,19 @@ class SuppliersController < ApplicationController
   end
 
   def destroy
+    authorize! :import, @supplier
     @supplier.destroy!
     redirect_to suppliers_path(list_params),
                 notice: I18n.t('delete.success'),
                 status: :see_other
   end
 
-  def upload; end
+  def upload
+    authorize! :import, Supplier
+  end
 
   def upload_csv
+    authorize! :import, Supplier
     if uploaded_file_exists?(params)
       # We don't care about the ActionDispatch:HTTP's contents, apart from the
       # file contained within it. We also don't care about the file

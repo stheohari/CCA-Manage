@@ -9,10 +9,10 @@
 
   - if can?(:create, Purchase)
     = render 'purchases/partials/pending_student', requests: @requests
-  - if can?(:approve, Purchase) || can?(:mark_ordered, Purchase)
+  - if can?(:approve, Purchase)
     = render 'purchases/partials/pending_staff', requests: @requests
-  -# - if can?(:mark_ordered, Purchase)
-  -#   %p yet to be implemented, CCA technician
+  - if can?(:mark_ordered, Purchase)
+    = render 'purchases/partials/pending_technician', requests: @requests
 
-  - if @requests.any? && @requests.size > 5
+  - if @requests.any?
     = render 'shared/pagy_nav'
