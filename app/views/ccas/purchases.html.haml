@@ -89,7 +89,7 @@
                   = bootstrap_icon 'box-arrow-up-right'
               - if @user_cca.present? && can?(:read, Budget, id: @user_cca.budgets.ids)
                 %td.centered
-                  = number_to_currency(purchase.budget.cost_code, unit: '£', precision: 2)
+                  = BudgetType.humanise(purchase.budget.budget_type) + " \n " + purchase.budget.cost_code
 
     - if @pagy.pages > 1
       .cca-purchases-pagination
