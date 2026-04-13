@@ -1,22 +1,23 @@
 -# make it so deleting or adding something doesn't reset all filters/sorts/searches
 
-- content_for :extra_icons do
-  = link_to suppliers_path(format: :xlsx), data: { turbo_frame: 'remote_modal' },
-  class: 'sliding-container' do
-    .icon-btn
-      = bootstrap_icon 'download'
-    .span-container
-      %span Export
-  = link_to new_supplier_path(list_params), data: { turbo_frame: 'remote_modal' }, class: 'sliding-container' do
-    .icon-btn
-      = bootstrap_icon 'plus'
-    .span-container
-      %span Create
-  = link_to '/suppliers/upload', data: { turbo_frame: 'remote_modal' }, class: 'sliding-container' do
-    .icon-btn
-      = bootstrap_icon 'upload'
-    .span-container
-      %span Upload
+- if can?(:import, Supplier)
+  - content_for :extra_icons do
+    = link_to suppliers_path(format: :xlsx), data: { turbo_frame: 'remote_modal' },
+    class: 'sliding-container' do
+      .icon-btn
+        = bootstrap_icon 'download'
+      .span-container
+        %span Export
+    = link_to new_supplier_path(list_params), data: { turbo_frame: 'remote_modal' }, class: 'sliding-container' do
+      .icon-btn
+        = bootstrap_icon 'plus'
+      .span-container
+        %span Create
+    = link_to '/suppliers/upload', data: { turbo_frame: 'remote_modal' }, class: 'sliding-container' do
+      .icon-btn
+        = bootstrap_icon 'upload'
+      .span-container
+        %span Upload
 
 .page-header-container
   = render 'shared/page_header', title: 'All Suppliers', small_text: 'All Suppliers known to the system.'
@@ -26,13 +27,7 @@
 = turbo_frame_tag 'suppliers-table', data: { turbo_action: 'advance' } do
 
   -# badges displaying any active filters
-  .filter-badge-container
-    - active_filters = get_active_filters(@q)
-    - if active_filters.present?
-      - active_filters.each do |attribute, value|
-        %button.badge.filter-badge{ type: 'button', data: { filter_attribute: attribute, filter_value: value } }
-          = "#{attr_to_label(attribute)}= #{value}"
-          = bootstrap_icon 'x'
+  = render 'shared/filter_badges', q: @q
 
   -# suppliers table
   .table-container
@@ -46,7 +41,10 @@
           %th
             Trusted?
           %th.min-last
-            Actions
+            - if can?(:import, Supplier)
+              Actions
+            - else
+              View
       %tbody
         - @suppliers.each do |supplier|
           %tr
@@ -55,23 +53,25 @@
             %td
               = supplier.supplier_name
             %td
-              = bootstrap_icon(supplier.trusted ? 'check' : 'x')
+              = bootstrap_icon (supplier.trusted ? 'check' : 'x'), class: 'table-icon'
             %td
-              .btn-toolbar.flex-nowrap.gap-1
+              .btn-toolbar.flex-nowrap.gap-3.justify-content-center
                 = link_to supplier, 
-                class: 'table-link', 
-                data: { turbo: false } do
-                  = bootstrap_icon('eye-fill')
-                = link_to edit_supplier_path(supplier, list_params), 
-                class: 'table-link ms-2', 
+                class: 'table-link table-icon',
                 data: { turbo_frame: 'remote_modal' } do
-                  = bootstrap_icon('pencil-square')
-                = link_to supplier_path(supplier, list_params), 
-                class: 'table-link ms-2', 
-                data: { confirm: 'Are you sure?', turbo: false },
-                method: :delete do
-                  = bootstrap_icon('trash-fill')
+                  = bootstrap_icon('eye-fill')
+                - if can?(:import, Supplier)
+                  = link_to edit_supplier_path(supplier, list_params),
+                  class: 'table-link table-icon',
+                  data: { turbo_frame: 'remote_modal' } do
+                    = bootstrap_icon('pencil-square')
+                  = link_to supplier_path(supplier, list_params),
+                  class: 'table-link table-icon',
+                  data: { confirm: 'Are you sure?', turbo: false },
+                  method: :delete do
+                    = bootstrap_icon('trash-fill')
 
-  != @pagy.series_nav(:bootstrap)
+  - if @suppliers.any?
+    = render 'shared/pagy_nav'
 
 = turbo_frame_tag 'remote_modal'

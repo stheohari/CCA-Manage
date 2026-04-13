@@ -28,12 +28,20 @@ module T05Permissions
     active_staff_role?(RoleMee::SAFETY_COORDINATOR)
   end
 
+  def safety_team?
+    active_staff_role?(RoleMee::SAFETY_TEAM)
+  end
+
   def finance_coordinator?
     active_staff_role?(RoleMee::FINANCE_COORDINATOR)
   end
 
+  def finance_team?
+    active_staff_role?(RoleMee::FINANCE_TEAM)
+  end
+
   def cca_technician?
-    active_staff_role?(RoleMee::ADMIN_TEAM)
+    active_staff_role?(RoleMee::CCA_TECHNICIAN)
   end
 
   def system_admin?

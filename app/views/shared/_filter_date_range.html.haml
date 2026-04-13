@@ -1,0 +1,14 @@
+- safe_id = "#{id_prefix}-#{filter[:attribute]}"
+
+.date-container
+  %span.text-muted
+    Date From
+  = f.date_field "#{filter[:attribute]}_gteq", id: "#{safe_id}_gteq", class: 'form-control date-input'
+  %span.text-muted.mt-2
+    Date To
+  = f.date_field "#{filter[:attribute]}_lteq", id: "#{safe_id}_lteq", class: 'form-control date-input'
+
+%hr.mb-0.mt-2
+
+%button.btn.reset-btn{ type: 'button' }
+  = "Reset #{filter[:label]} Filters"

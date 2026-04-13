@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 class PurchasesController < ApplicationController
+  include Pagy::Method
+  before_action :authenticate_user!
+  # load_and_authorize_resource except: %i[pending]
+
   PURCHASE_FIELDS = %i[
     brief_description
     budget
@@ -37,7 +41,6 @@ class PurchasesController < ApplicationController
   end
 
   def show
-
     id = params[:id]
     @purchase = Purchase.find_by(id: id)
     if @purchase.nil?
@@ -47,9 +50,18 @@ class PurchasesController < ApplicationController
     @budget_data = BudgetDatum.find(@purchase.budget.budget_data_id)
     @steps = ApprovalStep.where(purchase_id: id)
     @current_step = nil
+    @asked_for_changes = nil
     if @steps.length.positive?
       @current_step = @steps[-1]
       @steps = @steps[...-1]
+
+      # i know this seems odd, but i feel like for every situation except this 
+      #   one case, all steps should be shown
+      if @steps.length > 0 && @current_step.pending? && @steps[-1].reviewer_action == ReviewerAction::REQUEST_MORE_INFO
+        @asked_for_changes = true
+      end
+
+      # @steps = @steps[...-1]
     end
     @items = @purchase.items::active
     @item_logs = @purchase.item_logs
@@ -58,7 +70,50 @@ class PurchasesController < ApplicationController
     @stages = Stage.values
     @item_total_cost = @items.reduce(0) { |sum, item| sum + item.total_cost }
     @total_number_items = @items.reduce(0) {|sum, item| sum + item.quantity}
+  end
 
+  # GET /purchases/pending
+  def pending
+    # students viewing their own requests
+    if can?(:create, Purchase)
+      @q = Purchase.joins(:current_step)
+                   .where(requestor: current_user.id)
+                   .open_or_recently_closed
+                   .ransack(params[:q])
+      @q.sorts = 'updated_at desc' if @q.sorts.empty?
+
+    # request reviewers
+    elsif can?(:approve, Purchase)
+      @q = Purchase.accessible_by(current_ability, :approve)
+                   .joins(:current_step)
+                   .merge(ApprovalStep.pending)
+                   .ransack(params[:q])
+      @q.sorts = 'updated_at asc' if @q.sorts.empty?
+
+    # cca technicians
+    elsif can?(:mark_ordered, Purchase)
+      @q = Purchase.accessible_by(current_ability, :mark_ordered)
+                   .joins(:current_step)
+                   .merge(ApprovalStep.pending)
+                   .ransack(params[:q])
+      @q.sorts = 'updated_at asc' if @q.sorts.empty?
+
+    # deny access - unauthorised
+    else
+      raise CanCan::AccessDenied.new(
+        'You are not authorized to access this page.', :pending, Purchase)
+    end
+
+    # set results on page
+    @requests = @q.result
+    result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 10
+    @pagy, @requests = pagy(@requests, limit: result_limit)
+
+    # set up page
+    set_page_header_text(can?(:create, Purchase), can?(:approve, Purchase))
+    set_searches(can?(:create, Purchase))
+    set_filters(can?(:create, Purchase))
+    set_sorts(can?(:create, Purchase))
   end
 
   def new
@@ -688,5 +743,77 @@ class PurchasesController < ApplicationController
     ActionController::Parameters.new(raw_params)
   end
 
+  def set_page_header_text(is_student, is_approver)
+    if is_student
+      @page_title = 'Review Your Requests'
+      @small_text = 'Your active (and recently closed) purchase requests.'
+    elsif is_approver
+      @page_title = 'Review Pending Requests'
+      @small_text = "Showing #{@requests.size} purchase requests that need reviewing."
+    else
+      @page_title = 'Requests To Be Ordered'
+      @small_text = "Showing #{@requests.size} purchase requests that need ordering."
+    end
+  end
+  
+  def set_searches(is_student)
+    if is_student
+      @searches = [:brief_description_cont]
+      @search_placeholder = 'Search purchase desc...'
+    else
+      @searches = [:brief_description_cont]
+      @search_placeholder = 'Search purchase desc...'
+    end
+  end
 
+  def set_filters(is_student)
+    if is_student
+      @filters = [
+        {
+          label: 'Status',
+          type: :select,
+          attribute: :current_step_computed_status_in,
+          collection: [
+            ['Review Pending', 'pending_review'],
+            ['Changes Required', ReviewerAction::REQUEST_MORE_INFO], 
+            ['Request Declined', ReviewerAction::DECLINE], 
+            ['Order Approved', 'approved_status'], 
+            ['Order Placed', 'placed_status']
+          ]
+        }
+      ]
+    else
+      @filters = [
+        {
+          label: 'CCA',
+          type: :select,
+          attribute: :cca_title_in,
+          collection: Cca.active.distinct.order(:title).pluck(:title)
+        },
+        {
+          label: 'Date Created',
+          type: :date_range,
+          attribute: :created_at_date
+        }
+      ]
+    end
+  end
+
+  def set_sorts(is_student)
+    if is_student
+      @sorts = [
+        ['Recently Updated', 'updated_at desc'],
+        ['Oldest Updated', 'updated_at asc'],
+        ['Recently Submitted', 'created_at desc'],
+        ['Oldest Submitted', 'created_at asc']
+      ]
+    else
+      @sorts = [
+        ['Waiting Longest', 'updated_at asc'],
+        ['Waiting Shortest', 'updated_at desc'],
+        ['Recently Submitted', 'created_at desc'],
+        ['Oldest Submitted', 'created_at asc']
+      ]
+    end
+  end
 end

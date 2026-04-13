@@ -73,6 +73,20 @@ RSpec.describe T05Permissions do
   end
 
   describe 'staff role predicates' do
+    describe 'safety_team?' do
+      it 'returns true with active StaffAccess' do
+        StaffAccess.create!(user: staff_user, role: RoleMee::SAFETY_TEAM,
+                            assigned_by: staff_user)
+        expect(staff_user.safety_team?).to be true
+      end
+
+      it 'returns false when revoked' do
+        StaffAccess.create!(user: staff_user, role: RoleMee::SAFETY_TEAM, assigned_by: staff_user,
+                            revoked_at: Time.current)
+        expect(staff_user.safety_team?).to be false
+      end
+    end
+
     describe 'safety_coordinator?' do
       it 'returns true with active StaffAccess' do
         StaffAccess.create!(user: staff_user, role: RoleMee::SAFETY_COORDINATOR,
@@ -87,6 +101,14 @@ RSpec.describe T05Permissions do
       end
     end
 
+    describe 'finance_team?' do
+      it 'returns true with active StaffAccess' do
+        StaffAccess.create!(user: staff_user, role: RoleMee::FINANCE_TEAM,
+                            assigned_by: staff_user)
+        expect(staff_user.finance_team?).to be true
+      end
+    end
+
     describe 'finance_coordinator?' do
       it 'returns true with active StaffAccess' do
         StaffAccess.create!(user: staff_user, role: RoleMee::FINANCE_COORDINATOR,
@@ -97,7 +119,7 @@ RSpec.describe T05Permissions do
 
     describe 'cca_technician?' do
       it 'returns true with active StaffAccess' do
-        StaffAccess.create!(user: staff_user, role: RoleMee::ADMIN_TEAM, assigned_by: staff_user)
+        StaffAccess.create!(user: staff_user, role: RoleMee::CCA_TECHNICIAN, assigned_by: staff_user)
         expect(staff_user.cca_technician?).to be true
       end
     end

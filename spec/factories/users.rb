@@ -58,10 +58,26 @@ FactoryBot.define do
       end
     end
 
+    trait :safety_team do
+      user_type { UserType::STAFF }
+      after(:create) do |user|
+        StaffAccess.create!(user_id: user.id, role: RoleMee::SAFETY_TEAM,
+                            assigned_by_id: user.id)
+      end
+    end
+
     trait :safety_coordinator do
       user_type { UserType::STAFF }
       after(:create) do |user|
         StaffAccess.create!(user_id: user.id, role: RoleMee::SAFETY_COORDINATOR,
+                            assigned_by_id: user.id)
+      end
+    end
+
+    trait :finance_team do
+      user_type { UserType::STAFF }
+      after(:create) do |user|
+        StaffAccess.create!(user_id: user.id, role: RoleMee::FINANCE_TEAM,
                             assigned_by_id: user.id)
       end
     end
@@ -77,7 +93,7 @@ FactoryBot.define do
     trait :cca_technician do
       user_type { UserType::STAFF }
       after(:create) do |user|
-        StaffAccess.create!(user_id: user.id, role: RoleMee::ADMIN_TEAM, assigned_by_id: user.id)
+        StaffAccess.create!(user_id: user.id, role: RoleMee::CCA_TECHNICIAN, assigned_by_id: user.id)
       end
     end
 

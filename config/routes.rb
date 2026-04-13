@@ -24,6 +24,10 @@ Rails.application.routes.draw do
       patch :mark_ordered
       patch :mark_unable_to_order
     end
+
+    collection do
+      get :pending
+    end
   end
 
   resource :api do

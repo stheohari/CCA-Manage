@@ -96,6 +96,15 @@ class User < ApplicationRecord
     "#{first_name} #{surname}".strip
   end
 
+  def name_with_initial
+    "#{first_name.first}. #{surname}"
+  end
+
+  # Searchable attributes of the users table
+  def self.ransackable_attributes(_auth_object = nil)
+    %w[first_name surname]
+  end
+
   # --- Training queries (REQ-32, REQ-33) ---
 
   def safety_trained?

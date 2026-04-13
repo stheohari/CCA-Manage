@@ -31,6 +31,14 @@ document.addEventListener('turbo:load', () => {
         i.dispatchEvent(new Event('input', { bubbles: true }));
       });
 
+      // reset dates for this filter
+      const dateInputs = checkboxContainer.querySelectorAll('.date-input');
+      dateInputs.forEach(i => {
+        i.value = '';
+        // carry over reset inputs from desktop -> mobile and vice versa
+        i.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+
       e.target.closest('form')?.requestSubmit();
     });
   });
