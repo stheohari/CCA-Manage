@@ -82,34 +82,34 @@
                     - if activity.is_a?(PurchaseLog)
                       = "Purchase (#{activity.purchase.brief_description.downcase}):"
                       %br
-                      = activity.field_changed&.gsub('_', ' ').strip.squish.titleize
+                      = activity.field_changed.to_s.gsub('_', ' ').strip.squish.titleize
                       (
-                      = activity.old_value&.gsub('_', ' ').strip.squish.capitalize
+                      = activity.old_value.to_s.gsub('_', ' ').strip.squish.capitalize
                       →
-                      = activity.new_value&.gsub('_', ' ').strip.squish.capitalize
+                      = activity.new_value.to_s.gsub('_', ' ').strip.squish.capitalize
                       )
                     - elsif activity.is_a?(BudgetDatum)
                       Budget updated:
                       = number_to_currency(activity.value, unit: '£')
                       - if activity.comment.present?
                         (
-                        = activity.comment&.gsub('_', ' ').strip.squish.capitalize
+                        = activity.comment.to_s.gsub('_', ' ').strip.squish.capitalize
                         )
                     - elsif activity.is_a?(ItemLog)
                       Item (#{activity.item.description.downcase}):
                       %br
-                      = activity.field_changed&.gsub('_', ' ').strip.squish.titleize
+                      = activity.field_changed.to_s.gsub('_', ' ').strip.squish.titleize
                       - unless activity.field_changed == "item_removed" || activity.field_changed == "categories"
                         (
-                        = activity.old_value&.gsub('_', ' ').strip.squish.capitalize
+                        = activity.old_value.to_s.gsub('_', ' ').strip.squish.capitalize
                         →
-                        = activity.new_value&.gsub('_', ' ').strip.squish.capitalize
+                        = activity.new_value.to_s.gsub('_', ' ').strip.squish.capitalize
                         )
                       - if activity.field_changed == "categories"
                         (
-                        = activity.old_value&.gsub('_', ' ').strip.squish.titleize
+                        = activity.old_value.to_s.gsub('_', ' ').strip.squish.titleize
                         →
-                        = activity.new_value&.gsub('_', ' ').strip.squish.titleize
+                        = activity.new_value.to_s.gsub('_', ' ').strip.squish.titleize
                         )
                   %td.centered
                     - if activity.is_a?(PurchaseLog)
