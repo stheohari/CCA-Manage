@@ -55,7 +55,7 @@ class PurchasesController < ApplicationController
       @current_step = @steps[-1]
       @steps = @steps[...-1]
 
-      # i know this seems odd, but i feel like for every situation except this 
+      # i know this seems odd, but i feel like for every situation except this
       #   one case, all steps should be shown
       if @steps.length > 0 && @current_step.pending? && @steps[-1].reviewer_action == ReviewerAction::REQUEST_MORE_INFO
         @asked_for_changes = true

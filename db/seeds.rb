@@ -13,7 +13,6 @@ UserNotification.delete_all
 ItemCategory.delete_all
 AssignedTraining.delete_all
 AcademicAccess.delete_all
-ApprovalStep.delete_all
 # Break the Purchase <-> ApprovalStep FK cycle before bulk deletes.
 Purchase.unscoped.update_all(approval_step_id: nil)
 ApprovalStep.delete_all
@@ -242,20 +241,20 @@ team_roles = [
 TeamRole.upsert_all(team_roles)
 
 academic_data = [
-  { user_id: alice.id, cca_id: comp_sci.id, team_role_id: 1, assigned_by_id: david.id },
-  { user_id: charlie.id, cca_id: comp_sci.id, team_role_id: 4, assigned_by_id: david.id },
-  { user_id: oscar.id, cca_id: comp_sci.id, team_role_id: 3, assigned_by_id: david.id },
-  { user_id: lisa.id, cca_id: comp_sci.id, team_role_id: 1, assigned_by_id: david.id },
-  { user_id: paul.id, cca_id: math.id, team_role_id: 6, assigned_by_id: david.id },
-  { user_id: nancy.id, cca_id: math.id, team_role_id: 4, assigned_by_id: david.id },
-  { user_id: kate.id, cca_id: math.id, team_role_id: 1, assigned_by_id: david.id },
-  { user_id: quincy.id, cca_id: math.id, team_role_id: 3, assigned_by_id: david.id },
-  { user_id: jacob.id, cca_id: physics.id, team_role_id: 1, assigned_by_id: david.id },
-  { user_id: michael.id, cca_id: physics.id, team_role_id: 4, assigned_by_id: david.id },
-  { user_id: eve.id, cca_id: physics.id, team_role_id: 3, assigned_by_id: david.id },
-  { user_id: rachel.id, cca_id: physics.id, team_role_id: 6, assigned_by_id: david.id },
-  { user_id: saul.id, cca_id: comp_sci.id, team_role_id: 5, assigned_by_id: david.id },
-  { user_id: anna.id, cca_id: comp_sci.id, team_role_id: 1, assigned_by_id: david.id }
+  { user_id: alice.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Project Lead').first.id, assigned_by_id: david.id }, # 1 - Project lead
+  { user_id: charlie.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Academic Lead').first.id, assigned_by_id: david.id }, # 4 - Academic lead
+  { user_id: oscar.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Finance Officer').first.id, assigned_by_id: david.id }, # 3 - Finance officer
+  { user_id: lisa.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Project Lead').first.id, assigned_by_id: david.id }, # 1 - Project lead
+  { user_id: paul.id, cca_id: math.id, team_role_id: TeamRole.where(role_name: 'Safety Officer').first.id, assigned_by_id: david.id }, # 6 - Safety officer
+  { user_id: nancy.id, cca_id: math.id, team_role_id: TeamRole.where(role_name: 'Academic Lead').first.id, assigned_by_id: david.id }, # 4 - Academic lead
+  { user_id: kate.id, cca_id: math.id, team_role_id: TeamRole.where(role_name: 'Project Lead').first.id, assigned_by_id: david.id }, # 1 - Project lead
+  { user_id: quincy.id, cca_id: math.id, team_role_id: TeamRole.where(role_name: 'Finance Officer').first.id, assigned_by_id: david.id }, # 3 - Finance officer
+  { user_id: jacob.id, cca_id: physics.id, team_role_id: TeamRole.where(role_name: 'Project Lead').first.id, assigned_by_id: david.id }, # 1 - Project lead
+  { user_id: michael.id, cca_id: physics.id, team_role_id: TeamRole.where(role_name: 'Academic Lead').first.id, assigned_by_id: david.id }, # 4 - Academic lead
+  { user_id: eve.id, cca_id: physics.id, team_role_id: TeamRole.where(role_name: 'Finance Officer').first.id, assigned_by_id: david.id }, # 3 - Finance officer
+  { user_id: rachel.id, cca_id: physics.id, team_role_id: TeamRole.where(role_name: 'Safety Officer').first.id, assigned_by_id: david.id }, # 6 - Safety officer
+  { user_id: saul.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Custom').first.id, assigned_by_id: david.id }, # 5 - Custom role
+  { user_id: anna.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Project Lead').first.id, assigned_by_id: david.id } # 1 - Project lead
 ]
 AcademicAccess.insert_all!(academic_data)
 

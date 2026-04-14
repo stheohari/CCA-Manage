@@ -81,7 +81,7 @@
                 - else
                   = 'N/A'
               %td
-                = purchase.items.sum { |purchase_item| purchase_item.unit_cost.to_d * purchase_item.quantity.to_d }
+                = number_to_currency(purchase.items.sum { |purchase_item| (if purchase_item.vat_included then purchase_item.unit_cost.to_d else purchase_item.unit_cost.to_d * 1.2 end) * purchase_item.quantity.to_d }, unit: '£')
               %td
                 = purchase.requestor.first_name + ' ' + purchase.requestor.surname
               %td.centered
@@ -89,7 +89,7 @@
                   = bootstrap_icon 'box-arrow-up-right'
               - if @user_cca.present? && can?(:read, Budget, id: @user_cca.budgets.ids)
                 %td.centered
-                  = number_to_currency(purchase.budget.cost_code, unit: '£', precision: 2)
+                  = BudgetType.humanise(purchase.budget.budget_type) + ": " + purchase.budget.cost_code
 
     - if @pagy.pages > 1
       .cca-purchases-pagination

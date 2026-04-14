@@ -3,7 +3,13 @@
 class CcasController < ApplicationController
   before_action :authenticate_user!
 
-  def show; end
+  def show
+    @budgets = Budget.active.where(cca_id: @user_cca.id)
+    @members = AcademicAccess.where(cca_id: @user_cca.id).includes(:user).map(&:user)
+
+    # get recent activity for this cca, including purchase updates, budget updates, cca changes
+    @recent_activity = get_recent_activity_for_cca(@user_cca.id)
+  end
 
   def purchases
     if @user_cca.blank?
@@ -115,6 +121,31 @@ class CcasController < ApplicationController
   end
 
   private
+
+  def get_recent_activity_for_cca(cca_id)
+    # get purchase logs for this CCA's purchases
+    purchase_logs = PurchaseLog.joins(purchase: :cca)
+                               .where(ccas: { id: cca_id })
+                               .includes(:creator, purchase: %i[requestor supplier cca])
+
+    # get budget data for this CCA's budgets if user can read budget data
+    if can?(:read, Budget, id: @user_cca.budgets.ids)
+      budget_data = BudgetDatum.joins(budget: :cca)
+                               .where(ccas: { id: cca_id })
+                               .includes(:changer, budget: [:cca])
+    end
+
+    # get item logs for items in this CCA's purchases
+    item_logs = ItemLog.joins(item: { purchase: :cca })
+                       .where(ccas: { id: cca_id })
+                       .includes(:creator, item: [{ purchase: %i[cca supplier] }])
+
+    # combine all recent activities, sort by created_at in descending order, and limit to 10
+    (purchase_logs + (budget_data.presence || []) + item_logs)
+      .sort_by(&:created_at)
+      .reverse
+      .take(10)
+  end
 
   def parse_decimal(value)
     return nil if value.blank?
