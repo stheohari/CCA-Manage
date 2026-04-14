@@ -2,7 +2,7 @@
 
 class PagesController < ApplicationController
   def home
-    root_path = user_signed_in? ? "/dashboard/#{current_user.user_type}" : '/'
-    redirect_to root_path
+    @dashboard_path = user_signed_in? ? "/dashboard/#{current_user.user_type}" : '/'
+    redirect_to @dashboard_path
   end
 end

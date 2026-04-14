@@ -66,7 +66,7 @@
 
             -# DASHBOARD
             %li.nav-item
-              = link_to root_path, class: get_nav_link_active(root_path) do
+              = link_to root_path, class: get_nav_link_active("/dashboard/#{current_user.user_type}") do
                 = bootstrap_icon 'house'
                 Dashboard
 
