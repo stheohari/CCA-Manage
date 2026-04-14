@@ -1,0 +1,41 @@
+-# Landing page after login:
+-#     1- purchase requests with status badges,
+-#     2- CCA team,
+-#     3- training status,
+-#     4- tasks needing attention.
+
+.page-header-container
+  = render 'shared/page_header', title: 'Your Dashboard',
+      small_text: 'Personalised dashboard showing recent activity and pending actions.'
+
+.dashboard-container
+  .dashboard-row
+    .dashboard-column
+      %h2 Dashboard
+      %p
+        = "Welcome back, #{current_user.first_name}! Here you can find an overview of your recent activity, pending tasks, and important notifications."
+
+  .dashboard-row
+    .dashboard-column
+      %h3 Purchase Requests
+      %ul
+        %li You submitted a purchase request for "Lab Equipment" on June 1, 2024.
+        %li Your training status is "Completed" as of May 30, 2024.
+        %li You have 2 pending notifications regarding upcoming deadlines.
+
+      %h3 Your CCA
+      %ul
+        %li Review and approve the purchase request for "Lab Equipment".
+        %li Complete the required training module on "Data Management".
+        %li Respond to the notification about the upcoming conference submission deadline.
+
+    .dashboard-column
+      %h2 Your Training
+      %ul
+        %li You have a new message from your supervisor regarding your research proposal.
+        %li The deadline for submitting your annual report is approaching in 2 weeks.
+
+      %h2 Your Tasks
+      %ul
+        %li Complete the training module on "Data Management" by June 15, 2024.
+        %li Review the feedback on your recent publication submission.

@@ -16,8 +16,6 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :purchases, only: %i[index show new create]
-
   # Purchases with approval workflow actions (REQ-14, REQ-17, REQ-21, REQ-24, REQ-25)
   get 'audit_trail', to: 'audit_trail#index'
   resources :purchases, only: %i[index show new create] do
@@ -52,5 +50,14 @@ Rails.application.routes.draw do
     end
   end
 
+  resources :dashboard, only: [] do
+    collection do
+      get :academic
+      get :staff
+    end
+  end
+
   root 'pages#home'
+
+  match '*path', to: 'errors#not_found', via: :all
 end

@@ -41,6 +41,7 @@ class User < ApplicationRecord
   has_many :user_notifications, inverse_of: :receiver
   has_many :notifications, through: :user_notifications
   has_many :purchases, inverse_of: :requestor
+  has_many :items, through: :purchases
   has_many :approval_steps, inverse_of: :reviewer
 
   # --- Callbacks ---
