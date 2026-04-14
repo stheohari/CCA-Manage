@@ -10,16 +10,9 @@ class DashboardController < ApplicationController
     #   submit button (if trained),
     #   notifications,
     #   tasks needing attention.
-
-    set_values
   end
 
   def staff
     redirect_to root_path unless current_user.user_type == 'staff'
-  end
-
-  private
-
-  def set_values
   end
 end
