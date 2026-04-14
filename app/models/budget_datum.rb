@@ -24,6 +24,7 @@
 #
 class BudgetDatum < ApplicationRecord
   belongs_to :budget
+  belongs_to :changer, class_name: 'User', foreign_key: :changer_id, optional: true
 
   validates :value, presence: true, numericality: true
 end

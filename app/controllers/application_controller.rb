@@ -21,6 +21,8 @@ class ApplicationController < ActionController::Base
   # page.
   before_action :authenticate_user!
 
+  before_action :set_user_cca
+
   private
 
   def update_headers_to_disable_caching
@@ -31,11 +33,18 @@ class ApplicationController < ActionController::Base
   end
 
   # populate CCA navbar dropdown for academic leads
-  def set_ccas
-    return unless current_user.academic_lead?
+  def set_led_ccas
+    return unless current_user&.academic_lead?
 
     @led_ccas = Cca.find(id: user.led_cca_ids)
   end
+
+  def set_user_cca
+    return unless current_user&.academic_accesses&.first && @user_cca.blank?
+
+    @user_cca = current_user.academic_accesses.first.cca
+  end
+
   def not_found
     redirect_back_or_to("/404")
   end

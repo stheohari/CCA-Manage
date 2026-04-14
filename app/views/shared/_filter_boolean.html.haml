@@ -4,7 +4,7 @@
 .options-container
   - filter[:collection].each do |label, res|
     - is_checked = (current_val.to_s == res.to_s)
-    = f.check_box filter[:attribute], { id: "#{safe_id}-#{res}", class: 'btn-check bool-checkbox', checked: is_checked }, res, nil
+    = f.check_box filter[:attribute], { id: "#{safe_id}-#{res}", class: 'btn-check bool-checkbox', checked: is_checked, include_hidden: false }, res, nil
     %label.btn{ for: "#{safe_id}-#{res}" }
       = label
 

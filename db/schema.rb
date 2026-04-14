@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_03_31_120714) do
+ActiveRecord::Schema[8.0].define(version: 2026_04_08_154704) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -276,6 +276,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_03_31_120714) do
   end
 
   add_foreign_key "academic_accesses", "ccas"
+  add_foreign_key "academic_accesses", "team_roles", on_delete: :nullify
   add_foreign_key "academic_accesses", "users"
   add_foreign_key "academic_accesses", "users", column: "assigned_by_id"
   add_foreign_key "approval_steps", "purchases"

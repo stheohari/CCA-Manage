@@ -10,7 +10,11 @@ Rails.application.routes.draw do
   resources :suppliers
 
   resources :items, only: %i[index]
-  resources :cca, only: %i[show]
+  resources :ccas, only: %i[index show] do
+    collection do
+      get :purchases
+    end
+  end
 
   # Purchases with approval workflow actions (REQ-14, REQ-17, REQ-21, REQ-24, REQ-25)
   get 'audit_trail', to: 'audit_trail#index'

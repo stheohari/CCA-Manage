@@ -24,6 +24,7 @@
 #
 #  fk_rails_...  (assigned_by_id => users.id)
 #  fk_rails_...  (cca_id => ccas.id)
+#  fk_rails_...  (team_role_id => team_roles.id) ON DELETE => nullify
 #  fk_rails_...  (user_id => users.id)
 #
 require 'rails_helper'

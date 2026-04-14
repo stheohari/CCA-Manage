@@ -24,6 +24,14 @@
 #  fk_rails_...  (reviewer_id => users.id)
 #
 class ApprovalStep < ApplicationRecord
+  def self.ransackable_attributes(_auth_object = nil)
+    %w[stage reviewer_action created_at updated_at]
+  end
+
+  def self.ransackable_associations(_auth_object = nil)
+    %w[purchase reviewer]
+  end
+
   belongs_to :purchase
   belongs_to :reviewer, class_name: 'User', foreign_key: :reviewer_id, optional: true
   validates :stage, presence: true, inclusion: { in: Stage.values }
