@@ -132,6 +132,7 @@ class Ability
     can :read, AcademicAccess
     can :read, Purchase
     can :read, Budget
+    can :read, Supplier
     can :read, :analytics_dashboard
     can :read, :audit_trail
 
@@ -154,6 +155,7 @@ class Ability
     can :read, AcademicAccess
     can :read, Purchase
     can :read, Budget
+    can :read, Supplier
     can :read, :cca_budget
     can :read, :analytics_dashboard
     can :read, :audit_trail
@@ -181,6 +183,7 @@ class Ability
     can :read, AcademicAccess
     can :read, Purchase
     can :read, Budget
+    can :read, Supplier
     can :read, :analytics_dashboard
     can :read, :audit_trail
 
@@ -214,6 +217,7 @@ class Ability
     can :read, Purchase
     can :read, AcademicAccess
     can :read, User
+    can :read, Supplier
     can :read, :audit_trail
   end
 
