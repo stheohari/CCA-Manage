@@ -23,6 +23,11 @@
 #  fk_rails_...  (creator_id => users.id)
 #  fk_rails_...  (item_id => items.id)
 #
+
+# Audit log for changes to item fields. Created automatically by the
+# LogChanges concern whenever an item is updated.
+# Records the field changed, old value, new value, and who made the change.
+
 class ItemLog < ApplicationRecord
   belongs_to :item
   belongs_to :creator, class_name: 'User'
