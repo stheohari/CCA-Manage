@@ -88,6 +88,24 @@
                       →
                       = activity.new_value.to_s.gsub('_', ' ').strip.squish.capitalize
                       )
+                    - elsif activity.is_a?(ApprovalStep)
+                      = "Purchase (#{activity.purchase.brief_description.downcase}) approval status changed to:"
+                      %br
+                      - case activity.reviewer_action
+                      - when nil
+                        %span.badge.badge-warning Pending
+                      - when ReviewerAction::APPROVE
+                        %span.badge.badge-success Approved
+                      - when ReviewerAction::DECLINE
+                        %span.badge.badge-danger Rejected
+                      - when ReviewerAction::REQUEST_MORE_INFO
+                        %span.badge.badge-info More Info Requested
+                      - when ReviewerAction::SEND_TO_PREVIOUS_STAGE
+                        %span.badge.badge-info Sent Back to Previous Stage
+                      - when ReviewerAction::WITHDRAW
+                        %span.badge.badge-warning You Withdrew this Purchase Request
+                      - else
+                        %span.badge.badge-secondary Unknown Status
                     - elsif activity.is_a?(BudgetDatum)
                       Budget updated:
                       = number_to_currency(activity.value, unit: '£')

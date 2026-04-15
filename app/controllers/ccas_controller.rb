@@ -128,6 +128,11 @@ class CcasController < ApplicationController
                                .where(ccas: { id: cca_id })
                                .includes(:creator, purchase: %i[requestor supplier cca])
 
+    # get approval steps for this CCA's purchases
+    approval_steps = ApprovalStep.joins(purchase: :cca)
+                                 .where(ccas: { id: cca_id })
+                                 .includes(:reviewer, purchase: %i[requestor supplier cca])
+
     # get budget data for this CCA's budgets if user can read budget data
     if can?(:read, Budget, id: @user_cca.budgets.ids)
       budget_data = BudgetDatum.joins(budget: :cca)
@@ -140,11 +145,11 @@ class CcasController < ApplicationController
                        .where(ccas: { id: cca_id })
                        .includes(:creator, item: [{ purchase: %i[cca supplier] }])
 
-    # combine all recent activities, sort by created_at in descending order, and limit to 10
-    (purchase_logs + (budget_data.presence || []) + item_logs)
+    # combine all recent activities, sort by created_at in descending order, and limit to 20
+    (purchase_logs + approval_steps + (budget_data.presence || []) + item_logs)
       .sort_by(&:created_at)
       .reverse
-      .take(10)
+      .take(20)
   end
 
   def parse_decimal(value)

@@ -188,7 +188,7 @@ assigned_training = [
     marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
   { user_id: oscar.id, training_id: finance.id,
     marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
-  { user_id: quincy.id, training_id: health_safety.id,
+  { user_id: saul.id, training_id: health_safety.id,
     marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
   { user_id: rachel.id, training_id: health_safety.id,
     marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now }
@@ -204,10 +204,10 @@ comp_sci = Cca.create!(
   risk_assessment_url: 'http://example.com/risk_assessment_cs.pdf'
 )
 comp_sci_budget = Budget.create_budget(
-  "C001", BudgetType::COST_CENTRE, comp_sci.id, 2990.0, david.id, "Comp Sci Budget"
+  'C001', BudgetType::COST_CENTRE, comp_sci.id, 2990.0, david.id, 'Comp Sci Budget'
 )
 comp_sci_more_money = Budget.create_budget(
-  "X123", BudgetType::X_ACCOUNT, comp_sci.id, 4000.0, david.id, "For unserious purchases only"
+  'X123', BudgetType::X_ACCOUNT, comp_sci.id, 4000.0, david.id, 'For unserious purchases only'
 )
 
 math = Cca.create!(
@@ -215,7 +215,7 @@ math = Cca.create!(
   risk_assessment_url: 'http://example.com/risk_assessment_math.pdf'
 )
 math_budget = Budget.create_budget(
-  "X002", BudgetType::X_ACCOUNT, math.id, 1020.0, david.id, "Maths budget"
+  'X002', BudgetType::X_ACCOUNT, math.id, 1020.0, david.id, 'Maths budget'
 )
 
 physics = Cca.create!(
@@ -223,7 +223,7 @@ physics = Cca.create!(
   risk_assessment_url: 'http://example.com/risk_assessment_physics.pdf'
 )
 physics_budget = Budget.create_budget(
-  "C003", BudgetType::COST_CENTRE, physics.id, 1000.0, david.id, "Physics budget"
+  'C003', BudgetType::COST_CENTRE, physics.id, 1000.0, david.id, 'Physics budget'
 )
 
 # ------------------------------------------------------------------------------
@@ -294,7 +294,7 @@ end
 engine_purchase = Purchase.create!(
   requestor_id: oscar.id, cca: comp_sci, supplier: tech_supplier, budget: comp_sci_more_money,
   brief_description: 'Engine for car', purpose: 'Make car go vroom',
-  risk_assessment_url: "coolurl.com", technical_file_url: "othercoolurl.com"
+  risk_assessment_url: 'coolurl.com', technical_file_url: 'othercoolurl.com'
 )
 pcb_purchase = Purchase.create!(
   requestor_id: oscar.id, cca: comp_sci, supplier: tech_supplier, budget: comp_sci_budget,
@@ -320,23 +320,23 @@ phone_purchase = Purchase.create!(
   brief_description: 'Nuclear Reactor', purpose: 'Purely work purposes, promise'
 )
 filament_purchase = Purchase.create!(
-  requestor_id: eve.id, cca: physics, supplier: tech_supplier, budget: physics_budget,
+  requestor_id: saul.id, cca: comp_sci, supplier: tech_supplier, budget: physics_budget,
   brief_description: 'Filament for 3D-printed physics models', purpose: 'Used for academic demonstrations'
 )
-hollow_purchase_one = Purchase.create!(requestor_id: alice.id,
+hollow_purchase_one = Purchase.create!(requestor_id: saul.id,
                                        cca: comp_sci,
                                        supplier: tech_supplier,
                                        budget: comp_sci_budget,
                                        brief_description: 'Hollow Purchase 1',
                                        purpose: 'Testing purposes')
-hollow_purchase_two = Purchase.create!(requestor_id: alice.id,
+hollow_purchase_two = Purchase.create!(requestor_id: saul.id,
                                        cca: comp_sci,
                                        supplier: office_essentials,
                                        budget: comp_sci_budget,
                                        brief_description: 'Hollow Purchase 2',
                                        purpose: 'Testing purposes',
                                        technical_file_url: 'https://example.com/technical_file.pdf')
-hollow_purchase_three = Purchase.create!(requestor_id: alice.id,
+hollow_purchase_three = Purchase.create!(requestor_id: saul.id,
                                          cca: comp_sci,
                                          supplier: lab_equipment,
                                          budget: comp_sci_budget,
@@ -563,12 +563,12 @@ engine_purchase.current_step.update!(
 )
 # more info given to safety
 engine_purchase.update!(
-  purpose: "This is necessary to drive the car forwards", log_creator_id: oscar.id
+  purpose: 'This is necessary to drive the car forwards', log_creator_id: oscar.id
 )
 # safety approves the change
 ApprovalStep.create!(
   reviewer: frank, stage: Stage::MEE_SAFETY_REVIEW, reviewer_action: ReviewerAction::APPROVE,
-  comment: "Purpose was updated and now adequately reflects the purchasing intentions.", purchase: engine_purchase, updated_at: Time.now
+  comment: 'Purpose was updated and now adequately reflects the purchasing intentions.', purchase: engine_purchase, updated_at: Time.now
 )
 # finance asks for more info
 ApprovalStep.create!(
@@ -678,6 +678,12 @@ fil_recent_step = ApprovalStep.create!(
 )
 filament_purchase.update_columns(approval_step_id: fil_recent_step.id)
 
+filament_purchase.current_step.update!(
+  reviewer: frank, reviewer_action: ReviewerAction::REQUEST_MORE_INFO, updated_at: Time.now
+)
+
+filament_purchase.update!(purpose: 'uh oh i change the purpose', log_creator_id: saul.id)
+
 # ------------------------------------------------------------------------------
 # Notifications
 # ------------------------------------------------------------------------------
@@ -693,7 +699,7 @@ budget_update = Notification.create!(
 )
 
 user_notifications_data = [
-  { receiver_id: alice.id, notification_id: purchase_request_approved.id },
+  { receiver_id: saul.id, notification_id: purchase_request_approved.id },
   { receiver_id: bob.id, notification_id: purchase_request_rejected.id },
   { receiver_id: charlie.id, notification_id: budget_update.id }
 ]
