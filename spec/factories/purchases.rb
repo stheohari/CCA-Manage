@@ -36,10 +36,54 @@
 #
 FactoryBot.define do
   factory :purchase do
-    brief_description { 'Test purchase' }
-    purpose { 'Testing' }
-    status { 'draft' }
-    cca_id { association(:cca).id }
-    requestor_id { association(:user).id }
+    sequence(:brief_description) { |n| "Test purchase #{n}" }
+    purpose { 'Testing purchase request' }
+    risk_assessment_url { 'https://drive.google.com/file/d/test-ra' }
+
+    cca
+    requestor { association(:user) }
+    budget    { association(:budget, cca: cca) }
+    supplier
+
+    # A purchase at the MEE safety review stage, with a pending first step.
+    # Use this when a spec needs a purchase that has been submitted.
+    trait :submitted do
+      after(:create) do |purchase|
+        purchase.submit!(user: purchase.requestor)
+      end
+    end
+
+    # A purchase that has progressed to finance review (safety approved it).
+    trait :at_finance_review do
+      after(:create) do |purchase|
+        purchase.submit!(user: purchase.requestor)
+        reviewer = create(:user, :safety_team)
+        purchase.transition_to!(
+          next_stage: Stage::MEE_FINANCE_REVIEW,
+          reviewer: reviewer,
+          action: ReviewerAction::APPROVE,
+          comment: 'Safety approved'
+        )
+      end
+    end
+
+    # A purchase that has reached order_approved (ready for technician to order).
+    trait :order_approved do
+      after(:create) do |purchase|
+        purchase.submit!(user: purchase.requestor)
+        safety = create(:user, :safety_team)
+        finance = create(:user, :finance_team)
+        purchase.transition_to!(
+          next_stage: Stage::MEE_FINANCE_REVIEW,
+          reviewer: safety,
+          action: ReviewerAction::APPROVE
+        )
+        purchase.transition_to!(
+          next_stage: Stage::ORDER_APPROVED,
+          reviewer: finance,
+          action: ReviewerAction::APPROVE
+        )
+      end
+    end
   end
 end
