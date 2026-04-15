@@ -36,7 +36,7 @@ Controller actions are in `app/controller/purchases_controller.rb`.
 
 ### Audit Trail
 Every change is logged automatically via the `LogChanges` concern.
-Three log tables: `purhcase_logs`, `item_logs`, `supplier_logs`.
+Three log tables: `purchase_logs`, `item_logs`, `supplier_logs`.
 Approval steps also serve as an audit trail (who reviewed, when, what action, what comment).
 A searchable cross-purchase audit trail page is at `/audit_trail`.
 
