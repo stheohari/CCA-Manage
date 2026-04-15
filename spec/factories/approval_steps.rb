@@ -29,44 +29,34 @@ FactoryBot.define do
   factory :approval_step do
     purchase
     stage { Stage::REQUESTED }
+    reviewer_action { nil }
 
-    trait :safety_review do
-      stage { Stage::MEE_SAFETY_REVIEW }
-    end
-
-    trait :finance_review do
-      stage { Stage::MEE_FINANCE_REVIEW }
-    end
-
-    trait :order_approved do
-      stage { Stage::ORDER_APPROVED }
-    end
-
-    trait :order_placed do
-      stage { Stage::ORDER_PLACED }
-    end
+    trait :requested          do stage { Stage::REQUESTED } end
+    trait :mee_safety_review  do stage { Stage::MEE_SAFETY_REVIEW } end
+    trait :mee_finance_review do stage { Stage::MEE_FINANCE_REVIEW } end
+    trait :order_approved     do stage { Stage::ORDER_APPROVED } end
+    trait :order_placed       do stage { Stage::ORDER_PLACED } end
 
     trait :approved do
-      reviewer { association(:user, :safety_team) }
+      reviewer { association(:user) }
       reviewer_action { ReviewerAction::APPROVE }
-      comment { 'Approved' }
     end
 
     trait :declined do
-      reviewer { association(:user, :safety_team) }
+      reviewer { association(:user) }
       reviewer_action { ReviewerAction::DECLINE }
-      comment { 'Declined for reasons' }
-    end
-
-    trait :more_info_requested do
-      reviewer { association(:user, :safety_team) }
-      reviewer_action { ReviewerAction::REQUEST_MORE_INFO }
-      comment { 'Please provide more info' }
+      comment { 'declined for testing' }
     end
 
     trait :withdrawn do
-      reviewer_action { 'withdraw' }
-      comment { 'Student withdrew' }
+      reviewer { association(:user) }
+      reviewer_action { ReviewerAction::WITHDRAW }
+    end
+
+    trait :request_more_info do
+      reviewer { association(:user) }
+      reviewer_action { ReviewerAction::REQUEST_MORE_INFO }
+      comment { 'Please provide more details' }
     end
   end
 end
