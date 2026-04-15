@@ -56,7 +56,14 @@
     gap: 1vh;
     margin: 0;
 
-    width: 50%;
+    max-width: 100%;
+
+    @media(min-width: 1100px) {
+      max-width: 45%;
+      flex-grow: 1;
+      flex-shrink: 0;
+      flex-basis: auto;
+    }
   }
 
   .dashboard-header-row {
