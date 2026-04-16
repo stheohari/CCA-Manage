@@ -1,11 +1,23 @@
 .page-header-container{id: 'cca-purchases-header'}
-  = render 'shared/page_header', title: "#{@user_cca.title} Purchases", small_text: "Purchases successfully made by the #{@user_cca.title} CCA."
+  - if @viewing_all_ccas
+    = render 'shared/page_header', title: "All CCAs Purchases", small_text: "Purchases successfully made by all CCAs."
+  - else
+    = render 'shared/page_header', title: "#{@user_cca.title} Purchases", small_text: "Purchases successfully made by the #{@user_cca.title} CCA."
   = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'items-table'
 
 -# turbo frame to ensure only item table is re-rendered when filters/search/sort change
 = turbo_frame_tag 'items-table', data: { turbo_action: 'advance' } do
 
   .cca-purchases
+    -# CCA selection dropdown for staff users to switch between viewing all CCAs or just their own CCA's purchases
+    - if current_user.user_type == UserType::STAFF
+      = form_with url: purchases_ccas_path, method: :get, local: true, data: { turbo: true, turbo_frame: 'items-table' }, id: 'cca-selection-form' do |f|
+        %label{for: 'cca-selection'} Choose which CCA's purchases to view
+        %select{ name: 'cca_id', onchange: "document.getElementById('cca-selection-form').requestSubmit()" }
+          %option{ value: '', selected: @viewing_all_ccas } All CCAs
+          - @all_ccas.each do |cca|
+            %option{ value: cca.id, selected: !@viewing_all_ccas && cca == @user_cca }= cca.title
+
     -# badges displaying any active filters
     .filter-badge-container
       - active_filters = get_active_filters(@q)
@@ -44,7 +56,7 @@
               Requestor
             %th
               Purchase View
-            - if @user_cca.present? && can?(:read, Budget, id: @user_cca.budgets.ids)
+            - if @show_budget_codes
               %th
                 Budget Used
         %tbody
@@ -81,13 +93,13 @@
                 - else
                   = 'N/A'
               %td
-                = number_to_currency(purchase.items.sum { |purchase_item| (if purchase_item.vat_included then purchase_item.unit_cost.to_d else purchase_item.unit_cost.to_d * 1.2 end) * purchase_item.quantity.to_d }, unit: '£')
+                = number_to_currency(purchase.items.reduce(0) { |sum, item| sum + item.total_cost }, unit: '£')
               %td
                 = purchase.requestor.first_name + ' ' + purchase.requestor.surname
               %td.centered
                 = link_to purchase_path(purchase), target: '_blank', class: 'table-link', rel: 'noopener' do
                   = bootstrap_icon 'box-arrow-up-right'
-              - if @user_cca.present? && can?(:read, Budget, id: @user_cca.budgets.ids)
+              - if @show_budget_codes
                 %td.centered
                   = BudgetType.humanise(purchase.budget.budget_type) + ": " + purchase.budget.cost_code
 

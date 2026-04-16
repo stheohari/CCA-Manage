@@ -18,6 +18,11 @@
     overflow-y: scroll;
   }
 
+  th {
+    position: sticky;
+    top: 0;
+  }
+
   .table-link {
     max-width: 100%;
     height: 100%;

@@ -95,7 +95,7 @@
                   CCA Overview
 
             -# only for students and academic leads
-            - if @user_cca.present? && can?(:read, Cca, id: @user_cca.id)
+            - if can?(:read, Cca)
               %li.nav-item
                 = link_to '/ccas/purchases', class: get_nav_link_active('/ccas/purchases') do
                   = bootstrap_icon 'basket'

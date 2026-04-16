@@ -16,7 +16,7 @@
         - else
           No risk assessment uploaded for this CCA.
 
-    - if can?(:read, Budget, id: @user_cca.budgets.ids)
+    - if can?(:read, Budget)
       .cca-column
         %h4
           Budgets
@@ -91,21 +91,7 @@
                     - elsif activity.is_a?(ApprovalStep)
                       = "Purchase (#{activity.purchase.brief_description.downcase}) approval status changed to:"
                       %br
-                      - case activity.reviewer_action
-                      - when nil
-                        %span.badge.badge-warning Pending
-                      - when ReviewerAction::APPROVE
-                        %span.badge.badge-success Approved
-                      - when ReviewerAction::DECLINE
-                        %span.badge.badge-danger Rejected
-                      - when ReviewerAction::REQUEST_MORE_INFO
-                        %span.badge.badge-info More Info Requested
-                      - when ReviewerAction::SEND_TO_PREVIOUS_STAGE
-                        %span.badge.badge-info Sent Back to Previous Stage
-                      - when ReviewerAction::WITHDRAW
-                        %span.badge.badge-warning You Withdrew this Purchase Request
-                      - else
-                        %span.badge.badge-secondary Unknown Status
+                      = ApprovalStageBadgeDecorator.decorate(activity).badge
                     - elsif activity.is_a?(BudgetDatum)
                       Budget updated:
                       = number_to_currency(activity.value, unit: '£')
@@ -130,14 +116,14 @@
                         = activity.new_value.to_s.gsub('_', ' ').strip.squish.titleize
                         )
                   %td.centered
-                    - if activity.is_a?(PurchaseLog)
-                      = link_to "/purchases/#{activity.purchase.id}",target: '_blank', class: 'table-link', rel: 'noopener' do
+                    - if activity.is_a?(PurchaseLog) || activity.is_a?(ApprovalStep)
+                      = link_to purchase_path(activity.purchase), target: '_blank', class: 'table-link', rel: 'noopener' do
                         = bootstrap_icon 'box-arrow-up-right'
                     - elsif activity.is_a?(BudgetDatum)
-                      = link_to root_path,target: '_blank', class: 'table-link', rel: 'noopener' do
+                      = link_to root_path, target: '_blank', class: 'table-link', rel: 'noopener' do
                         = bootstrap_icon 'box-arrow-up-right'
                     - elsif activity.is_a?(ItemLog)
-                      = link_to "/purchases/#{activity.item.purchase.id}",target: '_blank', class: 'table-link', rel: 'noopener' do
+                      = link_to purchase_path(activity.item.purchase), target: '_blank', class: 'table-link', rel: 'noopener' do
                         = bootstrap_icon 'box-arrow-up-right'
                   %td.centered
                     = activity.created_at.strftime('%d/%m/%y %H:%M')

@@ -16,7 +16,7 @@ describe 'Logging out' do
 
   specify 'I can log out' do
     visit '/'
-    expect(page).to have_current_path('/dashboard/none', ignore_query: true)
+    expect(page).to have_current_path('/items', ignore_query: true)
     click_on 'Sign Out'
     expect(page).to have_current_path('/users/sign_in', ignore_query: true)
   end

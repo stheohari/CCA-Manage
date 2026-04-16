@@ -2,26 +2,50 @@
 
 class CcasController < ApplicationController
   before_action :authenticate_user!
+  before_action :set_cca, only: [:show]
+  before_action :authorize_cca_access, only: [:show]
+
+  include CcaActivityHelper
 
   def show
-    @budgets = Budget.active.where(cca_id: @user_cca.id)
-    @members = AcademicAccess.where(cca_id: @user_cca.id).includes(:user).map(&:user)
+    @user_cca = @cca  # Maintain compatibility with view
+    @budgets = Budget.active.where(cca_id: @cca.id)
+    @members = AcademicAccess.where(cca_id: @cca.id).includes(:user).map(&:user)
 
     # get recent activity for this cca, including purchase updates, budget updates, cca changes
-    @recent_activity = get_recent_activity_for_cca(@user_cca.id)
+    @recent_activity = get_recent_activity_for_cca(@cca.id, 20)
   end
 
   def purchases
-    if @user_cca.blank?
+    # Allow STAFF users to select a specific CCA or view all CCAs via cca_id parameter
+    @viewing_all_ccas = false
+    if current_user.user_type == UserType::STAFF
+      @all_ccas = Cca.active.all
+      if params[:cca_id].blank?
+        # "All CCAs" option - empty string value
+        @viewing_all_ccas = true
+      else
+        selected_cca = Cca.active.find(params[:cca_id])
+        authorize_cca_access_for_cca(selected_cca)
+        @user_cca = selected_cca
+      end
+    end
+
+    if (current_user.user_type == UserType::ACADEMIC && @user_cca.blank?) || current_user.user_type == UserType::NONE
       redirect_to(
-        '/',
+        root_path,
         alert: "You are not currently assigned to any CCAs.
                 Contact a system admin if this is unexpected."
       )
       return
     end
 
-    cca_purchase_ids = @user_cca.purchases.pluck(:id)
+    # Determine which CCAs to fetch purchases for
+    if @viewing_all_ccas
+      cca_purchase_ids = Purchase.joins(:cca).where(ccas: { discarded_at: nil }).pluck(:id)
+    else
+      cca_purchase_ids = @user_cca.purchases.pluck(:id)
+    end
     completed_step_ids = ApprovalStep.where(
       stage: Stage::COMPLETED_STAGES,
       reviewer_action: ReviewerAction::APPROVE
@@ -118,38 +142,29 @@ class CcasController < ApplicationController
       ['Supplier (A-Z)', 'purchase_supplier_supplier_name asc'],
       ['Supplier (Z-A)', 'purchase_supplier_supplier_name desc']
     ]
+
+    # Budget codes visible only to finance-trained users or finance staff
+    @show_budget_codes = current_user.finance_trained? || current_user.finance_team? || current_user.finance_coordinator?
   end
 
   private
 
-  def get_recent_activity_for_cca(cca_id)
-    # get purchase logs for this CCA's purchases
-    purchase_logs = PurchaseLog.joins(purchase: :cca)
-                               .where(ccas: { id: cca_id })
-                               .includes(:creator, purchase: %i[requestor supplier cca])
+  def set_cca
+    @cca = Cca.find(params[:id])
+  end
 
-    # get approval steps for this CCA's purchases
-    approval_steps = ApprovalStep.joins(purchase: :cca)
-                                 .where(ccas: { id: cca_id })
-                                 .includes(:reviewer, purchase: %i[requestor supplier cca])
-
-    # get budget data for this CCA's budgets if user can read budget data
-    if can?(:read, Budget, id: @user_cca.budgets.ids)
-      budget_data = BudgetDatum.joins(budget: :cca)
-                               .where(ccas: { id: cca_id })
-                               .includes(:changer, budget: [:cca])
+  def authorize_cca_access
+    # Check if user can access this CCA
+    unless can?(:read, @cca)
+      redirect_to root_path, status: :forbidden
     end
+  end
 
-    # get item logs for items in this CCA's purchases
-    item_logs = ItemLog.joins(item: { purchase: :cca })
-                       .where(ccas: { id: cca_id })
-                       .includes(:creator, item: [{ purchase: %i[cca supplier] }])
-
-    # combine all recent activities, sort by created_at in descending order, and limit to 20
-    (purchase_logs + approval_steps + (budget_data.presence || []) + item_logs)
-      .sort_by(&:created_at)
-      .reverse
-      .take(20)
+  def authorize_cca_access_for_cca(cca)
+    # Check if user can access the given CCA
+    unless can?(:read, cca)
+      redirect_to root_path, status: :forbidden
+    end
   end
 
   def parse_decimal(value)

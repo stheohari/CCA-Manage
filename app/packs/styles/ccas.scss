@@ -6,6 +6,20 @@
 
 .cca-purchases {
   font-size: 0.8rem;
+
+  select {
+    border-radius: 25px;
+    border: none;
+    background: var(--UOS-purple);
+    color: ghostwhite;
+
+    margin-bottom: 1%;
+
+    @media(max-width: 1100px) {
+      max-width: 75vw;
+      overflow: auto;
+    }
+  }
 }
 
 #cca-purchases-header #search-input {

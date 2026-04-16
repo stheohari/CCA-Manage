@@ -54,10 +54,11 @@ Rails.application.routes.draw do
     collection do
       get :academic
       get :staff
+      get :none
     end
   end
 
   root 'pages#home'
 
-  match '*path', to: 'errors#not_found', via: :all
+  match '*path', to: 'errors#not_found', via: :all unless Rails.env.development?
 end

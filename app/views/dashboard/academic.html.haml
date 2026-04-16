@@ -3,10 +3,21 @@
       small_text: 'Personalised dashboard showing recent activity and pending actions.'
 
 .dashboard-container
-  .dashboard-header-row
-    %h2 Dashboard
-  %p
-    = "Welcome back, #{current_user.first_name}! Here you can find an overview of your recent activity, pending tasks, and important notifications."
+  .dashboard-row
+    .dashboard-column
+      %h2 Dashboard
+      %p
+        = "Welcome back, #{current_user.first_name}! Here you can find an overview of your recent activity, pending tasks, and important notifications."
+
+    - if can?(:create, Purchase)
+      .dashboard-column{style: 'justify-content: center;'}
+        %button.purchase-submit-btn{
+          type: 'button',
+          onclick: "window.open('#{new_purchase_path}', '_blank')",
+          style: 'height: 50%;'
+        }
+          = bootstrap_icon 'cart-plus'
+          New Purchase Request
 
   .dashboard-row
     .dashboard-column
@@ -28,7 +39,7 @@
                     %td
                       = "Purchase Request: #{task.brief_description}"
                     %td.centered
-                      = link_to "/purchases/#{task.id}",target: '_blank', class: 'table-link', rel: 'noopener' do
+                      = link_to purchase_path(task), target: '_blank', class: 'table-link', rel: 'noopener' do
                         = bootstrap_icon 'box-arrow-up-right'
                     %td.centered
                       = task.updated_at.strftime('%d/%m/%y')
@@ -37,7 +48,8 @@
                     %td
                       = "Notification: #{task.notification.title}"
                     %td.centered
-                      = link_to "/notifications/#{task.notification.id}",target: '_blank', class: 'table-link', rel: 'noopener' do
+                      -# TODO INSERT NOTIFICATIONS PATH WHEN IT EXISTS
+                      = link_to root_path, target: '_blank', class: 'table-link', rel: 'noopener' do
                         = bootstrap_icon 'box-arrow-up-right'
                     %td.centered
                       = task.updated_at.strftime('%d/%m/%y')
@@ -46,7 +58,7 @@
                     %td
                       = "Training: #{task.training_module.title}"
                     %td.centered
-                      = link_to "/trainings/#{task.training_module.id}",target: '_blank', class: 'table-link', rel: 'noopener' do
+                      = link_to training_module_path(task), target: '_blank', class: 'table-link', rel: 'noopener' do
                         = bootstrap_icon 'box-arrow-up-right'
                     %td.centered
                       = task.updated_at.strftime('%d/%m/%y')
@@ -54,7 +66,7 @@
                     %td
                       = "Task: #{task.class.name}"
                     %td.centered
-                      = link_to root_path,target: '_blank', class: 'table-link', rel: 'noopener' do
+                      = link_to root_path, target: '_blank', class: 'table-link', rel: 'noopener' do
                         = bootstrap_icon 'box-arrow-up-right'
                     %td.centered
                       = task.updated_at.strftime('%d/%m/%y')
@@ -65,7 +77,7 @@
     .dashboard-column
       .dashboard-header-row
         %h3 CCA Activity
-        = link_to "/ccas/#{@user_cca.id}",target: '_blank', class: 'table-link', rel: 'noopener' do
+        = link_to cca_path(@user_cca), target: '_blank', class: 'table-link', rel: 'noopener' do
           View CCA Details
           = bootstrap_icon 'box-arrow-up-right'
       - if @cca_activity&.any?
@@ -95,21 +107,7 @@
                     - elsif activity.is_a?(ApprovalStep)
                       = "Purchase (#{activity.purchase.brief_description.downcase}) approval status changed to:"
                       %br
-                      - case activity.reviewer_action
-                      - when nil
-                        %span.badge.badge-warning Pending
-                      - when ReviewerAction::APPROVE
-                        %span.badge.badge-success Approved
-                      - when ReviewerAction::DECLINE
-                        %span.badge.badge-danger Rejected
-                      - when ReviewerAction::REQUEST_MORE_INFO
-                        %span.badge.badge-info More Info Requested
-                      - when ReviewerAction::SEND_TO_PREVIOUS_STAGE
-                        %span.badge.badge-info Sent Back to Previous Stage
-                      - when ReviewerAction::WITHDRAW
-                        %span.badge.badge-warning You Withdrew this Purchase Request
-                      - else
-                        %span.badge.badge-secondary Unknown Status
+                        = ApprovalStageBadgeDecorator.decorate(activity).badge
                     - elsif activity.is_a?(BudgetDatum)
                       Budget updated:
                       = number_to_currency(activity.value, unit: '£')
@@ -134,17 +132,14 @@
                         = activity.new_value.to_s.gsub('_', ' ').strip.squish.titleize
                         )
                   %td.centered
-                    - if activity.is_a?(PurchaseLog)
-                      = link_to "/purchases/#{activity.purchase.id}",target: '_blank', class: 'table-link', rel: 'noopener' do
-                        = bootstrap_icon 'box-arrow-up-right'
-                    - elsif activity.is_a?(ApprovalStep)
-                      = link_to "/purchases/#{activity.purchase.id}",target: '_blank', class: 'table-link', rel: 'noopener' do
+                    - if activity.is_a?(PurchaseLog) || activity.is_a?(ApprovalStep)
+                      = link_to purchase_path(activity.purchase), target: '_blank', class: 'table-link', rel: 'noopener' do
                         = bootstrap_icon 'box-arrow-up-right'
                     - elsif activity.is_a?(BudgetDatum)
-                      = link_to root_path,target: '_blank', class: 'table-link', rel: 'noopener' do
+                      = link_to root_path, target: '_blank', class: 'table-link', rel: 'noopener' do
                         = bootstrap_icon 'box-arrow-up-right'
                     - elsif activity.is_a?(ItemLog)
-                      = link_to "/purchases/#{activity.item.purchase.id}",target: '_blank', class: 'table-link', rel: 'noopener' do
+                      = link_to purchase_path(activity.item.purchase), target: '_blank', class: 'table-link', rel: 'noopener' do
                         = bootstrap_icon 'box-arrow-up-right'
                   %td.centered
                     = activity.created_at.strftime('%d/%m/%y')
@@ -171,24 +166,14 @@
                   %td
                     = purchase.brief_description
                   %td.centered
-                    = link_to "/purchases/#{purchase.id}",target: '_blank', class: 'table-link', rel: 'noopener' do
+                    = link_to purchase_path(purchase), target: '_blank', class: 'table-link', rel: 'noopener' do
                       = bootstrap_icon 'box-arrow-up-right'
                   %td.centered
-                    - case purchase.approval_steps.last.reviewer_action
-                    - when nil
-                      %span.badge.badge-warning Pending
-                    - when ReviewerAction::APPROVE
-                      %span.badge.badge-success Approved
-                    - when ReviewerAction::DECLINE
-                      %span.badge.badge-danger Rejected
-                    - when ReviewerAction::REQUEST_MORE_INFO
-                      %span.badge.badge-info More Info Requested
-                    - when ReviewerAction::SEND_TO_PREVIOUS_STAGE
-                      %span.badge.badge-info Sent Back to Previous Stage
-                    - when ReviewerAction::WITHDRAW
-                      %span.badge.badge-warning You Withdrew this Purchase Request
+                    - latest_approval_step = purchase.approval_steps.last
+                    - if latest_approval_step.present?
+                      = ApprovalStageBadgeDecorator.decorate(latest_approval_step).badge
                     - else
-                      %span.badge.badge-secondary Unknown Status
+                      %span.badge.badge-warning Pending
                   %td.centered
                     = purchase.created_at.strftime('%d/%m/%y')
       - else
