@@ -7,13 +7,13 @@ require 'rails_helper'
 # drive the action via direct PATCH to cover the controller, state
 # machine, and flash.
 RSpec.describe 'Purchase withdrawal', type: :feature do
-  let!(:ctx)     { setup_cca_with_budget_and_supplier }
-  let!(:student) { create_finance_trained_student(cca: ctx[:cca]) }
+  let!(:cca_setup)     { setup_cca_with_budget_and_supplier }
+  let!(:student) { create_finance_trained_student(cca: cca_setup[:cca]) }
 
   specify 'a student can withdraw their own purchase before it is ordered' do
     purchase = create_submitted_purchase(
-      student: student, cca: ctx[:cca],
-      budget:  ctx[:budget], supplier: ctx[:supplier]
+      student: student, cca: cca_setup[:cca],
+      budget:  cca_setup[:budget], supplier: cca_setup[:supplier]
     )
 
     login_as student, scope: :user
@@ -29,8 +29,8 @@ RSpec.describe 'Purchase withdrawal', type: :feature do
 
   specify 'the withdrawal form refuses a blank reason' do
     purchase = create_submitted_purchase(
-      student: student, cca: ctx[:cca],
-      budget:  ctx[:budget], supplier: ctx[:supplier]
+      student: student, cca: cca_setup[:cca],
+      budget:  cca_setup[:budget], supplier: cca_setup[:supplier]
     )
 
     login_as student, scope: :user

@@ -3,8 +3,8 @@
 require 'rails_helper'
 
 RSpec.describe 'Purchase request workflow', type: :feature do
-  let!(:ctx)     { setup_cca_with_budget_and_supplier }
-  let!(:student) { create_finance_trained_student(cca: ctx[:cca]) }
+  let!(:cca_setup)     { setup_cca_with_budget_and_supplier }
+  let!(:student) { create_finance_trained_student(cca: cca_setup[:cca]) }
   let!(:safety)  { create(:user, :safety_team) }
   let!(:finance) { create(:user, :finance_team) }
   let!(:tech)    { create(:user, :cca_technician) }
@@ -53,9 +53,9 @@ RSpec.describe 'Purchase request workflow', type: :feature do
   specify 'safety approves, finance approves, then technician marks as ordered' do
     purchase = create_submitted_purchase(
       student:  student,
-      cca:      ctx[:cca],
-      budget:   ctx[:budget],
-      supplier: ctx[:supplier]
+      cca:      cca_setup[:cca],
+      budget:   cca_setup[:budget],
+      supplier: cca_setup[:supplier]
     )
     expect(purchase.current_stage).to eq(Stage::MEE_SAFETY_REVIEW)
 

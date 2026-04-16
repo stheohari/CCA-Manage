@@ -16,22 +16,22 @@ RSpec.describe 'Purchase access control', type: :feature do
   end
 
   describe 'student CCA scoping on the pending requests list' do
-    let!(:ctx_a) { setup_cca_with_budget_and_supplier(title: 'Formula Student') }
-    let!(:ctx_b) { setup_cca_with_budget_and_supplier(title: 'Robotics Club') }
-    let!(:student_a) { create_finance_trained_student(cca: ctx_a[:cca]) }
-    let!(:student_b) { create_finance_trained_student(cca: ctx_b[:cca]) }
+    let!(:cca_setup_a) { setup_cca_with_budget_and_supplier(title: 'Formula Student') }
+    let!(:cca_setup_b) { setup_cca_with_budget_and_supplier(title: 'Robotics Club') }
+    let!(:student_a) { create_finance_trained_student(cca: cca_setup_a[:cca]) }
+    let!(:student_b) { create_finance_trained_student(cca: cca_setup_b[:cca]) }
 
     let!(:purchase_a) do
       create_submitted_purchase(
-        student: student_a, cca: ctx_a[:cca],
-        budget:  ctx_a[:budget], supplier: ctx_a[:supplier],
+        student: student_a, cca: cca_setup_a[:cca],
+        budget:  cca_setup_a[:budget], supplier: cca_setup_a[:supplier],
         brief_description: 'Drone parts for Formula Student'
       )
     end
     let!(:purchase_b) do
       create_submitted_purchase(
-        student: student_b, cca: ctx_b[:cca],
-        budget:  ctx_b[:budget], supplier: ctx_b[:supplier],
+        student: student_b, cca: cca_setup_b[:cca],
+        budget:  cca_setup_b[:budget], supplier: cca_setup_b[:supplier],
         brief_description: 'Servo motors for Robotics Club'
       )
     end
@@ -60,13 +60,13 @@ RSpec.describe 'Purchase access control', type: :feature do
   end
 
   describe 'students cannot act on safety or finance review pages' do
-    let!(:ctx)     { setup_cca_with_budget_and_supplier }
-    let!(:student) { create_finance_trained_student(cca: ctx[:cca]) }
+    let!(:cca_setup)     { setup_cca_with_budget_and_supplier }
+    let!(:student) { create_finance_trained_student(cca: cca_setup[:cca]) }
 
     specify 'a student sees no Approve/Decline buttons on their own purchase under review' do
       purchase = create_submitted_purchase(
-        student: student, cca: ctx[:cca],
-        budget:  ctx[:budget], supplier: ctx[:supplier]
+        student: student, cca: cca_setup[:cca],
+        budget:  cca_setup[:budget], supplier: cca_setup[:supplier]
       )
 
       login_as student, scope: :user
@@ -83,8 +83,8 @@ RSpec.describe 'Purchase access control', type: :feature do
     # redirects to root_path. Either way the purchase must not advance.
     specify 'a student who PATCHes the approve action cannot advance the purchase' do
       purchase = create_submitted_purchase(
-        student: student, cca: ctx[:cca],
-        budget:  ctx[:budget], supplier: ctx[:supplier]
+        student: student, cca: cca_setup[:cca],
+        budget:  cca_setup[:budget], supplier: cca_setup[:supplier]
       )
 
       login_as student, scope: :user

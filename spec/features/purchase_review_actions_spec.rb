@@ -8,15 +8,15 @@ require 'rails_helper'
 # the controller, authorisation, state machine, and flash are still
 # worth covering end to end.
 RSpec.describe 'Reviewer actions on a purchase', type: :feature do
-  let!(:ctx)     { setup_cca_with_budget_and_supplier }
-  let!(:student) { create_finance_trained_student(cca: ctx[:cca]) }
+  let!(:cca_setup)     { setup_cca_with_budget_and_supplier }
+  let!(:student) { create_finance_trained_student(cca: cca_setup[:cca]) }
   let!(:safety)  { create(:user, :safety_team) }
   let!(:finance) { create(:user, :finance_team) }
 
   specify 'safety can decline a purchase with a reason' do
     purchase = create_submitted_purchase(
-      student: student, cca: ctx[:cca],
-      budget:  ctx[:budget], supplier: ctx[:supplier]
+      student: student, cca: cca_setup[:cca],
+      budget:  cca_setup[:budget], supplier: cca_setup[:supplier]
     )
 
     login_as safety, scope: :user
@@ -35,8 +35,8 @@ RSpec.describe 'Reviewer actions on a purchase', type: :feature do
 
   specify 'decline requires a comment' do
     purchase = create_submitted_purchase(
-      student: student, cca: ctx[:cca],
-      budget:  ctx[:budget], supplier: ctx[:supplier]
+      student: student, cca: cca_setup[:cca],
+      budget:  cca_setup[:budget], supplier: cca_setup[:supplier]
     )
 
     login_as safety, scope: :user
@@ -52,8 +52,8 @@ RSpec.describe 'Reviewer actions on a purchase', type: :feature do
 
   specify 'finance can request more information' do
     purchase = create_submitted_purchase(
-      student: student, cca: ctx[:cca],
-      budget:  ctx[:budget], supplier: ctx[:supplier]
+      student: student, cca: cca_setup[:cca],
+      budget:  cca_setup[:budget], supplier: cca_setup[:supplier]
     )
     purchase.transition_to!(
       next_stage: Stage::MEE_FINANCE_REVIEW,
