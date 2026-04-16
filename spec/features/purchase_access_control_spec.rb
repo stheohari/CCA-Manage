@@ -47,13 +47,15 @@ RSpec.describe 'Purchase access control', type: :feature do
       expect(page).not_to have_content('Servo motors for Robotics Club')
     end
 
-    # PurchasesController#show currently does NOT call authorize!, so a
-    # student can load another CCA's purchase via direct URL. Real gap
-    # in the app; spec is pending until show action enforces auth.
-    xspecify 'a student cannot view a purchase from another CCA via direct URL' do
+    # PurchasesController#show now calls authorize!, and the global
+    # rescue_from CanCan::AccessDenied in ApplicationController
+    # redirects to root_path with a flash alert instead of 500.
+    specify 'a student cannot view a purchase from another CCA via direct URL' do
       login_as student_a, scope: :user
-      expect { visit "/purchases/#{purchase_b.id}" }
-        .to raise_error(CanCan::AccessDenied)
+      visit "/purchases/#{purchase_b.id}"
+
+      expect(page).to have_current_path(root_path, ignore_query: true)
+      expect(page).to have_content('You are not authorised to perform that action.')
     end
   end
 
@@ -76,10 +78,9 @@ RSpec.describe 'Purchase access control', type: :feature do
       expect(page).not_to have_button('Mark as Ordered')
     end
 
-    # The approve action has a `rescue StandardError` that catches
-    # CanCan::AccessDenied and redirects with an alert instead of
-    # re-raising. Verify the security invariant directly: the student's
-    # unauthorised PATCH must not advance the purchase.
+    # With the narrowed rescue in approve, CanCan::AccessDenied is no
+    # longer swallowed. It bubbles to the global rescue_from which
+    # redirects to root_path. Either way the purchase must not advance.
     specify 'a student who PATCHes the approve action cannot advance the purchase' do
       purchase = create_submitted_purchase(
         student: student, cca: ctx[:cca],

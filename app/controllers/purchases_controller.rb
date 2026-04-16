@@ -47,6 +47,8 @@ class PurchasesController < ApplicationController
       not_found
       return
     end
+    authorize! :read, @purchase
+
     @budget_data = BudgetDatum.find(@purchase.budget.budget_data_id)
     @steps = ApprovalStep.where(purchase_id: id)
     @current_step = nil
@@ -55,8 +57,7 @@ class PurchasesController < ApplicationController
       @current_step = @steps[-1]
       @steps = @steps[...-1]
 
-      # i know this seems odd, but i feel like for every situation except this
-      #   one case, all steps should be shown
+      #for every situation except this one case, all steps should be shown
       if @steps.length > 0 && @current_step.pending? && @steps[-1].reviewer_action == ReviewerAction::REQUEST_MORE_INFO
         @asked_for_changes = true
       end
@@ -216,7 +217,7 @@ class PurchasesController < ApplicationController
   end
 
   # ---------------------------------------------------------------
-  # Approval workflow actions (REQ-14, REQ-17)
+  # Approval workflow actions
   # ---------------------------------------------------------------
 
   # Safety/Finance staff approve a purchase request.
@@ -235,11 +236,11 @@ class PurchasesController < ApplicationController
     )
 
     redirect_to @purchase, notice: 'Purchase request approved.'
-  rescue StandardError => e
+  rescue ActiveRecord::RecordInvalid, RuntimeError => e
     redirect_to @purchase, alert: "Could not approve: #{e.message}"
   end
 
-  # Safety/Finance staff decline a purchase request (REQ-17, REQ-19).
+  # Safety/Finance staff decline a purchase request.
   # Comment required. Request is permanently closed.
   def decline
     @purchase = Purchase.find(params[:id])
@@ -259,11 +260,11 @@ class PurchasesController < ApplicationController
     )
 
     redirect_to @purchase, notice: 'Purchase request declined.'
-  rescue StandardError => e
+  rescue ActiveRecord::RecordInvalid, RuntimeError => e
     redirect_to @purchase, alert: "Could not decline: #{e.message}"
   end
 
-  # Safety/Finance staff request more information (REQ-17, REQ-18).
+  # Safety/Finance staff request more information.
   # Comment required. Stays at the same stage with a new pending step.
   def request_more_info
     @purchase = Purchase.find(params[:id])
@@ -283,11 +284,11 @@ class PurchasesController < ApplicationController
     )
 
     redirect_to @purchase, notice: 'More information requested from the student.'
-  rescue StandardError => e
+  rescue ActiveRecord::RecordInvalid, RuntimeError => e
     redirect_to @purchase, alert: "Could not request more info: #{e.message}"
   end
 
-  # Safety/Finance staff send request back to a previous stage (REQ-17).
+  # Safety/Finance staff send request back to a previous stage.
   # Comment required. Dropdown selects which stage to return to.
   def send_back
     @purchase = Purchase.find(params[:id])
@@ -314,11 +315,11 @@ class PurchasesController < ApplicationController
     )
 
     redirect_to @purchase, notice: "Request sent back to #{Stage.humanise(target_stage)}."
-  rescue StandardError => e
+  rescue ActiveRecord::RecordInvalid, RuntimeError => e
     redirect_to @purchase, alert: "Could not send back: #{e.message}"
   end
 
-  # Student withdraws their own request (REQ-21).
+  # Student withdraws their own request.
   # Brief reason required. Cannot be reactivated.
   def withdraw
     @purchase = Purchase.find(params[:id])
@@ -333,11 +334,11 @@ class PurchasesController < ApplicationController
     @purchase.withdraw!(user: current_user, comment: comment)
 
     redirect_to root_path, notice: 'Purchase request withdrawn.'
-  rescue StandardError => e
+  rescue ActiveRecord::RecordInvalid, RuntimeError => e
     redirect_to @purchase, alert: "Could not withdraw: #{e.message}"
   end
 
-  # CCA Technician marks an approved purchase as ordered (REQ-24).
+  # CCA Technician marks an approved purchase as ordered.
   def mark_ordered
     @purchase = Purchase.find(params[:id])
     authorize! :mark_ordered, @purchase
@@ -345,11 +346,11 @@ class PurchasesController < ApplicationController
     @purchase.mark_ordered!(user: current_user)
 
     redirect_to @purchase, notice: 'Purchase marked as ordered.'
-  rescue StandardError => e
+  rescue ActiveRecord::RecordInvalid, RuntimeError => e
     redirect_to @purchase, alert: "Could not mark as ordered: #{e.message}"
   end
 
-  # CCA Technician marks an approved purchase as unable to order (REQ-25).
+  # CCA Technician marks an approved purchase as unable to order.
   # Sends request back to student to find alternative supplier.
   def mark_unable_to_order
     @purchase = Purchase.find(params[:id])
@@ -364,7 +365,7 @@ class PurchasesController < ApplicationController
     @purchase.mark_unable_to_order!(user: current_user, comment: comment)
 
     redirect_to @purchase, notice: 'Purchase marked as unable to order. Student will be asked to provide an alternative supplier.'
-  rescue StandardError => e
+  rescue ActiveRecord::RecordInvalid, RuntimeError => e
     redirect_to @purchase, alert: "Could not mark as unable to order: #{e.message}"
   end
 
