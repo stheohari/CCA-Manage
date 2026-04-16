@@ -97,6 +97,31 @@ RSpec.describe Ability do
   end
 
   # ================================================================
+  # Student — finance trained, but no CCA membership
+  # ================================================================
+  describe 'student (finance trained, no CCA membership)' do
+    let(:user) { create(:user, user_type: UserType::ACADEMIC) }
+    let(:finance_module) do
+      TrainingModule.find_or_create_by!(title: 'Finance', description: 'Finance training')
+    end
+
+    before do
+      AssignedTraining.create!(user: user, training_module: finance_module,
+                               completed_at: Time.current,
+                               marker_id: user.id, creator_id: user.id)
+    end
+
+    it 'cannot create a purchase at the class level' do
+      expect(subject).not_to be_able_to(:create, Purchase)
+    end
+
+    it 'cannot create a purchase for any CCA' do
+      expect(subject).not_to be_able_to(:create, Purchase.new(cca_id: cca.id))
+      expect(subject).not_to be_able_to(:create, Purchase.new(cca_id: other_cca.id))
+    end
+  end
+
+  # ================================================================
   # Student — Finance Officer
   # ================================================================
   describe 'student finance officer' do
