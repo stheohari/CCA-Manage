@@ -3,21 +3,22 @@
     = render 'shared/page_header', title: "All CCAs Purchases", small_text: "Purchases successfully made by all CCAs."
   - else
     = render 'shared/page_header', title: "#{@user_cca.title} Purchases", small_text: "Purchases successfully made by the #{@user_cca.title} CCA."
+
+  -# CCA selection dropdown for staff users to switch between viewing all CCAs or just a single CCA's purchases
+  - if current_user.user_type == UserType::STAFF
+    = form_with url: purchases_ccas_path, method: :get, local: true, data: { turbo: true, turbo_frame: 'items-table' }, id: 'cca-selection-form' do |f|
+      %label{for: 'cca-selection'} Choose which CCA's purchases to view
+      %select.cca-select{ name: 'cca_id', onchange: "document.getElementById('cca-selection-form').requestSubmit()" }
+        %option{ value: '', selected: @viewing_all_ccas } All CCAs
+        - @all_ccas.each do |cca|
+          %option{ value: cca.id, selected: !@viewing_all_ccas && cca == @user_cca }= cca.title
+
   = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'items-table'
 
 -# turbo frame to ensure only item table is re-rendered when filters/search/sort change
 = turbo_frame_tag 'items-table', data: { turbo_action: 'advance' } do
 
   .cca-purchases
-    -# CCA selection dropdown for staff users to switch between viewing all CCAs or just their own CCA's purchases
-    - if current_user.user_type == UserType::STAFF
-      = form_with url: purchases_ccas_path, method: :get, local: true, data: { turbo: true, turbo_frame: 'items-table' }, id: 'cca-selection-form' do |f|
-        %label{for: 'cca-selection'} Choose which CCA's purchases to view
-        %select{ name: 'cca_id', onchange: "document.getElementById('cca-selection-form').requestSubmit()" }
-          %option{ value: '', selected: @viewing_all_ccas } All CCAs
-          - @all_ccas.each do |cca|
-            %option{ value: cca.id, selected: !@viewing_all_ccas && cca == @user_cca }= cca.title
-
     -# badges displaying any active filters
     .filter-badge-container
       - active_filters = get_active_filters(@q)

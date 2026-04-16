@@ -8,7 +8,18 @@ class CcasController < ApplicationController
   include CcaActivityHelper
 
   def show
-    @user_cca = @cca  # Maintain compatibility with view
+    # Allow STAFF users to select a specific CCA via cca_id parameter
+    if current_user.user_type == UserType::STAFF && params.key?(:cca_id) && params[:cca_id].present?
+      selected_cca = Cca.active.find(params[:cca_id])
+      authorize_cca_access_for_cca(selected_cca)
+      @cca = selected_cca
+      @user_cca = selected_cca
+    else
+      @cca = @user_cca  # Maintain compatibility with view
+    end
+
+    @all_ccas = Cca.active.all if current_user.user_type == UserType::STAFF
+
     @budgets = Budget.active.where(cca_id: @cca.id)
     @members = AcademicAccess.where(cca_id: @cca.id).includes(:user).map(&:user)
 

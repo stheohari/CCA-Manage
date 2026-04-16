@@ -9,6 +9,12 @@ class DashboardController < ApplicationController
       redirect_to root_path
       return
     end
+    unless @user_cca
+      redirect_to(
+        root_path,
+        alert: 'You are not assigned to any CCAs, please contact an admin if this is unexpected.'
+      )
+    end
     # Landing page after login:
     #     1- purchase requests with status badges,
     #     2- CCA team,
@@ -39,7 +45,7 @@ class DashboardController < ApplicationController
   def init_academic_dashboard_data
     @user_purchases = Purchase.where(requestor_id: current_user.id).includes(:approval_steps).order(:created_at).last(10)
     @cca_activity = get_recent_activity_for_cca(@user_cca.id)
-    @user_training = current_user.assigned_trainings
+    @user_training = current_user.assigned_trainings.active
     @user_tasks = user_tasks
   end
 
