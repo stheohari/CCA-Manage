@@ -11,6 +11,12 @@
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
 #
+
+# Defines a role that can be assigned to CCA members via AcademicAccess.
+# role_type is the system enum (student, project_lead, finance_officer, etc.)
+# role_name is the human-readable display name (can be customised by admin staff).
+# Uses soft-delete (discarded_at).
+
 class TeamRole < ApplicationRecord
   validates :role_name, presence: true
   validates :role_type, presence: true

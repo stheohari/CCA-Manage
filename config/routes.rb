@@ -1,4 +1,16 @@
 # frozen_string_literal: true
+#
+# Route structure:
+# /                               - Home/dashboard (PagesController)
+# /accessibility                  - Public accessibility statement
+# /purchases                      - CRUD + approval workflow actions
+# /purchases/pending              - Reviewer/student pending requests
+# /suppliers                      - CRUS + CSV upload + autocomplete API
+# /items                          - Global CCA purchases (read-only)
+# /cca/:id                        - CCA team info page
+# /audit_trail                    - Cross-purchase searchable history (staff only)
+# /training_modules               - Training type management (admin only)
+# /users/:id/assigned_trainigs    - Training assignment and completion
 
 Rails.application.routes.draw do
   mount EpiCas::Engine, at: '/'

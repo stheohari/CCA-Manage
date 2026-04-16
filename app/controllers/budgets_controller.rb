@@ -1,5 +1,9 @@
 # frozen_string_literal: true
 
+# Handles budget code management for CCAs.
+# Finance staff can create, edit, and remove budget codes per CCA.
+# Each budget change creates a BudgetDatum record for audit history.
+
 class BudgetsController < ApplicationController
   before_action :set_cca
   before_action :set_budget, only: %i[show edit update discard]

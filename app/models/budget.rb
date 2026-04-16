@@ -25,6 +25,14 @@
 #  fk_rails_...  (budget_data_id => budget_data.id)
 #  fk_rails_...  (cca_id => ccas.id)
 #
+
+# A budget code allocated to a CCA. Can be a cost centre (6-digit faculty code)
+# or an X-account (donated money, format X/016634-12).
+#
+# Total CCA budget = sum of all budget codes allocated to that CCA.
+# X-accounts may have spending restrictions stored in the purpose field.
+# Budget history is tracked via BudgetDatum records.
+
 class Budget < ApplicationRecord
   belongs_to :cca
   has_many :budget_data
