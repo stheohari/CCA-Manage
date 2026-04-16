@@ -12,8 +12,7 @@ class ApplicationController < ActionController::Base
   # may be worth enabling caching for performance.
   before_action :update_headers_to_disable_caching
 
-  # Enforcing SSO Authentication for the CCA Management System (REQ-01 and
-  # REQ-02)
+  # Enforcing SSO Authentication for the CCA Management System
   # The system must authenticate all users via university SSO (MUSE credentials)
   # using the epiCAS gem.
   # The system must be completely inaccessible without a valid login. All pages,
@@ -22,6 +21,13 @@ class ApplicationController < ActionController::Base
   before_action :authenticate_user!
 
   before_action :set_user_cca
+
+  # Catch CanCanCan authorisation failures centrally so individual actions
+  # don't each need their own rescue, and users don't see a raw 500.
+  rescue_from CanCan::AccessDenied do |_exception|
+    redirect_to root_path,
+                alert: 'You are not authorised to perform that action.'
+  end
 
   private
 

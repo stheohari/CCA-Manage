@@ -21,5 +21,52 @@
 #
 FactoryBot.define do
   factory :item_category do
+    item
+    category { Category::ELECTRICAL }
+
+    # log_creator_id is a virtual attribute (attr_accessor) required by
+    # the ItemCategoryLogChanges concern. Its before_create callback
+    # writes an ItemLog audit row, and ItemLog validates presence of
+    # creator_id — so without this the factory raises
+    # "Validation failed: Creator must exist".
+    transient do
+      creator { association(:user) }
+    end
+
+    after(:build) do |ic, evaluator|
+      ic.log_creator_id = evaluator.creator.id
+    end
+
+    trait :mechanical do
+      category { Category::MECHANICAL }
+    end
+
+    trait :chemical do
+      category { Category::CHEMICAL }
+    end
+
+    trait :wiring do
+      category { Category::WIRING }
+    end
+
+    trait :material do
+      category { Category::MATERIAL }
+    end
+
+    trait :system do
+      category { Category::SYSTEM }
+    end
+
+    trait :circuits do
+      category { Category::CIRCUITS }
+    end
+
+    trait :software do
+      category { Category::SOFTWARE }
+    end
+
+    trait :other do
+      category { Category::OTHER }
+    end
   end
 end
