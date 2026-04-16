@@ -27,27 +27,10 @@
 require 'rails_helper'
 
 RSpec.describe Item do
-  let(:user) { create(:user) }
-  let(:cca) { create(:cca) }
-  let(:supplier) { create(:supplier) }
-  let(:budget) { create(:budget, cca: cca) }
-  let(:purchase) do
-    Purchase.create!(
-      requestor: user, cca: cca, supplier: supplier,
-      budget: budget, brief_description: 'Test', purpose: 'Test'
-    )
-  end
+  let(:purchase) { create(:purchase) }
 
-  let(:item) do
-    Item.create!(
-      purchase: purchase,
-      description: 'Raspberry Pi',
-      product_code: 'PI5-8GB',
-      product_url: 'https://example.com/pi5',
-      quantity: 2,
-      unit_cost: 68.50,
-      vat_included: true
-    )
+  def build_item(**overrides)
+    build(:item, { purchase: purchase }.merge(overrides))
   end
 
   describe 'associations' do
@@ -58,68 +41,148 @@ RSpec.describe Item do
     it 'has many item_categories' do
       expect(described_class.reflect_on_association(:item_categories).macro).to eq(:has_many)
     end
+
+    it 'has many item_logs' do
+      expect(described_class.reflect_on_association(:item_logs).macro).to eq(:has_many)
+    end
   end
 
   describe 'validations' do
-    it 'creates a valid item' do
-      expect(item).to be_valid
+    it 'is valid with factory attributes' do
+      expect(build_item).to be_valid
     end
 
     it 'requires description' do
-      item.description = nil
-      expect(item).not_to be_valid
+      i = build_item(description: nil)
+      expect(i).not_to be_valid
+      expect(i.errors[:description]).to include("can't be blank")
     end
 
     it 'requires product_code' do
-      item.product_code = nil
-      expect(item).not_to be_valid
+      i = build_item(product_code: nil)
+      expect(i).not_to be_valid
+      expect(i.errors[:product_code]).to include("can't be blank")
+    end
+
+    it 'requires product_url' do
+      i = build_item(product_url: nil)
+      expect(i).not_to be_valid
+      expect(i.errors[:product_url]).to include("can't be blank")
     end
 
     it 'requires quantity' do
-      item.quantity = nil
-      expect(item).not_to be_valid
+      i = build_item(quantity: nil)
+      expect(i).not_to be_valid
+      expect(i.errors[:quantity]).to include("can't be blank")
+    end
+
+    it 'rejects quantity <= 0' do
+      expect(build_item(quantity: 0)).not_to be_valid
+      expect(build_item(quantity: -1)).not_to be_valid
+    end
+
+    it 'accepts positive decimal quantities' do
+      expect(build_item(quantity: BigDecimal('2.5'))).to be_valid
     end
 
     it 'requires unit_cost' do
-      item.unit_cost = nil
-      expect(item).not_to be_valid
+      i = build_item(unit_cost: nil)
+      expect(i).not_to be_valid
+      expect(i.errors[:unit_cost]).to include("can't be blank")
+    end
+
+    it 'accepts unit_cost of 0 (free items)' do
+      expect(build_item(unit_cost: 0)).to be_valid
+    end
+
+    it 'rejects unit_cost < 0' do
+      expect(build_item(unit_cost: -1)).not_to be_valid
+    end
+
+    it 'requires vat_included to be true or false (not nil)' do
+      i = build_item(vat_included: nil)
+      expect(i).not_to be_valid
+      expect(i.errors[:vat_included]).to include('is not included in the list')
     end
   end
 
   describe '#total_cost' do
-    it 'calculates quantity times unit cost when VAT included' do
+    it 'returns quantity * unit_cost when VAT is already included' do
+      item = build_item(quantity: 2, unit_cost: BigDecimal('68.50'), vat_included: true)
       expect(item.total_cost).to eq(BigDecimal('137.0'))
     end
 
-    it 'calculates with VAT when not included' do
-      item_no_vat = Item.create!(
-        purchase: purchase,
-        description: 'Cable',
-        product_code: 'CAB-1',
-        product_url: 'https://example.com/cable',
-        quantity: 1,
-        unit_cost: 100.0,
-        vat_included: false
-      )
-      expect(item_no_vat.total_cost).to eq(BigDecimal('120.0'))
+    it 'multiplies by 1.2 (FIXED_VAT) when VAT is not included' do
+      item = build_item(quantity: 1, unit_cost: BigDecimal('100.0'), vat_included: false)
+      expect(item.total_cost).to eq(BigDecimal('120.0'))
+    end
+
+    it 'uses FIXED_VAT = 1.2' do
+      expect(Item::FIXED_VAT).to eq(1.2)
+    end
+  end
+
+  describe '#link_without_protocol_and_path' do
+    it 'returns the hostname for an https URL' do
+      item = build_item(product_url: 'https://amazon.co.uk/item/123')
+      expect(item.link_without_protocol_and_path).to eq('amazon.co.uk')
+    end
+
+    it 'returns the hostname for an http URL' do
+      item = build_item(product_url: 'http://rs-online.com/p/abc')
+      expect(item.link_without_protocol_and_path).to eq('rs-online.com')
     end
   end
 
   describe 'scopes' do
-    it 'active scope excludes discarded items' do
-      item
-      discarded_item = Item.create!(
-        purchase: purchase,
-        description: 'Deleted item',
-        product_code: 'DEL-1',
-        product_url: 'https://example.com/del',
-        quantity: 1,
-        unit_cost: 10.0,
-        vat_included: true,
-        discarded_at: Time.current
-      )
-      expect(Item.active).to include(item)
-      expect(Item.active).not_to include(discarded_item)
+    let(:creator) { create(:user) }
+    let!(:active_item) { create(:item, purchase: purchase) }
+    let!(:discarded_item) do
+      create(:item, purchase: purchase).tap do |i|
+        i.log_creator_id = creator.id
+        i.destroy
+      end
+    end
+
+    it '.active excludes discarded items' do
+      expect(described_class.active).to include(active_item)
+      expect(described_class.active).not_to include(discarded_item)
+    end
+
+    it '.discarded includes only discarded items' do
+      expect(described_class.discarded).to include(discarded_item)
+      expect(described_class.discarded).not_to include(active_item)
+    end
+  end
+
+  describe 'soft-delete' do
+    let(:creator) { create(:user) }
+
+    it '#destroy sets discarded_at and does not remove the row' do
+      item = create(:item, purchase: purchase)
+      item.log_creator_id = creator.id
+      expect { item.destroy }.not_to change(described_class.unscoped, :count)
+      expect(item.reload.discarded_at).to be_present
+    end
+
+    it '#destroy! sets discarded_at and does not remove the row' do
+      item = create(:item, purchase: purchase)
+      item.log_creator_id = creator.id
+      expect { item.destroy! }.not_to change(described_class.unscoped, :count)
+      expect(item.reload.discarded_at).to be_present
+    end
+  end
+
+  describe '.ransackable_attributes' do
+    it 'whitelists description, product_code, unit_cost, created_at, updated_at' do
+      expect(described_class.ransackable_attributes)
+        .to match_array(%w[description product_code unit_cost created_at updated_at])
+    end
+  end
+
+  describe '.ransackable_associations' do
+    it 'whitelists item_categories and purchase' do
+      expect(described_class.ransackable_associations).to match_array(%w[item_categories purchase])
     end
   end
 end
