@@ -6,7 +6,7 @@
 class CcasController < ApplicationController
   before_action :authenticate_user!
   before_action :set_cca, only: [:show]
-  before_action :authorize_cca_access, only: [:show]
+  before_action :authorise_cca_access, only: [:show]
 
   include CcaActivityHelper
 
@@ -14,7 +14,7 @@ class CcasController < ApplicationController
     # Allow STAFF users to select a specific CCA via cca_id parameter
     if current_user.user_type == UserType::STAFF && params.key?(:cca_id) && params[:cca_id].present?
       selected_cca = Cca.active.find(params[:cca_id])
-      authorize_cca_access_for_cca(selected_cca)
+      authorise_cca_access_for_cca(selected_cca)
       @cca = selected_cca
       @user_cca = selected_cca
     else
@@ -40,7 +40,7 @@ class CcasController < ApplicationController
         @viewing_all_ccas = true
       else
         selected_cca = Cca.active.find(params[:cca_id])
-        authorize_cca_access_for_cca(selected_cca)
+        authorise_cca_access_for_cca(selected_cca)
         @user_cca = selected_cca
       end
     end
@@ -167,17 +167,19 @@ class CcasController < ApplicationController
     @cca = Cca.find(params[:id])
   end
 
-  def authorize_cca_access
+  def authorise_cca_access
     # Check if user can access this CCA
     unless can?(:read, @cca)
       redirect_to root_path, status: :forbidden
+      return
     end
   end
 
-  def authorize_cca_access_for_cca(cca)
+  def authorise_cca_access_for_cca(cca)
     # Check if user can access the given CCA
     unless can?(:read, cca)
       redirect_to root_path, status: :forbidden
+      return
     end
   end
 

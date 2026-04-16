@@ -88,7 +88,7 @@
                   Submit Request
 
             -# only for students and academic leads
-            - if can?(:read, Cca)
+            - if can?(:read, Cca) && @user_cca
               %li.nav-item
                 = link_to "/ccas/#{@user_cca&.id}", class: get_nav_link_active(ccas_path) do
                   = bootstrap_icon 'people'

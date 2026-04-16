@@ -13,12 +13,10 @@ module CcaActivityHelper
                                  .includes(:reviewer, purchase: %i[requestor supplier cca])
 
     # get budget data for this CCA's budgets if user can read budget data
-    budget_data = []
-    if can?(:read, Budget)
-      budget_data = BudgetDatum.joins(budget: :cca)
-                               .where(ccas: { id: cca_id })
-                               .includes(:changer, budget: [:cca])
-    end
+    budget_data = BudgetDatum.joins(budget: :cca)
+                             .where(ccas: { id: cca_id })
+                             .accessible_by(current_ability)
+                             .includes(:changed, budget: [:cca])
 
     # get item logs for items in this CCA's purchases
     item_logs = ItemLog.joins(item: { purchase: :cca })

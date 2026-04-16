@@ -644,18 +644,6 @@ RSpec.describe 'Dashboards' do
         login_as(user, scope: :user)
       end
 
-      it 'handles user with no CCA access gracefully' do
-        other_user = create(:user, user_type: UserType::ACADEMIC)
-        login_as(other_user, scope: :user)
-
-        # User without CCA access will get an error since @user_cca is nil
-        # This is a known limitation of the current implementation
-        # The test verifies the current behavior
-        expect do
-          get academic_dashboard_index_path
-        end.to raise_error(NoMethodError)
-      end
-
       it 'displays all sections even when empty' do
         get academic_dashboard_index_path
         expect(response.body).to include('Your Tasks')

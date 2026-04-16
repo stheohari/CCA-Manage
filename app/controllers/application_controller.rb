@@ -45,7 +45,7 @@ class ApplicationController < ActionController::Base
                 elsif current_user&.user_type == UserType::STAFF
                   Cca.active.first
                 end
-    session[:user_cca] = @user_cca
+    session[:user_cca_id] = @user_cca.id
   end
 
   def not_found
