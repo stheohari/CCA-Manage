@@ -9,13 +9,19 @@ class DashboardController < ApplicationController
       redirect_to root_path
       return
     end
+
+    unless @user_cca
+      redirect_to root_path,
+                  alert: 'You are not assigned to any CCAs, ' \
+                         'please contact an admin if this is unexpected.'
+      return
+    end
+
     # Landing page after login:
     #     1- purchase requests with status badges,
     #     2- CCA team,
     #     3- training status,
     #     4- tasks needing attention.
-    return unless @user_cca
-
     init_academic_dashboard_data
   end
 

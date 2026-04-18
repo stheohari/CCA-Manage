@@ -16,7 +16,7 @@ module CcaActivityHelper
     budget_data = BudgetDatum.joins(budget: :cca)
                              .where(ccas: { id: cca_id })
                              .accessible_by(current_ability)
-                             .includes(:changed, budget: [:cca])
+                             .includes(:changer, budget: [:cca])
 
     # get item logs for items in this CCA's purchases
     item_logs = ItemLog.joins(item: { purchase: :cca })

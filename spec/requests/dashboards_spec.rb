@@ -664,5 +664,28 @@ RSpec.describe 'Dashboards' do
         expect(response).to have_http_status(:ok)
       end
     end
+
+    # ================================================================
+    # Users with no CCA access
+    # ================================================================
+    describe 'academic user with no CCA access' do
+      let(:user_without_cca) { create(:user, user_type: UserType::ACADEMIC) }
+
+      before do
+        login_as(user_without_cca, scope: :user)
+      end
+
+      it 'redirects to root path' do
+        get academic_dashboard_index_path
+        expect(response).to redirect_to(root_path)
+      end
+
+      it 'sets a flash alert explaining the reason' do
+        get academic_dashboard_index_path
+        expect(flash[:alert]).to eq(
+          'You are not assigned to any CCAs, please contact an admin if this is unexpected.'
+        )
+      end
+    end
   end
 end
