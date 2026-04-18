@@ -57,7 +57,10 @@ gem 'epi_cas', git: 'git@git.shefcompsci.org.uk:gems/epi_cas.git'
 
 # CSV handling
 gem 'activerecord-import'
-gem 'smarter_csv'
+# smarter_csv 1.16.x ships a native C extension that SIGILLs on Ruby 3.4
+# (calls rb_new_parse_context against the old parser ABI; we're on Prism).
+# Pinning to the 1.15 line which is pure Ruby and works on 3.4.
+gem 'smarter_csv', '~> 1.15.0'
 
 gem 'daemons'
 gem 'delayed_job'
