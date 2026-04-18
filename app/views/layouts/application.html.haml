@@ -66,7 +66,7 @@
 
             -# DASHBOARD
             %li.nav-item
-              = link_to root_path, class: get_nav_link_active(root_path) do
+              = link_to root_path, class: get_nav_link_active("/dashboard/#{current_user.user_type}") do
                 = bootstrap_icon 'house'
                 Dashboard
 
@@ -88,14 +88,14 @@
                   Submit Request
 
             -# only for students and academic leads
-            - if @user_cca.present? && can?(:read, Cca, id: @user_cca.id)
+            - if can?(:read, Cca) && @user_cca
               %li.nav-item
-                = link_to "/ccas/#{@user_cca.id}", class: get_nav_link_active("/ccas/#{@user_cca.id}") do
+                = link_to "/ccas/#{@user_cca&.id}", class: get_nav_link_active(ccas_path) do
                   = bootstrap_icon 'people'
                   CCA Overview
 
             -# only for students and academic leads
-            - if @user_cca.present? && can?(:read, Cca, id: @user_cca.id)
+            - if can?(:read, Cca)
               %li.nav-item
                 = link_to '/ccas/purchases', class: get_nav_link_active('/ccas/purchases') do
                   = bootstrap_icon 'basket'

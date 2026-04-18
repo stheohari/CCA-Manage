@@ -62,5 +62,15 @@ Rails.application.routes.draw do
     end
   end
 
+  resources :dashboard, only: [] do
+    collection do
+      get :academic
+      get :staff
+      get :none
+    end
+  end
+
   root 'pages#home'
+
+  match '*path', to: 'errors#not_found', via: :all unless Rails.env.development?
 end

@@ -13,7 +13,7 @@ RSpec.describe 'Pages', type: :request do
       user = create(:user)
       login_as(user, scope: :user)
       get root_path
-      expect(response).to have_http_status(:ok)
+      expect(response).to redirect_to('/dashboard/academic')
     end
   end
 end

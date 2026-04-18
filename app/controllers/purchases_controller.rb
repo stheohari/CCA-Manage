@@ -119,7 +119,7 @@ class PurchasesController < ApplicationController
 
   def new
     cca = @user_cca
-    unless cca
+    unless cca && can?(:create, Purchase)
       redirect_to(
         '/',
         alert: 'You are not currently authorised to make purchase requests.

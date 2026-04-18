@@ -191,6 +191,8 @@ assigned_training = [
   { user_id: quincy.id, training_id: health_safety.id,
     marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
   { user_id: rachel.id, training_id: health_safety.id,
+    marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
+  { user_id: saul.id, training_id: finance.id,
     marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now }
 ]
 AssignedTraining.insert_all!(assigned_training)
@@ -204,10 +206,10 @@ comp_sci = Cca.create!(
   risk_assessment_url: 'http://example.com/risk_assessment_cs.pdf'
 )
 comp_sci_budget = Budget.create_budget(
-  "C001", BudgetType::COST_CENTRE, comp_sci.id, 2990.0, david.id, "Comp Sci Budget"
+  'C001', BudgetType::COST_CENTRE, comp_sci.id, 2990.0, david.id, 'Comp Sci Budget'
 )
 comp_sci_more_money = Budget.create_budget(
-  "X123", BudgetType::X_ACCOUNT, comp_sci.id, 4000.0, david.id, "For unserious purchases only"
+  'X123', BudgetType::X_ACCOUNT, comp_sci.id, 4000.0, david.id, 'For unserious purchases only'
 )
 
 math = Cca.create!(
@@ -215,7 +217,7 @@ math = Cca.create!(
   risk_assessment_url: 'http://example.com/risk_assessment_math.pdf'
 )
 math_budget = Budget.create_budget(
-  "X002", BudgetType::X_ACCOUNT, math.id, 1020.0, david.id, "Maths budget"
+  'X002', BudgetType::X_ACCOUNT, math.id, 1020.0, david.id, 'Maths budget'
 )
 
 physics = Cca.create!(
@@ -223,7 +225,7 @@ physics = Cca.create!(
   risk_assessment_url: 'http://example.com/risk_assessment_physics.pdf'
 )
 physics_budget = Budget.create_budget(
-  "C003", BudgetType::COST_CENTRE, physics.id, 1000.0, david.id, "Physics budget"
+  'C003', BudgetType::COST_CENTRE, physics.id, 1000.0, david.id, 'Physics budget'
 )
 
 # ------------------------------------------------------------------------------
@@ -294,7 +296,7 @@ end
 engine_purchase = Purchase.create!(
   requestor_id: oscar.id, cca: comp_sci, supplier: tech_supplier, budget: comp_sci_more_money,
   brief_description: 'Engine for car', purpose: 'Make car go vroom',
-  risk_assessment_url: "coolurl.com", technical_file_url: "othercoolurl.com"
+  risk_assessment_url: 'coolurl.com', technical_file_url: 'othercoolurl.com'
 )
 pcb_purchase = Purchase.create!(
   requestor_id: oscar.id, cca: comp_sci, supplier: tech_supplier, budget: comp_sci_budget,
@@ -563,12 +565,12 @@ engine_purchase.current_step.update!(
 )
 # more info given to safety
 engine_purchase.update!(
-  purpose: "This is necessary to drive the car forwards", log_creator_id: oscar.id
+  purpose: 'This is necessary to drive the car forwards', log_creator_id: oscar.id
 )
 # safety approves the change
 ApprovalStep.create!(
   reviewer: frank, stage: Stage::MEE_SAFETY_REVIEW, reviewer_action: ReviewerAction::APPROVE,
-  comment: "Purpose was updated and now adequately reflects the purchasing intentions.", purchase: engine_purchase, updated_at: Time.now
+  comment: 'Purpose was updated and now adequately reflects the purchasing intentions.', purchase: engine_purchase, updated_at: Time.now
 )
 # finance asks for more info
 ApprovalStep.create!(

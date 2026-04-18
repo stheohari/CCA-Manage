@@ -46,9 +46,12 @@ class ApplicationController < ActionController::Base
   end
 
   def set_user_cca
-    return unless current_user&.academic_accesses&.first && @user_cca.blank?
-
-    @user_cca = current_user.academic_accesses.first.cca
+    @user_cca = if current_user&.user_type == UserType::ACADEMIC
+                  current_user.academic_accesses.first&.cca
+                elsif current_user&.user_type == UserType::STAFF
+                  Cca.active.first
+                end
+    session[:user_cca_id] = @user_cca&.id
   end
 
   def not_found
