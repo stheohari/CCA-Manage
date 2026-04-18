@@ -53,8 +53,8 @@ RSpec.describe 'Purchase access control', type: :feature do
     specify 'a student cannot view a purchase from another CCA via direct URL' do
       login_as student_a, scope: :user
       visit "/purchases/#{purchase_b.id}"
+      expect(page).to have_current_path("/dashboard/#{student_a.user_type}", ignore_query: true)
 
-      expect(page).to have_current_path(root_path, ignore_query: true)
       expect(page).to have_content('You are not authorised to perform that action.')
     end
   end
