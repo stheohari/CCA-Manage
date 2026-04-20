@@ -13,6 +13,8 @@ UserNotification.delete_all
 ItemCategory.delete_all
 AssignedTraining.delete_all
 AcademicAccess.delete_all
+# Break the Purchase <-> ApprovalStep FK cycle before bulk deletes.
+Purchase.unscoped.update_all(approval_step_id: nil)
 ApprovalStep.delete_all
 StaffAccess.delete_all
 Item.delete_all
@@ -36,89 +38,89 @@ User.delete_all
 # No-Type-Assigned Users ---------
 
 User.create!(
-  username: 'Steve222', first_name: 'Steve', surname: 'Garcia', 
+  username: 'Steve222', first_name: 'Steve', surname: 'Garcia',
   email: 'steve@example.com', user_type: UserType::NONE
 )
 
 # Staff Users ---------
 
 bob = User.create!(
-  username: 'Bob123', first_name: 'Bob', surname: 'Johnson', 
+  username: 'Bob123', first_name: 'Bob', surname: 'Johnson',
   email: 'bob@example.com', user_type: UserType::STAFF
 )
 david = User.create!(
-  username: 'David789', first_name: 'David', surname: 'Wilson', 
+  username: 'David789', first_name: 'David', surname: 'Wilson',
   email: 'david@example.com', user_type: UserType::STAFF
 )
 frank = User.create!(
-  username: 'Frank654', first_name: 'Frank', surname: 'Miller', 
+  username: 'Frank654', first_name: 'Frank', surname: 'Miller',
   email: 'frank@example.com', user_type: UserType::STAFF
 )
 george = User.create!(
-  username: 'George987', first_name: 'George', surname: 'Garcia', 
+  username: 'George987', first_name: 'George', surname: 'Garcia',
   email: 'george@example.com', user_type: UserType::STAFF
 )
 harry = User.create!(
-  username: 'Harry111', first_name: 'Harry', surname: 'Martinez', 
+  username: 'Harry111', first_name: 'Harry', surname: 'Martinez',
   email: 'harry@example.com', user_type: UserType::STAFF
 )
 isobel = User.create!(
-  username: 'Isobel222', first_name: 'Isobel', surname: 'Philpott', 
+  username: 'Isobel222', first_name: 'Isobel', surname: 'Philpott',
   email: 'isobel@example.com', user_type: UserType::STAFF
 )
 jordan = User.create!(
-  username: 'Jordan284', first_name: 'Jordan', surname: 'Kalman', 
+  username: 'Jordan284', first_name: 'Jordan', surname: 'Kalman',
   email: 'jordan@example.com', user_type: UserType::STAFF
 )
 
 # Academic Users ---------
 
 alice = User.create!(
-  username: 'Alice128', first_name: 'Alice', surname: 'Smith', 
+  username: 'Alice128', first_name: 'Alice', surname: 'Smith',
   email: 'alicesmith1@Sheffield.com', user_type: UserType::ACADEMIC
 )
 charlie = User.create!(
-  username: 'Charlie456', first_name: 'Charlie', surname: 'Brown', 
+  username: 'Charlie456', first_name: 'Charlie', surname: 'Brown',
   email: 'charlie@example.com', user_type: UserType::ACADEMIC
 )
 eve = User.create!(
-  username: 'Eve321', first_name: 'Eve', surname: 'Davis', 
+  username: 'Eve321', first_name: 'Eve', surname: 'Davis',
   email: 'eve@example.com', user_type: UserType::ACADEMIC
 )
 jacob = User.create!(
-  username: 'Jacob333', first_name: 'Jacob', surname: 'Anderson', 
+  username: 'Jacob333', first_name: 'Jacob', surname: 'Anderson',
   email: 'jacob@example.com', user_type: UserType::ACADEMIC
 )
 kate = User.create!(
-  username: 'Kate444', first_name: 'Kate', surname: 'Thomas', 
+  username: 'Kate444', first_name: 'Kate', surname: 'Thomas',
   email: 'kate@example.com', user_type: UserType::ACADEMIC
 )
 lisa = User.create!(
-  username: 'Lisa555', first_name: 'Lisa', surname: 'Taylor', 
+  username: 'Lisa555', first_name: 'Lisa', surname: 'Taylor',
   email: 'lisa@example.com', user_type: UserType::ACADEMIC
 )
 michael = User.create!(
-  username: 'Michael666', first_name: 'Michael', surname: 'Moore', 
+  username: 'Michael666', first_name: 'Michael', surname: 'Moore',
   email: 'michael@example.com', user_type: UserType::ACADEMIC
 )
 nancy = User.create!(
-  username: 'Nancy777', first_name: 'Nancy', surname: 'Jackson', 
+  username: 'Nancy777', first_name: 'Nancy', surname: 'Jackson',
   email: 'nancy@example.com', user_type: UserType::ACADEMIC
 )
 oscar = User.create!(
-  username: 'Oscar888', first_name: 'Oscar', surname: 'White', 
+  username: 'Oscar888', first_name: 'Oscar', surname: 'White',
   email: 'oscar@example.com', user_type: UserType::ACADEMIC
 )
 paul = User.create!(
-  username: 'Paul999', first_name: 'Paul', surname: 'Harris', 
+  username: 'Paul999', first_name: 'Paul', surname: 'Harris',
   email: 'paul@example.com', user_type: UserType::ACADEMIC
 )
 quincy = User.create!(
-  username: 'Quincy000', first_name: 'Quincy', surname: 'Martin', 
+  username: 'Quincy000', first_name: 'Quincy', surname: 'Martin',
   email: 'quincy@example.com', user_type: UserType::ACADEMIC
 )
 rachel = User.create!(
-  username: 'Rachel111', first_name: 'Rachel', surname: 'Thompson', 
+  username: 'Rachel111', first_name: 'Rachel', surname: 'Thompson',
   email: 'rachel@example.com', user_type: UserType::ACADEMIC
 )
 
@@ -129,7 +131,7 @@ conrad = User.create!(
   email: 'crobinson6@sheffield.ac.uk', user_type: UserType::ACADEMIC
 )
 saul = User.create!(
-  username: 'ace23st', first_name: 'Saul', surname: 'Theohari', 
+  username: 'ace23st', first_name: 'Saul', surname: 'Theohari',
   email: 'sigmaballs@eg.com', user_type: UserType::ACADEMIC
 )
 estella = User.create!(
@@ -141,7 +143,7 @@ anna = User.create!(
   email: 'apakhaliuk1@sheffield.ac.uk', user_type: UserType::ACADEMIC
 )
 owen = User.create!(
-  username: 'acb23ob', first_name: 'Owen', surname: 'Brooks', 
+  username: 'acb23ob', first_name: 'Owen', surname: 'Brooks',
   email: 'obrooks1@sheffield.ac.uk', user_type: UserType::NONE
 )
 
@@ -178,17 +180,19 @@ finance = TrainingModule.create!(
 )
 
 assigned_training = [
-  { user_id: alice.id, training_id: health_safety.id, 
+  { user_id: alice.id, training_id: health_safety.id,
     marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
-  { user_id: eve.id, training_id: finance.id, 
+  { user_id: eve.id, training_id: finance.id,
     marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
-  { user_id: paul.id, training_id: health_safety.id, 
+  { user_id: paul.id, training_id: health_safety.id,
     marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
-  { user_id: oscar.id, training_id: finance.id, 
+  { user_id: oscar.id, training_id: finance.id,
     marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
-  { user_id: quincy.id, training_id: health_safety.id, 
+  { user_id: quincy.id, training_id: health_safety.id,
     marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
-  { user_id: rachel.id, training_id: health_safety.id, 
+  { user_id: rachel.id, training_id: health_safety.id,
+    marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
+  { user_id: saul.id, training_id: finance.id,
     marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now }
 ]
 AssignedTraining.insert_all!(assigned_training)
@@ -202,10 +206,10 @@ comp_sci = Cca.create!(
   risk_assessment_url: 'http://example.com/risk_assessment_cs.pdf'
 )
 comp_sci_budget = Budget.create_budget(
-  "C001", BudgetType::COST_CENTRE, comp_sci.id, 2990.0, david.id, "Comp Sci Budget"
+  'C001', BudgetType::COST_CENTRE, comp_sci.id, 2990.0, david.id, 'Comp Sci Budget'
 )
 comp_sci_more_money = Budget.create_budget(
-  "X123", BudgetType::X_ACCOUNT, comp_sci.id, 4000.0, david.id, "For unserious purchases only"
+  'X123', BudgetType::X_ACCOUNT, comp_sci.id, 4000.0, david.id, 'For unserious purchases only'
 )
 
 math = Cca.create!(
@@ -213,7 +217,7 @@ math = Cca.create!(
   risk_assessment_url: 'http://example.com/risk_assessment_math.pdf'
 )
 math_budget = Budget.create_budget(
-  "X002", BudgetType::X_ACCOUNT, math.id, 1020.0, david.id, "Maths budget"
+  'X002', BudgetType::X_ACCOUNT, math.id, 1020.0, david.id, 'Maths budget'
 )
 
 physics = Cca.create!(
@@ -221,7 +225,7 @@ physics = Cca.create!(
   risk_assessment_url: 'http://example.com/risk_assessment_physics.pdf'
 )
 physics_budget = Budget.create_budget(
-  "C003", BudgetType::COST_CENTRE, physics.id, 1000.0, david.id, "Physics budget"
+  'C003', BudgetType::COST_CENTRE, physics.id, 1000.0, david.id, 'Physics budget'
 )
 
 # ------------------------------------------------------------------------------
@@ -239,20 +243,20 @@ team_roles = [
 TeamRole.upsert_all(team_roles)
 
 academic_data = [
-  { user_id: alice.id, cca_id: comp_sci.id, team_role_id: 1, assigned_by_id: david.id },
-  { user_id: charlie.id, cca_id: comp_sci.id, team_role_id: 4, assigned_by_id: david.id },
-  { user_id: oscar.id, cca_id: comp_sci.id, team_role_id: 3, assigned_by_id: david.id },
-  { user_id: lisa.id, cca_id: comp_sci.id, team_role_id: 1, assigned_by_id: david.id },
-  { user_id: paul.id, cca_id: math.id, team_role_id: 6, assigned_by_id: david.id },
-  { user_id: nancy.id, cca_id: math.id, team_role_id: 4, assigned_by_id: david.id },
-  { user_id: kate.id, cca_id: math.id, team_role_id: 1, assigned_by_id: david.id },
-  { user_id: quincy.id, cca_id: math.id, team_role_id: 3, assigned_by_id: david.id },
-  { user_id: jacob.id, cca_id: physics.id, team_role_id: 1, assigned_by_id: david.id },
-  { user_id: michael.id, cca_id: physics.id, team_role_id: 4, assigned_by_id: david.id },
-  { user_id: eve.id, cca_id: physics.id, team_role_id: 3, assigned_by_id: david.id },
-  { user_id: rachel.id, cca_id: physics.id, team_role_id: 6, assigned_by_id: david.id },
-  { user_id: saul.id, cca_id: comp_sci.id, team_role_id: 5, assigned_by_id: david.id },
-  { user_id: anna.id, cca_id: comp_sci.id, team_role_id: 1, assigned_by_id: david.id }
+  { user_id: alice.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Project Lead').first.id, assigned_by_id: david.id }, # 1 - Project lead
+  { user_id: charlie.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Academic Lead').first.id, assigned_by_id: david.id }, # 4 - Academic lead
+  { user_id: oscar.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Finance Officer').first.id, assigned_by_id: david.id }, # 3 - Finance officer
+  { user_id: lisa.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Project Lead').first.id, assigned_by_id: david.id }, # 1 - Project lead
+  { user_id: paul.id, cca_id: math.id, team_role_id: TeamRole.where(role_name: 'Safety Officer').first.id, assigned_by_id: david.id }, # 6 - Safety officer
+  { user_id: nancy.id, cca_id: math.id, team_role_id: TeamRole.where(role_name: 'Academic Lead').first.id, assigned_by_id: david.id }, # 4 - Academic lead
+  { user_id: kate.id, cca_id: math.id, team_role_id: TeamRole.where(role_name: 'Project Lead').first.id, assigned_by_id: david.id }, # 1 - Project lead
+  { user_id: quincy.id, cca_id: math.id, team_role_id: TeamRole.where(role_name: 'Finance Officer').first.id, assigned_by_id: david.id }, # 3 - Finance officer
+  { user_id: jacob.id, cca_id: physics.id, team_role_id: TeamRole.where(role_name: 'Project Lead').first.id, assigned_by_id: david.id }, # 1 - Project lead
+  { user_id: michael.id, cca_id: physics.id, team_role_id: TeamRole.where(role_name: 'Academic Lead').first.id, assigned_by_id: david.id }, # 4 - Academic lead
+  { user_id: eve.id, cca_id: physics.id, team_role_id: TeamRole.where(role_name: 'Finance Officer').first.id, assigned_by_id: david.id }, # 3 - Finance officer
+  { user_id: rachel.id, cca_id: physics.id, team_role_id: TeamRole.where(role_name: 'Safety Officer').first.id, assigned_by_id: david.id }, # 6 - Safety officer
+  { user_id: saul.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Custom').first.id, assigned_by_id: david.id }, # 5 - Custom role
+  { user_id: anna.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Project Lead').first.id, assigned_by_id: david.id } # 1 - Project lead
 ]
 AcademicAccess.insert_all!(academic_data)
 
@@ -291,8 +295,8 @@ end
 
 engine_purchase = Purchase.create!(
   requestor_id: oscar.id, cca: comp_sci, supplier: tech_supplier, budget: comp_sci_more_money,
-  brief_description: 'Engine for car', purpose: 'Make car go vroom', 
-  risk_assessment_url: "coolurl.com", technical_file_url: "othercoolurl.com"
+  brief_description: 'Engine for car', purpose: 'Make car go vroom',
+  risk_assessment_url: 'coolurl.com', technical_file_url: 'othercoolurl.com'
 )
 pcb_purchase = Purchase.create!(
   requestor_id: oscar.id, cca: comp_sci, supplier: tech_supplier, budget: comp_sci_budget,
@@ -321,61 +325,135 @@ filament_purchase = Purchase.create!(
   requestor_id: eve.id, cca: physics, supplier: tech_supplier, budget: physics_budget,
   brief_description: 'Filament for 3D-printed physics models', purpose: 'Used for academic demonstrations'
 )
+hollow_purchase_one = Purchase.create!(requestor_id: alice.id,
+                                       cca: comp_sci,
+                                       supplier: tech_supplier,
+                                       budget: comp_sci_budget,
+                                       brief_description: 'Hollow Purchase 1',
+                                       purpose: 'Testing purposes')
+hollow_purchase_two = Purchase.create!(requestor_id: alice.id,
+                                       cca: comp_sci,
+                                       supplier: office_essentials,
+                                       budget: comp_sci_budget,
+                                       brief_description: 'Hollow Purchase 2',
+                                       purpose: 'Testing purposes',
+                                       technical_file_url: 'https://example.com/technical_file.pdf')
+hollow_purchase_three = Purchase.create!(requestor_id: alice.id,
+                                         cca: comp_sci,
+                                         supplier: lab_equipment,
+                                         budget: comp_sci_budget,
+                                         brief_description: 'Hollow Purchase 3',
+                                         purpose: 'Testing purposes',
+                                         risk_assessment_url: 'https://example.com/risk_assessment.pdf')
 
 # Items ---------
 
 items_data = [
-  { purchase_id: engine_purchase.id, description: 'Exhaust Manifold', 
-    product_code: '2308930', product_url: 'http://example.com/exhaust_manifold', 
+  { purchase_id: engine_purchase.id, description: 'Exhaust Manifold',
+    product_code: '2308930', product_url: 'http://example.com/exhaust_manifold',
     quantity: 1, unit_cost: 800.00, vat_included: true },
-  { purchase_id: engine_purchase.id, description: 'Battery', 
-    product_code: '2308931', product_url: 'http://example.com/battery', 
+  { purchase_id: engine_purchase.id, description: 'Battery',
+    product_code: '2308931', product_url: 'http://example.com/battery',
     quantity: 1, unit_cost: 150.00, vat_included: true },
-  { purchase_id: engine_purchase.id, description: 'Intake Valve', 
-    product_code: '2308932', product_url: 'http://example.com/intake_valve', 
+  { purchase_id: engine_purchase.id, description: 'Intake Valve',
+    product_code: '2308932', product_url: 'http://example.com/intake_valve',
     quantity: 4, unit_cost: 50.00, vat_included: true },
-  { purchase_id: pcb_purchase.id, description: 'PCB Board', 
-    product_code: '8444732', product_url: 'http://example.com/pcb-board', 
+  { purchase_id: pcb_purchase.id, description: 'PCB Board',
+    product_code: '8444732', product_url: 'http://example.com/pcb-board',
     quantity: 16, unit_cost: 8.32, vat_included: true },
-  { purchase_id: pcb_purchase.id, description: 'Red Wires', 
-    product_code: '134234', product_url: 'http://example.com/red-wires', 
+  { purchase_id: pcb_purchase.id, description: 'Red Wires',
+    product_code: '134234', product_url: 'http://example.com/red-wires',
     quantity: 50, unit_cost: 0.20, vat_included: true },
-  { purchase_id: pcb_purchase.id, description: 'Blue Wires', 
-    product_code: '234234', product_url: 'http://example.com/blue-wires', 
+  { purchase_id: pcb_purchase.id, description: 'Blue Wires',
+    product_code: '234234', product_url: 'http://example.com/blue-wires',
     quantity: 50, unit_cost: 0.20, vat_included: true },
-  { purchase_id: pcb_purchase.id, description: 'White Wires', 
-    product_code: '233454', product_url: 'http://example.com/white-wires', 
+  { purchase_id: pcb_purchase.id, description: 'White Wires',
+    product_code: '233454', product_url: 'http://example.com/white-wires',
     quantity: 50, unit_cost: 0.20, vat_included: true },
-  { purchase_id: energy_purchase.id, description: 'Redbull', 
-    product_code: '1111', product_url: 'http://example.com/redbull', 
+  { purchase_id: energy_purchase.id, description: 'Redbull',
+    product_code: '1111', product_url: 'http://example.com/redbull',
     quantity: 10, unit_cost: 1.99, vat_included: true },
-  { purchase_id: energy_purchase.id, description: 'Redbull Zero Sugar', 
-    product_code: '1112', product_url: 'http://example.com/redbull-zero-sugar', 
+  { purchase_id: energy_purchase.id, description: 'Redbull Zero Sugar',
+    product_code: '1112', product_url: 'http://example.com/redbull-zero-sugar',
     quantity: 10, unit_cost: 1.99, vat_included: true },
-  { purchase_id: peripherals_purchase.id, description: 'Keyboard', 
-    product_code: 'qwerty', product_url: 'http://example.com/qwerty-keyboard', 
+  { purchase_id: peripherals_purchase.id, description: 'Keyboard',
+    product_code: 'qwerty', product_url: 'http://example.com/qwerty-keyboard',
     quantity: 3, unit_cost: 21.99, vat_included: true },
-  { purchase_id: peripherals_purchase.id, description: 'Razer Mouse', 
-    product_code: 'R001', product_url: 'http://example.com/razer-mouse', 
+  { purchase_id: peripherals_purchase.id, description: 'Razer Mouse',
+    product_code: 'R001', product_url: 'http://example.com/razer-mouse',
     quantity: 3, unit_cost: 23.59, vat_included: true },
-  { purchase_id: peripherals_purchase.id, description: 'HP Monitor', 
-    product_code: 'HPZ2', product_url: 'http://example.com/hp-monitor', 
+  { purchase_id: peripherals_purchase.id, description: 'HP Monitor',
+    product_code: 'HPZ2', product_url: 'http://example.com/hp-monitor',
     quantity: 3, unit_cost: 49.99, vat_included: true },
-  { purchase_id: coffee_purchase.id, description: 'Coffee', 
-    product_code: '2308933', product_url: 'http://example.com/coffee', 
+  { purchase_id: coffee_purchase.id, description: 'Coffee',
+    product_code: '2308933', product_url: 'http://example.com/coffee',
     quantity: 2, unit_cost: 10.00, vat_included: true },
-  { purchase_id: coffee_purchase.id, description: 'Decaffeinated Coffee', 
-    product_code: '2308532', product_url: 'http://example.com/coffee-decaf', 
+  { purchase_id: coffee_purchase.id, description: 'Decaffeinated Coffee',
+    product_code: '2308532', product_url: 'http://example.com/coffee-decaf',
     quantity: 1, unit_cost: 10.00, vat_included: true },
-  { purchase_id: phone_purchase.id, description: 'Phone', 
-    product_code: '2308934', product_url: 'http://example.com/phone', 
+  { purchase_id: phone_purchase.id, description: 'Phone',
+    product_code: '2308934', product_url: 'http://example.com/phone',
     quantity: 1, unit_cost: 200.00, vat_included: true },
-  { purchase_id: filament_purchase.id, description: 'Red Filament', 
-    product_code: '1234', product_url: 'http://example.com/red_filament', 
+  { purchase_id: filament_purchase.id, description: 'Red Filament',
+    product_code: '1234', product_url: 'http://example.com/red_filament',
     quantity: 5, unit_cost: 5.50, vat_included: true },
-  { purchase_id: filament_purchase.id, description: 'Grey Filament', 
-    product_code: '1235', product_url: 'http://example.com/grey_filament', 
-    quantity: 5, unit_cost: 5.50, vat_included: true }
+  { purchase_id: filament_purchase.id, description: 'Grey Filament',
+    product_code: '1235', product_url: 'http://example.com/grey_filament',
+    quantity: 5, unit_cost: 5.50, vat_included: true },
+  {
+    purchase_id: hollow_purchase_one.id,
+    description: 'Hollow Item 1',
+    product_code: '0000001',
+    product_url: 'https://example.com/hollow_item',
+    quantity: 1,
+    unit_cost: 10.00,
+    vat_included: true
+  },
+  {
+    purchase_id: hollow_purchase_one.id,
+    description: 'Hollow Item 2',
+    product_code: '0000002',
+    product_url: 'https://example.com/hollow_item',
+    quantity: 2,
+    unit_cost: 10.00,
+    vat_included: false
+  },
+  {
+    purchase_id: hollow_purchase_two.id,
+    description: 'Hollow Item 3',
+    product_code: '0000003',
+    product_url: 'https://example.com/hollow_item',
+    quantity: 3,
+    unit_cost: 10.00,
+    vat_included: false
+  },
+  {
+    purchase_id: hollow_purchase_three.id,
+    description: 'Hollow Item 4',
+    product_code: '0000004',
+    product_url: 'https://example.com/hollow_item',
+    quantity: 2,
+    unit_cost: 10.00,
+    vat_included: true
+  },
+  {
+    purchase_id: hollow_purchase_three.id,
+    description: 'Hollow Item 5',
+    product_code: '0000005',
+    product_url: 'https://example.com/hollow_item',
+    quantity: 1,
+    unit_cost: 10.00,
+    vat_included: true
+  },
+  {
+    purchase_id: hollow_purchase_three.id,
+    description: 'Hollow Item 6',
+    product_code: '0000006',
+    product_url: 'https://example.com/hollow_item',
+    quantity: 1,
+    unit_cost: 10.00,
+    vat_included: true
+  }
 ]
 Item.insert_all!(items_data)
 
@@ -398,6 +476,12 @@ decaf = Item.find_by(product_code: '2308532')
 phn = Item.find_by(product_code: '2308934')
 fil_r = Item.find_by(product_code: '1234')
 fil_g = Item.find_by(product_code: '1235')
+hollow_one = Item.find_by(product_code: '0000001')
+hollow_two = Item.find_by(product_code: '0000002')
+hollow_three = Item.find_by(product_code: '0000003')
+hollow_four = Item.find_by(product_code: '0000004')
+hollow_five = Item.find_by(product_code: '0000005')
+hollow_six = Item.find_by(product_code: '0000006')
 
 item_categories_data = [
   { item_id: ex_man.id, category: Category::MECHANICAL },
@@ -420,7 +504,47 @@ item_categories_data = [
   { item_id: phn.id, category: Category::SYSTEM },
   { item_id: phn.id, category: Category::ELECTRICAL },
   { item_id: fil_r.id, category: Category::MATERIAL },
-  { item_id: fil_g.id, category: Category::MATERIAL }
+  { item_id: fil_g.id, category: Category::MATERIAL },
+  {
+    item_id: hollow_one.id,
+    category: Category::SYSTEM
+  },
+  {
+    item_id: hollow_two.id,
+    category: Category::MATERIAL
+  },
+  {
+    item_id: hollow_two.id,
+    category: Category::OTHER
+  },
+  {
+    item_id: hollow_three.id,
+    category: Category::ELECTRICAL
+  },
+  {
+    item_id: hollow_three.id,
+    category: Category::MECHANICAL
+  },
+  {
+    item_id: hollow_three.id,
+    category: Category::CIRCUITS
+  },
+  {
+    item_id: hollow_four.id,
+    category: Category::SOFTWARE
+  },
+  {
+    item_id: hollow_five.id,
+    category: Category::CHEMICAL
+  },
+  {
+    item_id: hollow_five.id,
+    category: Category::OTHER
+  },
+  {
+    item_id: hollow_six.id,
+    category: Category::OTHER
+  }
 ]
 ItemCategory.insert_all!(item_categories_data)
 
@@ -436,21 +560,21 @@ end
 
 # safety asks for more info
 engine_purchase.current_step.update!(
-  reviewer: frank, reviewer_action: ReviewerAction::REQUEST_MORE_INFO, 
+  reviewer: frank, reviewer_action: ReviewerAction::REQUEST_MORE_INFO,
   comment: "I am a safety officer and I want to know more about the purpose. \"make car go broom\" isn't very descriptive.", updated_at: Time.now
 )
 # more info given to safety
 engine_purchase.update!(
-  purpose: "This is necessary to drive the car forwards", log_creator_id: oscar.id
+  purpose: 'This is necessary to drive the car forwards', log_creator_id: oscar.id
 )
 # safety approves the change
 ApprovalStep.create!(
-  reviewer: frank, stage: Stage::MEE_SAFETY_REVIEW, reviewer_action: ReviewerAction::APPROVE, 
-  comment: "Purpose was updated and now adequately reflects the purchasing intentions.", purchase: engine_purchase, updated_at: Time.now
+  reviewer: frank, stage: Stage::MEE_SAFETY_REVIEW, reviewer_action: ReviewerAction::APPROVE,
+  comment: 'Purpose was updated and now adequately reflects the purchasing intentions.', purchase: engine_purchase, updated_at: Time.now
 )
 # finance asks for more info
 ApprovalStep.create!(
-  reviewer: bob, stage: Stage::MEE_FINANCE_REVIEW, reviewer_action: ReviewerAction::REQUEST_MORE_INFO, 
+  reviewer: bob, stage: Stage::MEE_FINANCE_REVIEW, reviewer_action: ReviewerAction::REQUEST_MORE_INFO,
   comment: "This is not the correct budget to use; your X-account should only be used for 'unserious' purposes.", purchase: engine_purchase, updated_at: Time.now
 )
 before_step = ApprovalStep.create!(
@@ -473,7 +597,7 @@ before_step.update!(
 )
 # ready to be ordered by CCA technician
 engine_recent_step = ApprovalStep.create!(
-  reviewer: nil, stage: Stage::ORDER_APPROVED, reviewer_action: nil, 
+  reviewer: nil, stage: Stage::ORDER_APPROVED, reviewer_action: nil,
   comment: nil, purchase: engine_purchase, updated_at: Time.now
 )
 engine_purchase.update_columns(approval_step_id: engine_recent_step.id)
@@ -498,7 +622,7 @@ engine_purchase.update_columns(approval_step_id: engine_recent_step.id)
 
 # safety asks for more info
 pcb_purchase.current_step.update!(
-  reviewer: frank, reviewer_action: ReviewerAction::REQUEST_MORE_INFO, 
+  reviewer: frank, reviewer_action: ReviewerAction::REQUEST_MORE_INFO,
   comment: "Aren't these going to blow up?", updated_at: Time.now
 )
 
@@ -506,7 +630,7 @@ pcb_purchase.current_step.update!(
 
 # safety declines
 energy_purchase.current_step.update!(
-  reviewer: frank, reviewer_action: ReviewerAction::DECLINE, 
+  reviewer: frank, reviewer_action: ReviewerAction::DECLINE,
   comment: 'This much caffeine and sugar is unsafe, and cannot be paid for or approved in any way by the university.', updated_at: Time.now
 )
 
@@ -518,7 +642,7 @@ phone_purchase.current_step.update!(
 )
 # finance approves
 ApprovalStep.create!(
-  reviewer: bob, stage: Stage::MEE_FINANCE_REVIEW, reviewer_action: ReviewerAction::APPROVE, 
+  reviewer: bob, stage: Stage::MEE_FINANCE_REVIEW, reviewer_action: ReviewerAction::APPROVE,
   purchase: phone_purchase, updated_at: Time.now
 )
 # technician orders the item
@@ -531,6 +655,18 @@ phone_recent_step = ApprovalStep.create!(
   stage: Stage::ORDER_PLACED, purchase: phone_purchase, updated_at: Time.now
 )
 phone_purchase.update_columns(approval_step_id: phone_recent_step.id)
+
+# Add ApprovalSteps for hollow purchases for cca purchases page testing
+ApprovalStep.create(purchase_id: hollow_purchase_one.id, stage: Stage::ORDER_PLACED)
+ApprovalStep.create(purchase_id: hollow_purchase_two.id, stage: Stage::ORDER_APPROVED, reviewer_action: ReviewerAction::APPROVE, reviewer_id: david.id)
+ApprovalStep.create(purchase_id: hollow_purchase_three.id, stage: Stage::ORDER_APPROVED, reviewer_action: ReviewerAction::DECLINE, reviewer_id: david.id, comment: 'This purchase is not approved due to safety concerns.')
+
+hollow_purchase_one.log_creator_id = david.id
+hollow_purchase_two.log_creator_id = david.id
+hollow_purchase_three.log_creator_id = david.id
+hollow_purchase_one.update_attribute(:approval_step_id, ApprovalStep.find_by(purchase_id: hollow_purchase_one.id).id)
+hollow_purchase_two.update_attribute(:approval_step_id, ApprovalStep.find_by(purchase_id: hollow_purchase_two.id).id)
+hollow_purchase_three.update_attribute(:approval_step_id, ApprovalStep.find_by(purchase_id: hollow_purchase_three.id).id)
 
 # FILAMENT --- needs reviewing by finance
 

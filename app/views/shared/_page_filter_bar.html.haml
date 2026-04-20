@@ -49,7 +49,10 @@
         .sort.dropdown
           %a.dropdown-toggle#sort-dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false' } } 
             %span.sort-label
-              = current_sort_label(q, sorts)
+              -if current_sort_label(q, sorts) != ''
+                = current_sort_label(q, sorts)
+              -else
+                Sort
           %ul.dropdown-menu.dropdown-menu-end
             - sorts.each do |label, sort_key|
               %li

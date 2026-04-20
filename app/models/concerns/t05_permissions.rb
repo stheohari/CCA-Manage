@@ -1,5 +1,14 @@
 # frozen_string_literal: true
 
+# Role-checking methods for the User model.
+# Provides boolean methods (student?, academic_lead?, safety_coordinator?, etc.)
+# and query helpers (cca_ids, cca_roles, finance_trained?) used by the
+# Ability class for CanCanCan authorisation.
+#
+# Academic roles are determined by AcademicAccess records and team_role types.
+# Staff roles are determined by active StaffAccess records.
+# Finance training status is checked via completed AssignedTraining records.
+
 module T05Permissions
   extend ActiveSupport::Concern
 

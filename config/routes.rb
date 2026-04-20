@@ -1,4 +1,16 @@
 # frozen_string_literal: true
+#
+# Route structure:
+# /                               - Home/dashboard (PagesController)
+# /accessibility                  - Public accessibility statement
+# /purchases                      - CRUD + approval workflow actions
+# /purchases/pending              - Reviewer/student pending requests
+# /suppliers                      - CRUS + CSV upload + autocomplete API
+# /items                          - Global CCA purchases (read-only)
+# /cca/:id                        - CCA team info page
+# /audit_trail                    - Cross-purchase searchable history (staff only)
+# /training_modules               - Training type management (admin only)
+# /users/:id/assigned_trainigs    - Training assignment and completion
 
 Rails.application.routes.draw do
   mount EpiCas::Engine, at: '/'
@@ -10,7 +22,11 @@ Rails.application.routes.draw do
   resources :suppliers
 
   resources :items, only: %i[index]
-  resources :cca, only: %i[show]
+  resources :ccas, only: %i[index show] do
+    collection do
+      get :purchases
+    end
+  end
 
   # Purchases with approval workflow actions (REQ-14, REQ-17, REQ-21, REQ-24, REQ-25)
   get 'audit_trail', to: 'audit_trail#index'
@@ -46,8 +62,19 @@ Rails.application.routes.draw do
     end
   end
 
+  # Role-based dashboards (routed from pages#home)
+  resources :dashboard, only: [] do
+    collection do
+      get :academic
+      get :staff
+      get :none
+    end
+  end
+
   # Accessibility statement (REQ-43)
   get 'accessibility', to: 'pages#accessibility'
 
   root 'pages#home'
+
+  match '*path', to: 'errors#not_found', via: :all unless Rails.env.development?
 end

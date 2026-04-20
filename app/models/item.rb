@@ -22,6 +22,14 @@
 #
 #  fk_rails_...  (purchase_id => purchases.id)
 #
+
+# A line item within a purchase request.
+# Each purchase can have multiple items (no fixed limit).
+# Total cost is calculated as quantity * unit_cost (* 1.2 if VAT not included).
+#
+# Items use soft-delete (discarded_at) to maintain audit trail.
+# Changes are tracked via ItemLog through the LogChanges concern.
+
 class Item < ApplicationRecord
   FIXED_VAT = 1.2
 

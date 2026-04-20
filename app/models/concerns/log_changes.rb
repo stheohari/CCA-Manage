@@ -1,5 +1,16 @@
 # frozen_string_literal: true
 
+# Automatically creates audit log entries when a model is updated.
+# Include this concern in any model that needs change tracking.
+#
+# For each changed attribute, creates a record in the corresponding log table
+# (e.g. PurchaseLog for Purchase, ItemLog for Item, SupplierLog for Supplier).
+# Skips timestamps and approval_step_id to avoid noise.
+#
+# Usage: set log_creator_id before saving to record who made the change.
+#   purchase.log_creator_id = current_user.id
+#   purchase.update!(purpose: 'New purpose')
+
 module LogChanges
   extend ActiveSupport::Concern
 
