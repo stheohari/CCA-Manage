@@ -50,6 +50,21 @@
       &:not(:last-child) {
         border-right: 1.5px solid var(--UOS-purple);
       }
+
+      .badge {
+        font-size: 0.8rem;
+        white-space: wrap;
+        --bs-badge-padding-x: 0.4em;
+        --bs-badge-padding-y: 0.4em;
+
+        &.supplier-trusted {
+          background-color: rgb(43, 159, 113);
+        }
+
+        &.supplier-non-trusted {
+          background-color: rgb(136, 136, 136);
+        }
+      }
     }
     
     .table-icon, .table-icon svg {

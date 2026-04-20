@@ -1,109 +1,108 @@
-.page-header-container{id: 'cca-purchases-header'}
-  - if @viewing_all_ccas
-    = render 'shared/page_header', title: "All CCAs Purchases", small_text: "Purchases successfully made by all CCAs."
-  - else
-    = render 'shared/page_header', title: "#{@user_cca.title} Purchases", small_text: "Purchases successfully made by the #{@user_cca.title} CCA."
+.page-header-container
+  = render 'shared/page_header', title: 'All CCA Purchases', small_text: 'Purchases of any stage made by all CCAs.'
+  = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'cca-purchases-table', extend_search: true
+
+  -# keeping for future reference
 
   -# CCA selection dropdown for staff users to switch between viewing all CCAs or just a single CCA's purchases
-  - if current_user.user_type == UserType::STAFF
-    = form_with url: purchases_ccas_path, method: :get, local: true, data: { turbo: true, turbo_frame: 'items-table' }, id: 'cca-selection-form' do |f|
-      %label{for: 'cca-selection'} Choose which CCA's purchases to view
-      %select.cca-select{ name: 'cca_id', onchange: "document.getElementById('cca-selection-form').requestSubmit()" }
-        %option{ value: '', selected: @viewing_all_ccas } All CCAs
-        - @all_ccas.each do |cca|
-          %option{ value: cca.id, selected: !@viewing_all_ccas && cca == @user_cca }= cca.title
+  -# - if current_user.user_type == UserType::STAFF
+  -#   = form_with url: purchases_ccas_path, method: :get, local: true, data: { turbo: true, turbo_frame: 'items-table' }, id: 'cca-selection-form' do |f|
+  -#     %label{for: 'cca-selection'} Choose which CCA's purchases to view
+  -#     %select.cca-select{ name: 'cca_id', onchange: "document.getElementById('cca-selection-form').requestSubmit()" }
+  -#       %option{ value: '', selected: @viewing_all_ccas } All CCAs
+  -#       - @all_ccas.each do |cca|
+  -#         %option{ value: cca.id, selected: !@viewing_all_ccas && cca == @user_cca }= cca.title
 
-  = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'items-table'
-
--# turbo frame to ensure only item table is re-rendered when filters/search/sort change
-= turbo_frame_tag 'items-table', data: { turbo_action: 'advance' } do
+-# turbo frame to ensure only purchases table is re-rendered when filters/search/sort change
+= turbo_frame_tag 'cca-purchases-table', data: { turbo_action: 'advance' } do
 
   .cca-purchases
     -# badges displaying any active filters
-    .filter-badge-container
-      - active_filters = get_active_filters(@q)
-      - if active_filters.present?
-        - active_filters.each do |attribute, value|
-          %button.badge.filter-badge{ type: 'button', data: { filter_attribute: attribute, filter_value: value } }
-            = "#{attr_to_label(attribute)}= #{value}"
-            = bootstrap_icon 'x'
+    = render 'shared/filter_badges', q: @q
 
-    -# global purchases table
+    -# cca purchases table
     .table-container
       %table.table
         %thead
           %tr
             %th
-              Brief Description
+              ID
             %th
-              Supplier
+              Description
             %th
-              Trusted?
+              CCA
             %th
-              Purpose
-            %th
-              Risk Assessment
-              (if present)
-            %th
-              Technical File
-              (if present)
-            %th
-              Approval Process Stage
-            %th
+              Requestor
+            %th.min-last
+              .d-flex.gap-2
+                Supplier
+                = render 'shared/tooltip_table_header', text: 'Trusted suppliers are in green, and non-trusted suppliers are in grey.'
+            %th.min-last
               Categories
             %th
               Total Cost
             %th
-              Requestor
+              Status
             %th
-              Purchase View
-            - if @show_budget_codes
-              %th
-                Budget Used
+              .d-flex.gap-2
+                Waiting
+                = render 'shared/tooltip_table_header', text: 'The time since the request was most recently changed, including edits to the request and changes to its approval status.'
+            %th.min-last
+              View
+            -# %th
+            -#   RA
+            -#   (if present)
+            -# %th
+            -#   Technical File
+            -#   (if present)
+            -# - if @show_budget_codes
+            -#   %th
+            -#     Budget Used
         %tbody
           - @purchases.each do |purchase|
             - supplier = purchase.supplier
-            - approval_step = purchase.current_step || purchase.approval_steps.order(:created_at).last
-            - purchase_categories = purchase.items.flat_map(&:item_categories).map(&:category).uniq
+            - approval_step = purchase.current_step || purchase.approval_steps.order(created_at: :asc).last
+            - categories = purchase.items.active.flat_map(&:item_categories).map(&:category).uniq
             %tr
+              %td
+                = purchase.id
               %td
                 = purchase.brief_description
               %td
-                = supplier.supplier_name
-              %td.centered
-                = bootstrap_icon(supplier.trusted ? 'check' : 'x')
+                = purchase.cca.title
               %td
-                = purchase.purpose
-              %td.centered
-                - if purchase.risk_assessment_url.present?
-                  = link_to purchase.risk_assessment_url, target: '_blank', class: 'table-link', rel: 'noopener' do
-                    = bootstrap_icon 'file-earmark-text'
-                - else
-                  = 'N/A'
-              %td.centered
-                - if purchase.technical_file_url.present?
-                  = link_to purchase.technical_file_url, target: '_blank', class: 'table-link', rel: 'noopener' do
-                    = bootstrap_icon 'file-earmark-text'
-                - else
-                  = 'N/A'
+                = purchase.requestor.name_with_initial
+              %td
+                %span.badge{ class: supplier.trusted ? 'supplier-trusted' : 'supplier-non-trusted' }
+                  = supplier.supplier_name
+              %td
+                - categories.each do |category|
+                  %span.badge.text-bg-secondary
+                    = Category.humanise(category)
+              %td
+                = number_to_currency(get_total_cost(purchase.items.active), unit: '£')
               %td
                 = Stage.humanise(approval_step.stage)
               %td
-                - if purchase_categories.any?
-                  = purchase_categories.map { |category| Category.humanise(category) }.join(', ')
-                - else
-                  = 'N/A'
-              %td
-                = number_to_currency(purchase.items.reduce(0) { |sum, item| sum + item.total_cost }, unit: '£')
-              %td
-                = purchase.requestor.first_name + ' ' + purchase.requestor.surname
+                = get_time_waiting(purchase.updated_at)
               %td.centered
                 = link_to purchase_path(purchase), target: '_blank', class: 'table-link', rel: 'noopener' do
-                  = bootstrap_icon 'box-arrow-up-right'
-              - if @show_budget_codes
-                %td.centered
-                  = BudgetType.humanise(purchase.budget.budget_type) + ": " + purchase.budget.cost_code
+                  = bootstrap_icon 'box-arrow-right', class: 'table-icon'
+              -# %td.centered
+              -#   - if purchase.risk_assessment_url.present?
+              -#     = link_to purchase.risk_assessment_url, target: '_blank', class: 'table-link', rel: 'noopener' do
+              -#       = bootstrap_icon 'file-earmark-text'
+              -#   - else
+              -#     = 'N/A'
+              -# %td.centered
+              -#   - if purchase.technical_file_url.present?
+              -#     = link_to purchase.technical_file_url, target: '_blank', class: 'table-link', rel: 'noopener' do
+              -#       = bootstrap_icon 'file-earmark-text'
+              -#   - else
+              -#     = 'N/A'
+              -# - if @show_budget_codes
+              -#   %td.centered
+              -#     = BudgetType.humanise(purchase.budget.budget_type) + ": " + purchase.budget.cost_code
 
-    - if @pagy.pages > 1
-      .cca-purchases-pagination
-        != pagy_nav(@pagy)
+  - if @purchases.any?
+    = render 'shared/pagy_nav'

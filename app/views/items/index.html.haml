@@ -22,9 +22,9 @@
           %th
             Unit Cost
           %th
-            Supplier
-          %th
-            Trusted?
+            .d-flex.gap-2
+              Supplier
+              = render 'shared/tooltip_table_header', text: 'Trusted suppliers are in green, and non-trusted suppliers are in grey.'
           -# %th
           -#   Purchased By
           %th
@@ -39,16 +39,19 @@
             %td
               = item.product_code
             %td
-              = format_categories(item.item_categories.active)
+              - item.item_categories.active.each do |c|
+                %span.badge.text-bg-secondary
+                  = Category.humanise(c.category)
             %td
               = format_value_as_gbp(item.unit_cost)
             %td
-              = supplier.supplier_name
-            %td
-              = bootstrap_icon (supplier.trusted ? 'check' : 'x'), class: 'table-icon'
+              %span{ class: "badge text-bg-#{supplier.trusted ? 'success' : 'secondary'}", style: 'white-space: wrap;' }
+                = supplier.supplier_name
+            -# %td
+            -#   = bootstrap_icon (supplier.trusted ? 'check' : 'x'), class: 'table-icon'
             -# %td
             -#   = purchase.cca.title
-            %td
+            %td.min-last
               = link_to item.product_url, target: '_blank', class: 'table-link', rel: 'noopener' do
                 = bootstrap_icon 'link', class: 'table-icon'
 
