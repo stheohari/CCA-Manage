@@ -1,5 +1,5 @@
 .page-header-container
-  = render 'shared/page_header', title: 'Global CCA Purchases', small_text: 'Showing purchases successfully made by all (anonymous) CCAs.'
+  = render 'shared/page_header', title: 'Global CCA Purchases', small_text: 'Showing items successfully purchased by all (anonymous) CCAs.'
   = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'items-table'
 
 -# turbo frame to ensure only item table is re-rendered when filters/search/sort change

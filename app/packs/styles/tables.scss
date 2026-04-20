@@ -26,6 +26,10 @@
       &.min-last {
         width: 1%;
       }
+
+      &.center-wrap {
+        text-align: center;
+      }
     }
 
     th {
@@ -62,7 +66,7 @@
         }
 
         &.supplier-non-trusted {
-          background-color: rgb(136, 136, 136);
+          background-color: var(--bs-secondary);
         }
       }
     }
