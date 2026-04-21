@@ -1,6 +1,5 @@
 %div.index-budgets  
   %h2 Budgets for #{@cca.title}
-  %h3 Total Budget: #{@total_budget}
 
   %table.table
     .table-container
@@ -15,7 +14,7 @@
         - @budgets.each do |budget|
           %tr
             %td= budget.cost_code
-            %td= budget.budget_type
+            %td= BudgetType.humanise(budget.budget_type)
             %td= budget.purpose
             %td= budget.budget_data.last&.value || 0.0
             %td
