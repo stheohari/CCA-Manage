@@ -155,11 +155,23 @@ class CcasController < ApplicationController
           attribute: :total_cost
         },
         {
-          label: 'Status',
+          label: 'Approval Stage',
           type: :select,
           attribute: :current_step_stage_eq,
           leave_format: true,
           collection: Stage::VALUES.map { |stage| [Stage.humanise(stage), stage] }
+        },
+        {
+          label: 'Status',
+          type: :select,
+          attribute: :current_step_computed_status_in,
+          collection: [
+            ['Review Pending', 'pending_review'],
+            ['Changes Required', ReviewerAction::REQUEST_MORE_INFO], 
+            ['Request Declined', ReviewerAction::DECLINE], 
+            ['Order Approved', 'approved_status'], 
+            ['Order Placed', 'placed_status']
+          ]
         },
         {
           label: 'Date Created',

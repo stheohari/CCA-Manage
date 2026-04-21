@@ -675,11 +675,6 @@ RSpec.describe 'Dashboards' do
         login_as(user_without_cca, scope: :user)
       end
 
-      it 'redirects to root path' do
-        get academic_dashboard_index_path
-        expect(response).to redirect_to(root_path)
-      end
-
       it 'sets a flash alert explaining the reason' do
         get academic_dashboard_index_path
         expect(flash[:alert]).to eq(

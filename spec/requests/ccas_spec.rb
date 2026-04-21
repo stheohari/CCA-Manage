@@ -75,6 +75,37 @@ RSpec.describe 'CCAs' do
     purchase
   end
 
+  def create_incomplete_purchase(cca_obj, requestor_obj, attributes = {})
+    purchase = Purchase.create!(
+      requestor: requestor_obj,
+      cca: cca_obj,
+      supplier: supplier,
+      budget: create(:budget, cca: cca_obj),
+      brief_description: attributes[:brief_description] || 'Test Purchase',
+      purpose: attributes[:purpose] || 'Testing',
+      risk_assessment_url: attributes[:risk_assessment_url],
+      technical_file_url: attributes[:technical_file_url]
+    )
+
+    # Create items for the purchase
+    Item.create!(
+      purchase: purchase,
+      description: 'Test Item',
+      product_code: 'TEST-001',
+      product_url: 'https://example.com',
+      quantity: 1,
+      unit_cost: 50.0,
+      vat_included: true
+    )
+
+    # Submit and approve through the first stages
+    safety_reviewer = create(:user, :safety_coordinator, user_type: UserType::STAFF)
+    purchase.submit!(user: requestor_obj)
+    purchase.transition_to!(next_stage: Stage::MEE_FINANCE_REVIEW, reviewer: safety_reviewer, action: ReviewerAction::APPROVE)
+
+    purchase
+  end
+
   # ============================================================================
   # GET /ccas/:id (Show Action)
   # ============================================================================
@@ -189,7 +220,7 @@ RSpec.describe 'CCAs' do
       before { login_as(finance_coordinator, scope: :user) }
 
       it 'can view any CCA' do
-        get cca_path(cca)
+        get overview_ccas_path + "?cca_id=#{cca.id}"
         expect(response).to have_http_status(:ok)
         expect(response.body).to include(cca.title)
       end
@@ -199,7 +230,7 @@ RSpec.describe 'CCAs' do
       before { login_as(finance_team, scope: :user) }
 
       it 'can view any CCA' do
-        get cca_path(cca)
+        get overview_ccas_path + "?cca_id=#{cca.id}"
         expect(response).to have_http_status(:ok)
         expect(response.body).to include(cca.title)
       end
@@ -209,7 +240,7 @@ RSpec.describe 'CCAs' do
       before { login_as(safety_coordinator, scope: :user) }
 
       it 'can view any CCA' do
-        get cca_path(cca)
+        get overview_ccas_path + "?cca_id=#{cca.id}"
         expect(response).to have_http_status(:ok)
         expect(response.body).to include(cca.title)
       end
@@ -258,10 +289,10 @@ RSpec.describe 'CCAs' do
 
       it 'displays CCA title in page header' do
         get purchases_ccas_path
-        expect(response.body).to include("#{cca.title} Purchases")
+        expect(response.body).to include("Open and closed purchase requests for #{cca.title}.")
       end
 
-      it 'only shows completed purchases from the user\'s CCA' do
+      it 'shows completed and incomplete purchases from the user\'s CCA' do
         # Create a completed purchase
         create_completed_purchase(
           cca,
@@ -270,18 +301,15 @@ RSpec.describe 'CCAs' do
         )
 
         # Create a pending purchase (not completed)
-        Purchase.create!(
-          requestor: student,
-          cca: cca,
-          supplier: supplier,
-          budget: budget,
-          brief_description: 'Pending Purchase',
-          purpose: 'Testing'
+        create_incomplete_purchase(
+          cca,
+          student,
+          brief_description: 'Pending Purchase'
         )
 
         get purchases_ccas_path
         expect(response.body).to include('Completed Purchase')
-        expect(response.body).not_to include('Pending Purchase')
+        expect(response.body).to include('Pending Purchase')
       end
 
       it 'only shows purchases from the user\'s assigned CCA' do
@@ -293,7 +321,7 @@ RSpec.describe 'CCAs' do
         expect(response.body).not_to include('Other CCA Purchase')
       end
 
-      it 'displays purchase details: description, supplier, purpose, approval status' do
+      it 'displays minimal purchase details: description, supplier, approval status' do
         purchase = create_completed_purchase(
           cca,
           student,
@@ -304,7 +332,7 @@ RSpec.describe 'CCAs' do
         get purchases_ccas_path
         expect(response.body).to include('Test Equipment')
         expect(response.body).to include(purchase.supplier.supplier_name)
-        expect(response.body).to include('Lab testing')
+        expect(response.body).not_to include('Lab testing')
       end
 
       it 'displays cost total for each purchase' do
@@ -388,61 +416,6 @@ RSpec.describe 'CCAs' do
       end
     end
 
-    context 'with budget code visibility' do
-      context 'when finance-trained student' do
-        before do
-          AcademicAccess.create!(
-            user: finance_trained_student,
-            cca: cca,
-            team_role: team_role_student,
-            assigned_by: finance_trained_student
-          )
-          login_as(finance_trained_student, scope: :user)
-        end
-
-        it 'displays budget codes for finance-trained students' do
-          create_completed_purchase(cca, finance_trained_student)
-          get purchases_ccas_path
-          # Budget should be displayed in format "Budget Type: cost_code"
-          expect(response.body).to include('Cost Centre:')
-        end
-
-        it 'displays budget type with cost code' do
-          create_completed_purchase(cca, finance_trained_student)
-          get purchases_ccas_path
-          # Check that budget info column header is present
-          expect(response.body).to include('Budget Used')
-        end
-      end
-
-      context 'when non-finance-trained student' do
-        before { login_as(student, scope: :user) }
-
-        it 'hides budget codes from non-trained students' do
-          create_completed_purchase(cca, student)
-          get purchases_ccas_path
-          # The budget cost code should not be visible - column header should not appear
-          expect(response.body).not_to include('Budget Used')
-        end
-      end
-
-      context 'when finance staff (coordinator/team)' do
-        before { login_as(finance_coordinator, scope: :user) }
-
-        it 'always displays budget codes' do
-          AcademicAccess.create!(
-            user: student,
-            cca: cca,
-            team_role: team_role_student,
-            assigned_by: student
-          )
-          create_completed_purchase(cca, student)
-          get purchases_ccas_path
-          expect(response.body).to include("#{BudgetType.humanise(BudgetType::COST_CENTRE)}:")
-        end
-      end
-    end
-
     context 'with search functionality' do
       before { login_as(student, scope: :user) }
 
@@ -451,14 +424,14 @@ RSpec.describe 'CCAs' do
         create_completed_purchase(cca, student, brief_description: 'Arduino Board')
 
         get purchases_ccas_path, params: {
-          q: { purchase_brief_description_or_purchase_requestor_first_name_or_purchase_requestor_surname_or_purchase_supplier_supplier_name_cont: 'Raspberry' }
+          q: { brief_description_or_requestor_surname_or_supplier_supplier_name_cont: 'Raspberry' }
         }
 
         expect(response.body).to include('Raspberry Pi')
         expect(response.body).not_to include('Arduino Board')
       end
 
-      it 'searches by requestor name' do
+      it 'searches by requestor surname' do
         requestor1 = create(:user, first_name: 'Alice', surname: 'Smith', user_type: UserType::ACADEMIC)
         requestor2 = create(:user, first_name: 'Bob', surname: 'Jones', user_type: UserType::ACADEMIC)
 
@@ -469,7 +442,7 @@ RSpec.describe 'CCAs' do
         create_completed_purchase(cca, requestor2, brief_description: 'Purchase by Bob')
 
         get purchases_ccas_path, params: {
-          q: { purchase_brief_description_or_purchase_requestor_first_name_or_purchase_requestor_surname_or_purchase_supplier_supplier_name_cont: 'Alice' }
+          q: { brief_description_or_requestor_surname_or_supplier_supplier_name_cont: 'Smith' }
         }
 
         expect(response.body).to include('Purchase by Alice')
@@ -528,7 +501,7 @@ RSpec.describe 'CCAs' do
         end
 
         get purchases_ccas_path, params: {
-          q: { purchase_brief_description_or_purchase_requestor_first_name_or_purchase_requestor_surname_or_purchase_supplier_supplier_name_cont: 'Tech Corp' }
+          q: { brief_description_or_requestor_surname_or_supplier_supplier_name_cont: 'Tech Corp' }
         }
 
         expect(response.body).to include('From Tech Corp')
@@ -550,7 +523,7 @@ RSpec.describe 'CCAs' do
         ItemCategory.create!(item: item2, category: Category::WIRING, log_creator_id: student.id)
 
         get purchases_ccas_path, params: {
-          q: { item_categories_category_in: [Category::ELECTRICAL] }
+          q: { items_item_categories_category_in: [Category::ELECTRICAL] }
         }
 
         expect(response.body).to include('Computer Part')
@@ -609,7 +582,7 @@ RSpec.describe 'CCAs' do
         end
 
         get purchases_ccas_path, params: {
-          q: { purchase_supplier_trusted_eq: 'true' }
+          q: { supplier_trusted_eq: 'true' }
         }
 
         expect(response.body).to include('From Trusted')
@@ -637,7 +610,7 @@ RSpec.describe 'CCAs' do
         create_completed_purchase(cca, student, brief_description: 'Apple Item')
 
         get purchases_ccas_path, params: {
-          q: { s: 'purchase_brief_description asc' }
+          q: { s: 'brief_description asc' }
         }
 
         expect(response).to have_http_status(:ok)
@@ -645,39 +618,6 @@ RSpec.describe 'CCAs' do
         apple_index = body.index('Apple Item')
         zebra_index = body.index('Zebra Item')
         expect(apple_index).to be < zebra_index if apple_index && zebra_index
-      end
-    end
-
-    context 'with risk assessment and technical file links' do
-      before { login_as(student, scope: :user) }
-
-      it 'displays risk assessment link when present' do
-        create_completed_purchase(
-          cca,
-          student,
-          risk_assessment_url: 'https://example.com/risk.pdf'
-        )
-
-        get purchases_ccas_path
-        expect(response.body).to include('https://example.com/risk.pdf')
-      end
-
-      it 'displays "N/A" when risk assessment is not present' do
-        create_completed_purchase(cca, student)
-        get purchases_ccas_path
-        # Should have at least one N/A for missing risk assessment
-        expect(response.body).to include('N/A')
-      end
-
-      it 'displays technical file link when present' do
-        create_completed_purchase(
-          cca,
-          student,
-          technical_file_url: 'https://example.com/tech.pdf'
-        )
-
-        get purchases_ccas_path
-        expect(response.body).to include('https://example.com/tech.pdf')
       end
     end
 

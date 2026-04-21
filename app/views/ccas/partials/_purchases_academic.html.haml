@@ -57,6 +57,6 @@
   .no-pending-requests
     .active-purchase-text
       - if get_active_filters(@q).blank?
-        = 'No purchase requests have been made by any CCAs.' 
+        = 'No purchase requests have been made by your CCA.' 
       - else
         = 'There are no purchase requests that match the current filters.'
