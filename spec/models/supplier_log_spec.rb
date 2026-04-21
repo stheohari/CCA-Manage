@@ -25,7 +25,7 @@
 #
 require 'rails_helper'
 
-RSpec.describe PurchaseLog do
+RSpec.describe SupplierLog do
   it 'belongs to a purchase' do
     expect(described_class.reflect_on_association(:purchase).macro).to eq(:belongs_to)
   end

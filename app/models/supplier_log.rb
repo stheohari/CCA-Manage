@@ -30,4 +30,5 @@
 
 class SupplierLog < ApplicationRecord
   belongs_to :supplier
+  belongs_to :creator, class_name: 'User'
 end
