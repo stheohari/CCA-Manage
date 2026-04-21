@@ -101,10 +101,10 @@
                   = bootstrap_icon 'people'
                   CCA Overview
 
-            -# only for students and academic leads
-            - if can?(:read, Cca)
+            -# for students, academic leads, and staff members
+            - if can?(:read, Cca) && ((current_user.user_type == UserType::ACADEMIC && @user_cca) || current_user.user_type == UserType::STAFF)
               %li.nav-item
-                = link_to '/ccas/purchases', class: get_nav_link_active('/ccas/purchases') do
+                = link_to purchases_ccas_path, class: get_nav_link_active(purchases_ccas_path) do
                   = bootstrap_icon 'basket'
                   CCA Purchases
 

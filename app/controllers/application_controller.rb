@@ -40,12 +40,16 @@ class ApplicationController < ActionController::Base
 
   def set_user_cca
     if current_user&.user_type == UserType::ACADEMIC
-      @user_cca = current_user.ccas.find_by(id: session[:user_cca_id]) ||
-                  current_user.academic_accesses.first&.cca
+      if current_user.ccas.present? && current_user.academic_accesses.present?
+        @user_cca = current_user.ccas.find_by(id: session[:user_cca_id]) ||
+                    current_user.academic_accesses.first&.cca
+      else
+        @user_cca = nil
+      end
     elsif current_user&.user_type == UserType::STAFF
       @user_cca = nil
     end
-    
+
     session[:user_cca_id] = @user_cca&.id
   end
 

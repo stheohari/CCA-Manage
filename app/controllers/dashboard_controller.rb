@@ -11,9 +11,13 @@ class DashboardController < ApplicationController
     end
 
     unless @user_cca
-      redirect_to root_path,
-                  alert: 'You are not assigned to any CCAs, ' \
-                         'please contact an admin if this is unexpected.'
+      # added this so that users with no cca can log in and still view the minimal info
+      # i understand this probably isn't a fantastic fix, so feel free to change it
+      @user_purchases = []
+      @cca_activity = []
+      @user_training = []
+      @user_tasks = []
+      flash.now[:alert] = 'You are not assigned to any CCAs, please contact an admin if this is unexpected.'
       return
     end
 
