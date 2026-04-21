@@ -38,15 +38,13 @@ class ApplicationController < ActionController::Base
     response.headers['Expires'] = '-1'
   end
 
+  # used by academic users
   def set_user_cca
-    if current_user&.user_type == UserType::ACADEMIC
-      if current_user.ccas.present? && current_user.academic_accesses.present?
-        @user_cca = current_user.ccas.find_by(id: session[:user_cca_id]) ||
-                    current_user.academic_accesses.first&.cca
-      else
-        @user_cca = nil
-      end
-    elsif current_user&.user_type == UserType::STAFF
+    if current_user&.user_type == UserType::ACADEMIC && 
+      current_user.ccas.present? && current_user.academic_accesses.present?
+      @user_cca = current_user.ccas.find_by(id: session[:user_cca_id]) ||
+                  current_user.academic_accesses.first&.cca
+    else
       @user_cca = nil
     end
 

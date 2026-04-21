@@ -25,6 +25,7 @@ Rails.application.routes.draw do
   resources :ccas, only: %i[index show] do
     collection do
       get :purchases
+      get :overview
     end
   end
 

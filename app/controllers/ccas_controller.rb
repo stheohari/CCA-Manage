@@ -3,6 +3,9 @@
 # Handles CCA team information pages.
 # Show action displays CCA description, members with roles, and risk assessment link.
 
+# TODO change status thing for staff - doesn't really describe much at the minute (have stage AND status)
+# TODO fix flash messages
+
 class CcasController < ApplicationController
   before_action :authenticate_user!
   before_action :set_cca, only: [:show]
@@ -10,24 +13,33 @@ class CcasController < ApplicationController
 
   include CcaActivityHelper
 
+  # GET ccas/[id]
   def show
-    # Allow STAFF users to select a specific CCA via cca_id parameter
-    if current_user.user_type == UserType::STAFF && params.key?(:cca_id) && params[:cca_id].present?
-      selected_cca = Cca.active.find(params[:cca_id])
-      authorise_cca_access_for_cca(selected_cca)
-      @cca = selected_cca
-      @user_cca = selected_cca
-    else
-      @cca = @user_cca  # Maintain compatibility with view
-    end
+    @cca = @user_cca
+    authorise_cca_access_for_cca(@cca)
 
-    @all_ccas = Cca.active.all if current_user.user_type == UserType::STAFF
+    # only show budget to authorised users
+    @budgets = can?(:read, Budget) ? Budget.active.where(cca_id: @cca.id) : nil
 
-    @budgets = Budget.active.where(cca_id: @cca.id)
+    # get members for the cca
     @members = AcademicAccess.where(cca_id: @cca.id).includes(:user).map(&:user)
 
     # get recent activity for this cca, including purchase updates, budget updates, cca changes
     @recent_activity = get_recent_activity_for_cca(@cca.id, 20)
+  end
+
+  # GET ccas/overview
+  def overview
+    authorize! :read, Cca
+
+    # get all CCAs for switching between them
+    @all_ccas = Cca.active.all
+
+    # get data for the specific CCA
+    @selected_cca = params[:cca_id].blank? ? @all_ccas.first : Cca.find(params[:cca_id])
+    @budgets = Budget.active.where(cca_id: @selected_cca.id)
+    @members = AcademicAccess.where(cca_id: @selected_cca.id).includes(:user).map(&:user)
+    @recent_activity = get_recent_activity_for_cca(@selected_cca.id, 20)
   end
 
   # GET ccas/purchases

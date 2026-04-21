@@ -94,28 +94,36 @@
                   = bootstrap_icon 'cart-plus'
                   Submit Request
 
-            -# only for students and academic leads
-            - if can?(:read, Cca) && @user_cca
-              %li.nav-item
-                = link_to cca_path(@user_cca.id), class: get_nav_link_active(cca_path(@user_cca.id)) do
-                  = bootstrap_icon 'people'
-                  CCA Overview
+            -# CCA OVERVIEW - 2 versions
+            - if can?(:read, Cca) 
+              -# for students and academic leads
+              - if current_user.user_type == UserType::ACADEMIC && @user_cca
+                %li.nav-item
+                  = link_to cca_path(@user_cca.id), class: get_nav_link_active(cca_path(@user_cca.id)) do
+                    = bootstrap_icon 'people'
+                    CCA Overview
+              -# for staff
+              - if current_user.user_type == UserType::STAFF
+                %li.nav-item
+                  = link_to overview_ccas_path, class: get_nav_link_active(overview_ccas_path) do
+                    = bootstrap_icon 'people'
+                    View CCAs
 
-            -# for students, academic leads, and staff members
+            -# CCA PURCHASES - for students, academic leads, and staff members
             - if can?(:read, Cca) && ((current_user.user_type == UserType::ACADEMIC && @user_cca) || current_user.user_type == UserType::STAFF)
               %li.nav-item
                 = link_to purchases_ccas_path, class: get_nav_link_active(purchases_ccas_path) do
                   = bootstrap_icon 'basket'
                   CCA Purchases
 
-            -# GLOBAL PURCHASES
+            -# GLOBAL PURCHASES - all
             - if can?(:read, :global_purchases)
               %li.nav-item
                 = link_to items_path, class: get_nav_link_active(items_path) do
                   = bootstrap_icon 'shop'
                   Global Purchases
 
-            -# Suppliers
+            -# SUPPLIERS - staff
             - if can?(:read, Supplier)
               %li.nav-item
                 = link_to suppliers_path, class: get_nav_link_active(suppliers_path) do

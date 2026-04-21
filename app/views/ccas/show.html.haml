@@ -1,18 +1,6 @@
 .page-header-container
-  - if current_user.user_type == UserType::STAFF
-    = render 'shared/page_header', title: "#{@user_cca.title} Overview", small_text: "An overview of the #{@user_cca.title} CCA team."
-  - else
-    = render 'shared/page_header', title: 'CCA Overview', small_text: 'An overview of your CCA team.'
+  = render 'shared/page_header', title: 'CCA Overview', small_text: 'An overview of your CCA team.'
 
--# CCA selection dropdown for staff users to switch between viewing different CCAs
-- if current_user.user_type == UserType::STAFF
-  = form_with url: cca_path(@cca), method: :get, local: true, data: { turbo: true, turbo_frame: 'cca-overview' }, id: 'cca-selection-form-show' do |f|
-    %label{for: 'cca-selection-show'} Choose which CCA to view
-    %select#cca-selection-show.cca-select{ name: 'cca_id', onchange: "document.getElementById('cca-selection-form-show').requestSubmit()" }
-      - @all_ccas.each do |cca|
-        %option{ value: cca.id, selected: cca == @cca }= cca.title
-
--# Turbo frame wrapping the overview content so it updates smoothly when staff users select a different CCA from the dropdown
 = turbo_frame_tag 'cca-overview', data: { turbo_action: 'advance' } do
   .team-overview-container
     .cca-row
