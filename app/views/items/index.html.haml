@@ -45,7 +45,7 @@
             %td
               = format_value_as_gbp(item.unit_cost)
             %td
-              %span{ class: "badge text-bg-#{supplier.trusted ? 'success' : 'secondary'}", style: 'white-space: wrap;' }
+              %span.badge{ class: supplier.trusted ? 'supplier-trusted' : 'supplier-non-trusted' }
                 = supplier.supplier_name
             -# %td
             -#   = bootstrap_icon (supplier.trusted ? 'check' : 'x'), class: 'table-icon'

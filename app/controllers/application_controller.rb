@@ -38,19 +38,14 @@ class ApplicationController < ActionController::Base
     response.headers['Expires'] = '-1'
   end
 
-  # populate CCA navbar dropdown for academic leads
-  def set_led_ccas
-    return unless current_user&.academic_lead?
-
-    @led_ccas = Cca.find(id: user.led_cca_ids)
-  end
-
   def set_user_cca
-    @user_cca = if current_user&.user_type == UserType::ACADEMIC
+    if current_user&.user_type == UserType::ACADEMIC
+      @user_cca = current_user.ccas.find_by(id: session[:user_cca_id]) ||
                   current_user.academic_accesses.first&.cca
-                elsif current_user&.user_type == UserType::STAFF
-                  Cca.active.first
-                end
+    elsif current_user&.user_type == UserType::STAFF
+      @user_cca = nil
+    end
+    
     session[:user_cca_id] = @user_cca&.id
   end
 

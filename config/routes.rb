@@ -74,6 +74,9 @@ Rails.application.routes.draw do
   # Accessibility statement (REQ-43)
   get 'accessibility', to: 'pages#accessibility'
 
+  # switching CCAs
+  patch 'current_cca', to: 'current_cca#update'
+
   root 'pages#home'
 
   match '*path', to: 'errors#not_found', via: :all unless Rails.env.development?

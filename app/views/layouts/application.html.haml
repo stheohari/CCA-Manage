@@ -53,16 +53,17 @@
           = link_to '/', class: 'site-logo d-none d-md-flex logo-padded' do
             = image_pack_tag 'images/UOS_vector.svg', height: 35, alt: 'University of Sheffield logo'
 
-          -# dropdown for academic leads to switch CCAs
-          - if @led_ccas
+          -# dropdown for academic leads and students with multiple ccas to switch CCA
+          - if current_user.user_type == UserType::ACADEMIC && current_user.ccas.size > 1
             .dropdown
+              %span
+                Current CCA View:
               %a.dropdown-toggle#cca-dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false', label: 'Switch CCA' } } 
-                CCA:
-                = @user_cca
+                = @user_cca&.title || 'No CCA'
               %ul.dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'cca-dropdown-toggle' } }
-                - @led_ccas.each do |cca|
+                - current_user.ccas.each do |cca|
                   %li
-                    = cca.title
+                    = button_to cca.title, current_cca_path(cca_id: cca.id), method: :patch, class: 'dropdown-item'
 
           -# actual nav links
           %ul.nav.nav-pills
@@ -93,7 +94,7 @@
             -# only for students and academic leads
             - if can?(:read, Cca) && @user_cca
               %li.nav-item
-                = link_to "/ccas/#{@user_cca&.id}", class: get_nav_link_active(ccas_path) do
+                = link_to cca_path(@user_cca.id), class: get_nav_link_active(cca_path(@user_cca.id)) do
                   = bootstrap_icon 'people'
                   CCA Overview
 

@@ -7,8 +7,6 @@
           %th
             Description
           %th
-            Requestor
-          %th
             .d-flex.gap-2
               Supplier
               = render 'shared/tooltip_table_header', text: 'Trusted suppliers are in green, and non-trusted suppliers are in grey.'
@@ -16,6 +14,8 @@
             Categories
           %th
             Total Cost
+          %th
+            Requestor
           %th
             .d-flex.gap-2
               Waiting
@@ -34,8 +34,6 @@
             %td
               = purchase.brief_description
             %td
-              = purchase.requestor.name_with_initial
-            %td
               %span.badge{ class: supplier.trusted ? 'supplier-trusted' : 'supplier-non-trusted' }
                 = supplier.supplier_name
             %td
@@ -44,6 +42,8 @@
                   = Category.humanise(category)
             %td
               = number_to_currency(get_total_cost(purchase.items.active), unit: '£')
+            %td
+              = purchase.requestor.name_with_initial
             %td
               = get_time_waiting(purchase.updated_at)
             %td
