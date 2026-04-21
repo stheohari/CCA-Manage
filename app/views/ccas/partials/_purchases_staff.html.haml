@@ -22,6 +22,8 @@
             Total Cost
           %th
             Stage
+          %th
+            Status
           %th.min-last
             View
       %tbody
@@ -35,7 +37,8 @@
             %td
               = purchase.brief_description
             %td
-              = purchase.cca.title
+              = link_to (overview_ccas_path + "?cca_id=#{purchase.cca.id}"), target: '_blank', class: 'table-link', rel: 'noopener' do
+                = purchase.cca.title
             %td
               = purchase.requestor.name_with_initial
             %td
@@ -54,7 +57,7 @@
               %span.badge{ class: "request-#{stage_info[0]}" }
                 = stage_info[1]
             %td.centered
-              = link_to purchase_path(purchase), target: '_blank', class: 'table-link', rel: 'noopener' do
+              = link_to purchase_path(purchase), target: '_blank', class: 'table-icon', rel: 'noopener' do
                 = bootstrap_icon 'box-arrow-right', class: 'table-icon'
 
 - unless purchases.any?

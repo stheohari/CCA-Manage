@@ -3,7 +3,6 @@
 # Handles CCA team information pages.
 # Show action displays CCA description, members with roles, and risk assessment link.
 
-# TODO change status thing for staff - doesn't really describe much at the minute (have stage AND status)
 # TODO fix flash messages
 
 class CcasController < ApplicationController
@@ -13,7 +12,7 @@ class CcasController < ApplicationController
 
   include CcaActivityHelper
 
-  # GET ccas/[id]
+  # GET ccas/[id] - academics
   def show
     @cca = @user_cca
     authorise_cca_access_for_cca(@cca)
@@ -28,7 +27,7 @@ class CcasController < ApplicationController
     @recent_activity = get_recent_activity_for_cca(@cca.id, 20)
   end
 
-  # GET ccas/overview
+  # GET ccas/overview - staff
   def overview
     authorize! :read, Cca
 
