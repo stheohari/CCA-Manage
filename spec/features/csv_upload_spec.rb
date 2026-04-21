@@ -2,12 +2,8 @@
 
 require 'rails_helper'
 
-# SmarterCSV 1.16.1 C extension crashes on the CI server (x86_64 Linux)
-# with an illegal instruction in rb_new_parse_context. Tests run fine locally.
-# Skip on CI until the gem is updated or the CI environment is fixed.
-describe 'Uploading CSV files', skip: ENV['CI'].present? ? 'SmarterCSV C extension crash on CI' : false do
+describe 'Uploading CSV files' do
   before do
-    # TODO: this will need updating once permissions are fully implemented.
     user = create(:user, :finance_coordinator, username: 'acb23ob')
     login_as user, scope: :user
   end
