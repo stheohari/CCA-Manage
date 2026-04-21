@@ -62,6 +62,7 @@ Rails.application.routes.draw do
     end
   end
 
+  # Role-based dashboards (routed from pages#home)
   resources :dashboard, only: [] do
     collection do
       get :academic
@@ -69,6 +70,9 @@ Rails.application.routes.draw do
       get :none
     end
   end
+
+  # Accessibility statement (REQ-43)
+  get 'accessibility', to: 'pages#accessibility'
 
   root 'pages#home'
 
