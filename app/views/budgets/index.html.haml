@@ -1,27 +1,30 @@
-%h2 Budgets for #{@cca.title}
-%h3 Total Budget: #{@total_budget}
+%div.index-budgets  
+  %h2 Budgets for #{@cca.title}
+  %h3 Total Budget: #{@total_budget}
 
-%table
-  %thead
-    %tr
-      %th Cost Code
-      %th Type
-      %th Purpose
-      %th Value (£)
-      %th Actions
-  %tbody
-    - @budgets.each do |budget|
-      %tr
-        %td= budget.cost_code
-        %td= budget.budget_type
-        %td= budget.purpose
-        %td= budget.budget_data.last&.value || 0.0
-        %td
-          = link_to 'Show', cca_budget_path(@cca, budget)
-          |
-          = link_to 'Edit', edit_cca_budget_path(@cca, budget)
-          |
-          = link_to 'Discard', cca_budget_path(@cca, budget),  data: {turbo_method: :delete, turbo_confirm: 'Are you sure?' }
+  %table.table
+    .table-container
+      %thead
+        %tr
+          %th Cost Code
+          %th Type
+          %th Purpose
+          %th Value (£)
+          %th Actions
+      %tbody
+        - @budgets.each do |budget|
+          %tr
+            %td= budget.cost_code
+            %td= budget.budget_type
+            %td= budget.purpose
+            %td= budget.budget_data.last&.value || 0.0
+            %td
+              = link_to 'Show', cca_budget_path(@cca, budget)
+              |
+              = link_to 'Edit', edit_cca_budget_path(@cca, budget)
+              |
+              = link_to 'Discard', cca_budget_path(@cca, budget),  data: {turbo_method: :delete, turbo_confirm: 'Are you sure?' }
 
 
-= link_to 'New Budget', new_cca_budget_path(@cca)
+  = link_to 'New Budget', new_cca_budget_path(@cca), class: "btn btn-secondary"
+  = link_to "Back to CCA", cca_path(@cca), class: "btn btn-secondary"

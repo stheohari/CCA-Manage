@@ -1,6 +1,5 @@
 = form_with(model: [@cca, @budget],local: true) do |f|
   - if @budget.errors.any?
-    %h2= "#{pluralize(@budget.errors.count, "error")} prevented this budget from being saved:"
     %ul
       - @budget.errors.full_messages.each do |message|
         %li= message

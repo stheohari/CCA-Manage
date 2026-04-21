@@ -34,3 +34,5 @@
 
       - if @cca_members.any?
         = render 'shared/pagy_nav', options: [6, 12], default: 12
+      .div
+        = link_to "View Budgets", cca_budgets_path(@cca), class: "btn btn-secondary d-inline-block"

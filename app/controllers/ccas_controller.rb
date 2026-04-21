@@ -17,7 +17,7 @@ class CcasController < ApplicationController
   private
 
   def set_cca
-    @cca = Cca.find_by(id: @cca_id)
+    @cca = Cca.find(params[:id])
   end
 
   def cca_params
