@@ -55,15 +55,18 @@
 
           -# dropdown for academic leads and students with multiple ccas to switch CCA
           - if current_user.user_type == UserType::ACADEMIC && current_user.ccas.size > 1
-            .dropdown
-              %span
+            .cca-switch
+              %span.dropdown-header
                 Current CCA View:
-              %a.dropdown-toggle#cca-dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false', label: 'Switch CCA' } } 
-                = @user_cca&.title || 'No CCA'
-              %ul.dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'cca-dropdown-toggle' } }
-                - current_user.ccas.each do |cca|
-                  %li
-                    = button_to cca.title, current_cca_path(cca_id: cca.id), method: :patch, class: 'dropdown-item'
+              .dropdown.dropdown-center
+                %button.btn.dropdown-toggle#cca-dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false', label: 'Switch CCA' } } 
+                  %span
+                    = @user_cca&.title || 'No CCA'
+                %ul.dropdown-menu{ aria: { labelledby: 'cca-dropdown-toggle' } }
+                  - current_user.ccas.each do |cca|
+                    %li
+                      = link_to current_cca_path(cca_id: cca.id), method: :patch, class: get_active_cca(cca.id) do
+                        = cca.title
 
           -# actual nav links
           %ul.nav.nav-pills
@@ -87,7 +90,7 @@
             -# SUBMIT REQUEST - students with finance training
             - if can?(:create, Purchase)
               %li.nav-item
-                = link_to '/purchases/new', class: get_nav_link_active('/purchases/new') do
+                = link_to new_purchase_path, class: get_nav_link_active(new_purchase_path) do
                   = bootstrap_icon 'cart-plus'
                   Submit Request
 

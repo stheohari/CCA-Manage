@@ -57,7 +57,7 @@ class CcasController < ApplicationController
       @q = Purchase.where(cca: @user_cca)
                    .ransack(params[:q])
       @page_title = "Your CCA's Purchases"
-      @page_text = "Your CCA's open and closed purchase requests."
+      @page_text = "Open and closed purchase requests for #{@user_cca.title}."
     end
 
     @q.sorts = 'updated_at desc' if @q.sorts.empty?
