@@ -58,14 +58,16 @@ class CcasController < ApplicationController
 
     if is_staff
       # staff see all cca purchases
-      @q = Purchase.where(ccas: { discarded_at: nil })
-                   .includes(:cca, :requestor, :current_step, items: :item_categories)
+      @q = Purchase.joins(:cca)
+                   .where(ccas: { discarded_at: nil })
+                   .includes(:cca, :requestor, :current_step, :supplier, items: :item_categories)
                    .ransack(params[:q])
       @page_title = 'All CCA Purchases'
       @page_text = 'Purchases and requests of any stage made by all CCAs.'
     else
       # academics only see purchase related to current cca
       @q = Purchase.where(cca: @user_cca)
+                   .includes(:requestor, :current_step, :supplier, items: :item_categories)
                    .ransack(params[:q])
       @page_title = "Your CCA's Purchases"
       @page_text = "Open and closed purchase requests for #{@user_cca.title}."
@@ -118,13 +120,8 @@ class CcasController < ApplicationController
   end
 
   def set_searches(is_staff)
-    if is_staff
-      @searches = [:brief_description_or_requestor_surname_or_supplier_supplier_name_cont]
-      @search_placeholder = 'Search desc/requestor/supplier...'
-    else
-      @searches = [:brief_description_or_requestor_surname_or_supplier_supplier_name_cont]
-      @search_placeholder = 'Search desc/requestor/supplier...'
-    end
+    @searches = [:brief_description_or_requestor_surname_or_supplier_supplier_name_cont]
+    @search_placeholder = 'Search desc/requestor/supplier...'
   end
 
   def set_filters(is_staff)

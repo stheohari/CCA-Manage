@@ -95,6 +95,7 @@ class Purchase < ApplicationRecord
     Arel.sql('purchases.created_at::date')
   end
 
+  # gets the total cost of a purchase for filtering
   ransacker :total_cost do
     Arel.sql(<<-SQL.squish)
       (
@@ -106,6 +107,7 @@ class Purchase < ApplicationRecord
         )
         FROM items
         WHERE items.purchase_id = purchases.id
+        AND items.discarded_at IS NULL
       )
     SQL
   end

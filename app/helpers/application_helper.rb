@@ -12,7 +12,7 @@ module ApplicationHelper
 
   # highlights active cca for cca switch dropdown
   def get_active_cca(cca_id)
-    if @user_cca.id == cca_id
+    if @user_cca&.id == cca_id
       'dropdown-item active'
     else
       'dropdown-item'
