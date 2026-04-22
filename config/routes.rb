@@ -25,6 +25,7 @@ Rails.application.routes.draw do
   resources :ccas, only: %i[index show] do
     collection do
       get :purchases
+      get :overview
     end
   end
 
@@ -73,6 +74,9 @@ Rails.application.routes.draw do
 
   # Accessibility statement (REQ-43)
   get 'accessibility', to: 'pages#accessibility'
+
+  # switching CCAs
+  patch 'current_cca', to: 'current_cca#update'
 
   root 'pages#home'
 

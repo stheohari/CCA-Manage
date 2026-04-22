@@ -15,7 +15,7 @@
             %h4
               = request.brief_description
             %span
-              = "Last Updated: #{request.created_at.strftime("%d/%m/%y %l:%M%P")}"
+              = "Last Updated: #{request.updated_at.strftime("%d/%m/%y %l:%M%P")}"
           .content
             = get_pending_request_info(request.current_step, request.created_at)
 

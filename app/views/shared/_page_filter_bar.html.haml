@@ -1,4 +1,4 @@
--# locals: (q: nil, searches: [], filters: [], sorts: [], frame: '')
+-# locals: (q: nil, searches: [], filters: [], sorts: [], frame: '', extend_search: false)
 
 = search_form_for q, url: request.path, method: :get, 
   html: { class: 'filter-form', id: 'search-form' }, 
@@ -14,7 +14,7 @@
           .search-bar
             = f.search_field searches.first, 
               id: 'search-input',
-              class: 'form-control filter-bar-search',
+              class: "form-control filter-bar-search #{if extend_search then 'extend-search' end}",
               placeholder: @search_placeholder,
               autocomplete: 'off'
     
@@ -49,10 +49,7 @@
         .sort.dropdown
           %a.dropdown-toggle#sort-dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false' } } 
             %span.sort-label
-              -if current_sort_label(q, sorts) != ''
-                = current_sort_label(q, sorts)
-              -else
-                Sort
+              = current_sort_label(q, sorts)
           %ul.dropdown-menu.dropdown-menu-end
             - sorts.each do |label, sort_key|
               %li
