@@ -92,32 +92,68 @@ RSpec.describe FilterPartialHelper do
   end
 
   describe '#attr_to_label' do
-    it 'returns Category label' do
-      expect(helper.attr_to_label('item_categories_category_in')).to eq('Category ')
+    it 'returns Category = label' do
+      expect(helper.attr_to_label('item_categories_category_in')).to eq('Category = ')
     end
 
-    it 'returns Unit Cost > label' do
-      expect(helper.attr_to_label('unit_cost_gteq')).to eq('Unit Cost >')
+    it 'returns Category = label' do
+      expect(helper.attr_to_label('items_item_categories_category_in')).to eq('Category = ')
     end
 
-    it 'returns Unit Cost < label' do
-      expect(helper.attr_to_label('unit_cost_lteq')).to eq('Unit Cost <')
+    it 'returns Unit Cost >= £label' do
+      expect(helper.attr_to_label('unit_cost_gteq')).to eq('Unit Cost >= £')
     end
 
-    it 'returns Trusted Supplier label for purchase' do
-      expect(helper.attr_to_label('purchase_supplier_trusted_eq')).to eq('Trusted Supplier ')
+    it 'returns Unit Cost <= £label' do
+      expect(helper.attr_to_label('unit_cost_lteq')).to eq('Unit Cost <= £')
     end
 
-    it 'returns Trusted Supplier label' do
-      expect(helper.attr_to_label('trusted_eq')).to eq('Trusted Supplier ')
+    it 'returns Total Cost >= £label' do
+      expect(helper.attr_to_label('total_cost_gteq')).to eq('Total Cost >= £')
     end
 
-    it 'returns Purchased By label' do
-      expect(helper.attr_to_label('purchase_cca_title_in')).to eq('Purchased By ')
+    it 'returns Total Cost <= £label' do
+      expect(helper.attr_to_label('total_cost_lteq')).to eq('Total Cost <= £')
     end
 
-    it 'returns Approval Status label' do
-      expect(helper.attr_to_label('purchase_current_step_stage_eq')).to eq('Approval Status ')
+    it 'returns Trusted Supplier = label' do
+      expect(helper.attr_to_label('purchase_supplier_trusted_eq')).to eq('Trusted Supplier = ')
+    end
+
+    it 'returns Trusted Supplier = label' do
+      expect(helper.attr_to_label('trusted_eq')).to eq('Trusted Supplier = ')
+    end
+
+    it 'returns Trusted Supplier = label' do
+      expect(helper.attr_to_label('supplier_trusted_eq')).to eq('Trusted Supplier = ')
+    end
+
+    it 'returns Purchased By = label' do
+      expect(helper.attr_to_label('purchase_cca_title_in')).to eq('Purchased By = ')
+    end
+
+    it 'returns Purchased By = label' do
+      expect(helper.attr_to_label('cca_title_in')).to eq('Purchased By = ')
+    end
+
+    it 'returns Approval Stage = label' do
+      expect(helper.attr_to_label('purchase_current_step_stage_eq')).to eq('Approval Stage = ')
+    end
+
+    it 'returns Approval Stage = label' do
+      expect(helper.attr_to_label('current_step_stage_eq')).to eq('Approval Stage = ')
+    end
+
+    it 'returns Status = label' do
+      expect(helper.attr_to_label('current_step_computed_status_in')).to eq('Status = ')
+    end
+
+    it 'returns Submit After label' do
+      expect(helper.attr_to_label('created_at_date_gteq')).to eq('Submit After ')
+    end
+
+    it 'returns Submit Before label' do
+      expect(helper.attr_to_label('created_at_date_lteq')).to eq('Submit Before ')
     end
 
     it 'returns fallback for unknown attribute' do

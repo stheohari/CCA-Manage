@@ -194,16 +194,16 @@ RSpec.describe Purchase do
   end
 
   describe '.ransackable_attributes' do
-    it 'whitelists description, timestamps and the date ransacker' do
+    it 'whitelists description, timestamps and the date and cost ransackers' do
       expect(described_class.ransackable_attributes)
-        .to match_array(%w[brief_description updated_at created_at created_at_date])
+        .to match_array(%w[brief_description updated_at created_at created_at_date total_cost])
     end
   end
 
   describe '.ransackable_associations' do
     it 'whitelists workflow-relevant associations' do
       expect(described_class.ransackable_associations)
-        .to match_array(%w[cca budget supplier requestor current_step approval_steps])
+        .to match_array(%w[cca items budget supplier requestor current_step approval_steps])
     end
   end
 
