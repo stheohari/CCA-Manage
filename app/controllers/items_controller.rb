@@ -32,6 +32,15 @@ class ItemsController < ApplicationController
     set_searches
     set_filters
     set_sorts
+
+    respond_to do |format|
+      format.html
+      format.xlsx {
+        response.headers[
+          'Content-Disposition'
+        ] = 'attachment; filename=global-purchases.xlsx'
+      }
+    end
   end
 
   private
@@ -77,14 +86,5 @@ class ItemsController < ApplicationController
       ['Supplier (A-Z)', 'purchase_supplier_supplier_name asc'],
       ['Supplier (Z-A)', 'purchase_supplier_supplier_name desc']
     ]
-  end
-
-  respond_to do |format|
-    format.html
-    format.xlsx {
-      response.headers[
-        'Content-Disposition'
-      ] = 'attachment; filename=global-purchases.xlsx'
-    }
   end
 end
