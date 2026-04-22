@@ -162,7 +162,6 @@ GEM
     capybara-lockstep (2.3.1)
       activesupport (>= 7.0)
       capybara (>= 3.0)
-      ruby2_keywords
     caxlsx (4.4.2)
       htmlentities (~> 4.3, >= 4.3.4)
       marcel (~> 1.0)
