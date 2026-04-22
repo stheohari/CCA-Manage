@@ -33,19 +33,12 @@ class CcasController < ApplicationController
       format.html
       format.xlsx {
 
-        @cca.users
+        @cca_members = @cca.users
             .joins(academic_accesses: :team_role)
             .merge(AcademicAccess.active)
             .order('team_roles.id')
 
-        Item.active
-            .joins(purchase: :approval_steps)
-            .where(approval_steps: { stage: Stage::ORDER_PLACED })
-            .includes(:item_categories, purchase: [:supplier, :cca])
-            .ransack(params[:q])
-
-        @items = Item.active
-                     .where(purchase.cca: @cca)
+        @purchases = Purchase.active.where(cca_id: @cca.id)
 
         response.headers[
           'Content-Disposition'

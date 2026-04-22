@@ -1,63 +1,50 @@
 wb = xlsx_package.workbook
 
-wb.add_worksheet(name: "CCA Members") do |sheet|
-  sheet.add_row ['Member Name', 'Member Role', 'Member Since']
+wb.add_worksheet(name: 'Members') do |sheet|
+  sheet.add_row ['Member Name', 'Member Email', 'Member Role', 'Member Since']
 
   @cca_members.each do |member|
     sheet.add_row [
       member.full_name,
+      member.email,
       RoleTypeAcademic.humanise(member.cca_role(@cca.id)),
       member.created_at,
     ]
   end
-
 end
 
-wb.add_worksheet(name: "CCA Purchases") do |sheet|
-  sheet.add_row [
-    'Supplier Name',
-    'Supplier Trusted?',
-    'Product Code',
-    'Description',
-    'Category',
-    'Quantity',
-    'Unit Cost',
-    'VAT Included?',
-    'URL'
-  ]
-
-
-
-end
-
-wb.add_worksheet(name: 'Global CCA Purchases') do |sheet|
-  sheet.add_row [
-    'Supplier Name',
-    'Supplier Trusted?',
-    'Purchasing CCA',
-    'Product Code',
-    'Description',
-    'Category',
-    'Quantity',
-    'Unit Cost',
-    'VAT Included?',
-    'URL'
-  ]
-  # Create entries for each item
-  @items.each do |item|
-    purchase = item.purchase
-    supplier = purchase.supplier
+wb.add_worksheet(name: 'Purchases') do |sheet|
+  @purchases.each do |purchase|
     sheet.add_row [
-      supplier.supplier_name,
-      supplier.trusted,
-      purchase.cca.title,
-      item.product_code,
-      item.description,
-      item.item_categories.map(&:category).join(', '),
-      item.quantity,
-      item.unit_cost,
-      item.vat_included,
-      item.product_url
+      'ID', 'Description', 'Purpose', 'Risk Assessment URL',
+      'Technical File URL', 'Supplier', 'Supplier Trusted?',
+      'Untrusted Supplier Reason', 'Approval Stage', 'Budget', 'Requestor'
     ]
+
+    supplier = Supplier.where(id: purchase.supplier_id).first
+
+    sheet.add_row [
+      purchase.id, purchase.name, purchase.description, purchase.purpose,
+      purchase.risk_assessment_url, purchase.technical_file_url,
+      supplier.supplier_name, supplier.trusted,
+      purchase.untrusted_supplier_reason, purchase.approval_step_id,
+      purchase.budget_id, User.where(id: purchase.user_id).first.full_name,
+    ]
+
+    # Display each item in the purchase underneath, indented by one
+    Item.active.where(purchase_id: purchase.id).find_each do |item|
+      sheet.add_row [
+        '', 'Description', 'Product Code', 'Category', 'Product URL', 'Quantity',
+        'Unit Cost', 'VAT Included?',
+      ]
+      sheet.add_row [
+        '', item.description, item.product_code,
+        item.item_categories.map(&:category).join(', '), item.product_url,
+        item.quantity, item.unit_cost, item.vat_included
+      ]
+    end
+
+    # Blank line between purchases
+    sheet.add_row []
   end
 end
