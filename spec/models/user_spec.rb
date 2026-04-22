@@ -240,4 +240,152 @@ RSpec.describe User do
       expect(described_class.ransackable_attributes).to match_array(%w[first_name surname])
     end
   end
+
+  describe '#ldap_user_exists?' do
+    context "when a valid user's username is given" do
+      it 'returns true' do
+        expect(described_class.ldap_user_exists?('acb23ob')).to be true
+      end
+    end
+
+    context "when a valid user's email is given" do
+      it 'returns true' do
+        expect(described_class.ldap_user_exists?('obrooks1@sheffield.ac.uk')).to be true
+      end
+    end
+
+    context 'when a username not in the system is given' do
+      it 'returns false' do
+        expect(described_class.ldap_user_exists?('invalid')).to be false
+      end
+    end
+
+    context 'when an email not in the system is given' do
+      it 'returns false' do
+        expect(described_class.ldap_user_exists?('o@sheffield.ac.uk')).to be false
+      end
+    end
+
+    context 'when a blank string is provided' do
+      it 'returns false' do
+        expect(described_class.ldap_user_exists?('')).to be false
+      end
+    end
+
+    context 'when nil is provided' do
+      it 'returns false' do
+        expect(described_class.ldap_user_exists?(nil)).to be false
+      end
+    end
+  end
+
+  describe '#get_ldap_user_account_type' do
+    context "when a valid user's username is given" do
+      it "returns the user's information" do
+        expect(described_class.get_basic_ldap_user_info('acb23ob')).to eq(
+          {
+            first_name: ['Owen'],
+            surname: ['Brooks'],
+            display_name: ['Owen Brooks'],
+            email: ['OBrooks1@sheffield.ac.uk']
+          }
+        )
+      end
+    end
+
+    context "when a valid user's email is given" do
+      it "returns the user's information" do
+        expect(described_class.get_basic_ldap_user_info('obrooks1@sheffield.ac.uk')).to eq(
+          {
+            first_name: ['Owen'],
+            surname: ['Brooks'],
+            display_name: ['Owen Brooks'],
+            email: ['OBrooks1@sheffield.ac.uk']
+          }
+        )
+      end
+    end
+
+    context 'when a username not in the system is given' do
+      it 'returns nil' do
+        expect(described_class.get_basic_ldap_user_info('invalid')).to be_nil
+      end
+    end
+
+    context 'when an email not in the system is given' do
+      it 'returns nil' do
+        expect(described_class.get_basic_ldap_user_info('o@sheffield.ac.uk')).to be_nil
+      end
+    end
+
+    context 'when a blank string is provided' do
+      it 'returns nil' do
+        expect(described_class.get_basic_ldap_user_info('')).to be_nil
+      end
+    end
+
+    context 'when nil is provided' do
+      it 'returns nil' do
+        expect(described_class.get_basic_ldap_user_info(nil)).to be_nil
+      end
+    end
+  end
+
+  describe '#get_basic_ldap_user_info' do
+    context "when a valid student's username is given" do
+      it "returns the user's role type" do
+        expect(described_class.get_ldap_user_account_type('acb23ob')).to eq(
+          ['student']
+        )
+      end
+    end
+
+    context "when a valid student's email is given" do
+      it "returns the user's role type" do
+        expect(described_class.get_ldap_user_account_type('obrooks1@sheffield.ac.uk')).to eq(
+          ['student']
+        )
+      end
+    end
+    
+    context "when a valid staff member's username is given" do
+      it "returns the user's role type" do
+        expect(described_class.get_ldap_user_account_type('el1jss')).to eq(
+          ['staff']
+        )
+      end
+    end
+    
+    context "when a valid staff member's email is given" do
+      it "returns the user's role type" do
+        expect(described_class.get_ldap_user_account_type('j.screaton@sheffield.ac.uk')).to eq(
+          ['staff']
+        )
+      end
+    end
+
+    context 'when a username not in the system is given' do
+      it 'returns nil' do
+        expect(described_class.get_ldap_user_account_type('invalid')).to be_nil
+      end
+    end
+
+    context 'when an email not in the system is given' do
+      it 'returns nil' do
+        expect(described_class.get_ldap_user_account_type('o@sheffield.ac.uk')).to be_nil
+      end
+    end
+
+    context 'when a blank string is provided' do
+      it 'returns nil' do
+        expect(described_class.get_ldap_user_account_type('')).to be_nil
+      end
+    end
+
+    context 'when nil is provided' do
+      it 'returns nil' do
+        expect(described_class.get_ldap_user_account_type(nil)).to be_nil
+      end
+    end
+  end
 end
