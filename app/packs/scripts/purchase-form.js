@@ -114,6 +114,7 @@ function removeItemPanelOnClick(e) {
         }
 
         panel.remove();
+        updateTotalQuantity();
         addFlashMessage("alert", `Item Panel ${panelNo} Removed.`);
     }
 }
@@ -278,6 +279,30 @@ function initializePurchaseForm() {
         document.addEventListener("click", removeItemPanelOnClick);
         delegatedRemoveHandlerBound = true;
     }
+
+    document.getElementById("new-purchase-form")
+    ?.addEventListener("input", function(e) {
+        if (e.target.matches('input[id^="quantity_"]')) {
+            updateTotalQuantity();
+        }
+    });
+
+    updateTotalQuantity();
+}
+
+function updateTotalQuantity() {
+    const form = document.getElementById("new-purchase-form");
+    if (!form) return;
+
+    const quantityInputs = form.querySelectorAll('input[id^="quantity_"]');
+    let total = 0;
+    quantityInputs.forEach(input => {
+        const val = parseFloat(input.value);
+        if (!isNaN(val)) total += val;
+    });
+
+    const totalField = document.getElementById("no_of_items");
+    if (totalField) totalField.value = total > 0 ? total : '';
 }
 
 document.addEventListener("turbo:load", initializePurchaseForm);

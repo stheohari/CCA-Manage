@@ -36,7 +36,7 @@
 
       .form-column
         %label{for: 'no_of_items'} Total amount / number of items:
-        %input.form-input-sm{ type: 'number', name: 'purchase[no_of_items]', id: 'no_of_items', placeholder: 'Enter no. of items', value: form_state[:no_of_items].to_s, min: 0, step: 'any' }
+        %input.form-input-sm{ type: 'number', name: 'purchase[no_of_items]', id: 'no_of_items', placeholder: 'Auto-calculated', value: form_state[:no_of_items].to_s, min: 0, step: 'any', readonly: true }
 
     .form-row
       .form-column
