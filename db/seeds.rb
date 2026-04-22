@@ -175,6 +175,11 @@ owen = User.create!(
   email: 'obrooks1@sheffield.ac.uk', user_type: UserType::NONE
 )
 
+harry = User.create!(
+  username: 'aca24hej', first_name: 'Harry', surname: 'James',
+  email: 'hejames1@sheffield.ac.uk', user_type: UserType::STAFF
+)
+
 # ------------------------------------------------------------------------------
 # Staff Assignments
 # ------------------------------------------------------------------------------
