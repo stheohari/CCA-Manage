@@ -32,7 +32,40 @@ TeamRole.delete_all
 User.delete_all
 
 # ------------------------------------------------------------------------------
-# Users
+# Real Users
+# ------------------------------------------------------------------------------
+
+james = User.create!(
+  username: 'el1jss', first_name: 'James', surname: 'Screaton',
+  email: 'j.screaton@sheffield.ac.uk', user_type: UserType::STAFF,
+)
+
+# Team 29 Users ---------
+
+conrad = User.create!(
+  username: 'aca24cr', first_name: 'Conrad', surname: 'Robinson',
+  email: 'crobinson6@sheffield.ac.uk', user_type: UserType::ACADEMIC
+)
+saul = User.create!(
+  username: 'ace23st', first_name: 'Saul', surname: 'Theohari',
+  email: 'sigmaballs@eg.com', user_type: UserType::ACADEMIC
+)
+estella = User.create!(
+  username: 'acb23ep', first_name: 'Estella', surname: 'Perkons',
+  email: 'eperkons1@sheffield.ac.uk', user_type: UserType::STAFF
+)
+anna = User.create!(
+  username: 'acd24ap', first_name: 'Anna', surname: 'Pakhaliuk',
+  email: 'apakhaliuk1@sheffield.ac.uk', user_type: UserType::ACADEMIC
+)
+owen = User.create!(
+  username: 'acb23ob', first_name: 'Owen', surname: 'Brooks',
+  email: 'obrooks1@sheffield.ac.uk', user_type: UserType::NONE
+)
+
+
+# ------------------------------------------------------------------------------
+# Demo Users
 # ------------------------------------------------------------------------------
 
 # No-Type-Assigned Users ---------
@@ -124,29 +157,6 @@ rachel = User.create!(
   email: 'rachel@example.com', user_type: UserType::ACADEMIC
 )
 
-# Team 29 Users ---------
-
-conrad = User.create!(
-  username: 'aca24cr', first_name: 'Conrad', surname: 'Robinson',
-  email: 'crobinson6@sheffield.ac.uk', user_type: UserType::ACADEMIC
-)
-saul = User.create!(
-  username: 'ace23st', first_name: 'Saul', surname: 'Theohari',
-  email: 'sigmaballs@eg.com', user_type: UserType::ACADEMIC
-)
-estella = User.create!(
-  username: 'acb23ep', first_name: 'Estella', surname: 'Perkons',
-  email: 'eperkons1@sheffield.ac.uk', user_type: UserType::STAFF
-)
-anna = User.create!(
-  username: 'acd24ap', first_name: 'Anna', surname: 'Pakhaliuk',
-  email: 'apakhaliuk1@sheffield.ac.uk', user_type: UserType::ACADEMIC
-)
-owen = User.create!(
-  username: 'acb23ob', first_name: 'Owen', surname: 'Brooks',
-  email: 'obrooks1@sheffield.ac.uk', user_type: UserType::NONE
-)
-
 # ------------------------------------------------------------------------------
 # Staff Assignments
 # ------------------------------------------------------------------------------
@@ -160,7 +170,8 @@ staff_access_data = [
   { user_id: isobel.id, role: RoleMee::READ_ONLY_REVIEWER, assigned_by_id: david.id },
   { user_id: jordan.id, role: RoleMee::CCA_TECHNICIAN, assigned_by_id: david.id },
   { user_id: anna.id, role: RoleMee::SAFETY_COORDINATOR, assigned_by_id: david.id },
-  { user_id: estella.id, role: RoleMee::FINANCE_TEAM, assigned_by_id: david.id }
+  { user_id: estella.id, role: RoleMee::FINANCE_TEAM, assigned_by_id: david.id },
+  { user_id: james.id, role: RoleMee::FINANCE_TEAM, assigned_by_id: david.id },
 ]
 StaffAccess.insert_all!(staff_access_data)
 
