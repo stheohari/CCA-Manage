@@ -116,6 +116,10 @@ RSpec.describe FilterPartialHelper do
       expect(helper.attr_to_label('purchase_cca_title_in')).to eq('Purchased By ')
     end
 
+    it 'returns Approval Status label' do
+      expect(helper.attr_to_label('purchase_current_step_stage_eq')).to eq('Approval Status ')
+    end
+
     it 'returns fallback for unknown attribute' do
       expect(helper.attr_to_label('unknown_attr')).to include('label unset')
     end

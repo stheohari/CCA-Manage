@@ -56,20 +56,22 @@ module CsvHelper
     success = 0
     failures = 0
 
-    SmarterCSV.process(csv_file) do |chunk|
-      chunk.each do |row|
-        if row[:supplier_code].nil? || row[:supplier_name].nil?
-          failures += 1
-          next
-        end
+    File.open(csv_file, 'rb:bom|utf-8') do |f|
+      SmarterCSV.process(f) do |chunk|
+        chunk.each do |row|
+          if row[:supplier_code].nil? || row[:supplier_name].nil?
+            failures += 1
+            next
+          end
 
-        # Duplicates within the same file protection
-        if items.include?(row[:supplier_code])
-          failures += 1
-        else
-          row[:trusted] = false if row[:trusted].nil?
-          success += 1
-          items << row
+          # Duplicates within the same file protection
+          if items.include?(row[:supplier_code])
+            failures += 1
+          else
+            row[:trusted] = false if row[:trusted].nil?
+            success += 1
+            items << row
+          end
         end
       end
     end

@@ -20,18 +20,120 @@
 require 'rails_helper'
 
 RSpec.describe Supplier do
-  it 'creates a supplier' do
-    supplier = create(:supplier)
-    expect(supplier).to be_persisted
+  describe 'validations' do
+    it 'is valid with factory attributes' do
+      expect(build(:supplier)).to be_valid
+    end
+
+    it 'requires supplier_name' do
+      s = build(:supplier, supplier_name: nil)
+      expect(s).not_to be_valid
+      expect(s.errors[:supplier_name]).to include("can't be blank")
+    end
+
+    it 'requires supplier_code' do
+      s = build(:supplier, supplier_code: nil)
+      expect(s).not_to be_valid
+      expect(s.errors[:supplier_code]).to include("can't be blank")
+    end
+
+    it 'requires supplier_code to be unique' do
+      create(:supplier, supplier_code: 'DUP-1')
+      s = build(:supplier, supplier_code: 'DUP-1')
+      expect(s).not_to be_valid
+      expect(s.errors[:supplier_code]).to include('has already been taken')
+    end
+
+    it 'requires trusted to be true or false (not nil)' do
+      s = build(:supplier, trusted: nil)
+      expect(s).not_to be_valid
+      expect(s.errors[:trusted]).to include('is not included in the list')
+    end
+
+    it 'accepts trusted: false' do
+      expect(build(:supplier, trusted: false)).to be_valid
+    end
   end
 
-  it 'has many purchases' do
-    expect(described_class.reflect_on_association(:purchases).macro).to eq(:has_many)
+  describe 'associations' do
+    it 'has many purchases' do
+      expect(described_class.reflect_on_association(:purchases).macro).to eq(:has_many)
+    end
+
+    it 'has many supplier_logs' do
+      expect(described_class.reflect_on_association(:supplier_logs).macro).to eq(:has_many)
+    end
   end
 
-  it 'soft deletes with discarded_at' do
-    supplier = create(:supplier)
-    supplier.destroy
-    expect(supplier.reload.discarded_at).to be_present
+  describe 'scopes' do
+    let!(:active)    { create(:supplier) }
+    let!(:discarded) { create(:supplier).tap(&:destroy) }
+
+    it '.active excludes discarded' do
+      expect(described_class.active).to include(active)
+      expect(described_class.active).not_to include(discarded)
+    end
+
+    it '.discarded includes only discarded' do
+      expect(described_class.discarded).to include(discarded)
+      expect(described_class.discarded).not_to include(active)
+    end
+  end
+
+  describe 'soft-delete' do
+    it '#destroy sets discarded_at' do
+      s = create(:supplier)
+      s.destroy
+      expect(s.reload.discarded_at).to be_present
+    end
+
+    it '#destroy! sets discarded_at' do
+      s = create(:supplier)
+      s.destroy!
+      expect(s.reload.discarded_at).to be_present
+    end
+  end
+
+  describe '.search_name' do
+    let!(:arrow) { create(:supplier, supplier_name: 'Arrow Electronics', supplier_code: 'ARR-01') }
+    let!(:abbey) { create(:supplier, supplier_name: 'Abbey Parts',       supplier_code: 'ABB-01') }
+    let!(:rs)    { create(:supplier, supplier_name: 'RS Components',     supplier_code: 'RS-01') }
+
+    it 'prefix-matches supplier_name' do
+      result = described_class.search_name('Arr', 10).map(&:id)
+      expect(result).to include(arrow.id)
+      expect(result).not_to include(rs.id)
+    end
+
+    it 'prefix-matches supplier_code' do
+      result = described_class.search_name('ABB', 10).map(&:id)
+      expect(result).to include(abbey.id)
+    end
+
+    it 'is case-insensitive' do
+      result = described_class.search_name('arr', 10).map(&:id)
+      expect(result).to include(arrow.id)
+    end
+
+    it 'returns [] for blank input' do
+      expect(described_class.search_name('', 10)).to eq([])
+      expect(described_class.search_name('   ', 10)).to eq([])
+    end
+
+    it 'excludes discarded suppliers' do
+      arrow.destroy
+      result = described_class.search_name('Arr', 10).map(&:id)
+      expect(result).not_to include(arrow.id)
+    end
+
+    it 'limits results to the rows parameter' do
+      expect(described_class.search_name('A', 1).size).to eq(1)
+    end
+  end
+
+  describe '.ransackable_attributes' do
+    it 'whitelists name, code and trusted' do
+      expect(described_class.ransackable_attributes).to match_array(%w[supplier_code supplier_name trusted])
+    end
   end
 end

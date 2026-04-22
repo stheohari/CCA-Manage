@@ -12,6 +12,12 @@
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
 #
+
+# A Co-Curricular Activity — a student-led engineering project team.
+# Each CCA has members (via AcademicAccess), budgets, and purchases.
+# The risk_assessment_url links to the team's general risk assessment on Google Drive.
+# Uses soft-delete (discarded_at).
+
 class Cca < ApplicationRecord
   has_many :purchases
   has_many :academic_accesses
