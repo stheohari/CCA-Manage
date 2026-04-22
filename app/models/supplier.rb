@@ -5,6 +5,7 @@
 # Table name: suppliers
 #
 #  id            :bigint           not null, primary key
+#  comment       :string
 #  discarded_at  :datetime
 #  supplier_code :string           not null
 #  supplier_name :string           not null
