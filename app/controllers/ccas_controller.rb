@@ -1,17 +1,98 @@
 # frozen_string_literal: true
 
+# Handles CCA team information pages.
+# Show action displays CCA description, members with roles, and risk assessment link.
+
+# TODO fix flash messages
+
 class CcasController < ApplicationController
   include Pagy::Method
   before_action :authenticate_user!
-  before_action :set_cca, only: %i[show]
+  before_action :set_cca, only: [:show]
+  before_action :authorise_cca_access, only: %i[show]
 
+  include CcaActivityHelper
+
+  # GET ccas/[id] - academics
   def show
-    @cca_members = @cca.users
-                       .joins(academic_accesses: :team_role)
-                       .merge(AcademicAccess.active)
-                       .order('team_roles.id')
-    result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(6, 12) : 12
-    @pagy, @cca_members = pagy(@cca_members, limit: result_limit)
+    @cca = @user_cca
+    authorise_cca_access_for_cca(@cca)
+
+    # only show budget to authorised users
+    @budgets = can?(:read, Budget) ? Budget.active.where(cca_id: @cca.id) : nil
+
+    # get members for the cca
+    @members = AcademicAccess.where(cca_id: @cca.id).includes(:user).map(&:user)
+
+    # get recent activity for this cca, including purchase updates, budget updates, cca changes
+    @recent_activity = get_recent_activity_for_cca(@cca.id, 20)
+  end
+
+  # GET ccas/overview - staff
+  def overview
+    authorize! :read, Cca
+
+    # redirect if unauthorised
+    if current_user.user_type != UserType::STAFF
+      redirect_to(
+        root_path,
+        alert: "You are not authorised to access this page."
+      )
+      return
+    end
+
+    # get all CCAs for switching between them
+    @all_ccas = Cca.active.all
+
+    # get data for the specific CCA
+    @selected_cca = params[:cca_id].blank? ? @all_ccas.first : Cca.find(params[:cca_id])
+    @budgets = Budget.active.where(cca_id: @selected_cca.id)
+    @members = AcademicAccess.where(cca_id: @selected_cca.id).includes(:user).map(&:user)
+    @recent_activity = get_recent_activity_for_cca(@selected_cca.id, 20)
+  end
+
+  # GET ccas/purchases
+  def purchases
+    # safe redirect
+    if current_user.user_type == UserType::NONE || (current_user.user_type == UserType::ACADEMIC && @user_cca.blank?)
+      redirect_to(
+        root_path,
+        alert: "You are not currently assigned to any CCAs.
+                Contact a system admin if this is unexpected."
+      )
+      return
+    end
+
+    # decide purchase data to display to user based on user type
+    is_staff = current_user.user_type == UserType::STAFF
+
+    if is_staff
+      # staff see all cca purchases
+      @q = Purchase.joins(:cca)
+                   .where(ccas: { discarded_at: nil })
+                   .includes(:cca, :requestor, :current_step, :supplier, items: :item_categories)
+                   .ransack(params[:q])
+      @page_title = 'All CCA Purchases'
+      @page_text = 'Purchases and requests of any stage made by all CCAs.'
+    else
+      # academics only see purchase related to current cca
+      @q = Purchase.where(cca: @user_cca)
+                   .includes(:requestor, :current_step, :supplier, items: :item_categories)
+                   .ransack(params[:q])
+      @page_title = "Your CCA's Purchases"
+      @page_text = "Open and closed purchase requests for #{@user_cca.title}."
+    end
+
+    @q.sorts = 'updated_at desc' if @q.sorts.empty?
+    @purchases = @q.result
+    result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 10
+    @pagy, @purchases = pagy(@purchases, limit: result_limit)
+
+    set_searches(is_staff)
+    set_filters(is_staff)
+    set_sorts(is_staff)
+
+    @staff_user = is_staff
   end
 
   private
@@ -20,7 +101,163 @@ class CcasController < ApplicationController
     @cca = Cca.find(params[:id])
   end
 
+  def authorise_cca_access
+    # Check if user can access this CCA
+    unless can?(:read, @cca)
+      redirect_to root_path, status: :forbidden
+      return
+    end
+  end
+
+  def authorise_cca_access_for_cca(cca)
+    # Check if user can access the given CCA
+    unless can?(:read, cca)
+      redirect_to root_path, status: :forbidden
+      return
+    end
+  end
+
+  def parse_decimal(value)
+    return nil if value.blank?
+
+    BigDecimal(value.to_s)
+  rescue ArgumentError
+    nil
+  end
+
   def cca_params
     params.expect(cca: %i[title description risk_assessment_url])
+  end
+
+  def set_searches(is_staff)
+    @searches = [:brief_description_or_requestor_surname_or_supplier_supplier_name_cont]
+    @search_placeholder = 'Search desc/requestor/supplier...'
+  end
+
+  def set_filters(is_staff)
+    if is_staff
+      @filters = [
+        {
+          label: 'CCA',
+          type: :select,
+          attribute: :cca_title_in,
+          collection: Cca.active.distinct.order(:title).pluck(:title)
+        },
+        {
+          label: 'Trusted Supplier?',
+          type: :boolean,
+          attribute: :supplier_trusted_eq,
+          collection: [%w[Trusted true], ['Not Trusted', 'false']]
+        },
+        {
+          label: 'Categories',
+          type: :select,
+          attribute: :items_item_categories_category_in,
+          collection: ItemCategory.active.distinct.order(:category).pluck(:category)
+        },
+        {
+          label: 'Total Cost',
+          type: :range,
+          attribute: :total_cost
+        },
+        {
+          label: 'Approval Stage',
+          type: :select,
+          attribute: :current_step_stage_eq,
+          leave_format: true,
+          collection: Stage::VALUES.map { |stage| [Stage.humanise(stage), stage] }
+        },
+        {
+          label: 'Status',
+          type: :select,
+          attribute: :current_step_computed_status_in,
+          collection: [
+            ['Review Pending', 'pending_review'],
+            ['Changes Required', ReviewerAction::REQUEST_MORE_INFO], 
+            ['Request Declined', ReviewerAction::DECLINE], 
+            ['Order Approved', 'approved_status'], 
+            ['Order Placed', 'placed_status']
+          ]
+        },
+        {
+          label: 'Date Created',
+          type: :date_range,
+          attribute: :created_at_date
+        }
+      ]
+    else
+      @filters = [
+        {
+          label: 'Trusted Supplier?',
+          type: :boolean,
+          attribute: :supplier_trusted_eq,
+          collection: [%w[Trusted true], ['Not Trusted', 'false']]
+        },
+        {
+          label: 'Categories',
+          type: :select,
+          attribute: :items_item_categories_category_in,
+          collection: ItemCategory.active.distinct.order(:category).pluck(:category)
+        },
+        {
+          label: 'Total Cost',
+          type: :range,
+          attribute: :total_cost
+        },
+        {
+          label: 'Status',
+          type: :select,
+          attribute: :current_step_computed_status_in,
+          collection: [
+            ['Review Pending', 'pending_review'],
+            ['Changes Required', ReviewerAction::REQUEST_MORE_INFO], 
+            ['Request Declined', ReviewerAction::DECLINE], 
+            ['Order Approved', 'approved_status'], 
+            ['Order Placed', 'placed_status']
+          ]
+        },
+        {
+          label: 'Date Created',
+          type: :date_range,
+          attribute: :created_at_date
+        }
+      ]
+    end
+  end
+
+  def set_sorts(is_staff)
+    if is_staff
+      @sorts = [
+        ['Recently Updated', 'updated_at desc'],
+        ['Oldest Updated', 'updated_at asc'],
+        ['Recently Submitted', 'created_at desc'],
+        ['Oldest Submitted', 'created_at asc'],
+        ['Purchase Desc. (A-Z)', 'brief_description asc'],
+        ['Purchase Desc. (Z-A)', 'brief_description desc'],
+        ['CCA Title (A-Z)', 'cca_title asc'],
+        ['CCA Title (Z-A)', 'cca_title desc'],
+        ['Requestor (A-Z)', 'requestor_surname asc'],
+        ['Requestor (Z-A)', 'requestor_surname desc'],
+        ['Total Cost (Low to High)', 'unit_cost asc'],
+        ['Total Cost (High to Low)', 'unit_cost desc'],
+        ['Supplier (A-Z)', 'supplier_supplier_name asc'],
+        ['Supplier (Z-A)', 'supplier_supplier_name desc']
+      ]
+    else
+      @sorts = [
+        ['Recently Updated', 'updated_at desc'],
+        ['Oldest Updated', 'updated_at asc'],
+        ['Recently Submitted', 'created_at desc'],
+        ['Oldest Submitted', 'created_at asc'],
+        ['Purchase Desc. (A-Z)', 'brief_description asc'],
+        ['Purchase Desc. (Z-A)', 'brief_description desc'],
+        ['Requestor (A-Z)', 'requestor_surname asc'],
+        ['Requestor (Z-A)', 'requestor_surname desc'],
+        ['Total Cost (Low to High)', 'unit_cost asc'],
+        ['Total Cost (High to Low)', 'unit_cost desc'],
+        ['Supplier (A-Z)', 'supplier_supplier_name asc'],
+        ['Supplier (Z-A)', 'supplier_supplier_name desc']
+      ]
+    end
   end
 end

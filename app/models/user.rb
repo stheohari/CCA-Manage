@@ -26,7 +26,16 @@
 #  index_users_on_email     (email)
 #  index_users_on_username  (username) UNIQUE
 #
-# frozen_string_literal: true
+
+# Central user entity. All users authenticate via university SSO (MUSE/epiCAS).
+# Passwords are not stored, authentication is handled by the university.
+# User details (name, email) are populated from LDAP on first login.
+#
+# Users access the system through two role mechanisms:
+# - AcademicAccess: links a user to a CCA with a team role (student, lead, etc.)
+# - StaffAccess: grants MEE staff permissions (safety, finance, admin, etc.)
+#
+# See T05Permissions concern for role-checking methods.
 
 class User < ApplicationRecord
   include EpiCas::DeviseHelper
@@ -42,6 +51,7 @@ class User < ApplicationRecord
   has_many :user_notifications, inverse_of: :receiver
   has_many :notifications, through: :user_notifications
   has_many :purchases, inverse_of: :requestor
+  has_many :items, through: :purchases
   has_many :approval_steps, inverse_of: :reviewer
 
   # --- Callbacks ---
@@ -103,6 +113,21 @@ class User < ApplicationRecord
   # Searchable attributes of the users table
   def self.ransackable_attributes(_auth_object = nil)
     %w[first_name surname]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    %w[
+      academic_accesses
+      approval_steps
+      assigned_trainings
+      ccas
+      notifications
+      purchases
+      staff_accesses
+      team_roles
+      training_modules
+      user_notifications
+    ]
   end
 
   # --- Training queries (REQ-32, REQ-33) ---

@@ -354,7 +354,7 @@
 
 // colours for the stages
 .request-pending {
-  background-color: gray;
+  background-color: var(--bs-secondary);
 }
 .request-warning {
   background-color: rgb(245, 144, 12);

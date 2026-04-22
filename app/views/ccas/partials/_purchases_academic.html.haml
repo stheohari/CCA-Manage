@@ -1,0 +1,62 @@
+-# cca purchases table
+- if purchases.any?
+  .table-container
+    %table.table
+      %thead
+        %tr
+          %th
+            Description
+          %th
+            .d-flex.gap-2
+              Supplier
+              = render 'shared/tooltip_table_header', text: 'Trusted suppliers are in green, and non-trusted suppliers are in grey.'
+          %th
+            Categories
+          %th
+            Total Cost
+          %th
+            Requestor
+          %th
+            .d-flex.gap-2
+              Waiting
+              = render 'shared/tooltip_table_header', text: 'The time since the request was most recently changed, including edits to the request and changes to its approval status.'
+          %th
+            Status
+          %th.min-last
+            View
+      %tbody
+        - @purchases.each do |purchase|
+          - supplier = purchase.supplier
+          - approval_step = purchase.current_step || purchase.approval_steps.order(created_at: :asc).last
+          - categories = purchase.items.active.flat_map(&:item_categories).map(&:category).uniq
+          - stage_info = get_stage_info(approval_step)
+          %tr
+            %td
+              = purchase.brief_description
+            %td
+              %span.badge{ class: supplier.trusted ? 'supplier-trusted' : 'supplier-non-trusted' }
+                = supplier.supplier_name
+            %td
+              - categories.each do |category|
+                %span.badge.text-bg-secondary
+                  = Category.humanise(category)
+            %td
+              = number_to_currency(get_total_cost(purchase.items.active), unit: '£')
+            %td
+              = purchase.requestor.name_with_initial
+            %td
+              = get_time_waiting(purchase.updated_at)
+            %td
+              %span.badge{ class: "request-#{stage_info[0]}" }
+                = stage_info[1]
+            %td.centered
+              = link_to purchase_path(purchase), target: '_blank', class: 'table-link', rel: 'noopener' do
+                = bootstrap_icon 'box-arrow-right', class: 'table-icon'
+
+- unless purchases.any?
+  .no-pending-requests
+    .active-purchase-text
+      - if get_active_filters(@q).blank?
+        = 'No purchase requests have been made by your CCA.' 
+      - else
+        = 'There are no purchase requests that match the current filters.'

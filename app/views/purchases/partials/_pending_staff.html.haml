@@ -8,11 +8,11 @@
           %th
             ID
           %th
+            Purchase Description
+          %th
             CCA
           %th
             Requestor
-          %th
-            Description
           -# %th
           -#   Total Cost
           -# %th
@@ -31,11 +31,11 @@
             %td
               = request.id
             %td
+              = request.brief_description
+            %td
               = request.cca.title
             %td
               = request.requestor.name_with_initial
-            %td
-              = request.brief_description
             -# %td
             -#   = format_value_as_gbp(get_total_cost(request.items.active))
             -# %td

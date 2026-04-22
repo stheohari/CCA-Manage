@@ -23,6 +23,12 @@
 #  fk_rails_...  (creator_id => users.id)
 #  fk_rails_...  (supplier_id => suppliers.id)
 #
+
+# Audit log for changes to supplier fields. Created automatically by the
+# LogChanges concern whenever a supplier is updated.
+# Records the field changed, old value, new value, and who made the change.
+
 class SupplierLog < ApplicationRecord
   belongs_to :supplier
+  belongs_to :creator, class_name: 'User'
 end

@@ -1,38 +1,6 @@
 .page-header-container
-  = render 'shared/page_header', title: @cca.title, small_text: 'An overview of your CCA team.'
+  = render 'shared/page_header', title: 'CCA Overview', small_text: 'An overview of your CCA team.'
 
-.div
-  .row
-    .col-lg-6
-      .row.p-2
-        %h4
-          About Your CCA
-        %p
-          = @cca.description
-      
-      .row.p-2
-        = link_to @cca.risk_assessment_url, target: '_blank', rel: 'noopener' do
-          = bootstrap_icon 'link'
-          Main Risk Assessment
-    
-    .col-lg-6
-      .table-container
-        %table.table
-          %thead
-            %tr
-              %th
-                Member Name
-              %th
-                CCA Role
-          %tbody
-            - @cca_members.each do |member|
-              %tr
-                %td
-                  = member.full_name
-                %td
-                  = RoleTypeAcademic.humanise(member.cca_role(@cca_id))
-
-      - if @cca_members.any?
-        = render 'shared/pagy_nav', options: [6, 12], default: 12
-      .div
-        = link_to "View Budgets", cca_budgets_path(@cca), class: "btn btn-secondary d-inline-block"
+= turbo_frame_tag 'cca-overview', data: { turbo_action: 'advance' } do
+  
+  = render 'ccas/partials/show_cca_overview', cca: @cca, budgets: @budgets, members: @members, recent_activity: @recent_activity

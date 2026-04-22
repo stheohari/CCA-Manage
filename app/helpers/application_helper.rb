@@ -10,12 +10,12 @@ module ApplicationHelper
     end
   end
 
-  # temp method
-  def get_nav_link_active_sublink(path)
-    if request.fullpath.start_with?(path)
-      'nav-link active'
+  # highlights active cca for cca switch dropdown
+  def get_active_cca(cca_id)
+    if @user_cca&.id == cca_id
+      'dropdown-item active'
     else
-      'nav-link'
+      'dropdown-item'
     end
   end
 

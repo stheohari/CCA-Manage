@@ -26,6 +26,13 @@
 #  fk_rails_...  (training_id => training_modules.id)
 #  fk_rails_...  (user_id => users.id)
 #
+
+# Tracks a training module assigned to a user.
+# Composite primary key (training_id, user_id).
+# completed_at is nil until staff marks it complete.
+# Finance training completion is mandatory before a student can submit purchases.
+# Records who assigned (creator_id) and who marked complete (marker_id).
+
 class AssignedTraining < ApplicationRecord
   belongs_to :user
   belongs_to :training_module, foreign_key: :training_id
