@@ -148,6 +148,8 @@ class Ability
     can :escalate,          Purchase, current_step: { stage: Stage::MEE_SAFETY_REVIEW }
 
     # Mark safety training complete (REQ-33)
+    # TODO: make this so that safety staff can only mark safety training
+    can :manage,        AssignedTraining
     can :mark_complete, AssignedTraining
   end
 
@@ -202,6 +204,7 @@ class Ability
     # can :manage, AcademicAccess
 
     # Mark training completion (REQ-33)
+    can :manage,        AssignedTraining
     can :mark_complete, AssignedTraining
   end
 
@@ -209,10 +212,12 @@ class Ability
   # System Administrator (Section 3.3)
   # =================================================================
   def system_admin_permissions
+    can :manage, User
     can :manage, AcademicAccess
     can :assign_role, User
 
     # Training management (REQ-32, REQ-33, REQ-34)
+    can :manage,        AssignedTraining
     can :mark_complete, AssignedTraining
     can :manage,        TrainingModule
 
@@ -223,6 +228,9 @@ class Ability
     can :read, User
     can :read, Supplier
     can :read, :audit_trail
+
+    # Supplier Import
+    can :import, Supplier
   end
 
   # =================================================================

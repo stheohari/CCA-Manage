@@ -3,12 +3,12 @@
 # Assign training to students and mark completion (REQ-32, REQ-33).
 # Safety team marks safety training. Administrative staff mark finance training.
 class AssignedTrainingsController < ApplicationController
-  before_action :set_user
+  before_action :set_user, except: %i[index]
 
   def index
-    @assigned_trainings = @user.assigned_trainings.active
-                               .includes(:training_module)
-                               .order('training_modules.title')
+    @assigned_trainings = AssignedTraining.active
+                                          .includes(:training_module)
+                                          .order('training_modules.title')
     authorize! :read, AssignedTraining
   end
 

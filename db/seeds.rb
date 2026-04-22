@@ -160,7 +160,7 @@ staff_access_data = [
   { user_id: isobel.id, role: RoleMee::READ_ONLY_REVIEWER, assigned_by_id: david.id },
   { user_id: jordan.id, role: RoleMee::CCA_TECHNICIAN, assigned_by_id: david.id },
   { user_id: anna.id, role: RoleMee::SAFETY_COORDINATOR, assigned_by_id: david.id },
-  { user_id: estella.id, role: RoleMee::FINANCE_TEAM, assigned_by_id: david.id }
+  { user_id: estella.id, role: RoleMee::ADMIN_TEAM, assigned_by_id: david.id }
 ]
 StaffAccess.insert_all!(staff_access_data)
 
@@ -168,15 +168,20 @@ StaffAccess.insert_all!(staff_access_data)
 # Training
 # ------------------------------------------------------------------------------
 
-# TODO: consider whether these need to be enums? or osmething? there was an issue where finance used to be called Finance Training
-
 health_safety = TrainingModule.create!(
   title: 'Health and Safety',
-  description: 'Mandatory health and safety training for all staff and students.'
+  description: 'Mandatory health and safety training for all staff and students.',
+  training_type: TrainingType::SAFETY
 )
 finance = TrainingModule.create!(
   title: 'Finance',
-  description: 'Training on data protection and privacy regulations.'
+  description: 'Training on data protection and privacy regulations.',
+  training_type: TrainingType::FINANCE
+)
+driving = TrainingModule.create!(
+  title: "Driver's License",
+  description: 'Training on getting a license.',
+  training_type: TrainingType::CUSTOM
 )
 
 assigned_training = [
@@ -184,7 +189,7 @@ assigned_training = [
     marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
   { user_id: eve.id, training_id: finance.id,
     marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
-  { user_id: paul.id, training_id: health_safety.id,
+  { user_id: paul.id, training_id: driving.id,
     marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
   { user_id: oscar.id, training_id: finance.id,
     marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },

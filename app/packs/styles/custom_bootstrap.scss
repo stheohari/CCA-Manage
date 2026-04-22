@@ -1,0 +1,34 @@
+.custom-card {
+  border: 3px solid var(--UOS-purple);
+  border-radius: 8px;
+
+  .card-header {
+    background-color: var(--low-contrast-purple);
+    border-bottom-color: var(--med-contrast-purple);
+
+    .card-header-tabs {
+
+      .nav-link {
+
+        &:not(.active) {
+          color: var(--high-contrast-purple);
+
+          &:hover {
+            color: var(--UOS-purple);
+            border-color: var(--less-contrast-purple);
+          }
+        }
+
+        &.active {
+          color: var(--UOS-purple);
+          border-color: var(--med-contrast-purple);
+          border-bottom-color: white;
+        }
+      }
+    }
+  }
+
+  .card-body {
+
+  }
+}

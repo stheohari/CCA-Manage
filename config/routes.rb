@@ -10,7 +10,7 @@
 # /cca/:id                        - CCA team info page
 # /audit_trail                    - Cross-purchase searchable history (staff only)
 # /training_modules               - Training type management (admin only)
-# /users/:id/assigned_trainigs    - Training assignment and completion
+# /assigned_trainings             - Training assignment and completion
 
 Rails.application.routes.draw do
   mount EpiCas::Engine, at: '/'
@@ -21,7 +21,10 @@ Rails.application.routes.draw do
   post 'suppliers/upload', to: 'suppliers#upload_csv'
   resources :suppliers
 
+  # global purchases page
   resources :items, only: %i[index]
+
+  # cca management page (admins), show (academic), overview (staff), purchases
   resources :ccas, only: %i[index show] do
     collection do
       get :purchases
@@ -51,15 +54,16 @@ Rails.application.routes.draw do
     get 'suppliers(/:search_string)(/:num_rows)', to: 'suppliers#complete'
   end
 
+  # member management (admins)
+  resources :users, only: %i[index]
+
   # Training type management (REQ-34)
   resources :training_modules, except: [:show]
 
   # Training assignment and completion (REQ-32, REQ-33)
-  resources :users, only: [] do
-    resources :assigned_trainings, only: %i[index new create destroy] do
-      member do
-        patch :mark_complete
-      end
+  resources :assigned_trainings, only: %i[index new create destroy] do
+    member do
+      patch :mark_complete
     end
   end
 

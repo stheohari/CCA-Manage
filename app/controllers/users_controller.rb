@@ -3,6 +3,10 @@
 # User controller defines how the users can be loaded. This includes loading
 # users from MUSE
 class UsersController < ApplicationController
+
+  def index
+  end
+
   def create
     user = User.new(user_params)
     # user = User.new(username: params[:user][:username])

@@ -113,8 +113,18 @@ header {
   .nav-pills {
     display: flex;
     flex-direction: column;
-    row-gap: 0.5rem;
+    row-gap: 0.4rem;
     margin-top: 0.5rem;
+
+    .nav-subheading {
+      margin-left: 0.65rem;
+      margin-top: 0.75rem;
+
+      span {
+        font-size: 0.85rem;
+        color: rgb(115, 80, 158);
+      }
+    }
 
     .nav-link {
       display: flex;
@@ -410,7 +420,7 @@ header {
 
   .dropdown-header {
     font-size: 1rem;
-    font-weight: bold;
+    // font-weight: bold;
     color: var(--UOS-purple);
   }
 

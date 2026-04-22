@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_04_22_104554) do
+ActiveRecord::Schema[8.0].define(version: 2026_04_22_155527) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -245,6 +245,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_22_104554) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "discarded_at", precision: nil
+    t.string "training_type", null: false
+    t.index ["training_type"], name: "index_training_modules_on_training_type"
   end
 
   create_table "user_notifications", primary_key: ["receiver_id", "notification_id"], force: :cascade do |t|

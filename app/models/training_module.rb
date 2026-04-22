@@ -4,12 +4,17 @@
 #
 # Table name: training_modules
 #
-#  id           :bigint           not null, primary key
-#  description  :string           not null
-#  discarded_at :datetime
-#  title        :string           not null
-#  created_at   :datetime         not null
-#  updated_at   :datetime         not null
+#  id            :bigint           not null, primary key
+#  description   :string           not null
+#  discarded_at  :datetime
+#  title         :string           not null
+#  training_type :string           not null
+#  created_at    :datetime         not null
+#  updated_at    :datetime         not null
+#
+# Indexes
+#
+#  index_training_modules_on_training_type  (training_type)
 #
 
 # A type of training that can be assigned to students.
@@ -21,6 +26,7 @@ class TrainingModule < ApplicationRecord
   has_many :assigned_trainings, foreign_key: :training_id, dependent: :restrict_with_error
 
   validates :title, presence: true, uniqueness: { conditions: -> { where(discarded_at: nil) } }
+  validates :training_type, presence: true, inclusion: { in: TrainingType::VALUES }
   validates :description, presence: true
 
   scope :active,    -> { where(discarded_at: nil) }
