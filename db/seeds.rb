@@ -36,8 +36,8 @@ User.delete_all
 # ------------------------------------------------------------------------------
 
 james = User.create!(
-  username: "el1jss", first_name: "James", surname: "Screaton",
-  email: "j.screaton@sheffield.ac.uk", user_type: UserType::ACADEMIC,
+  username: 'el1jss', first_name: 'James', surname: 'Screaton',
+  email: 'j.screaton@sheffield.ac.uk', user_type: UserType::STAFF,
 )
 
 # Team 29 Users ---------
