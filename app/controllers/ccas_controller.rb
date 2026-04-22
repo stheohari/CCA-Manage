@@ -8,7 +8,7 @@
 class CcasController < ApplicationController
   before_action :authenticate_user!
   before_action :set_cca, only: [:show]
-  before_action :authorise_cca_access, only: [:show]
+  before_action :authorise_cca_access, only: %i[show overview]
 
   include CcaActivityHelper
 
