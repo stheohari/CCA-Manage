@@ -33,9 +33,8 @@ module FilterPartialHelper
 
     params_list = []
 
-    # search and sort should be in the first 2 params if there are any params
-    parameters.to_unsafe_h.drop(2).each do |param, val|
-      next if val.blank? || param == 's'
+    parameters.to_unsafe_h.each do |param, val|
+      next if val.blank? || param == 's' || param == 'search_query'
 
       if val.is_a?(Array)
         val.uniq.each do |unique_val|

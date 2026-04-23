@@ -75,12 +75,14 @@ class PurchasesController < ApplicationController
 
   # GET /purchases/pending
   def pending
+    set_searches(can?(:create, Purchase))
+
     # students viewing their own requests
     if can?(:create, Purchase)
       @q = Purchase.joins(:current_step)
                    .where(requestor: current_user.id)
                    .open_or_recently_closed
-                   .ransack(params[:q])
+                   .ransack(global_search_params)
       @q.sorts = 'updated_at desc' if @q.sorts.empty?
 
     # request reviewers
@@ -88,7 +90,7 @@ class PurchasesController < ApplicationController
       @q = Purchase.accessible_by(current_ability, :approve)
                    .joins(:current_step)
                    .merge(ApprovalStep.pending)
-                   .ransack(params[:q])
+                   .ransack(global_search_params)
       @q.sorts = 'updated_at asc' if @q.sorts.empty?
 
     # cca technicians
@@ -96,7 +98,7 @@ class PurchasesController < ApplicationController
       @q = Purchase.accessible_by(current_ability, :mark_ordered)
                    .joins(:current_step)
                    .merge(ApprovalStep.pending)
-                   .ransack(params[:q])
+                   .ransack(global_search_params)
       @q.sorts = 'updated_at asc' if @q.sorts.empty?
 
     # deny access - unauthorised
@@ -112,7 +114,6 @@ class PurchasesController < ApplicationController
 
     # set up page
     set_page_header_text(can?(:create, Purchase), can?(:approve, Purchase))
-    set_searches(can?(:create, Purchase))
     set_filters(can?(:create, Purchase))
     set_sorts(can?(:create, Purchase))
   end

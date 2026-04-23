@@ -32,6 +32,10 @@ class TrainingModule < ApplicationRecord
   scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
+  def self.ransackable_attributes(_auth_object = nil)
+    %w[description title training_type created_at updated_at]
+  end
+  
   def destroy
     update_columns(discarded_at: Time.current)
   end

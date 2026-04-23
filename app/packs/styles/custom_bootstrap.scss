@@ -2,6 +2,10 @@
   border: 3px solid var(--UOS-purple);
   border-radius: 8px;
 
+  &.extend-full {
+    min-height: 85vh;
+  }
+
   .card-header {
     background-color: var(--low-contrast-purple);
     border-bottom-color: var(--med-contrast-purple);
@@ -11,16 +15,16 @@
       .nav-link {
 
         &:not(.active) {
-          color: var(--high-contrast-purple);
+          color: var(--UOS-purple);
 
           &:hover {
-            color: var(--UOS-purple);
+            color: var(--high-contrast-purple);
             border-color: var(--less-contrast-purple);
           }
         }
 
         &.active {
-          color: var(--UOS-purple);
+          color: var(--high-contrast-purple);
           border-color: var(--med-contrast-purple);
           border-bottom-color: white;
         }
@@ -29,6 +33,30 @@
   }
 
   .card-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
 
+    .tab-content {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    
+      .tab-pane {
+
+        &.active {
+          display: flex;
+          flex-direction: column;
+          flex: 1;
+        }
+
+        .contain-table {
+          display: flex;
+          flex-direction: column;
+          flex: 1;
+          justify-content: space-between;
+        }
+      }
+    }
   }
 }

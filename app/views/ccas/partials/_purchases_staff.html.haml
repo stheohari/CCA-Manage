@@ -63,7 +63,7 @@
 - unless purchases.any?
   .no-pending-requests
     .active-purchase-text
-      - if get_active_filters(@q).blank?
+      - if get_active_filters(@q).blank? && params[:search_query].blank?
         = 'No purchase requests have been made by any CCAs.' 
       - else
         = 'There are no purchase requests that match the current filters.'

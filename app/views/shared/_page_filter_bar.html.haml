@@ -12,8 +12,10 @@
       - if searches.any?
         .search.bordered#search
           .search-bar
-            = f.search_field searches.first, 
-              id: 'search-input',
+            = text_field_tag :search_query, 
+              params[:search_query],
+              id: "search-input-#{frame}",
+              data: { turbo_permanent: true },
               class: "form-control filter-bar-search #{if extend_search then 'extend-search' end}",
               placeholder: @search_placeholder,
               autocomplete: 'off'

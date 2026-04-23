@@ -44,6 +44,22 @@ class AssignedTraining < ApplicationRecord
   scope :completed, -> { where.not(completed_at: nil) }
   scope :pending,   -> { where(completed_at: nil) }
 
+  # converts datetime to date for filtering
+  ransacker :created_at_date, type: :date do
+    Arel.sql('assigned_trainings.created_at::date')
+  end
+  ransacker :completed_at_date, type: :date do
+    Arel.sql('assigned_trainings.completed_at::date')
+  end
+
+  def self.ransackable_attributes(_auth_object = nil)
+    %w[completed_at created_at updated_at completed_at_date created_at_date]
+  end
+
+  def self.ransackable_associations(_auth_object = nil)
+    %w[marker creator training_module user]
+  end
+
   def completed?
     completed_at.present?
   end

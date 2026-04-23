@@ -56,19 +56,21 @@ class CcasController < ApplicationController
     # decide purchase data to display to user based on user type
     is_staff = current_user.user_type == UserType::STAFF
 
+    set_searches(is_staff)
+
     if is_staff
       # staff see all cca purchases
       @q = Purchase.joins(:cca)
                    .where(ccas: { discarded_at: nil })
                    .includes(:cca, :requestor, :current_step, :supplier, items: :item_categories)
-                   .ransack(params[:q])
+                   .ransack(global_search_params)
       @page_title = 'All CCA Purchases'
       @page_text = 'Purchases and requests of any stage made by all CCAs.'
     else
       # academics only see purchase related to current cca
       @q = Purchase.where(cca: @user_cca)
                    .includes(:requestor, :current_step, :supplier, items: :item_categories)
-                   .ransack(params[:q])
+                   .ransack(global_search_params)
       @page_title = "Your CCA's Purchases"
       @page_text = "Open and closed purchase requests for #{@user_cca.title}."
     end
@@ -78,7 +80,6 @@ class CcasController < ApplicationController
     result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 10
     @pagy, @purchases = pagy(@purchases, limit: result_limit)
 
-    set_searches(is_staff)
     set_filters(is_staff)
     set_sorts(is_staff)
 

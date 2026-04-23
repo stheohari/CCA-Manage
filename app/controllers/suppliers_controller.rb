@@ -11,7 +11,9 @@ class SuppliersController < ApplicationController
   def index
     authorize! :read, Supplier
 
-    @q = Supplier.active.ransack(params[:q])
+    set_searches
+
+    @q = Supplier.active.ransack(global_search_params)
 
     # sorts and pagination
     result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 10
@@ -20,7 +22,6 @@ class SuppliersController < ApplicationController
     @suppliers = @q.result
     @pagy, @suppliers = pagy(@suppliers, limit: result_limit)
 
-    set_searches
     set_sorts
     set_filters
   end
