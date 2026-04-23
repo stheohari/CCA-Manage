@@ -180,6 +180,10 @@
               = f.text_field :comment, class: 'form-control', placeholder: 'Reason unable to order (required)...'
               = f.submit 'Unable to Order', class: 'btn btn-warning'
 
+        -# Student actions: edit
+        - if can?(:update, @purchase)
+          = link_to 'Edit Request', edit_purchase_path(@purchase), class: 'btn btn-primary mb-3'
+
         -# Student actions: withdraw
         - if can?(:withdraw, @purchase)
           %hr
