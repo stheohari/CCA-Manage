@@ -1,4 +1,4 @@
-- if current_user.user_type == UserType::STAFF
+- if can?(:export, Cca)
   - content_for :extra_icons do
     = link_to overview_ccas_path(format: :xlsx), data: { turbo_frame: 'remote_modal' },
     class: 'sliding-container' do

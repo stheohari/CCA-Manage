@@ -52,7 +52,7 @@ class CcasController < ApplicationController
     respond_to do |format|
       format.html
       format.xlsx {
-
+        authorize! :export, Cca
         @cca_members = @selected_cca.users
                            .joins(academic_accesses: :team_role)
                            .merge(AcademicAccess.active)

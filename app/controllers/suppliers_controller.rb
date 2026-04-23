@@ -27,6 +27,7 @@ class SuppliersController < ApplicationController
     respond_to do |format|
       format.html
       format.xlsx {
+        authorize! :export, Supplier
         response.headers[
           'Content-Disposition'
         ] = 'attachment; filename=suppliers.xlsx'

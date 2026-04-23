@@ -149,6 +149,11 @@ class Ability
 
     # Mark safety training complete (REQ-33)
     can :mark_complete, AssignedTraining
+
+    # Allow all MEE staff to export data
+    can :export, Supplier
+    can :export, Cca
+    can :export, Item
   end
 
   # =================================================================
@@ -177,6 +182,11 @@ class Ability
 
     # Import trusted supplier list via CSV (REQ-10)
     can :import, Supplier
+
+    # Allow all MEE staff to export data
+    can :export, Supplier
+    can :export, Cca
+    can :export, Item
   end
 
   # =================================================================
@@ -203,6 +213,11 @@ class Ability
 
     # Mark training completion (REQ-33)
     can :mark_complete, AssignedTraining
+
+    # Allow all MEE staff to export data
+    can :export, Supplier
+    can :export, Cca
+    can :export, Item
   end
 
   # =================================================================
@@ -223,6 +238,11 @@ class Ability
     can :read, User
     can :read, Supplier
     can :read, :audit_trail
+
+    # Allow all MEE staff to export data
+    can :export, Supplier
+    can :export, Cca
+    can :export, Item
   end
 
   # =================================================================
@@ -235,5 +255,10 @@ class Ability
     can :read, Purchase
     can :read, Budget
     can :read, :cca_budget
+
+    # Allow all MEE staff to export data
+    can :export, Supplier
+    can :export, Cca
+    can :export, Item
   end
 end

@@ -36,6 +36,7 @@ class ItemsController < ApplicationController
     respond_to do |format|
       format.html
       format.xlsx {
+        authorize! :export, Item
         response.headers[
           'Content-Disposition'
         ] = 'attachment; filename=global-purchases.xlsx'

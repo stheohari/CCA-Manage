@@ -1,13 +1,15 @@
 -# make it so deleting or adding something doesn't reset all filters/sorts/searches
 
-- if can?(:import, Supplier)
-  - content_for :extra_icons do
+
+- content_for :extra_icons do
+  - if can?(:export, Supplier)
     = link_to suppliers_path(format: :xlsx), data: { turbo_frame: 'remote_modal' },
     class: 'sliding-container' do
       .icon-btn
         = bootstrap_icon 'download'
       .span-container
         %span Export
+  - if can?(:import, Supplier)
     = link_to new_supplier_path(list_params), data: { turbo_frame: 'remote_modal' }, class: 'sliding-container' do
       .icon-btn
         = bootstrap_icon 'plus'
