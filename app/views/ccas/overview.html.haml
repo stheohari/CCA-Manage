@@ -1,3 +1,12 @@
+- if current_user.user_type == UserType::STAFF
+  - content_for :extra_icons do
+    = link_to overview_ccas_path(format: :xlsx), data: { turbo_frame: 'remote_modal' },
+    class: 'sliding-container' do
+      .icon-btn
+        = bootstrap_icon 'download'
+      .span-container
+        %span Export
+
 .page-header-container
   = render 'shared/page_header', title: 'CCA Overview', small_text: 'An overview of the selected CCA.'
 

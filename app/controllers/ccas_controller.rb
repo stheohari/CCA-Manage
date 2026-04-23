@@ -25,23 +25,6 @@ class CcasController < ApplicationController
 
     # get recent activity for this cca, including purchase updates, budget updates, cca changes
     @recent_activity = get_recent_activity_for_cca(@cca.id, 20)
-
-    respond_to do |format|
-      format.html
-      format.xlsx {
-
-        @cca_members = @cca.users
-            .joins(academic_accesses: :team_role)
-            .merge(AcademicAccess.active)
-            .order('team_roles.id')
-
-        @purchases = Purchase.active.where(cca_id: @cca.id)
-
-        response.headers[
-          'Content-Disposition'
-        ] = 'attachment; filename=cca.xlsx'
-      }
-    end
   end
 
   # GET ccas/overview - staff
@@ -65,6 +48,23 @@ class CcasController < ApplicationController
     @budgets = Budget.active.where(cca_id: @selected_cca.id)
     @members = AcademicAccess.where(cca_id: @selected_cca.id).includes(:user).map(&:user)
     @recent_activity = get_recent_activity_for_cca(@selected_cca.id, 20)
+
+    respond_to do |format|
+      format.html
+      format.xlsx {
+
+        @cca_members = @selected_cca.users
+                           .joins(academic_accesses: :team_role)
+                           .merge(AcademicAccess.active)
+                           .order('team_roles.id')
+
+        @purchases = Purchase.active.where(cca_id: @selected_cca.id)
+
+        response.headers[
+          'Content-Disposition'
+        ] = 'attachment; filename=cca.xlsx'
+      }
+    end
   end
 
   # GET ccas/purchases

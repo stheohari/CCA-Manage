@@ -7,7 +7,7 @@ wb.add_worksheet(name: 'Members') do |sheet|
     sheet.add_row [
       member.full_name,
       member.email,
-      RoleTypeAcademic.humanise(member.cca_role(@cca.id)),
+      RoleTypeAcademic.humanise(member.cca_role(@selected_cca.id)),
       member.created_at,
     ]
   end
@@ -24,19 +24,20 @@ wb.add_worksheet(name: 'Purchases') do |sheet|
     supplier = Supplier.where(id: purchase.supplier_id).first
 
     sheet.add_row [
-      purchase.id, purchase.name, purchase.description, purchase.purpose,
+      purchase.id, purchase.brief_description, purchase.purpose,
       purchase.risk_assessment_url, purchase.technical_file_url,
       supplier.supplier_name, supplier.trusted,
       purchase.untrusted_supplier_reason, purchase.approval_step_id,
-      purchase.budget_id, User.where(id: purchase.user_id).first.full_name,
+      purchase.budget_id, User.where(id: purchase.requestor_id).first.full_name,
     ]
 
     # Display each item in the purchase underneath, indented by one
+    sheet.add_row ['', "Purchase's Items"]
+    sheet.add_row [
+      '', 'Description', 'Product Code', 'Category', 'Product URL', 'Quantity',
+      'Unit Cost', 'VAT Included?',
+    ]
     Item.active.where(purchase_id: purchase.id).find_each do |item|
-      sheet.add_row [
-        '', 'Description', 'Product Code', 'Category', 'Product URL', 'Quantity',
-        'Unit Cost', 'VAT Included?',
-      ]
       sheet.add_row [
         '', item.description, item.product_code,
         item.item_categories.map(&:category).join(', '), item.product_url,
