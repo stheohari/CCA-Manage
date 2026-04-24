@@ -2,7 +2,13 @@ class UserNotificationsController < ApplicationController
     before_action :authenticate_user!
 
     def index
-        @user_notifications = current_user.user_notifications.includes(:notification).order(created_at: :desc)
+        @user_notifications = current_user.user_notifications.includes(:notification).references(:notification).order(Arel.sql(
+            "CASE 
+                WHEN discarded_at IS NULL AND notifications.priority = 'urgent' THEN 1
+                WHEN discarded_at IS NULL AND notifications.priority = 'non_urgent' THEN 2
+                ELSE 3 
+            END ASC, user_notifications.created_at DESC"
+        ))
     end
 
     def update

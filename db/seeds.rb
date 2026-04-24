@@ -698,15 +698,14 @@ filament_purchase.update_columns(approval_step_id: fil_recent_step.id)
 # ------------------------------------------------------------------------------
 
 purchase_request_approved = Notification.create!(
-  title: 'Purchase Request Approved', message: 'Your purchase request has been approved.'
+  title: 'Purchase Request Approved', message: 'Your purchase request has been approved.', priority: Priority::NOT_URGENT
 )
 purchase_request_rejected = Notification.create!(
-  title: 'Purchase Request Rejected', message: 'Your purchase request has been rejected.'
+  title: 'Purchase Request Rejected', message: 'Your purchase request has been rejected.', priority: Priority::URGENT
 )
 budget_update = Notification.create!(
-  title: 'Budget Update', message: 'Your budget has been updated.'
+  title: 'Budget Update', message: 'Your budget has been updated.', priority: Priority::URGENT
 )
-
 user_notifications_data = [
   { receiver_id: harry.id, notification_id: purchase_request_approved.id },
   { receiver_id: harry.id, notification_id: purchase_request_rejected.id },
