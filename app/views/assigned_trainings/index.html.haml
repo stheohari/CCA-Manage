@@ -5,8 +5,6 @@
 -# TODO make table hover responsive
 
 -# page-specific todos
--# TODO map actions to completed training tab
--# TODO map actions to pending training tab
 -# TODO assign training tab
 -# TODO training modules tab
 
@@ -72,22 +70,11 @@
                               data: { turbo_frame: 'remote_modal' } do
                                 = bootstrap_icon('eye-fill')
 
-                              - if can?(:edit, AssignedTraining)
-                                = link_to edit_assigned_training_path(training), 
+                              - if can?(:destroy, AssignedTraining)
+                                = link_to assigned_training_path(id: training.training_id, user_id: training.user_id, list_params: list_params), 
                                 class: 'table-link table-icon', 
-                                data: { turbo_frame: 'remote_modal' } do
-                                  = bootstrap_icon('pencil-square')
-
-                                = link_to assigned_training_path(training), 
-                                class: 'table-link table-icon', 
-                                data: { confirm: "Are you sure you want to remove this user's training?", turbo: false },
-                                method: :delete do
+                                data: { confirm: "Are you sure you want to remove this user's training?", turbo_method: :delete, turbo_frame: '_top' } do
                                   = bootstrap_icon('trash-fill')
-                          -#   - unless at.completed?
-                          -#     - if can? :mark_complete, at
-                          -#       = button_to 'Mark Complete', mark_complete_user_assigned_training_path(@user, at), method: :patch, class: 'btn btn-sm btn-outline-success me-1'
-                          -#   - if can? :destroy, at
-                          -#     = button_to 'Remove', user_assigned_training_path(@user, at), method: :delete, class: 'btn btn-sm btn-outline-danger', data: { turbo_confirm: 'Remove this training assignment?' }
                 
                 = render 'shared/pagy_nav'
 
@@ -111,7 +98,7 @@
             - if @trainings.any?
               .contain-table
                 .table-container
-                  %table.table.table-hover
+                  %table.table
                     %thead
                       %tr
                         %th Trainee
@@ -121,15 +108,31 @@
                         %th Allocated By
                         %th Actions
                     %tbody
-                      - @trainings.each do |it|
+                      - @trainings.each do |training|
                         %tr
-                          %td= it.user.full_name
-                          %td= it.training_module.title
+                          %td= training.user.full_name
+                          %td= training.training_module.title
                           %td= TrainingType.humanise(training.training_module.training_type)
-                          %td= it.created_at.strftime('%d/%m/%y %H:%M')
-                          %td= it.creator.full_name
-                          %td
-                            view/mark complete/edit/revoke
+                          %td= training.created_at.strftime('%d/%m/%y %H:%M')
+                          %td= training.creator.full_name
+                          %td.min-last
+                            .btn-toolbar.flex-nowrap.gap-3.justify-content-center
+                              = link_to assigned_training_path(id: training.training_id, user_id: training.user_id),
+                              class: 'table-link table-icon', 
+                              data: { turbo_frame: 'remote_modal' } do
+                                = bootstrap_icon('eye-fill')
+
+                              - if can?(:mark_complete, AssignedTraining)
+                                = link_to mark_complete_assigned_training_path(id: training.training_id, user_id: training.user_id, list_params: list_params), 
+                                class: 'table-link table-icon', 
+                                data: { turbo_confirm: "Mark this user's training as completed?", turbo_method: :patch, turbo_frame: '_top' } do
+                                  = bootstrap_icon('check-circle-fill')
+
+                              - if can?(:destroy, AssignedTraining)
+                                = link_to assigned_training_path(id: training.training_id, user_id: training.user_id, list_params: list_params), 
+                                class: 'table-link table-icon', 
+                                data: { turbo_confirm: "Are you sure you want to remove this user's training?", turbo_method: :delete, turbo_frame: '_top' } do
+                                  = bootstrap_icon('trash-fill')
               
                 = render 'shared/pagy_nav'
               

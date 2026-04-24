@@ -62,7 +62,7 @@
                       = bootstrap_icon('pencil-square')
                     = link_to supplier_path(supplier, list_params), 
                     class: 'table-link table-icon', 
-                    data: { confirm: 'Are you sure?', turbo: false },
+                    data: { confirm: 'Are you sure you want to delete this supplier?', turbo_method: :delete, turbo_frame: '_top' },
                     method: :delete do
                       = bootstrap_icon('trash-fill')
 

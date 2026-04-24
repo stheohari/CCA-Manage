@@ -148,9 +148,9 @@ class Ability
     can :escalate,          Purchase, current_step: { stage: Stage::MEE_SAFETY_REVIEW }
 
     # Mark safety training complete (REQ-33)
-    # TODO: make this so that safety staff can only mark safety training
-    can :manage,        AssignedTraining
-    can :mark_complete, AssignedTraining
+    can :read,          AssignedTraining
+    can :manage,        AssignedTraining, training_module: { training_type: TrainingType::SAFETY }
+    can :mark_complete, AssignedTraining, training_module: { training_type: TrainingType::SAFETY }
   end
 
   # =================================================================
@@ -179,6 +179,9 @@ class Ability
 
     # Import trusted supplier list via CSV (REQ-10)
     can :import, Supplier
+
+    # Finance Staff should still have access to all information
+    can :read, AssignedTraining
   end
 
   # =================================================================

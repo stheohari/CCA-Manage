@@ -6,7 +6,7 @@ class AssignedTrainingsController < ApplicationController
   include Pagy::Method
   before_action :authenticate_user!
 
-  before_action :set_assigned_training, only: %i[show edit destroy]
+  before_action :set_assigned_training, only: %i[show edit mark_complete destroy]
 
   # GET assigned_trainings
   def index
@@ -75,23 +75,18 @@ class AssignedTrainingsController < ApplicationController
   end
 
   def mark_complete
-    @assigned_training = @user.assigned_trainings.find_by!(
-      training_id: params[:id]
-    )
     authorize! :mark_complete, @assigned_training
-
     @assigned_training.mark_complete!(marked_by: current_user)
-    redirect_to user_assigned_trainings_path(@user), notice: 'Training marked as complete.'
+    redirect_to assigned_trainings_path(list_params), 
+                notice: 'Training marked as complete.'
   end
 
   def destroy
-    @assigned_training = @user.assigned_trainings.find_by!(
-      training_id: params[:id]
-    )
     authorize! :destroy, @assigned_training
-
-    @assigned_training.destroy
-    redirect_to user_assigned_trainings_path(@user), notice: 'Training assignment removed.'
+    @assigned_training.destroy!
+    redirect_to assigned_trainings_path(list_params),
+                notice: I18n.t('delete.success'),
+                status: :see_other
   end
 
   private
@@ -219,4 +214,13 @@ class AssignedTrainingsController < ApplicationController
   def set_training_modules_filters
 
   end
+
+  def list_params
+    {
+      q: params[:q]&.to_unsafe_h,
+      page: params[:page]
+    }.compact_blank
+  end
+
+  helper_method :list_params
 end
