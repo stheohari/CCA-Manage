@@ -1,16 +1,10 @@
-.dashboard-container {
-  margin: 3vw;
-  padding: 1vw;
+.content-container {
+  width: 100%;
 
   display: flex;
   flex-direction: column;
   flex-wrap: wrap;
   gap: 2vh;
-
-  border: 2px solid var(--UOS-purple);
-  border-radius: 25px;
-
-  background: ghostwhite;
 
   .table-container {
     max-width: 100%;
@@ -39,15 +33,14 @@
   .dashboard-row {
     display: flex;
     flex-direction: row;
-    justify-content: flex-start;
+    justify-content: space-between;
 
-    @media (max-width: 1100px) {
+    @media (max-width: 769px) {
       flex-direction: column;
       align-items: center;
     }
 
-    gap: 5%;
-    max-width: 100%;
+    width: 100%;
     padding: 0.5vw;
     margin: 0;
   }
@@ -61,13 +54,27 @@
     gap: 1vh;
     margin: 0;
 
-    max-width: 100%;
+    width: 100%;
 
-    @media(min-width: 1100px) {
-      max-width: 45%;
+    border: 2px solid var(--UOS-purple);
+    border-radius: 25px;
+    padding: 1vw;
+
+    background: white;
+
+    + .dashboard-column {
+      margin-top: 4vh;
+    }
+
+    @media(min-width: 769px) {
+      max-width: 48%;
       flex-grow: 1;
       flex-shrink: 0;
       flex-basis: auto;
+
+      + .dashboard-column {
+        margin: 0;
+      }
     }
   }
 
@@ -81,21 +88,21 @@
 
   .badge-warning {
     background-color: orange;
-    color: ghostwhite;
+    color: white;
   }
 
   .badge-success {
     background-color: green;
-    color: ghostwhite;
+    color: white;
   }
 
   .badge-danger {
     background-color: red;
-    color: ghostwhite;
+    color: white;
   }
 
   .badge-info {
     background-color: dodgerblue;
-    color: ghostwhite;
+    color: white;
   }
 }

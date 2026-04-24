@@ -34,10 +34,6 @@
               %option{ value: budget.id, selected: selected_budget == budget_value }
                 = "#{budget.cost_code} #{BudgetType::humanise(budget.budget_type)} £#{budget.budget_data.first&.value || 0}"
 
-      .form-column
-        %label{for: 'no_of_items'} Total amount / number of items:
-        %input.form-input-sm{ type: 'number', name: 'purchase[no_of_items]', id: 'no_of_items', placeholder: 'Auto-calculated', value: form_state[:no_of_items].to_s, min: 0, step: 'any', readonly: true }
-
     .form-row
       .form-column
         %label{ for: 'risk-ass-covered' } Are all items covered by your CCA's risk assessment?

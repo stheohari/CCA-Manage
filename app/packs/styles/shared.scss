@@ -30,7 +30,7 @@ input[type=number]::-webkit-outer-spin-button {
     min-width: 0;
     flex: 1;
 
-    @media (max-width: 767.9px) {
+    @media (max-width: 991.9px) {
       flex-direction: column;
       gap: 0;
       margin-top: 0;
@@ -44,7 +44,7 @@ input[type=number]::-webkit-outer-spin-button {
       white-space: nowrap;
       flex-shrink: 0;
 
-      @media (max-width: 767.9px) {
+      @media (max-width: 991.9px) {
         font-size: 32px;
       }
     }
@@ -56,10 +56,10 @@ input[type=number]::-webkit-outer-spin-button {
       overflow: hidden;
       text-overflow: ellipsis;
       min-width: 0;
-      margin-right: 45px;
 
-      @media (max-width: 767.9px) {
+      @media (max-width: 991.9px) {
         white-space: wrap;
+        margin-right: 0;
       }
     }
   }
@@ -475,6 +475,15 @@ input[type=number]::-webkit-outer-spin-button {
 
     &:hover {
       color: var(--med-contrast-purple) !important;
+    }
+  }
+}
+
+// Page header responsive spacing -> margin = 50 * (n + 1) where n = number of extra icons
+@media(min-width: 991.9px) {
+  @for $i from 0 through 10 {
+    .mr-icons-#{$i} {
+      margin-right: #{50 * ($i + 1)}px !important;
     }
   }
 }
