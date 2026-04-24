@@ -71,6 +71,22 @@ class PurchasesController < ApplicationController
     @stages = Stage.values
     @item_total_cost = @items.reduce(0) { |sum, item| sum + item.total_cost }
     @total_number_items = @items.reduce(0) {|sum, item| sum + item.quantity}
+
+    respond_to do |format|
+      format.html
+      format.pdf do
+        unless [Stage::ORDER_APPROVED, Stage::ORDER_PLACED].include?(@purchase.current_stage)
+          redirect_to @purchase, alert: 'PDF export is only available for approved or ordered purchases.'
+          return
+        end
+
+        pdf = PurchaseOrderPdf.new(@purchase)
+        send_data pdf.render,
+                  filename: "EpiManage-Purchase-#{@purchase.id}-#{Date.current}.pdf",
+                  type: 'application/pdf',
+                  disposition: 'attachment'
+      end
+    end
   end
 
   # GET /purchases/pending
