@@ -18,7 +18,6 @@ RSpec.describe 'Purchase request workflow', type: :feature do
 
     fill_in 'brief_description', with: 'New Raspberry Pi for drone project'
     fill_in 'purpose',           with: 'Replacement board for sensor suite'
-    fill_in 'no_of_items',       with: '1'
 
     # Budget dropdown: pick the only one we created.
     find('#budget option:not([value=""])', match: :first).select_option
