@@ -273,6 +273,7 @@ header {
 
     .span-container {
       overflow: hidden;
+      text-wrap: nowrap;
 
       span {
         padding: 0 10px 0 5px;

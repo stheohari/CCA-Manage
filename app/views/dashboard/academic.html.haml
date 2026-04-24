@@ -13,7 +13,7 @@
 
 .content-container
   .dashboard-row
-    .dashboard-column.wide
+    .dashboard-column
       .dashboard-header-row
         %h3 Your Tasks
       - if @user_tasks&.any?
@@ -67,8 +67,7 @@
       - else
         %p You have no pending tasks at the moment. Great work staying on top of everything!
 
-  .dashboard-row
-    .dashboard-column.wide
+    .dashboard-column
       .dashboard-header-row
         %h3 CCA Activity
         = link_to cca_path(@user_cca), target: '_blank', class: 'table-link', rel: 'noopener' do

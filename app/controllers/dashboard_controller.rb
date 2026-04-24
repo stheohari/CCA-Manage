@@ -49,10 +49,10 @@ class DashboardController < ApplicationController
     ).order(
       :created_at
     ).last(
-      5
+      3
     )
 
-    @cca_activity = get_recent_activity_for_cca(@user_cca.id, 5)
+    @cca_activity = get_recent_activity_for_cca(@user_cca.id, 3)
     @user_trainings = current_user.assigned_trainings.active&.first(3)
     @user_tasks = user_tasks
   end
@@ -92,6 +92,6 @@ class DashboardController < ApplicationController
     (purchases_need_info + unread_notifications + uncompleted_trainings)
       .sort_by(&:updated_at)
       .reverse
-      .take(5)
+      .take(3)
   end
 end
