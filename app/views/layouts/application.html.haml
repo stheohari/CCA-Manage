@@ -165,14 +165,22 @@
           
             %ul.dropdown-menu.notifications-dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'notification-dropdown' } }
 
-              -# need to add dynamic notification logic here
-
-              -# when there's no notifications, show this
-              %li.no-new-notif
+              - if current_user.user_notifications.active.any?
+                -current_user.user_notifications.active.includes(:notification).order(created_at: :desc).limit(3).each do |un|
+                  %li
+                    = link_to user_notifications_path, class: 'dropdown-item' do
+                      .notification-summary
+                        %strong= un.notification.title 
+                        %p.mb-0.text-truncate{style:'max-width: 200px;' }=un.notification.message
+                        %small.text-muted= "#{time_ago_in_words(un.created_at)} ago"
+                  %li
+                    %hr.dropdown-divider
+              -else
+                %li.no-new-notif
                 No new notifications to display.
-
+              
               %li
-                = link_to '/', class: 'dropdown-item dropdown-inner-button' do
+                = link_to user_notifications_path, class: 'dropdown-item dropdown-inner-button' do
                   Go to Notifications
         
         .container-fluid.px-3.py-2.py-md-3
