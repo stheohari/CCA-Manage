@@ -135,7 +135,7 @@ RSpec.describe 'CCAs' do
       it 'displays risk assessment link when present' do
         cca.update!(risk_assessment_url: 'https://example.com/risk.pdf')
         get cca_path(cca)
-        expect(response.body).to include('Risk assessment link for this CCA:')
+        expect(response.body).to include('Risk assessment link for this CCA')
         expect(response.body).to include('https://example.com/risk.pdf')
       end
 

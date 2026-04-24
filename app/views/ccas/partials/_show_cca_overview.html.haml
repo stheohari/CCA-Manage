@@ -16,7 +16,7 @@
         - else
           No risk assessment uploaded for this CCA.
       %p.cca-link
-        - if budgets.any? && !can?(:read, Budget)
+        - if @budgets&.any? && !can?(:read, Budget)
           = link_to root_path, target: '_blank', class: 'table-link', rel: 'noopener' do
             Budgets allocated to this CCA
             = bootstrap_icon 'piggy-bank'
