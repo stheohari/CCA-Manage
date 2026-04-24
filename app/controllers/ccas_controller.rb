@@ -3,8 +3,6 @@
 # Handles CCA team information pages.
 # Show action displays CCA description, members with roles, and risk assessment link.
 
-# TODO fix flash messages
-
 class CcasController < ApplicationController
   before_action :authenticate_user!
   before_action :set_cca, only: [:show]

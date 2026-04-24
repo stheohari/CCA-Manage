@@ -148,7 +148,63 @@
 
       - if @active_tab == 'assign'
         .tab-pane.fade#assign{ role: 'tabpanel', class: ('active show' if @active_tab == 'assign') }
-          hello
+          .page-header-container
+            = render 'shared/page_header', title: 'Assign Training', small_text: 'Assign pending or completed training to existing users.'
+
+          .h-100
+            = simple_form_for @assigned_training do |f|
+
+              .row.g-4.h-100
+                .col-lg-6
+                  .card.modal-card
+                    .card-header
+                      %h5.text-uppercase
+                        = bootstrap_icon 'emoji-smile', class: 'me-2'
+                        User To Assign
+
+                    .card-body
+                      %ul.list-group.list-group-flush
+                        %li.list-group-item
+                          %span.list-title bing
+                          %span.list-info bingbing
+
+                        %li.list-group-item
+                          %span.list-title bong
+                          %span.list-info bongbong
+
+                        %li.list-group-item
+                          %span.list-title bung
+                          %span.list-info bungbung
+
+                .col-lg-6
+                  .card.modal-card
+                    .card-header
+                      %h5.text-uppercase
+                        = bootstrap_icon 'emoji-smile', class: 'me-2'
+                        Module Assignment
+
+                    .card-body
+                      %ul.list-group.list-group-flush
+                        %li.list-group-item
+                          %span.list-title bing
+                          %span.list-info bingbing
+
+                        %li.list-group-item
+                          %span.list-title bong
+                          %span.list-info bongbong
+
+                        %li.list-group-item
+                          %span.list-title bung
+                          %span.list-info bungbung
+
+              .col-md-12.mt-4
+                .card.modal-card
+                  .card-body.d-flex.flex-row.justify-content-between 
+                    %button.btn.btn-secondary{ type: 'button' }
+                      -# TODO make this work
+                      Clear
+                    %button.btn.btn-primary{ type: 'submit' }
+                      Assign Training
 
       - if @active_tab == 'modules'
         .tab-pane.fade#modules{ role: 'tabpanel', class: ('active show' if @active_tab == 'modules') }

@@ -41,6 +41,7 @@ class AssignedTrainingsController < ApplicationController
       set_incomplete_training_filters
     
     when 'assign'
+      @assigned_training = AssignedTraining.new
 
     when 'modules'
       set_module_search
@@ -57,11 +58,9 @@ class AssignedTrainingsController < ApplicationController
     authorize! :read, AssignedTraining
   end
 
-  def show
-  end
+  def show; end
 
-  def edit
-  end
+  def edit; end
 
   def new
     @assigned_training = @user.assigned_trainings.build
@@ -107,7 +106,7 @@ class AssignedTrainingsController < ApplicationController
   end
 
   def assigned_training_params
-    params.expect(assigned_training: [:training_id])
+    params.expect(assigned_training: %i[:training_id :user_id])
   end
 
   def available_training_modules
