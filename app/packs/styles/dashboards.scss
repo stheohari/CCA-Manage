@@ -78,6 +78,11 @@
     }
   }
 
+  .wide {
+    max-width: 100%;
+    width: 100%;
+  }
+
   .dashboard-header-row {
     display: flex;
     flex-direction: row;

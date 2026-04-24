@@ -13,7 +13,7 @@
 
 .content-container
   .dashboard-row
-    .dashboard-column
+    .dashboard-column.wide
       .dashboard-header-row
         %h3 Your Tasks
       - if @user_tasks&.any?
@@ -67,78 +67,78 @@
       - else
         %p You have no pending tasks at the moment. Great work staying on top of everything!
 
-    - if @user_cca
-      .dashboard-column
-        .dashboard-header-row
-          %h3 CCA Activity
-          = link_to cca_path(@user_cca), target: '_blank', class: 'table-link', rel: 'noopener' do
-            View CCA Details
-            = bootstrap_icon 'box-arrow-up-right'
-        - if @cca_activity&.any?
-          .table-container
-            %table.table
-              %thead
+  .dashboard-row
+    .dashboard-column.wide
+      .dashboard-header-row
+        %h3 CCA Activity
+        = link_to cca_path(@user_cca), target: '_blank', class: 'table-link', rel: 'noopener' do
+          View CCA Details
+          = bootstrap_icon 'box-arrow-up-right'
+      - if @cca_activity&.any?
+        .table-container
+          %table.table
+            %thead
+              %tr
+                %th
+                  Changes
+                %th
+                  Link
+                %th
+                  Date
+            %tbody
+              - @cca_activity.each do |activity|
                 %tr
-                  %th
-                    Changes
-                  %th
-                    Link
-                  %th
-                    Date
-              %tbody
-                - @cca_activity.each do |activity|
-                  %tr
-                    %td
-                      - if activity.is_a?(PurchaseLog)
-                        = "Purchase (#{activity.purchase.brief_description.downcase}):"
-                        %br
-                        = activity.field_changed.to_s.gsub('_', ' ').strip.squish.titleize
+                  %td
+                    - if activity.is_a?(PurchaseLog)
+                      = "Purchase (#{activity.purchase.brief_description.downcase}):"
+                      %br
+                      = activity.field_changed.to_s.gsub('_', ' ').strip.squish.titleize
+                      (
+                      = activity.old_value.to_s.gsub('_', ' ').strip.squish.capitalize
+                      →
+                      = activity.new_value.to_s.gsub('_', ' ').strip.squish.capitalize
+                      )
+                    - elsif activity.is_a?(ApprovalStep)
+                      = "Purchase (#{activity.purchase.brief_description.downcase}) approval status changed to:"
+                      %br
+                        = ApprovalStageBadgeDecorator.decorate(activity).badge
+                    - elsif activity.is_a?(BudgetDatum)
+                      Budget updated:
+                      = number_to_currency(activity.value, unit: '£')
+                      - if activity.comment.present?
+                        (
+                        = activity.comment.to_s.gsub('_', ' ').strip.squish.capitalize
+                        )
+                    - elsif activity.is_a?(ItemLog)
+                      Item (#{activity.item.description.downcase}):
+                      %br
+                      = activity.field_changed.to_s.gsub('_', ' ').strip.squish.titleize
+                      - unless activity.field_changed == "item_removed" || activity.field_changed == "categories"
                         (
                         = activity.old_value.to_s.gsub('_', ' ').strip.squish.capitalize
                         →
                         = activity.new_value.to_s.gsub('_', ' ').strip.squish.capitalize
                         )
-                      - elsif activity.is_a?(ApprovalStep)
-                        = "Purchase (#{activity.purchase.brief_description.downcase}) approval status changed to:"
-                        %br
-                          = ApprovalStageBadgeDecorator.decorate(activity).badge
-                      - elsif activity.is_a?(BudgetDatum)
-                        Budget updated:
-                        = number_to_currency(activity.value, unit: '£')
-                        - if activity.comment.present?
-                          (
-                          = activity.comment.to_s.gsub('_', ' ').strip.squish.capitalize
-                          )
-                      - elsif activity.is_a?(ItemLog)
-                        Item (#{activity.item.description.downcase}):
-                        %br
-                        = activity.field_changed.to_s.gsub('_', ' ').strip.squish.titleize
-                        - unless activity.field_changed == "item_removed" || activity.field_changed == "categories"
-                          (
-                          = activity.old_value.to_s.gsub('_', ' ').strip.squish.capitalize
-                          →
-                          = activity.new_value.to_s.gsub('_', ' ').strip.squish.capitalize
-                          )
-                        - if activity.field_changed == "categories"
-                          (
-                          = activity.old_value.to_s.gsub('_', ' ').strip.squish.titleize
-                          →
-                          = activity.new_value.to_s.gsub('_', ' ').strip.squish.titleize
-                          )
-                    %td.centered
-                      - if activity.is_a?(PurchaseLog) || activity.is_a?(ApprovalStep)
-                        = link_to purchase_path(activity.purchase), target: '_blank', class: 'table-link', rel: 'noopener' do
-                          = bootstrap_icon 'box-arrow-up-right'
-                      - elsif activity.is_a?(BudgetDatum)
-                        = link_to root_path, target: '_blank', class: 'table-link', rel: 'noopener' do
-                          = bootstrap_icon 'box-arrow-up-right'
-                      - elsif activity.is_a?(ItemLog)
-                        = link_to purchase_path(activity.item.purchase), target: '_blank', class: 'table-link', rel: 'noopener' do
-                          = bootstrap_icon 'box-arrow-up-right'
-                    %td.centered
-                      = activity.created_at.strftime('%d/%m/%y')
-        - else
-          %p Not recent activity
+                      - if activity.field_changed == "categories"
+                        (
+                        = activity.old_value.to_s.gsub('_', ' ').strip.squish.titleize
+                        →
+                        = activity.new_value.to_s.gsub('_', ' ').strip.squish.titleize
+                        )
+                  %td.centered
+                    - if activity.is_a?(PurchaseLog) || activity.is_a?(ApprovalStep)
+                      = link_to purchase_path(activity.purchase), target: '_blank', class: 'table-link', rel: 'noopener' do
+                        = bootstrap_icon 'box-arrow-up-right'
+                    - elsif activity.is_a?(BudgetDatum)
+                      = link_to root_path, target: '_blank', class: 'table-link', rel: 'noopener' do
+                        = bootstrap_icon 'box-arrow-up-right'
+                    - elsif activity.is_a?(ItemLog)
+                      = link_to purchase_path(activity.item.purchase), target: '_blank', class: 'table-link', rel: 'noopener' do
+                        = bootstrap_icon 'box-arrow-up-right'
+                  %td.centered
+                    = activity.created_at.strftime('%d/%m/%y')
+      - else
+        %p Not recent activity
 
   .dashboard-row
     .dashboard-column
