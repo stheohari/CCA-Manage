@@ -6,6 +6,14 @@
     %span
       = small_text
 
+    -# more tab stuff
+    .icons-container.tab.d-flex.d-md-none
+      = yield :tab_extra_icons
+
   -# for when pages need a couple of extra buttons at the top on smaller resolutions
   .icons-container.static.d-flex.d-md-none
     = yield :extra_icons
+
+  -# tab stuff
+  .icons-container.tab.d-none.d-md-flex
+    = yield :tab_extra_icons

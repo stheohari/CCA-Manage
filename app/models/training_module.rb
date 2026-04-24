@@ -32,8 +32,34 @@ class TrainingModule < ApplicationRecord
   scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
+  # converts datetime to date for filtering
+  ransacker :created_at_date, type: :date do
+    Arel.sql('training_modules.created_at::date')
+  end
+
+  # gets the total number of users who have completed this training
+  ransacker :total_trained, type: :integer do
+    Arel.sql(<<-SQL.squish)
+      (
+        SELECT COUNT(*)
+        FROM assigned_trainings
+        WHERE assigned_trainings.training_id = training_modules.id
+        AND assigned_trainings.discarded_at IS NULL
+        AND assigned_trainings.completed_at IS NOT NULL
+      )
+    SQL
+  end
+
   def self.ransackable_attributes(_auth_object = nil)
-    %w[description title training_type created_at updated_at]
+    %w[description title training_type created_at updated_at created_at_date total_trained]
+  end
+
+  def total_trained
+    assigned_trainings.active.completed.count
+  end
+
+  def last_used
+    assigned_trainings.active.completed.order(:updated_at).first
   end
   
   def destroy

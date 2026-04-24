@@ -36,7 +36,7 @@
     - unless devise_controller?
       %header.d-md-none
         = link_to '/', class: 'site-logo' do
-          = image_pack_tag 'images/UOS_vector.svg', height: 35, alt: 'University of Sheffield logo'
+          = image_pack_tag 'images/UOS_vector.svg', height: 32.5, alt: 'University of Sheffield logo'
         
         -# needs to link to notifs page, mobile view too small to show notifications dropdown
         .icons-container
@@ -51,7 +51,7 @@
       %nav#nav-menu{ aria: { label: 'Main navigation' } }
         #nav-content
           = link_to '/', class: 'site-logo d-none d-md-flex logo-padded' do
-            = image_pack_tag 'images/UOS_vector.svg', height: 35, alt: 'University of Sheffield logo'
+            = image_pack_tag 'images/UOS_vector.svg', height: 32.5, alt: 'University of Sheffield logo'
 
           -# dropdown for academic leads and students with multiple ccas to switch CCA
           - if current_user.user_type == UserType::ACADEMIC && current_user.ccas.size > 1

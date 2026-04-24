@@ -43,7 +43,15 @@ class AssignedTrainingsController < ApplicationController
     when 'assign'
 
     when 'modules'
+      set_module_search
 
+      @q = TrainingModule.active
+                         .ransack(global_search_params)
+      @q.sorts = 'title asc' if @q.sorts.empty?
+      @modules = @q.result
+      @pagy, @modules = pagy(@modules, limit: result_limit)
+
+      set_module_filters
     end
 
     authorize! :read, AssignedTraining
@@ -139,6 +147,12 @@ class AssignedTrainingsController < ApplicationController
     @search_placeholder = 'Search trainee or marker...'
   end
 
+  # training module tab
+  def set_module_search
+    @searches = [:title_or_description_cont]
+    @search_placeholder = 'Search module title/desc...'
+  end
+
   # completed trainings tab
   def set_complete_training_filters
     @filters = [
@@ -149,7 +163,7 @@ class AssignedTrainingsController < ApplicationController
         collection: TrainingModule.active.distinct.order(:title).pluck(:title)
       },
       {
-        label: 'Module Type',
+        label: 'Training Type',
         type: :select,
         attribute: :training_module_training_type_eq,
         leave_format: true,
@@ -187,7 +201,7 @@ class AssignedTrainingsController < ApplicationController
         collection: TrainingModule.active.distinct.order(:title).pluck(:title)
       },
       {
-        label: 'Module Type',
+        label: 'Training Type',
         type: :select,
         attribute: :training_module_training_type_eq,
         leave_format: true,
@@ -211,8 +225,38 @@ class AssignedTrainingsController < ApplicationController
     ]
   end
 
-  def set_training_modules_filters
-
+  def set_module_filters
+    @filters = [
+      {
+        label: 'Training Type',
+        type: :select,
+        attribute: :training_type_eq,
+        leave_format: true,
+        collection: TrainingType::VALUES.map { |type| [TrainingType.humanise(type), type] }
+      },
+      {
+        label: 'Trained Users',
+        type: :range,
+        attribute: :total_trained
+      },
+      {
+        label: 'Date Created',
+        type: :date_range,
+        attribute: :created_at_date
+      }
+    ]
+    @sorts = [
+      ['Module Title (A-Z)', 'title asc'],
+      ['Module Title (Z-A)', 'title desc'],
+      ['Training Type (A-Z)', 'training_type asc'],
+      ['Training Type (Z-A)', 'training_type desc'],
+      ['Trained Users (Low to High)', 'created_at asc'],
+      ['Trained Users (High to Low)', 'created_at desc'],
+      ['Recently Created', 'created_at desc'],
+      ['Oldest Created', 'created_at asc'],
+      ['Recently Updated', 'updated_at desc'],
+      ['Oldest Updated', 'updated_at asc']
+    ]
   end
 
   def list_params

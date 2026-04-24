@@ -58,7 +58,7 @@ Rails.application.routes.draw do
   resources :users, only: %i[index]
 
   # Training type management (REQ-34)
-  resources :training_modules, except: [:show]
+  resources :training_modules, only: %i[show new create edit update destroy]
 
   # Training assignment and completion (REQ-32, REQ-33)
   resources :assigned_trainings, only: %i[index show new create destroy] do

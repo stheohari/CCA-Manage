@@ -148,6 +148,7 @@ class Ability
     can :escalate,          Purchase, current_step: { stage: Stage::MEE_SAFETY_REVIEW }
 
     # Mark safety training complete (REQ-33)
+    can :read,          TrainingModule
     can :read,          AssignedTraining
     can :manage,        AssignedTraining, training_module: { training_type: TrainingType::SAFETY }
     can :mark_complete, AssignedTraining, training_module: { training_type: TrainingType::SAFETY }
@@ -181,6 +182,7 @@ class Ability
     can :import, Supplier
 
     # Finance Staff should still have access to all information
+    can :read, TrainingModule
     can :read, AssignedTraining
   end
 
@@ -207,6 +209,7 @@ class Ability
     # can :manage, AcademicAccess
 
     # Mark training completion (REQ-33)
+    can :read,          TrainingModule
     can :manage,        AssignedTraining
     can :mark_complete, AssignedTraining
   end

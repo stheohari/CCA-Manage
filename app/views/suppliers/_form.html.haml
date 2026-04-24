@@ -22,4 +22,4 @@
     %button.btn.btn-secondary{ type: 'button', data: { bs_dismiss: 'modal' } }
       Cancel
     %button.btn.btn-primary{ type: 'submit' }
-      Save
+      = supplier.persisted? ? 'Update' : 'Create'

@@ -47,12 +47,6 @@
                           = bootstrap_icon 'hourglass-split', class: 'me-1'
                           Not Trusted
 
-                    %li.list-group-item
-                      %span.list-title 
-                        Additional Information
-                      %span.list-info
-                        = @supplier.comment
-
             -# Supplier History
             .col-md-6
               .card.modal-card
@@ -69,12 +63,25 @@
                     
                     %li.list-group-item
                       %span.list-title Last Updated
-                      %span.list-info= @supplier.created_at.strftime('%d %b %Y, %H:%M')
+                      %span.list-info= @supplier.updated_at.strftime('%d %b %Y, %H:%M')
                     
                     %li.list-group-item
                       %span.list-title Last Used
                       %span.list-info
-                        TODO get last used date
+                        - if @supplier.last_used
+                          = @supplier.last_used.created_at.strftime('%d %b %Y, %H:%M')
+                        - else
+                          = '-'
+
+          .col-md-12.mt-4
+            .card.modal-card
+              .card-body 
+                %ul.list-group.list-group-flush
+                  %li.list-group-item
+                    %span.list-title 
+                      Additional Information
+                    %span.list-info
+                      = @supplier.comment ? @supplier.comment : '-'
 
         -# .modal-footer.d-flex.justify-content-between
         -#   %button.btn.btn-secondary{ type: 'button', data: { bs_dismiss: 'modal' } }

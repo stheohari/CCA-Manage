@@ -1,8 +1,23 @@
+-# - form_url = training_module.persisted? ? assigned_training_path(, list_params) : suppliers_path(list_params)
+
 = simple_form_for training_module do |f|
-  .card-body
-    = f.input :title, required: true
-    = f.input :description, as: :text
-  .card-footer
-    %button.btn.btn-primary{ type: :submit }
+
+  -# so that sorts/searches/filters are retained on any actions
+  - if params[:q].present?
+    - params[:q].each do |key, value|
+      = hidden_field_tag "q[#{key}]", value
+  = hidden_field_tag :page, params[:page] if params[:page].present?
+
+  .modal-body
+    = f.input :title, wrapper_html: { class: 'mb-3' }
+    = f.input :training_type, as: :select, 
+      collection: TrainingType::VALUES.map { |type| [TrainingType.humanise(type), type] }, 
+      include_blank: 'Select a Training Type...',
+      wrapper_html: { class: 'mb-3' }
+    = f.input :description, as: :text, wrapper_html: { class: 'mb-3' }
+
+  .modal-footer.d-flex.justify-content-between
+    %button.btn.btn-secondary{ type: 'button', data: { bs_dismiss: 'modal' } }
+      Cancel
+    %button.btn.btn-primary{ type: 'submit' }
       = training_module.persisted? ? 'Update' : 'Create'
-    = link_to 'Cancel', training_modules_path, class: 'btn btn-outline-secondary ms-2'
