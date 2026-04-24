@@ -293,9 +293,10 @@ class PurchasesController < ApplicationController
       )
 
       # Soft-delete existing items and recreate from payload
+      # Skip logging on destroy/create since we log the purchase-level changes above.
+      # Category log noise is avoided by not setting log_creator_id on the delete.
       @purchase.items.active.each do |item|
-        item.log_creator_id = current_user.id
-        item.destroy
+        item.update_columns(discarded_at: Time.current)
       end
 
       items_payload.each do |item_payload|
@@ -309,10 +310,7 @@ class PurchasesController < ApplicationController
         )
 
         item_payload[:categories].each do |category|
-          item.item_categories.create!(
-            category: category,
-            log_creator_id: current_user.id
-          )
+          ItemCategory.insert!({ item_id: item.id, category: category })
         end
       end
     end
