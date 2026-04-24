@@ -3,7 +3,10 @@
 # Assign training to students and mark completion (REQ-32, REQ-33).
 # Safety team marks safety training. Administrative staff mark finance training.
 class AssignedTrainingsController < ApplicationController
-  before_action :set_user, except: %i[index]
+  include Pagy::Method
+  before_action :authenticate_user!
+
+  before_action :set_assigned_training, only: %i[show edit destroy]
 
   # GET assigned_trainings
   def index
@@ -44,6 +47,12 @@ class AssignedTrainingsController < ApplicationController
     end
 
     authorize! :read, AssignedTraining
+  end
+
+  def show
+  end
+
+  def edit
   end
 
   def new
@@ -87,8 +96,11 @@ class AssignedTrainingsController < ApplicationController
 
   private
 
-  def set_user
-    @user = User.find(params[:user_id])
+  def set_assigned_training
+    @assigned_training = AssignedTraining.find_by!(
+      training_id: params[:id], 
+      user_id: params[:user_id]
+    )
   end
 
   def assigned_training_params
@@ -128,13 +140,26 @@ class AssignedTrainingsController < ApplicationController
 
   # complete and incomplete training tabs
   def set_user_training_search
-    @searches = [:training_module_title_cont]
+    @searches = [:user_first_name_or_user_surname_or_marker_first_name_or_user_surname_cont]
     @search_placeholder = 'Search trainee or marker...'
   end
 
   # completed trainings tab
   def set_complete_training_filters
     @filters = [
+      {
+        label: 'Module Title',
+        type: :select,
+        attribute: :training_module_title_in,
+        collection: TrainingModule.active.distinct.order(:title).pluck(:title)
+      },
+      {
+        label: 'Module Type',
+        type: :select,
+        attribute: :training_module_training_type_eq,
+        leave_format: true,
+        collection: TrainingType::VALUES.map { |type| [TrainingType.humanise(type), type] }
+      },
       {
         label: 'Date Completed',
         type: :date_range,
@@ -160,6 +185,19 @@ class AssignedTrainingsController < ApplicationController
   # pending trainings tab
   def set_incomplete_training_filters
     @filters = [
+      {
+        label: 'Module Title',
+        type: :select,
+        attribute: :training_module_title_in,
+        collection: TrainingModule.active.distinct.order(:title).pluck(:title)
+      },
+      {
+        label: 'Module Type',
+        type: :select,
+        attribute: :training_module_training_type_eq,
+        leave_format: true,
+        collection: TrainingType::VALUES.map { |type| [TrainingType.humanise(type), type] }
+      },
       {
         label: 'Date Created',
         type: :date_range,

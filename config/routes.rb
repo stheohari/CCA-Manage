@@ -61,7 +61,7 @@ Rails.application.routes.draw do
   resources :training_modules, except: [:show]
 
   # Training assignment and completion (REQ-32, REQ-33)
-  resources :assigned_trainings, only: %i[index new create destroy] do
+  resources :assigned_trainings, only: %i[index show new edit create destroy] do
     member do
       patch :mark_complete
     end

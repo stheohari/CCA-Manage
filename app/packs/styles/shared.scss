@@ -213,8 +213,9 @@ input[type=number]::-webkit-outer-spin-button {
         border: 1px solid lightgray;
         display: flex;
         flex-direction: column;
-        max-height: 106px;
+        max-height: 155px;
         overflow-y: auto;
+        min-width: 200px;
 
         // scrollbar styling
         &::-webkit-scrollbar {

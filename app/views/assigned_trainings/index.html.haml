@@ -1,51 +1,43 @@
 -# TODO update supplier perms
 -# TODO fix flash message x icons
 -# TODO make suppliers trusted/nontrusted NOT green and grey...
+-# TODO make merged filters less uggers
+-# TODO make table hover responsive
 
 -# page-specific todos
--# TODO fix tables within card
 -# TODO map actions to completed training tab
 -# TODO map actions to pending training tab
--# TODO make better text for when there is no table data
--# TODO make card have a min height
 -# TODO assign training tab
 -# TODO training modules tab
--# TODO make helper methods for active tab class
-
--# removes redundancy with passing different versions of q, sorts, etc.
--# - active_tab = params[:tab] || 'view-trained'
 
 .page-header-container
   = render 'shared/page_header', title: 'Manage Training', small_text: 'Manage training modules and assign training completion.'
 
--# turbo frame wraps whole card, allows for passing per_page param between tabs
 .card.custom-card.extend-full
   .card-header
     %ul.card-header-tabs.nav-tabs.nav{ role: 'tablist' }
 
       %li.nav-item{ role: 'presentation' }
         = link_to url_for(only_path: true, tab: 'view-trained'), class: "nav-link #{'active' if @active_tab == 'view-trained'}" do
-          Completed Trainings
+          Completed
 
       %li.nav-item{ role: 'presentation' }
         = link_to url_for(only_path: true, tab: 'view-untrained'), class: "nav-link #{'active' if @active_tab == 'view-untrained'}" do
-          Pending Trainings
+          Pending
       
       %li.nav-item{ role: 'presentation' }
         = link_to url_for(only_path: true, tab: 'assign'), class: "nav-link #{'active' if @active_tab == 'assign'}" do
-          Assign Training
+          Assign
 
       %li.nav-item{ role: 'presentation' }
         = link_to url_for(only_path: true, tab: 'modules'), class: "nav-link #{'active' if @active_tab == 'modules'}" do
-          Training Modules
+          Modules
           
   .card-body.pt-1
     .tab-content
 
-      -# trained users. can view, edit, or revoke their training
       - if @active_tab == 'view-trained'
         .tab-pane.fade#view-trained{ role: 'tabpanel', class: ('active show' if @active_tab == 'view-trained') }
-
           .page-header-container
             = render 'shared/page_header', title: 'Completed Trainings', small_text: 'Showing users who have completed a training module.'
             = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'trained-table'
@@ -55,24 +47,42 @@
 
             - if @trainings.any?
               .contain-table
-                .table-responsive
+                .table-container
                   %table.table
                     %thead
                       %tr
                         %th Trainee
                         %th Module Title
+                        %th Module Type
                         %th Date Completed
                         %th Marked By
                         %th Actions
                     %tbody
-                      - @trainings.each do |ct|
+                      - @trainings.each do |training|
                         %tr
-                          %td= ct.user.full_name
-                          %td= ct.training_module.title
-                          %td= ct.completed_at.strftime('%d %b %Y')
-                          %td= ct.marker.full_name
-                          %td
-                            view/edit/revoke
+                          %td= training.user.full_name
+                          %td= training.training_module.title
+                          %td= TrainingType.humanise(training.training_module.training_type)
+                          %td= training.completed_at.strftime('%d/%m/%y %H:%M')
+                          %td= training.marker.full_name
+                          %td.min-last
+                            .btn-toolbar.flex-nowrap.gap-3.justify-content-center
+                              = link_to assigned_training_path(id: training.training_id, user_id: training.user_id),
+                              class: 'table-link table-icon', 
+                              data: { turbo_frame: 'remote_modal' } do
+                                = bootstrap_icon('eye-fill')
+
+                              - if can?(:edit, AssignedTraining)
+                                = link_to edit_assigned_training_path(training), 
+                                class: 'table-link table-icon', 
+                                data: { turbo_frame: 'remote_modal' } do
+                                  = bootstrap_icon('pencil-square')
+
+                                = link_to assigned_training_path(training), 
+                                class: 'table-link table-icon', 
+                                data: { confirm: "Are you sure you want to remove this user's training?", turbo: false },
+                                method: :delete do
+                                  = bootstrap_icon('trash-fill')
                           -#   - unless at.completed?
                           -#     - if can? :mark_complete, at
                           -#       = button_to 'Mark Complete', mark_complete_user_assigned_training_path(@user, at), method: :patch, class: 'btn btn-sm btn-outline-success me-1'
@@ -82,12 +92,15 @@
                 = render 'shared/pagy_nav'
 
             - else
-              %p.text-muted No training has been completed yet.
+              .no-pending-requests
+                .active-purchase-text
+                  - if get_active_filters(@q).blank? && params[:search_query].blank?
+                    No users have completed any training.
+                  - else
+                    There are no users that match the current filters.
 
-      -# users with pending training. can view, edit, mark complete, or revoke their training.
       - if @active_tab == 'view-untrained'
         .tab-pane.fade#view-untrained{ role: 'tabpanel', class: ('active show' if @active_tab == 'view-untrained') }
-
           .page-header-container
             = render 'shared/page_header', title: 'Pending Training', small_text: 'Showing users marked as having started training, but have not yet completed it.'
             = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'pending-training-table'
@@ -102,7 +115,8 @@
                     %thead
                       %tr
                         %th Trainee
-                        %th Module
+                        %th Module Title
+                        %th Module Type
                         %th Date Allocated
                         %th Allocated By
                         %th Actions
@@ -111,7 +125,8 @@
                         %tr
                           %td= it.user.full_name
                           %td= it.training_module.title
-                          %td= it.created_at.strftime('%d %b %Y')
+                          %td= TrainingType.humanise(training.training_module.training_type)
+                          %td= it.created_at.strftime('%d/%m/%y %H:%M')
                           %td= it.creator.full_name
                           %td
                             view/mark complete/edit/revoke
@@ -119,7 +134,12 @@
                 = render 'shared/pagy_nav'
               
             - else
-              %p.text-muted There is no user with pending training.
+              .no-pending-requests
+                .active-purchase-text
+                  - if get_active_filters(@q).blank? && params[:search_query].blank?
+                    There are no users with pending training.
+                  - else
+                    There are no users that match the current filters.
 
       - if @active_tab == 'assign'
         .tab-pane.fade#assign{ role: 'tabpanel', class: ('active show' if @active_tab == 'assign') }
@@ -128,3 +148,6 @@
       - if @active_tab == 'modules'
         .tab-pane.fade#modules{ role: 'tabpanel', class: ('active show' if @active_tab == 'modules') }
           hello
+
+= turbo_frame_tag 'remote_modal'
+

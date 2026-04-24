@@ -44,6 +44,12 @@
     
       .tab-pane {
 
+        turbo-frame {
+          display: flex;
+          flex-direction: column;
+          flex: 1;
+        }
+
         &.active {
           display: flex;
           flex-direction: column;
@@ -57,6 +63,93 @@
           justify-content: space-between;
         }
       }
+    }
+  }
+}
+
+.custom-modal {
+  .modal-content {
+    border: none;
+    box-shadow: 0 0 10px rgba(var(--UOS-purple-rgb), 0.3);
+
+    .modal-header {
+      align-items: start;
+      background-color: var(--low-contrast-purple);
+      border-bottom-color: var(--less-contrast-purple);
+      padding: 0.75rem 1.5rem;
+
+      .modal-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+      }
+
+      p {
+        font-size: 0.95rem;
+        margin-bottom: 0;
+        margin-top: 0.15rem;
+        color: var(--UOS-purple);
+      }
+
+      button {
+        margin-top: 0.25rem;
+      }
+    }
+
+    .modal-body {
+      padding: 1.75rem;
+
+      .modal-card {
+        height: 100%;
+        border: 1px solid var(--low-contrast-purple);
+        border-radius: 10px;
+        box-shadow: 0 5px 10px rgba(var(--UOS-purple-rgb), 0.05);
+
+        .card-header {
+          background-color: transparent;
+          border-bottom: none;
+          padding-top: 1rem;
+          padding-bottom: 0;
+
+          h5 {
+            color: rgb(28, 28, 28);
+            font-size: 1rem;
+            font-weight: bold;
+            margin-bottom: 0;
+          }
+        }
+
+        .card-body {
+
+          ul {
+
+            li {
+              padding: 0.5rem 0;
+
+              .list-title {
+                display: block;
+                font-size: 0.9rem;
+                color: rgb(114, 114, 114);
+              }
+
+              .list-info {
+              }
+
+              &:first-child {
+                padding-top: 0;
+              }
+
+              &:last-child {
+                border-bottom: none;
+                padding-bottom: 0;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    .modal-footer {
+
     }
   }
 }

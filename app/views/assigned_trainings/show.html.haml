@@ -1,0 +1,95 @@
+= turbo_frame_tag 'remote_modal' do
+
+  - t_module = @assigned_training.training_module
+  - trainee = @assigned_training.user
+  - marker = @assigned_training.marker
+  - creator = @assigned_training.creator
+
+  .modal.custom-modal.modal-lg.fade#turbo-modal{ tabindex: -1 }
+    .modal-dialog.modal-dialog-centered
+      .modal-content
+        .modal-header
+          .p-1
+            %h1.modal-title
+              Training Assignment
+            %p
+              Showing information about this user's training in this module.
+          %button.btn-close{ type: 'button', data: { bs_dismiss: 'modal' }, aria: { label: 'Close' } }
+  
+        .modal-body
+          .row.g-4
+
+            -# Module and Trainee
+            .col-md-6
+              .card.modal-card
+                .card-header
+                  %h5.text-uppercase
+                    = bootstrap_icon 'person-badge', class: 'me-2'
+                    Module and Trainee
+
+                .card-body
+                  %ul.list-group.list-group-flush
+                    %li.list-group-item
+                      %span.list-title 
+                        Module Title
+                      %span.list-info
+                        = t_module.title
+
+                    %li.list-group-item
+                      %span.list-title 
+                        Training Type
+                      %span.list-info
+                        = TrainingType.humanise(t_module.training_type)
+
+                    %li.list-group-item
+                      %span.list-title 
+                        Trainee Name
+                      %span.list-info
+                        = trainee.full_name
+
+                    %li.list-group-item
+                      %span.list-title 
+                        Trainee Username
+                      %span.list-info
+                        = trainee.username
+
+            -# Training Status
+            .col-md-6
+              .card.modal-card
+                .card-header
+                  %h5.text-uppercase
+                    = bootstrap_icon 'clock-history', class: 'me-2'
+                    Training Status
+
+                .card-body
+                  %ul.list-group.list-group-flush
+                    %li.list-group-item
+                      %span.list-title Status
+                      - if @assigned_training.completed?
+                        %span.badge.bg-success.rounded-pill
+                          = bootstrap_icon 'check-circle-fill', class: 'me-1'
+                          Completed
+                      - else
+                        %span.badge.bg-warning.text-dark.rounded-pill
+                          = bootstrap_icon 'hourglass-split', class: 'me-1'
+                          Pending
+                    
+                    %li.list-group-item
+                      %span.list-title Date Allocated
+                      %span.list-info= @assigned_training.created_at.strftime('%d %b %Y, %H:%M')
+                      %br
+                      %span.list-title Allocated By #{creator.full_name}
+                    
+                    %li.list-group-item
+                      %span.list-title Date Completed
+                      - if @assigned_training.completed?
+                        %span.list-info= @assigned_training.completed_at.strftime('%d %b %Y, %H:%M')
+                        %br
+                        %span.list-title Marked by #{marker.full_name}
+                      - else
+                        %span.list-info -
+
+        -# .modal-footer.d-flex.justify-content-between
+        -#   %button.btn.btn-secondary{ type: 'button', data: { bs_dismiss: 'modal' } }
+        -#     Close
+              
