@@ -1,0 +1,24 @@
+-# app/views/user_notifications/index.html.haml
+.notifications-container
+  %h1 Notifications
+  - if @user_notifications.any?
+    = button_to 'Clear All', clear_all_user_notifications_path, method: :patch
+
+  - if @user_notifications.any?
+    %ul.notifications-list
+      - @user_notifications.each do |un|
+        %li.notification-item{ class: ("is-read" if un.discarded_at.present?) }
+          .content
+            %h4= un.notification.title
+            %p= un.notification.message
+            %span.time= "#{time_ago_in_words(un.created_at)} ago"
+          
+          .status-area
+            - if un.discarded_at.present?
+              %span.read-status Read
+            - else
+              = button_to 'Mark as Read', user_notification_path(un.notification_id), |
+                method: :patch, |
+                class: 'btn-read'
+  - else
+    %p You have no notifications.

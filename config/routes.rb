@@ -72,6 +72,13 @@ Rails.application.routes.draw do
     end
   end
 
+  # Marking notifiactions as read
+resources :user_notifications, only: [:index, :update] do
+  collection do
+    patch :clear_all
+  end
+end
+
   # Accessibility statement (REQ-43)
   get 'accessibility', to: 'pages#accessibility'
 

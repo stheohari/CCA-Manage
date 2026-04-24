@@ -63,6 +63,11 @@ owen = User.create!(
   email: 'obrooks1@sheffield.ac.uk', user_type: UserType::NONE
 )
 
+harry = User.create!(
+  username: 'aca24hej', first_name: 'Harry', surname: 'James',
+  email: 'hejames2006@sheffield.ac.uk', user_type: UserType::STAFF
+)
+
 
 # ------------------------------------------------------------------------------
 # Demo Users
@@ -93,10 +98,7 @@ george = User.create!(
   username: 'George987', first_name: 'George', surname: 'Garcia',
   email: 'george@example.com', user_type: UserType::STAFF
 )
-harry = User.create!(
-  username: 'Harry111', first_name: 'Harry', surname: 'Martinez',
-  email: 'harry@example.com', user_type: UserType::STAFF
-)
+
 isobel = User.create!(
   username: 'Isobel222', first_name: 'Isobel', surname: 'Philpott',
   email: 'isobel@example.com', user_type: UserType::STAFF
@@ -706,8 +708,8 @@ budget_update = Notification.create!(
 )
 
 user_notifications_data = [
-  { receiver_id: alice.id, notification_id: purchase_request_approved.id },
-  { receiver_id: bob.id, notification_id: purchase_request_rejected.id },
-  { receiver_id: charlie.id, notification_id: budget_update.id }
+  { receiver_id: harry.id, notification_id: purchase_request_approved.id },
+  { receiver_id: harry.id, notification_id: purchase_request_rejected.id },
+  { receiver_id: harry.id, notification_id: budget_update.id }
 ]
 UserNotification.insert_all!(user_notifications_data)
