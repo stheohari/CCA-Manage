@@ -28,7 +28,7 @@
     .card.custom-card
       .card-header
         %ul.card-header-tabs.nav-tabs.nav{ role: 'tablist' }
-          - unless can?(:read, Budget)
+          - if @budgets&.any? && can?(:read, Budget)
             %li.nav-item{ role: 'presentation' }
               %button.nav-link{ type: 'button', role: 'tab', class: '', data: { bs_toggle: 'tab', bs_target: '#id1' } }
                 Budgets
@@ -40,7 +40,7 @@
               Recent Activity
       .card-body
         .tab-content
-          - if can?(:read, Budget)
+          - if @budgets&.any? && can?(:read, Budget)
             .tab-pane.fade#id1{ role: 'tabpanel' }
               .table-container.cca-table
                 %table.table
