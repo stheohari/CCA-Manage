@@ -32,6 +32,7 @@ class PurchaseOrderPdf
     move_down 30
     approval_history
     footer
+    page_numbers
   end
 
   def header
@@ -167,5 +168,12 @@ class PurchaseOrderPdf
 
   def format_currency(amount)
     "\u00A3#{'%.2f' % amount}"
+  end
+
+  def page_numbers
+    number_pages 'Page <page> of <total>',
+                 at: [bounds.right - 100, -5],
+                 size: 8,
+                 color: '999999'
   end
 end
