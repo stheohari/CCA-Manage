@@ -7,6 +7,7 @@
     - params[:q].each do |key, value|
       = hidden_field_tag "q[#{key}]", value
   = hidden_field_tag :page, params[:page] if params[:page].present?
+  = hidden_field_tag :per_page, params[:per_page] if params[:per_page].present?
 
   .modal-body
     = f.input :title, wrapper_html: { class: 'mb-3' }

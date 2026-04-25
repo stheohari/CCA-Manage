@@ -10,6 +10,8 @@ class AssignedTrainingsController < ApplicationController
 
   # GET assigned_trainings
   def index
+    authorize! :read, AssignedTraining
+
     result_limit = persist_page_result_limit
     return unless result_limit.present?
 
@@ -54,8 +56,6 @@ class AssignedTrainingsController < ApplicationController
 
       set_module_filters
     end
-
-    authorize! :read, AssignedTraining
   end
 
   def show; end

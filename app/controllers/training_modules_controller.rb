@@ -73,7 +73,9 @@ class TrainingModulesController < ApplicationController
   def list_params
     {
       q: params[:q]&.to_unsafe_h,
-      page: params[:page]
+      page: params[:page],
+      per_page: params[:per_page] || 10,
+      tab: 'modules'
     }.compact_blank
   end
 

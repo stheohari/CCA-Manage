@@ -391,7 +391,7 @@ RSpec.describe 'Dashboards' do
       let(:user) { create(:user, user_type: UserType::ACADEMIC) }
       let(:cca) { create(:cca) }
       let(:team_role) { create(:team_role) }
-      let(:training_module) { create(:training_module, title: 'Finance Training') }
+      let(:training_module) { create(:training_module, title: 'Finance Training', training_type: TrainingType::FINANCE) }
 
       before do
         AcademicAccess.create!(user: user, cca: cca, team_role: team_role, assigned_by: user)
@@ -598,7 +598,7 @@ RSpec.describe 'Dashboards' do
       let(:user) { create(:user, user_type: UserType::ACADEMIC) }
       let(:cca) { create(:cca) }
       let(:team_role) { create(:team_role) }
-      let(:finance_module) { TrainingModule.find_or_create_by!(title: 'Finance', description: 'Finance training') }
+      let(:finance_module) { TrainingModule.find_or_create_by!(title: 'Finance', description: 'Finance training', training_type: TrainingType::FINANCE) }
 
       before do
         AcademicAccess.create!(user: user, cca: cca, team_role: team_role, assigned_by: user)

@@ -75,8 +75,8 @@ class PurchasesController < ApplicationController
 
   # GET /purchases/pending
   def pending
-    set_searches(can?(:create, Purchase))
-
+    set_searches
+      
     # students viewing their own requests
     if can?(:create, Purchase)
       @q = Purchase.joins(:current_step)
@@ -758,14 +758,9 @@ class PurchasesController < ApplicationController
     end
   end
   
-  def set_searches(is_student)
-    if is_student
-      @searches = [:brief_description_cont]
-      @search_placeholder = 'Search purchase desc...'
-    else
-      @searches = [:brief_description_cont]
-      @search_placeholder = 'Search purchase desc...'
-    end
+  def set_searches
+    @searches = [:brief_description_cont]
+    @search_placeholder = 'Search purchase desc...'
   end
 
   def set_filters(is_student)

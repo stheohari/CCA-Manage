@@ -28,8 +28,9 @@ module FeatureHelpers
       assigned_by_id: student.id
     )
 
-    finance_module = TrainingModule.find_or_create_by!(title: 'Finance') do |m|
+    finance_module = TrainingModule.find_or_create_by!(training_type: TrainingType::FINANCE) do |m|
       m.description = 'Finance training module (test fixture)'
+      m.title = 'Finance'
     end
     create(
       :assigned_training, :completed,
