@@ -292,13 +292,16 @@ class PurchasesController < ApplicationController
         untrusted_supplier_reason: untrusted_supplier_reason,
       )
 
-      # Soft-delete existing items and recreate from payload
-      # Skip logging on destroy/create since we log the purchase-level changes above.
-      # Category log noise is avoided by not setting log_creator_id on the delete.
-      @purchase.items.active.each do |item|
-        item.update_columns(discarded_at: Time.current)
+      # Update existing items and handle additions/removals
+      existing_items = @purchase.items.active.to_a
+      
+      # Remove items that are no longer in the payload
+      existing_items.each do |item|
+        item.log_creator_id = current_user.id
+        item.destroy
       end
 
+      # Create new items from payload (with logging)
       items_payload.each do |item_payload|
         item = @purchase.items.create!(
           description: item_payload[:description],
