@@ -1,6 +1,6 @@
 - if can?(:export, Item)
   - content_for :extra_icons do
-    = link_to items_path(format: :xlsx), data: { turbo_frame: 'remote_modal' },
+    = link_to items_path(format: :xlsx), data: { turbo_frame: 'remote_modal' }, id: 'export-btn',
     class: 'sliding-container' do
       .icon-btn
         = bootstrap_icon 'download'
