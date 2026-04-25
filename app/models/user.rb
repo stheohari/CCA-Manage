@@ -144,6 +144,28 @@ class User < ApplicationRecord
       .exists?(assigned_trainings: { discarded_at: nil })
   end
 
+  # Creates a new user from their identifier, if the identifier is found. If the
+  # user already exists, it returns that user. If the identifier is invalid, it
+  # returns nil.
+  def create_new_user_from_ldap(identifier, user_type)
+    # If the user is already in the system, just return them.
+    return User.first(username: identifier) if User.exists?(username: identifier)
+    return User.first(email: identifier) if User.exists?(email: identifier)
+
+    ldap_info = SheffieldLdapLookup::LdapFinder.new(identifier).lookup
+    return nil if ldap_info.nil?
+
+    new_user = User.create(
+      username: ldap_info[:uid],
+      first_name: ldap_info[:givenname],
+      surname: ldap_info[:sn],
+      email: ldap_info[:mail],
+      user_type: user_type,
+    )
+    new_user.update_ldap_info(ldap_info)
+    new_user
+  end
+
   private
 
   def set_default_user_type

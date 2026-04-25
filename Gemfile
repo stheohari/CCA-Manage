@@ -62,6 +62,9 @@ gem 'activerecord-import'
 # Pinning to the 1.15 line which is pure Ruby and works on 3.4.
 gem 'smarter_csv', '~> 1.15.0'
 
+# Excel Import
+gem 'roo', '~> 3.0.0'
+
 gem 'daemons'
 gem 'delayed_job'
 gem 'delayed_job_active_record'
