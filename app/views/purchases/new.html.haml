@@ -17,6 +17,9 @@
   %form.new-purchase-form{ id: 'new-purchase-form', action: purchases_path, method: 'post' }
     = hidden_field_tag :authenticity_token, form_authenticity_token
 
+    .form-column{ style: "padding: 0.5rem; overflow: hidden; height: fit-content;" }
+      %p{ style: "width: 100%" } Please fill out all fields. To add an item type, press the button at the bottom of this panel. To remove one, select that item, and press the button at the bottom of that tab. Once done, press submit.
+
     .card.custom-card
       .card-header
         %ul.card-header-tabs.nav-tabs.nav#item-panels-header{ role: 'tablist' }

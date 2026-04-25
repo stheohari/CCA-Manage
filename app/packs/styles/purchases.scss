@@ -4,23 +4,25 @@
 
 
 .new-purchase-form {
-  padding: 1vw;
+  border: 2px solid var(--UOS-purple);
+  background: white;
+  padding: 0.2rem;
+
+  border-radius: 25px;
 
   display: flex;
   flex-direction: column;
   flex-wrap: nowrap;
-  gap: 2vh;
+  gap: 0.5rem;
 
   max-height: fit-content;
-
-  background: none;
 
   .custom-card {
     border: none;
     background: none;
     border-radius: 25px;
-    width: 100%;
     padding: 0;
+    width: 100%;
     height: 100%;
 
     .card-header {
@@ -29,7 +31,16 @@
       background: none;
 
       .card-header-tabs {
-        margin-left: 25px;
+        margin-left: 5%;
+        max-width: 90%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+
+        @media(min-width: 769px) {
+          margin-left: 2.5%;
+          max-width: 95%;
+        }
 
         .nav-item {
           margin-left: 0.2rem;
@@ -41,6 +52,7 @@
           border: none;
           color: var(--UOS-purple);
           margin: 0;
+          text-wrap: nowrap;
 
           @media(min-width: 769px) {
             font-size: 1.2rem;
@@ -48,11 +60,11 @@
           }
 
           &:not(.active) {
-            color: var(--high-contrast-purple);
-            background: white;
+            color: var(--UOS-purple);
+            background-color: var(--low-contrast-purple);
 
             border: none;
-            border-bottom: 2px solid white;
+            border-bottom: 2px solid var(--low-contrast-purple);
 
             margin-bottom: -2px;
 
@@ -60,10 +72,10 @@
               color: var(--UOS-purple);
               background: #E6E1F2FF;
 
-              border: 2px solid;
+              border: 2px solid var(--UOS-purple);
               border-bottom: 2px solid #E6E1F2FF;
 
-              margin: -2px;
+              margin-bottom: -4px;
             }
           }
 
@@ -71,7 +83,6 @@
             background: var(--UOS-purple);
             color: white;
 
-            //border: 2px solid var(--UOS-purple);
             border-bottom: none;
           }
         }
@@ -173,15 +184,15 @@
   flex-direction: row;
   justify-content: space-between;
 
-  @media (max-width: 769px) {
-    flex-direction: column;
-    align-items: center;
-  }
-
   height: fit-content;
   gap: 5vw;
   padding: 0.5vw;
   margin: 0;
+
+  @media (max-width: 769px) {
+    flex-direction: column;
+    align-items: center;
+  }
 }
 
 .form-column {
