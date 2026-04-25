@@ -46,8 +46,7 @@ class AssignedTrainingsController < ApplicationController
       @assigned_training = AssignedTraining.new
 
       if params[:username].present?
-        # TODO make this accept lower and uppercase
-        @searched_user = User.find_by(username: params[:username].strip)
+        @searched_user = User.find_by(username: params[:username].strip.downcase)
 
         if @searched_user
           @existing_trainings = @searched_user.assigned_trainings.active
@@ -86,11 +85,11 @@ class AssignedTrainingsController < ApplicationController
       else
         notice = I18n.t('allocate.success')
       end
-      # TODO fix redirect
       
-      redirect_to assigned_trainings_path, notice: notice
+      redirect_to assigned_trainings_path(tab: 'assign'), 
+                  notice: notice
     else
-      redirect_to assigned_trainings_path(username: @assigned_training.user.username),
+      redirect_to assigned_trainings_path(tab: 'assign', username: @assigned_training.user.username),
                   alert: I18n.t('allocate.failed')
     end
   end

@@ -1,5 +1,13 @@
+.make-grow {
+  flex-grow: 1;
+
+  @media (max-width: 991.9px) {
+    flex-grow: 0;
+  }
+}
+
 .not-modal-card {
-  border-color: var(--bs-border-color);
+  border-color: rgb(219, 219, 219);
   box-shadow: none;
 
   .card-header {
@@ -61,6 +69,65 @@
       table {
         border: 1px solid var(--bs-border-color);
         margin-bottom: 0;
+      }
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+
+      .assignment-selection {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+
+        p {
+          color: rgb(65, 65, 65);
+          margin-bottom: 0.5rem;
+        }
+
+        .selections {
+          flex: 0 1 auto;
+          max-height: 275px;
+          overflow-y: auto;
+          padding-right: 0.5rem;
+
+          display: flex;
+          flex-direction: column;
+          gap: 0.5rem;
+
+          .module-radio-card {
+            .card-label {
+              background-color: white;
+              border-color: var(--bs-border-color);
+              transition: border-color 0.15s ease-in-out, background-color 0.15s ease-in-out;
+              cursor: pointer;
+
+              &:hover {
+                border-color: var(--med-contrast-purple);
+                background-color: #fafafa;
+              }
+            }
+
+            .btn-check:checked + .card-label {
+              background-color: rgba(var(--UOS-purple-rgb), 0.05);
+              border-color: var(--UOS-purple) !important;
+
+              .card-title {
+                color: var(--UOS-purple);
+              }
+            }
+          }
+        }
+      }
+
+      .assignment-buttons {
+        margin-top: 1rem;
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        gap: 0.5rem;
       }
     }
   }

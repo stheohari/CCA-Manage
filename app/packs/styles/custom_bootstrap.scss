@@ -4,6 +4,10 @@
 
   &.extend-full {
     min-height: 85vh;
+
+    @media (max-width: 991.9px) {
+      min-height: fit-content;
+    }
   }
 
   .card-header {
@@ -98,10 +102,6 @@
     .modal-body {
       padding: 1.75rem;
     }
-
-    .modal-footer {
-
-    }
   }
 }
 
@@ -137,9 +137,6 @@
           display: block;
           font-size: 0.9rem;
           color: rgb(114, 114, 114);
-        }
-
-        .list-info {
         }
 
         &:first-child {

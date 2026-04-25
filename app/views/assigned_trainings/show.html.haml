@@ -67,11 +67,11 @@
                       %span.list-title Status
                       - if @assigned_training.completed?
                         %span.badge.bg-success.rounded-pill
-                          = bootstrap_icon 'check-circle-fill', class: 'me-1'
+                          = bootstrap_icon 'check-lg', class: 'me-1'
                           Completed
                       - else
-                        %span.badge.bg-warning.text-dark.rounded-pill
-                          = bootstrap_icon 'hourglass-split', class: 'me-1'
+                        %span.badge.bg-secondary.rounded-pill
+                          = bootstrap_icon 'clock-fill', class: 'me-1'
                           Pending
                     
                     %li.list-group-item
@@ -88,8 +88,3 @@
                         %span.list-title Marked by #{marker.full_name}
                       - else
                         %span.list-info -
-
-        -# .modal-footer.d-flex.justify-content-between
-        -#   %button.btn.btn-secondary{ type: 'button', data: { bs_dismiss: 'modal' } }
-        -#     Close
-              
