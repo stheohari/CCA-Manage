@@ -11,7 +11,7 @@
 
 - Ruby, version `3.4.5`
   - bundler, version `2.7.2`
-  - Ruby On Rails, version `8.0.2.1`
+  - Ruby On Rails, version `8.0.x, >= 8.0.4.1`
 - NodeJS, version `22.19.0`
 - PostgreSQL, version `16`
 - Yarn, version `1.22.22` or above

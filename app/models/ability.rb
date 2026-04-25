@@ -255,6 +255,7 @@ class Ability
     can :read, Purchase
     can :read, Budget
     can :read, :cca_budget
+    can :read, Supplier
 
     # Allow all MEE staff to export data
     can :export, Supplier
