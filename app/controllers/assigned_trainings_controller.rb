@@ -74,23 +74,57 @@ class AssignedTrainingsController < ApplicationController
   def edit; end
 
   def create
-    @assigned_training = AssignedTraining.new(assigned_training_params)
-    @assigned_training.creator = current_user
-    authorize! :mark_complete, @assigned_training
+    existing_training = AssignedTraining.find_by(
+      training_id: assigned_training_params[:training_id],
+      user_id: assigned_training_params[:user_id]
+    )
+    if existing_training.present?
+      authorize! :mark_complete, existing_training
 
-    if @assigned_training.save
+      # i did it like this because what if an admin removes the wrong training on
+      # accident? trying to assign that training again will break everything
+      existing_training.discarded_at = nil
+      existing_training.created_at = Time.zone.now
+      existing_training.updated_at = Time.zone.now
+      existing_training.creator = current_user
+
       if params[:commit_type] == 'complete'
-        @assigned_training.mark_complete!(marked_by: current_user)
+        existing_training.completed_at = Time.zone.now
+        existing_training.marker = current_user
         notice = I18n.t('allocate_complete.success')
       else
+        existing_training.completed_at = nil
+        existing_training.marker = nil
         notice = I18n.t('allocate.success')
       end
-      
-      redirect_to assigned_trainings_path(tab: 'assign'), 
-                  notice: notice
+
+      if existing_training.save
+        redirect_to assigned_trainings_path(tab: 'assign'), 
+                    notice: notice
+      else
+        redirect_to assigned_trainings_path(tab: 'assign', username: existing_training.user.username), 
+                    alert: I18n.t('allocate.failed')
+      end
+
     else
-      redirect_to assigned_trainings_path(tab: 'assign', username: @assigned_training.user.username),
-                  alert: I18n.t('allocate.failed')
+      @assigned_training = AssignedTraining.new(assigned_training_params)
+      @assigned_training.creator = current_user
+      authorize! :mark_complete, @assigned_training
+
+      if @assigned_training.save
+        if params[:commit_type] == 'complete'
+          @assigned_training.mark_complete!(marked_by: current_user)
+          notice = I18n.t('allocate_complete.success')
+        else
+          notice = I18n.t('allocate.success')
+        end
+        
+        redirect_to assigned_trainings_path(tab: 'assign'), 
+                    notice: notice
+      else
+        redirect_to assigned_trainings_path(tab: 'assign', username: @assigned_training.user.username),
+                    alert: I18n.t('allocate.failed')
+      end
     end
   end
 
