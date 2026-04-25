@@ -1,0 +1,12 @@
+en:
+  create:
+    success: 'Training was successfully assigned.'
+  update:
+    success: 'Training was successfully updated.'
+  delete:
+    success: 'Training was successfully removed.'
+  allocate:
+    success: 'Training was successfully allocated.'
+    failed: 'Training could not be allocated.'
+  allocate_complete:
+    success: 'Training was successfully allocated and marked as complete.'

@@ -1,0 +1,7 @@
+en:
+  create:
+    success: 'Training module was successfully created.'
+  update:
+    success: 'Training module was successfully updated.'
+  delete:
+    success: 'Training module was successfully removed.'

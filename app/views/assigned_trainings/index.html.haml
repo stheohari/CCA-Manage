@@ -9,7 +9,6 @@
 -# TODO make edit/create modals not flash on error
 -# TODO make edit/create modal less UGGERS
 -# TODO assign training tab
--# TODO fix the success messages - why is it saying supplier all of the time
 
 .page-header-container
   = render 'shared/page_header', title: 'Manage Training', small_text: 'Manage training modules and assign training completion.'
@@ -152,60 +151,107 @@
           .page-header-container
             = render 'shared/page_header', title: 'Assign Training', small_text: 'Assign pending or completed training to existing users.'
 
-          .h-100
-            = simple_form_for @assigned_training do |f|
+          = turbo_frame_tag 'assign-training' do
+            .row.g-4
 
-              .row.g-4.h-100
-                .col-lg-6
-                  .card.modal-card
-                    .card-header
-                      %h5.text-uppercase
-                        = bootstrap_icon 'emoji-smile', class: 'me-2'
-                        User To Assign
+              -# user search & info side
+              .col-lg-7
+                .card.modal-card.not-modal-card
+                  .card-header
+                    %h5.text-uppercase
+                      = bootstrap_icon 'emoji-smile', class: 'me-2'
+                      - if @searched_user
+                        User Information
+                      - else
+                        Search For User
 
-                    .card-body
+                  .card-body
+                    -# search for the user to assign training to
+                    .search-user-container.border.bg-light
+                      = form_with url: assigned_trainings_path, method: :get, data: { turbo_frame: 'assign-training' } do |f|
+                        = f.hidden_field :tab, value: 'assign'
+                        %label.form-label Trainee Username
+                        .input-group
+                          = f.text_field :username, 
+                            value: params[:username], 
+                            class: 'form-control', 
+                            placeholder: 'Enter username...', 
+                            required: true,
+                            autocomplete: 'off'
+                          = f.submit 'Find', class: 'btn btn-secondary px-3'
+
+                    - if @search_error
+                      .alert.alert-danger.d-flex.align-items-center
+                        = bootstrap_icon 'exclamation-triangle-fill', class: 'me-2'
+                        %span= @search_error
+
+                    - elsif @searched_user
                       %ul.list-group.list-group-flush
-                        %li.list-group-item
-                          %span.list-title bing
-                          %span.list-info bingbing
+                        %li.list-group-item.bg-light.border
+                          %span.list-title User Type
+                          %span.list-info= UserType.humanise(@searched_user.user_type)
+                        %li.list-group-item.w-100.bg-light.border
+                          %span.list-title Full Name
+                          %span.list-info= @searched_user.full_name
+                      
+                      .existing-trainings-container.bg-light.border
+                        %h6 Existing Trainings
 
-                        %li.list-group-item
-                          %span.list-title bong
-                          %span.list-info bongbong
+                        - if @existing_trainings.present?
+                          %table.table.table-responsive.table-sm
+                            %thead.border-bottom
+                              %tr.small.text-muted
+                                %th Module Title
+                                %th Training Type
+                                %th Status
+                            %tbody
+                              - @existing_trainings.each do |et|
+                                %tr
+                                  %td= et.training_module.title
+                                  %td= TrainingType.humanise(et.training_module.training_type)
+                                  %td TODO
+                        - else
+                          %p.small.text-muted.mb-0.fst-italic No training records exist for this user.
+                      
+              .col-lg-5
+                .card.modal-card.not-modal-card.h-100
+                  .card-header
+                    %h5.text-uppercase
+                      = bootstrap_icon 'emoji-smile', class: 'me-2'
+                      Module Assignment
 
-                        %li.list-group-item
-                          %span.list-title bung
-                          %span.list-info bungbung
+                  .card-body.pt-2.gap-3
+                    - if @searched_user
+                      - if @available_modules.any?
+                        = simple_form_for @assigned_training, html: { data: { turbo_frame: '_top' } } do |f|
+                          = f.hidden_field :user_id, value: @searched_user.id
 
-                .col-lg-6
-                  .card.modal-card
-                    .card-header
-                      %h5.text-uppercase
-                        = bootstrap_icon 'emoji-smile', class: 'me-2'
-                        Module Assignment
+                          .assignment-selection.mb-4
+                            = f.input :training_id, 
+                              collection: @available_modules, 
+                              label_method: :title, 
+                              value_method: :id, 
+                              as: :radio_buttons, 
+                              label: false,
+                              required: true,
+                              item_wrapper_class: 'form-check mb-2',
+                              input_html: { class: 'form-check-input' }
 
-                    .card-body
-                      %ul.list-group.list-group-flush
-                        %li.list-group-item
-                          %span.list-title bing
-                          %span.list-info bingbing
+                          .d-flex.gap-2.pt-3.border-top
+                            = f.button :submit, 'Allocate Only', name: 'commit_type', value: 'allocate', class: 'btn btn-outline-primary flex-grow-1'
+                            = f.button :submit, 'Allocate & Mark Complete', name: 'commit_type', value: 'complete', class: 'btn btn-primary flex-grow-1'
 
-                        %li.list-group-item
-                          %span.list-title bong
-                          %span.list-info bongbong
-
-                        %li.list-group-item
-                          %span.list-title bung
-                          %span.list-info bungbung
-
-              .col-md-12.mt-4
-                .card.modal-card
-                  .card-body.d-flex.flex-row.justify-content-between 
-                    %button.btn.btn-secondary{ type: 'button' }
-                      -# TODO make this work
-                      Clear
-                    %button.btn.btn-primary{ type: 'submit' }
-                      Assign Training
+                      - else
+                        .alert.alert-success.d-flex.align-items-center
+                          = bootstrap_icon 'check-circle-fill', class: 'me-3 fs-4 flex-shrink-0'
+                          %div 
+                            This user has already been assigned all available training modules.
+                    
+                    - else
+                      .h-100.d-flex.flex-column.align-items-center.justify-content-center.text-muted.opacity-50.py-5
+                        = bootstrap_icon 'search', class: 'display-1 mb-3'
+                        %h5 Waiting for search...
+                        %p Search for a user on the left to begin assignment.
 
       - if @active_tab == 'modules'
         .tab-pane.fade#modules{ role: 'tabpanel', class: ('active show' if @active_tab == 'modules') }

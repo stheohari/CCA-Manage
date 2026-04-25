@@ -45,6 +45,18 @@ class AssignedTrainingsController < ApplicationController
     when 'assign'
       @assigned_training = AssignedTraining.new
 
+      if params[:username].present?
+        # TODO make this accept lower and uppercase
+        @searched_user = User.find_by(username: params[:username].strip)
+
+        if @searched_user
+          @existing_trainings = @searched_user.assigned_trainings.active
+          @available_modules = available_training_modules(@searched_user)
+        else
+          @search_error = "No user found with username '#{params[:username]}'."
+        end
+      end
+
     when 'modules'
       set_module_search
 
@@ -62,22 +74,24 @@ class AssignedTrainingsController < ApplicationController
 
   def edit; end
 
-  def new
-    @assigned_training = @user.assigned_trainings.build
-    authorize! :create, @assigned_training
-    @available_modules = available_training_modules
-  end
-
   def create
-    @assigned_training = @user.assigned_trainings.build(assigned_training_params)
+    @assigned_training = AssignedTraining.new(assigned_training_params)
     @assigned_training.creator = current_user
-    authorize! :create, @assigned_training
+    authorize! :mark_complete, @assigned_training
 
     if @assigned_training.save
-      redirect_to user_assigned_trainings_path(@user), notice: 'Training assigned.'
+      if params[:commit_type] == 'complete'
+        @assigned_training.mark_complete!(marked_by: current_user)
+        notice = I18n.t('allocate_complete.success')
+      else
+        notice = I18n.t('allocate.success')
+      end
+      # TODO fix redirect
+      
+      redirect_to assigned_trainings_path, notice: notice
     else
-      @available_modules = available_training_modules
-      render :new, status: :unprocessable_content
+      redirect_to assigned_trainings_path(username: @assigned_training.user.username),
+                  alert: I18n.t('allocate.failed')
     end
   end
 
@@ -106,12 +120,16 @@ class AssignedTrainingsController < ApplicationController
   end
 
   def assigned_training_params
-    params.expect(assigned_training: %i[:training_id :user_id])
+    params.expect(assigned_training: %i[training_id user_id])
   end
 
-  def available_training_modules
-    already_assigned = @user.assigned_trainings.active.pluck(:training_id)
-    TrainingModule.active.where.not(id: already_assigned).order(:title)
+  def available_training_modules(user)
+    already_assigned = user.assigned_trainings
+                           .active
+                           .pluck(:training_id)
+    TrainingModule.active
+                  .where.not(id: already_assigned)
+                  .order(:title)
   end
 
   # funky session stuff for pages with tabs that have filters within the tabs

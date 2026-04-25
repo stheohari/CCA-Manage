@@ -8,5 +8,6 @@ import '../styles/shared';
 import '../styles/tables';
 import '../styles/purchases';
 import '../styles/ccas';
+import '../styles/training';
 import '../styles/dashboards';
 import '../styles/errors';
