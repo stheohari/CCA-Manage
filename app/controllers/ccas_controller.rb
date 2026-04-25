@@ -17,6 +17,7 @@ class CcasController < ApplicationController
 
     # only show budget to authorised users
     @budgets = can?(:read, Budget) ? Budget.active.where(cca_id: @cca.id) : nil
+    @show_budgets = (can?(:read, Budget) && @budgets&.any?)
 
     # get members for the cca
     @members = AcademicAccess.where(cca_id: @cca.id).includes(:user).map(&:user)

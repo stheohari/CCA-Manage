@@ -16,7 +16,7 @@
         - else
           No risk assessment uploaded for this CCA.
       %p.cca-link
-        - if @budgets&.any? && !can?(:read, Budget)
+        - if @show_budgets
           = link_to root_path, target: '_blank', class: 'table-link', rel: 'noopener' do
             Budgets allocated to this CCA
             = bootstrap_icon 'piggy-bank'
@@ -28,20 +28,20 @@
     .card.custom-card
       .card-header
         %ul.card-header-tabs.nav-tabs.nav{ role: 'tablist' }
-          - if @budgets&.any? && can?(:read, Budget)
+          - if @show_budgets
             %li.nav-item{ role: 'presentation' }
-              %button.nav-link{ type: 'button', role: 'tab', class: '', data: { bs_toggle: 'tab', bs_target: '#id1' } }
+              %button.nav-link{ type: 'button', role: 'tab', class: 'active', data: { bs_toggle: 'tab', bs_target: '#id1' } }
                 Budgets
           %li.nav-item{ role: 'presentation' }
-            %button.nav-link{ type: 'button', role: 'tab', class: '', data: { bs_toggle: 'tab', bs_target: '#id2' } }
+            %button.nav-link{ type: 'button', role: 'tab', class: unless budgets&.any? && can?(:read, Budget) then 'active' else '' end, data: { bs_toggle: 'tab', bs_target: '#id2' } }
               Members
           %li.nav-item{ role: 'presentation' }
-            %button.nav-link{ type: 'button', role: 'tab', class: 'active', data: { bs_toggle: 'tab', bs_target: '#id3' } }
+            %button.nav-link{ type: 'button', role: 'tab', class: '', data: { bs_toggle: 'tab', bs_target: '#id3' } }
               Recent Activity
       .card-body
         .tab-content
-          - if @budgets&.any? && can?(:read, Budget)
-            .tab-pane.fade#id1{ role: 'tabpanel' }
+          - if @show_budgets
+            .tab-pane.fade#id1{ role: 'tabpanel', class: 'active show' }
               .table-container.cca-table
                 %table.table
                   %thead
@@ -62,7 +62,7 @@
                         %td
                           = number_to_currency(budget.budget_data.last.value, unit: '£')
 
-          .tab-pane.fade#id2{ role: 'tabpanel', class: '' }
+          .tab-pane.fade#id2{ role: 'tabpanel', class: unless budgets&.any? && can?(:read, Budget) then 'active show' else '' end }
             .table-container.cca-table
               %table.table
                 %thead
@@ -79,7 +79,7 @@
                       %td
                         = member.academic_accesses.first.team_role.role_name
 
-          .tab-pane.fade#id3{ role: 'tabpanel', class: 'active show' }
+          .tab-pane.fade#id3{ role: 'tabpanel', class: '' }
             .table-container.cca-table
               %table.table
                 %thead
