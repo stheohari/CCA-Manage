@@ -1,3 +1,7 @@
+-# TODO edit functionality
+-# TODO delete functionality
+-# TODO should i add usernames to training page?
+
 .page-header-container
   = render 'shared/page_header', title: 'Manage Users', small_text: 'Manage users and user information.'
 
@@ -93,7 +97,7 @@
                         %th First Name
                         %th Surname
                         %th Email Address
-                        %th Active Roles
+                        %th Active Staff Roles
                         %th Actions
                     %tbody
                       - @users.each do |user|

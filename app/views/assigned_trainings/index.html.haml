@@ -345,4 +345,9 @@
                   - else
                     There are no training modules that match the current filters.
 
-= turbo_frame_tag 'remote_modal'
+- if params[:id].present? && params[:user_id].present?
+  -# if arriving from a 'go to' link on another page
+  = turbo_frame_tag 'remote_modal', src: assigned_training_path(params[:id], user_id: params[:user_id])
+- else
+  -# standard opening via clicking on view icon
+  = turbo_frame_tag 'remote_modal'

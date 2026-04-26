@@ -26,4 +26,20 @@
     font-size: 0.9rem;
     color: var(--bs-secondary-color);
   }
+
+  .access-card-link {
+    text-decoration: none;
+    color: var(--UOS-purple);
+    transition: color 0.2s ease-in-out;
+    font-size: 0.9rem;
+
+    svg {
+      height: 20px;
+      width: 20px;
+    }
+
+    &:hover {
+      color: rgba(var(--UOS-purple-rgb), 0.6); 
+    }
+  }
 }

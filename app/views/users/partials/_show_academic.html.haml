@@ -1,0 +1,105 @@
+-# locals: (user:)
+
+.col-md-6
+  .card.modal-card
+    .card-header
+      %h5.text-uppercase
+        = bootstrap_icon 'person-badge', class: 'me-2'
+        User Overview
+
+    .card-body
+      %ul.list-group.list-group-flush
+        %li.list-group-item
+          %span.list-title 
+            Username
+          %span.list-info
+            = user.username
+
+        %li.list-group-item
+          %span.list-title 
+            Full Name
+          %span.list-info
+            = user.full_name
+
+        %li.list-group-item
+          %span.list-title 
+            Email Address
+          %span.list-info
+            = user.email
+
+        %li.list-group-item
+          %span.list-title 
+            Date Created
+          %span.list-info
+            = get_datetime_numerical(user.created_at)
+
+.col-md-6
+  .card.modal-card
+    .card-header
+      %h5.text-uppercase
+        = bootstrap_icon 'people', class: 'me-2'
+        Roles and Trainings
+
+    .card-body
+      %ul.list-group.list-group-flush        
+        %li.list-group-item
+          %span.list-title
+            Active CCA Memberships
+          - if user.academic_accesses.active.size > 0
+            - user.academic_accesses.active.each do |access|
+              %span.list-info
+                .access-card.bg-light.border
+                  .access-header
+                    %span.main-text
+                      = access.team_role.role_name
+                    %span.secondary-text
+                      Since #{get_date_numerical(access.created_at)}
+                  .d-flex.flex-row.justify-content-between
+                    %span.access-info
+                      = access.cca.title
+                    -# TODO hook up the path
+                    = link_to root_path, target: '_blank', class: 'access-card-link', rel: 'noopener' do
+                      Go To
+                      = bootstrap_icon 'box-arrow-right', class: 'icon'
+          - else
+            %span.list-info No active CCA memberships.
+
+        - if user.academic_accesses.discarded.size > 0
+          %li.list-group-item
+            %span.list-title 
+              Inactive CCA Memberships
+            - user.academic_accesses.discarded.each do |access|
+              %span.list-info
+                .access-card.bg-light.border
+                  .access-header
+                    %span.main-text
+                      = access.team_role.role_name
+                    %span.secondary-text
+                      Revoked #{get_date_numerical(access.revoked_at)}
+                  .d-flex.flex-row.justify-content-between
+                    %span.access-info
+                      = access.cca.title
+
+        %li.list-group-item
+          %span.list-title
+            Trainings
+          - if user.assigned_trainings.active.size > 0
+            - user.assigned_trainings.active.each do |training|
+              %span.list-info
+                .access-card.bg-light.border
+                  .access-header
+                    %span.main-text
+                      = training.training_module.title
+                    %span.secondary-text
+                      = training.completed? ? 'Completed' : 'Pending'
+                  .d-flex.flex-row.justify-content-between
+                    %span.access-info
+                      Type: #{TrainingType.humanise(training.training_module.training_type)}
+                    = link_to assigned_trainings_path(id: training.training_id, user_id: user.id, tab: (training.completed? ? 'view-trained' : 'view-untrained')), 
+                      target: '_blank', 
+                      class: 'access-card-link', 
+                      rel: 'noopener' do
+                      Go To
+                      = bootstrap_icon 'box-arrow-right', class: 'icon'
+          - else
+            %span.list-info No trainings found.
