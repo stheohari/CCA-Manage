@@ -3,8 +3,71 @@
 # User controller defines how the users can be loaded. This includes loading
 # users from MUSE
 class UsersController < ApplicationController
+  include Pagy::Method
+  before_action :authenticate_user!
 
+  # GET users/ (manage users page)
   def index
+    authorize! :read, User
+
+    result_limit = persist_page_result_limit
+    return unless result_limit.present?
+
+    case @active_tab
+    when 'academics'
+      set_searches
+
+      @q = User.active
+               .where(user_type: UserType::ACADEMIC)
+               .ransack(global_search_params)
+      @q.sorts = 'username asc' if @q.sorts.empty?
+      @users = @q.result
+      @pagy, @users = pagy(@users, limit: result_limit)
+
+      set_filters('academics')
+      set_sorts
+
+    when 'staff'
+      set_searches
+
+      @q = User.active
+               .where(user_type: UserType::STAFF)
+               .includes(:staff_accesses)
+               .ransack(global_search_params)
+      @q.sorts = 'username asc' if @q.sorts.empty?
+      @users = @q.result
+      @pagy, @users = pagy(@users, limit: result_limit)
+
+      set_filters('staff')
+      set_sorts
+
+    when 'unset'
+      set_searches
+
+      @q = User.active
+               .where(user_type: UserType::NONE)
+               .ransack(global_search_params)
+      @q.sorts = 'username asc' if @q.sorts.empty?
+      @users = @q.result
+      @pagy, @users = pagy(@users, limit: result_limit)
+
+      set_filters('unset')
+      set_sorts
+    
+    when 'create'
+      @user = User.new
+
+      # if params[:username].present?
+      #   @searched_user = User.find_by(username: params[:username].strip.downcase)
+
+      #   if @searched_user
+      #     @existing_trainings = @searched_user.assigned_trainings.active
+      #     @available_modules = available_training_modules(@searched_user)
+      #   else
+      #     @search_error = "No user found with username '#{params[:username]}'."
+      #   end
+      # end
+    end
   end
 
   def create
@@ -13,4 +76,112 @@ class UsersController < ApplicationController
     user.get_info_from_ldap
     user.save
   end
+
+  private
+
+  # funky session stuff for pages with tabs that have filters within the tabs
+  def persist_page_result_limit
+    # delete existing session if not coming from other tab on manage users page
+    if request.referer.blank? || !request.referer.include?(users_path)
+      session.delete(:users_active_tab)
+      session.delete(:users_per_page)
+    end
+
+    # get active tab
+    session[:users_active_tab] = params[:tab] if params[:tab].present?
+    @active_tab = params[:tab] || session[:users_active_tab] || 'academics'
+    
+    # get result limit 
+    session[:users_per_page] = params[:per_page] if params[:per_page].present?
+    @per_page = session[:users_per_page] || 10
+
+    # frankenstein the url back together
+    if params[:tab].blank? || params[:per_page].blank?
+      redirect_to request.query_parameters.merge(tab: @active_tab, per_page: @per_page)
+      return nil
+    end
+
+    # finally, get the limit
+    return limit = @per_page.to_i.clamp(5, 50)
+  end
+
+  def set_searches
+    @searches = [:full_name_or_username_cont]
+    @search_placeholder = 'Search name or username...'
+  end
+
+  def set_filters(type)
+    case type
+    when 'academics'
+      @filters = [
+        {
+          label: 'Created At',
+          type: :date_range,
+          attribute: :user_created_at_date
+        },
+        {
+          label: 'Updated At',
+          type: :date_range,
+          attribute: :user_updated_at_date
+        }
+      ]
+    when 'staff'
+      @filters = [
+        {
+          label: 'Staff Role',
+          type: :select,
+          attribute: :staff_accesses_role_in,
+          leave_format: true,
+          collection: RoleMee::VALUES.map { |type| [RoleMee.humanise(type), type] }
+        },
+        {
+          label: 'Created At',
+          type: :date_range,
+          attribute: :user_created_at_date
+        },
+        {
+          label: 'Updated At',
+          type: :date_range,
+          attribute: :user_updated_at_date
+        }
+      ]
+    when 'unset'
+      @filters = [
+        {
+          label: 'Created At',
+          type: :date_range,
+          attribute: :user_created_at_date
+        },
+        {
+          label: 'Updated At',
+          type: :date_range,
+          attribute: :user_updated_at_date
+        }
+      ]
+    end
+  end
+
+  def set_sorts
+    @sorts = [
+      ['Username (A-Z)', 'username asc'],
+      ['Username (Z-A)', 'username desc'],
+      ['Surname (A-Z)', 'surname asc'],
+      ['Surname (Z-A)', 'surname desc'],
+      ['First Name (A-Z)', 'first_name asc'],
+      ['First Name (Z-A)', 'first_name desc'],
+      ['Recently Created', 'created_at desc'],
+      ['Oldest Created', 'created_at asc'],
+      ['Recently Updated', 'updated_at desc'],
+      ['Oldest Updated', 'updated_at asc']
+    ]
+  end
+
+  def list_params
+    {
+      q: params[:q]&.to_unsafe_h,
+      page: params[:page]
+    }.compact_blank
+  end
+
+  helper_method :list_params
 end

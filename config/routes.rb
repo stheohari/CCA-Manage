@@ -55,7 +55,7 @@ Rails.application.routes.draw do
   end
 
   # member management (admins)
-  resources :users, only: %i[index]
+  resources :users
 
   # Training type management (REQ-34)
   resources :training_modules, only: %i[show new create edit update destroy]

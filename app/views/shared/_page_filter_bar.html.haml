@@ -6,6 +6,12 @@
 
   = keep_filters_on_sort(q)
 
+  -# avoids content missing error on tabbed pages
+  - if params[:tab].present?
+    = hidden_field_tag :tab, params[:tab]
+  - if params[:per_page].present?
+    = hidden_field_tag :per_page, params[:per_page]
+
   .top-container
     .filter-bar-container.bordered
 

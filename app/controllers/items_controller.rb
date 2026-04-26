@@ -45,7 +45,7 @@ class ItemsController < ApplicationController
         label: 'Categories',
         type: :select,
         attribute: :item_categories_category_in,
-        collection: ItemCategory.active.distinct.order(:category).pluck(:category)
+        collection: Category::VALUES.map { |cat| [Category.humanise(cat), cat] }
       },
       {
         label: 'Unit Cost',

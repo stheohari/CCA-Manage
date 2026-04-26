@@ -4,6 +4,7 @@
 # Show action displays CCA description, members with roles, and risk assessment link.
 
 class CcasController < ApplicationController
+  include Pagy::Method
   before_action :authenticate_user!
   before_action :set_cca, only: [:show]
   before_action :authorise_cca_access, only: %i[show]
@@ -151,7 +152,7 @@ class CcasController < ApplicationController
           label: 'Categories',
           type: :select,
           attribute: :items_item_categories_category_in,
-          collection: ItemCategory.active.distinct.order(:category).pluck(:category)
+          collection: Category::VALUES.map { |cat| [Category.humanise(cat), cat] }
         },
         {
           label: 'Total Cost',
@@ -195,7 +196,7 @@ class CcasController < ApplicationController
           label: 'Categories',
           type: :select,
           attribute: :items_item_categories_category_in,
-          collection: ItemCategory.active.distinct.order(:category).pluck(:category)
+          collection: Category::VALUES.map { |cat| [Category.humanise(cat), cat] }
         },
         {
           label: 'Total Cost',

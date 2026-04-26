@@ -67,6 +67,14 @@ class User < ApplicationRecord
   scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
+  ransacker :user_created_at_date, type: :date do
+    Arel.sql('user.created_at::date')
+  end
+
+  ransacker :user_updated_at_date, type: :date do
+    Arel.sql('user.updated_at::date')
+  end
+
   # allows easy search of full name
   ransacker :full_name do |parent|
     Arel.sql("CONCAT_WS(
@@ -121,7 +129,7 @@ class User < ApplicationRecord
 
   # Searchable attributes of the users table
   def self.ransackable_attributes(_auth_object = nil)
-    %w[first_name surname full_name]
+    %w[first_name surname full_name username user_type user_created_at_date user_updated_at_date]
   end
 
   def self.ransackable_associations(auth_object = nil)
