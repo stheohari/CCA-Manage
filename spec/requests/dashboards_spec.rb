@@ -133,7 +133,7 @@ RSpec.describe 'Dashboards' do
           brief_description: 'Test', purpose: 'Testing'
         )
         get academic_dashboard_index_path
-        expect(response.body).to include(get_date_numerical(purchase.created_at))
+        expect(response.body).to include(purchase.created_at.strftime('%d/%m/%Y'))
       end
 
       it 'displays "Pending" badge when purchase has no approval steps' do
@@ -458,7 +458,7 @@ RSpec.describe 'Dashboards' do
         )
 
         get academic_dashboard_index_path
-        expect(response.body).to include(get_date_numerical(completion_date))
+        expect(response.body).to include(completion_date.strftime('%d/%m/%Y'))
       end
 
       it 'displays "N/A" for incomplete training date' do

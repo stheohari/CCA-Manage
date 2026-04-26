@@ -132,7 +132,7 @@ class AssignedTrainingsController < ApplicationController
     authorize! :mark_complete, @assigned_training
     @assigned_training.mark_complete!(marked_by: current_user)
     redirect_to assigned_trainings_path(list_params), 
-                notice: I18n.t('trainings.mark_complete.success'),
+                notice: I18n.t('trainings.mark_complete.success')
   end
 
   def destroy

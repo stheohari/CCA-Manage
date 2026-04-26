@@ -203,7 +203,7 @@ RSpec.describe Purchase do
   describe '.ransackable_associations' do
     it 'whitelists workflow-relevant associations' do
       expect(described_class.ransackable_associations)
-        .to match_array(%w[cca items budget supplier requestor current_step approval_steps])
+        .to match_array(%w[cca active_items items budget supplier requestor current_step approval_steps])
     end
   end
 

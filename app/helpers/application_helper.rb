@@ -37,6 +37,8 @@ module ApplicationHelper
     date.strftime('%-d %b %Y at %l:%M %p')
   end
 
+  # value formatting
+
   def format_value_as_gbp(value)
     "£#{number_with_precision(value, precision: 2)}"
   end
