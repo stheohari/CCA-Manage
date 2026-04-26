@@ -23,7 +23,25 @@
 #  fk_rails_...  (purchase_id => purchases.id)
 #  fk_rails_...  (reviewer_id => users.id)
 #
+
+# Represents a single step in the purchase approval workflow.
+# Each purchase has many approval steps, forming a chronological audit trail.
+# The purchase's current_step points to the latest pending step.
+#
+# A step is "pending" when reviewer_action is nil (awaiting review).
+# A step is "completed" when a reviewer has taken an action.
+#
+# See Stage enum for valid stages, ReviewerAction enum for valid actions.
+
 class ApprovalStep < ApplicationRecord
+  def self.ransackable_attributes(_auth_object = nil)
+    %w[stage reviewer_action created_at updated_at]
+  end
+
+  def self.ransackable_associations(_auth_object = nil)
+    %w[purchase reviewer]
+  end
+
   belongs_to :purchase
   belongs_to :reviewer, class_name: 'User', foreign_key: :reviewer_id, optional: true
   validates :stage, presence: true, inclusion: { in: Stage.values }

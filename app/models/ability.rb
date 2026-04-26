@@ -66,9 +66,13 @@ class Ability
     can :read, AcademicAccess, cca_id: cca_ids
     can :read, Cca, id: cca_ids
 
-    # --- Requires completed finance training (REQ-09, REQ-26) ---
+    # --- Requires completed finance training---
     if user.finance_trained?
-      can :create, Purchase, cca_id: cca_ids
+      # Students with no CCA membership cannot create purchases. The
+      # cca_id: cca_ids condition would be `cca_id: []`, which blocks
+      # instance-level checks but NOT class-level `can?(:create, Purchase)`,
+      # so the "New Request" button still renders. Guard explicitly.
+      can :create, Purchase, cca_id: cca_ids if cca_ids.any?
       can :read, Purchase, requestor_id: user.id
 
       # Edit own requests before ordered (REQ-20)
@@ -231,5 +235,6 @@ class Ability
     can :read, Purchase
     can :read, Budget
     can :read, :cca_budget
+    can :read, Supplier
   end
 end

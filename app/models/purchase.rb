@@ -63,11 +63,11 @@ class Purchase < ApplicationRecord
   end
 
   def self.ransackable_attributes(_auth_object = nil)
-    %w[brief_description updated_at created_at created_at_date]
+    %w[brief_description updated_at created_at created_at_date total_cost]
   end
 
   def self.ransackable_associations(_auth_object = nil)
-    %w[cca budget supplier requestor current_step approval_steps]
+    %w[cca items budget supplier requestor current_step approval_steps]
   end
 
   include LogChanges
@@ -93,6 +93,23 @@ class Purchase < ApplicationRecord
   # converts datetime to date for filtering
   ransacker :created_at_date, type: :date do
     Arel.sql('purchases.created_at::date')
+  end
+
+  # gets the total cost of a purchase for filtering
+  ransacker :total_cost do
+    Arel.sql(<<-SQL.squish)
+      (
+        SELECT SUM(
+          items.quantity * items.unit_cost * CASE
+            WHEN items.vat_included = TRUE THEN 1.0
+            ELSE 1.2
+          END
+        )
+        FROM items
+        WHERE items.purchase_id = purchases.id
+        AND items.discarded_at IS NULL
+      )
+    SQL
   end
 
   # Returns the current stage from the linked approval step

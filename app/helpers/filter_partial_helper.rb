@@ -33,9 +33,9 @@ module FilterPartialHelper
 
     params_list = []
 
-    # sort and search will always be the first 2 params if there are any params
+    # search and sort should be in the first 2 params if there are any params
     parameters.to_unsafe_h.drop(2).each do |param, val|
-      next if val.blank?
+      next if val.blank? || param == 's'
 
       if val.is_a?(Array)
         val.uniq.each do |unique_val|
@@ -77,22 +77,29 @@ module FilterPartialHelper
   def attr_to_label(attribute)
     case attribute
 
-    when 'item_categories_category_in'
-      'Category '
+    when 'item_categories_category_in', 'items_item_categories_category_in'
+      'Category = '
     when 'unit_cost_gteq'
-      'Unit Cost >'
+      'Unit Cost >= £'
     when 'unit_cost_lteq'
-      'Unit Cost <'
-    when 'purchase_supplier_trusted_eq', 'trusted_eq'
-      'Trusted Supplier '
-    when 'purchase_cca_title_in'
-      'Purchased By '
+      'Unit Cost <= £'
+    when 'total_cost_gteq'
+      'Total Cost >= £'
+    when 'total_cost_lteq'
+      'Total Cost <= £'
+    when 'purchase_supplier_trusted_eq', 'trusted_eq', 'supplier_trusted_eq'
+      'Trusted Supplier = '
+    when 'purchase_cca_title_in', 'cca_title_in'
+      'Purchased By = '
     when 'current_step_computed_status_in'
-      'Status '
+      'Status = '
     when 'created_at_date_gteq'
       'Submit After '
     when 'created_at_date_lteq'
       'Submit Before '
+    when 'purchase_current_step_stage_eq', 'current_step_stage_eq'
+      'Approval Stage = '
+
     else
       "label unset for #{attribute}, update helper"
     end

@@ -1,0 +1,18 @@
+.page-header-container
+  = render 'shared/page_header', title: @page_title, small_text: @page_text
+  = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'cca-purchases-table', extend_search: true
+
+-# turbo frame to ensure only purchases table is re-rendered when filters/search/sort change
+= turbo_frame_tag 'cca-purchases-table', data: { turbo_action: 'advance' } do
+
+  .cca-purchases
+    -# badges displaying any active filters
+    = render 'shared/filter_badges', q: @q
+
+    - if @staff_user
+      = render 'ccas/partials/purchases_staff', purchases: @purchases
+    - else
+      = render 'ccas/partials/purchases_academic', purchases: @purchases
+
+  - if @purchases.any?
+    = render 'shared/pagy_nav'

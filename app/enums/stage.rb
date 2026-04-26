@@ -17,6 +17,11 @@ class Stage
   # Terminal states — purchase cannot progress further
   TERMINAL = [ORDER_PLACED].freeze
 
+  COMPLETED_STAGES = [
+    Stage::ORDER_PLACED,
+    Stage::ORDER_APPROVED
+  ].freeze
+
   def self.values
     VALUES
   end

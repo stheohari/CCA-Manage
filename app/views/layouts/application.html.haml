@@ -29,44 +29,51 @@
     = javascript_pack_tag 'application', 'data-turbo-track': 'reload'
 
   %body
+    -# Skip to main content link for keyboard users
+    = link_to 'Skip to main content', '#main-content', class: 'skip-to-content'
+
     -# mobile-only header
     - unless devise_controller?
       %header.d-md-none
         = link_to '/', class: 'site-logo' do
-          = image_pack_tag 'images/UOS_vector.svg', height: 35
+          = image_pack_tag 'images/UOS_vector.svg', height: 35, alt: 'University of Sheffield logo'
         
         -# needs to link to notifs page, mobile view too small to show notifications dropdown
         .icons-container
-          = link_to '/', class: 'icon-btn dropdown-toggle' do
+          = link_to '/', class: 'icon-btn dropdown-toggle', aria: { label: 'Notifications' } do
             = bootstrap_icon 'bell-fill'
 
         -# hamburger button
-        %button#nav-toggle.btn{ type: 'button' }
+        %button#nav-toggle.btn{ type: 'button', aria: { label: 'Toggle navigation menu', expanded: 'false' } }
           = bootstrap_icon 'list'
 
       -# nav menu
-      #nav-menu
+      %nav#nav-menu{ aria: { label: 'Main navigation' } }
         #nav-content
           = link_to '/', class: 'site-logo d-none d-md-flex logo-padded' do
-            = image_pack_tag 'images/UOS_vector.svg', height: 35
+            = image_pack_tag 'images/UOS_vector.svg', height: 35, alt: 'University of Sheffield logo'
 
-          -# dropdown for academic leads to switch CCAs
-          - if @led_ccas
-            .dropdown
-              %a.dropdown-toggle#cca-dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false' } } 
-                CCA:
-                = @cca
-              %ul.dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'cca-dropdown-toggle' } }
-                - @led_ccas.each do |cca|
-                  %li
-                    = cca.title
+          -# dropdown for academic leads and students with multiple ccas to switch CCA
+          - if current_user.user_type == UserType::ACADEMIC && current_user.ccas.size > 1
+            .cca-switch
+              %span.dropdown-header
+                Current CCA View:
+              .dropdown.dropdown-center
+                %button.btn.dropdown-toggle#cca-dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false', label: 'Switch CCA' } } 
+                  %span
+                    = @user_cca&.title || 'No CCA'
+                %ul.dropdown-menu{ aria: { labelledby: 'cca-dropdown-toggle' } }
+                  - current_user.ccas.each do |cca|
+                    %li
+                      = link_to current_cca_path(cca_id: cca.id), method: :patch, class: get_active_cca(cca.id) do
+                        = cca.title
 
           -# actual nav links
           %ul.nav.nav-pills
 
             -# DASHBOARD
             %li.nav-item
-              = link_to root_path, class: get_nav_link_active(root_path) do
+              = link_to root_path, class: get_nav_link_active("/dashboard/#{current_user.user_type}") do
                 = bootstrap_icon 'house'
                 Dashboard
 
@@ -83,33 +90,40 @@
             -# SUBMIT REQUEST - students with finance training
             - if can?(:create, Purchase)
               %li.nav-item
-                = link_to '/purchases/new', class: get_nav_link_active('/purchases/new') do
+                = link_to new_purchase_path, class: get_nav_link_active(new_purchase_path) do
                   = bootstrap_icon 'cart-plus'
                   Submit Request
 
-            -# only for students and academic leads
-            %li.nav-item
-              = link_to '/', class: 'nav-link' do
-                = bootstrap_icon 'basket'
-                Team Purchases
+            -# CCA OVERVIEW - 2 versions
+            - if can?(:read, Cca) 
+              -# for students and academic leads
+              - if current_user.user_type == UserType::ACADEMIC && @user_cca
+                %li.nav-item
+                  = link_to cca_path(@user_cca.id), class: get_nav_link_active(cca_path(@user_cca.id)) do
+                    = bootstrap_icon 'people'
+                    CCA Overview
+              -# for staff
+              - if current_user.user_type == UserType::STAFF
+                %li.nav-item
+                  = link_to overview_ccas_path, class: get_nav_link_active(overview_ccas_path) do
+                    = bootstrap_icon 'people'
+                    View CCAs
 
-            -# only for students and academic leads
-            - if @cca.present? && can?(:read, Cca, id: @cca.id)
+            -# CCA PURCHASES - for students, academic leads, and staff members
+            - if can?(:read, Cca) && ((current_user.user_type == UserType::ACADEMIC && @user_cca) || current_user.user_type == UserType::STAFF)
               %li.nav-item
-                = link_to cca_path(@cca), class: get_nav_link_active(cca_path) do
-                  = bootstrap_icon 'people'
-                  Team Overview
+                = link_to purchases_ccas_path, class: get_nav_link_active(purchases_ccas_path) do
+                  = bootstrap_icon 'basket'
+                  CCA Purchases
 
-            -# GLOBAL PURCHASES
+            -# GLOBAL PURCHASES - all
             - if can?(:read, :global_purchases)
               %li.nav-item
                 = link_to items_path, class: get_nav_link_active(items_path) do
                   = bootstrap_icon 'shop'
                   Global Purchases
 
-            -# Unsure who this should be for - adding and editing should be
-            -# locked down to admins though.
-            -# TODO: discuss who should be able to edit/import suppliers list
+            -# SUPPLIERS - staff
             - if can?(:read, Supplier)
               %li.nav-item
                 = link_to suppliers_path, class: get_nav_link_active(suppliers_path) do
@@ -129,23 +143,24 @@
               = bootstrap_icon 'box-arrow-right'
               Sign Out
           .footnotes
-            A University of Sheffield Service.
+            = link_to 'Our Accessibility Statement', accessibility_path
         
+    -# Flash messages with aria-live for screen readers
     - if flash.present?
-      .flash-messages
+      .flash-messages{ role: 'alert', aria: { live: 'polite' } }
         - flash.each do |message_type, message|
           - next unless %w[alert notice].include?(message_type)
-          .alert{ class: "fade show alert-#{message_type == 'notice' ? 'success' : 'danger'}" }
+          .alert{ class: "fade show alert-#{message_type == 'notice' ? 'success' : 'danger'}", role: 'alert' }
             = message
-            %button.btn-close.ms-1.m-auto{ type: 'button', data: { bs_dismiss: 'alert' } }
+            %button.btn-close.ms-1.m-auto{ type: 'button', data: { bs_dismiss: 'alert' }, aria: { label: 'Dismiss' } }
 
     - unless devise_controller?
-      %main.offset-main
+      %main#main-content.offset-main
         .icons-container.d-none.d-md-flex
           = yield :extra_icons
 
           .dropdown
-            = link_to '#', class: 'dropdown-toggle icon-btn', id: 'notification-dropdown', role: 'button', data: { bs_toggle: 'dropdown', bs_display: 'static' }, aria: { expanded: 'false' } do
+            = link_to '#', class: 'dropdown-toggle icon-btn', id: 'notification-dropdown', role: 'button', data: { bs_toggle: 'dropdown', bs_display: 'static' }, aria: { expanded: 'false', label: 'Notifications' } do
               = bootstrap_icon 'bell-fill'
           
             %ul.dropdown-menu.notifications-dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'notification-dropdown' } }
@@ -164,8 +179,8 @@
           = yield
 
     - if devise_controller?
-      %main.center-main
+      %main#main-content.center-main
         .container-fluid
           .site-logo.mb-3
-            = image_pack_tag 'images/UOS_vector.svg', height: 60
+            = image_pack_tag 'images/UOS_vector.svg', height: 60, alt: 'University of Sheffield logo'
           = yield

@@ -39,6 +39,30 @@
               .card-title{style: "color: #253b7d; font-weight: 600;"} Purchase Purpose
               %p.m-0= @purchase.purpose
 
+      -# supplier card
+      .card.mb-4{style: "border: 1px solid #db781a66;"}
+        .card-body.container
+          .card-title{style: "color: #915013; font-weight: 600;"}
+            = bootstrap_icon 'shop'
+            Supplier Details
+            - if @purchase.supplier.trusted
+              %span.badge.rounded-pill.ms-1{style: "background-color: #198754; color: #ffffff"} Trusted
+            - else
+              %span.badge.rounded-pill.ms-1{style: "background-color: #dc3545; color: #ffffff"} Not Trusted
+
+          .row
+            .col
+              %small.text-muted Supplier Name
+              %br
+              %span.fw-bold.text-black= @purchase.supplier.supplier_name
+            .col
+              %small.text-muted Supplier Code
+              %br
+              %span.fw-bold.text-black= @purchase.supplier.supplier_code
+        - unless @purchase.untrusted_supplier_reason.nil?
+          .card-footer{style: "border-top: 1px solid #b358cc66;"}
+            %small.text-muted Alternative Supplier Reason
+            %p.m-0= @purchase.untrusted_supplier_reason
           -# supplier card
           .card.mb-4{style: "border: 1px solid #db781a66;"}
             .card-body.container

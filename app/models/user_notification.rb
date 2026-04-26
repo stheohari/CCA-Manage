@@ -20,6 +20,11 @@
 #  fk_rails_...  (notification_id => notifications.id)
 #  fk_rails_...  (receiver_id => users.id)
 #
+
+# Join table linking notifications to recipient users.
+# Uses composite primary key (receiver_id, notification_id).
+# Supports soft-delete (discarded_at) for dismissing without deleting.
+
 class UserNotification < ApplicationRecord
   scope :active, -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }

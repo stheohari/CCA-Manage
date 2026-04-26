@@ -1,0 +1,14 @@
+.page-header-container
+  = render 'shared/page_header', title: 'CCA Overview', small_text: 'An overview of the selected CCA.'
+
+-# CCA selection dropdown for staff users to switch between viewing different CCAs
+= form_with url: overview_ccas_path, method: :get, local: true, data: { turbo: true, turbo_frame: 'cca-overview' }, id: 'cca-selection-form-show' do |f|
+  %label{for: 'cca-selection-show'} Choose which CCA to view
+  %select#cca-selection-show.cca-select{ name: 'cca_id', onchange: "document.getElementById('cca-selection-form-show').requestSubmit()" }
+    - @all_ccas.each do |cca|
+      %option{ value: cca.id, selected: cca == @selected_cca }= cca.title
+
+-# Turbo frame wrapping the overview content so it updates smoothly when staff users select a different CCA from the dropdown
+= turbo_frame_tag 'cca-overview', data: { turbo_action: 'advance' } do
+  
+  = render 'ccas/partials/show_cca_overview', cca: @selected_cca, budgets: @budgets, members: @members, recent_activity: @recent_activity

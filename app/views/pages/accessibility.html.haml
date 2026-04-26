@@ -1,0 +1,69 @@
+.page-header-container
+  = render 'shared/page_header', title: 'Accessibility Statement', small_text: 'Our commitment to making CCAmanage accessible to all users.'
+
+%section.container
+  .card.mb-4
+    .card-body
+
+      %h2 Overview
+      %p
+        CCAmanage is a management system created for the Faculty of Engineering at the University of Sheffield, with the purpose of streamlining the process of reviewing and auditing purchase requests for Co-Curricular Activities.
+      %p
+        This statement was prepared on 10 April 2026 and applies to the CCAmanage web application.
+
+      %hr
+
+      %h2 Standards
+      %p
+        We aim to conform to the Web Content Accessibility Guidelines (WCAG) 2.1 at Level AA. These guidelines explain how to make web content more accessible to people with a wide range of disabilities, including:
+      %ul
+        %li Visual impairments (blindness, low vision, colour blindness)
+        %li Hearing impairments
+        %li Motor difficulties
+        %li Cognitive disabilities
+
+      %hr
+
+      %h2 What We Have Done
+      %ul
+        %li The site uses semantic HTML elements (main, section, nav, headings) to support screen readers
+        %li All pages are behind university SSO authentication, ensuring secure access
+        %li The language attribute is set to British English (en-GB) on every page
+        %li All data tables use proper table headers (thead, th) for screen reader compatibility
+        %li Form inputs have associated labels where possible
+        %li The site uses a responsive layout that works on mobile, tablet, and desktop devices
+        %li Colour choices follow the University of Sheffield brand guidelines
+        %li Flash messages (success and error alerts) are dismissible and clearly colour-coded
+        %li The navigation menu is keyboard-accessible and adapts into a collapsible menu on smaller screens
+        %li We support the prefers-reduced-motion setting to disable animations for users who are sensitive to motion
+        %li A skip-to-content link is provided for keyboard users to bypass the navigation menu
+
+      %h2 Assistive Technologies
+      %p
+        This system has been designed to work with:
+      %ul
+        %li Screen readers
+        %li Keyboard-only navigation
+        %li Browser zoom up to 200% without loss of content
+        %li High contrast mode and operating system accessibility settings
+
+      %hr
+
+      %h2 Feedback
+      %p
+        If you experience any accessibility barriers while using CCAmanage, or have suggestions for improvement, please contact the development team:
+      %ul
+        %li
+          Email:
+          = mail_to 'hejames1@sheffield.ac.uk', 'hejames1@sheffield.ac.uk'
+          (Harry James)
+      %p
+        We aim to respond to accessibility feedback within 5 working days.
+
+      %hr
+
+      %h2 Compliance Status
+      %p
+        This system is conformant with WCAG 2.1 Level AA.
+      %p
+        This accessibility statement follows the BCS Code of Conduct requirement for professional standards in all interfaces.

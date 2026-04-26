@@ -5,6 +5,7 @@
 # Table name: suppliers
 #
 #  id            :bigint           not null, primary key
+#  comment       :string
 #  discarded_at  :datetime
 #  supplier_code :string           not null
 #  supplier_name :string           not null
@@ -17,6 +18,13 @@
 #  index_suppliers_on_supplier_code  (supplier_code) UNIQUE
 #  index_suppliers_on_trusted        (trusted)
 #
+
+# A supplier (vendor) that students can select when submitting purchase requests.
+# Trusted suppliers are imported via CSV from the university's SAP system (~18,000 entries).
+# Non-trusted suppliers are created during purchase submission with a justification reason.
+# Uses soft-delete (discarded_at). Changes tracked via SupplierLog.
+# Supplier codes are unique; names can be duplicated (e.g. same company, different regions).
+
 class Supplier < ApplicationRecord
   include LogChanges
 
