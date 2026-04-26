@@ -91,11 +91,11 @@ class AssignedTrainingsController < ApplicationController
       if params[:commit_type] == 'complete'
         existing_training.completed_at = Time.zone.now
         existing_training.marker = current_user
-        notice = I18n.t('allocate_complete.success')
+        notice = I18n.t('trainings.allocate_complete.success')
       else
         existing_training.completed_at = nil
         existing_training.marker = nil
-        notice = I18n.t('allocate.success')
+        notice = I18n.t('trainings.allocate.success')
       end
 
       if existing_training.save
@@ -103,7 +103,7 @@ class AssignedTrainingsController < ApplicationController
                     notice: notice
       else
         redirect_to assigned_trainings_path(tab: 'assign', username: existing_training.user.username), 
-                    alert: I18n.t('allocate.failed')
+                    alert: I18n.t('trainings.allocate.failed')
       end
 
     else
@@ -114,16 +114,16 @@ class AssignedTrainingsController < ApplicationController
       if @assigned_training.save
         if params[:commit_type] == 'complete'
           @assigned_training.mark_complete!(marked_by: current_user)
-          notice = I18n.t('allocate_complete.success')
+          notice = I18n.t('trainings.allocate_complete.success')
         else
-          notice = I18n.t('allocate.success')
+          notice = I18n.t('trainings.allocate.success')
         end
         
         redirect_to assigned_trainings_path(tab: 'assign'), 
                     notice: notice
       else
         redirect_to assigned_trainings_path(tab: 'assign', username: @assigned_training.user.username),
-                    alert: I18n.t('allocate.failed')
+                    alert: I18n.t('trainings.allocate.failed')
       end
     end
   end
@@ -132,14 +132,14 @@ class AssignedTrainingsController < ApplicationController
     authorize! :mark_complete, @assigned_training
     @assigned_training.mark_complete!(marked_by: current_user)
     redirect_to assigned_trainings_path(list_params), 
-                notice: 'Training marked as complete.'
+                notice: I18n.t('trainings.mark_complete.success'),
   end
 
   def destroy
     authorize! :destroy, @assigned_training
     @assigned_training.destroy!
     redirect_to assigned_trainings_path(list_params),
-                notice: I18n.t('delete.success'),
+                notice: I18n.t('trainings.delete.success'),
                 status: :see_other
   end
 

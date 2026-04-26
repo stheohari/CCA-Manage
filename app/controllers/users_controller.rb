@@ -77,7 +77,17 @@ class UsersController < ApplicationController
 
   def edit; end
 
-  def update; end
+  def update
+    authorize! :edit, User
+    
+    if @user.update(user_params)
+      redirect_to users_path(list_params), 
+                  notice: I18n.t('users.update.success'),
+                  status: :see_other
+    else
+      render :edit, status: :unprocessable_content
+    end
+  end
 
   def create
     user = User.new(user_params)
@@ -86,12 +96,42 @@ class UsersController < ApplicationController
     user.save
   end
 
-  def destroy; end
+  def destroy
+    authorize! :destroy, @user
+
+    # destroy all assigned trainings
+    assigned_trainings = AssignedTraining.active.where(user_id: @user.id)
+    assigned_trainings.each do |training|
+      training.destroy!
+    end
+
+    # destroy all staff accesses
+    staff_accesses = StaffAccess.active.where(user_id: @user.id)
+    staff_accesses.each do |access|
+      access.destroy!
+    end
+
+    # destroy all academic accesses
+    academic_accesses = AcademicAccess.active.where(user_id: @user.id)
+    academic_accesses.each do |access|
+      access.destroy!
+    end
+
+    # then finally destroy the user
+    @user.destroy!
+    redirect_to users_path(list_params),
+                notice: I18n.t('users.delete.success'),
+                status: :see_other
+  end
 
   private
 
   def set_user
     @user = User.find(params.expect(:id))
+  end
+
+  def user_params
+    params.expect(user: %i[first_name surname user_type])
   end
 
   # funky session stuff for pages with tabs that have filters within the tabs

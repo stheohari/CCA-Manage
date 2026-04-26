@@ -1,6 +1,10 @@
--# TODO edit functionality
--# TODO delete functionality
+-# TODO remind saul to show only active memberships
 -# TODO should i add usernames to training page?
+-# TODO allow for adding comment to supplier when editing/creating
+
+-# TODO create users page
+-# TODO test what happens when deleted user tries to log in
+-# TODO make it possible to assign staff role
 
 .page-header-container
   = render 'shared/page_header', title: 'Manage Users', small_text: 'Manage users and user information.'
@@ -62,6 +66,12 @@
                               data: { turbo_frame: 'remote_modal' } do
                                 = bootstrap_icon('eye-fill')
 
+                              - if can?(:edit, User)
+                                = link_to edit_user_path(user, list_params), 
+                                class: 'table-link table-icon', 
+                                data: { turbo_frame: 'remote_modal' } do
+                                  = bootstrap_icon('pencil-square')
+
                               - if can?(:destroy, User)
                                 = link_to user_path(user, list_params), 
                                 class: 'table-link table-icon', 
@@ -116,6 +126,12 @@
                               data: { turbo_frame: 'remote_modal' } do
                                 = bootstrap_icon('eye-fill')
 
+                              - if can?(:edit, User)
+                                = link_to edit_user_path(user, list_params), 
+                                class: 'table-link table-icon', 
+                                data: { turbo_frame: 'remote_modal' } do
+                                  = bootstrap_icon('pencil-square')
+
                               - if can?(:destroy, User)
                                 = link_to user_path(user, list_params), 
                                 class: 'table-link table-icon', 
@@ -165,6 +181,12 @@
                               class: 'table-link table-icon', 
                               data: { turbo_frame: 'remote_modal' } do
                                 = bootstrap_icon('eye-fill')
+
+                              - if can?(:edit, User)
+                                = link_to edit_user_path(user, list_params), 
+                                class: 'table-link table-icon', 
+                                data: { turbo_frame: 'remote_modal' } do
+                                  = bootstrap_icon('pencil-square')
 
                               - if can?(:destroy, User)
                                 = link_to user_path(user, list_params), 

@@ -45,7 +45,7 @@ class SuppliersController < ApplicationController
 
     if @supplier.save
       redirect_to suppliers_path(list_params),
-                  notice: I18n.t('create.success'),
+                  notice: I18n.t('suppliers.create.success'),
                   status: :see_other
     else
       render :new, status: :unprocessable_content
@@ -58,7 +58,7 @@ class SuppliersController < ApplicationController
 
     if @supplier.update(supplier_params)
       redirect_to suppliers_path(list_params),
-                  notice: I18n.t('update.success'),
+                  notice: I18n.t('suppliers.update.success'),
                   status: :see_other
     else
       render :edit, status: :unprocessable_content
@@ -69,7 +69,7 @@ class SuppliersController < ApplicationController
     authorize! :import, @supplier
     @supplier.destroy!
     redirect_to suppliers_path(list_params),
-                notice: I18n.t('delete.success'),
+                notice: I18n.t('suppliers.delete.success'),
                 status: :see_other
   end
 
@@ -92,7 +92,7 @@ class SuppliersController < ApplicationController
         render :upload, status: :unprocessable_content
       end
     else
-      flash.now[:alert] = I18n.t('upload.must-select-file')
+      flash.now[:alert] = I18n.t('suppliers.upload.must-select-file')
       render :upload, status: :unprocessable_content
     end
   end
@@ -145,7 +145,7 @@ class SuppliersController < ApplicationController
 
   # Only allow a list of trusted parameters through.
   def supplier_params
-    params.expect(supplier: %i[supplier_code supplier_name trusted])
+    params.expect(supplier: %i[supplier_code supplier_name trusted comment])
   end
 
   # Make sure that the uploaded file exists, as things will crash and burn if it

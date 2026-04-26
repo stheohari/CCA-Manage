@@ -19,7 +19,7 @@ class TrainingModulesController < ApplicationController
     
     if @training_module.update(training_module_params)
       redirect_to assigned_trainings_path(list_params), 
-                  notice: I18n.t('update.success'),
+                  notice: I18n.t('training_modules.update.success'),
                   status: :see_other
     else
       render :edit, status: :unprocessable_content
@@ -37,7 +37,7 @@ class TrainingModulesController < ApplicationController
     @training_module = TrainingModule.new(training_module_params)
     if @training_module.save
       redirect_to assigned_trainings_path(list_params),
-                  notice: I18n.t('create.success'),
+                  notice: I18n.t('training_modules.create.success'),
                   status: :see_other
     else
       render :new, status: :unprocessable_content
@@ -56,7 +56,7 @@ class TrainingModulesController < ApplicationController
     # only then destroy the module
     @training_module.destroy!
     redirect_to assigned_trainings_path(list_params),
-                notice: I18n.t('delete.success'),
+                notice: I18n.t('training_modules.delete.success'),
                 status: :see_other
   end
 
