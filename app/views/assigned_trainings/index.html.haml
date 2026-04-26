@@ -62,7 +62,7 @@
                           %td= training.user.full_name
                           %td= training.training_module.title
                           %td= TrainingType.humanise(training.training_module.training_type)
-                          %td= training.completed_at.strftime('%d/%m/%y %H:%M')
+                          %td= get_date_numerical(training.completed_at)
                           %td= training.marker.full_name
                           %td.min-last
                             .btn-toolbar.flex-nowrap.gap-3.justify-content-center
@@ -114,7 +114,7 @@
                           %td= training.user.full_name
                           %td= training.training_module.title
                           %td= TrainingType.humanise(training.training_module.training_type)
-                          %td= training.created_at.strftime('%d/%m/%y %H:%M')
+                          %td= get_date_numerical(training.created_at)
                           %td= training.creator.full_name
                           %td.min-last
                             .btn-toolbar.flex-nowrap.gap-3.justify-content-center
@@ -158,7 +158,7 @@
                 .card.modal-card.not-modal-card
                   .card-header
                     %h5.text-uppercase
-                      = bootstrap_icon 'emoji-smile', class: 'me-2'
+                      = bootstrap_icon 'file-person', class: 'me-2'
                       - if @searched_user
                         User Information
                       - else
@@ -230,7 +230,7 @@
                 .card.modal-card.not-modal-card
                   .card-header
                     %h5.text-uppercase
-                      = bootstrap_icon 'emoji-smile', class: 'me-2'
+                      = bootstrap_icon 'mortarboard', class: 'me-2'
                       Module Assignment
 
                   .card-body

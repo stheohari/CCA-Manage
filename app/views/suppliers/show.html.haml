@@ -19,7 +19,7 @@
               .card.modal-card
                 .card-header
                   %h5.text-uppercase
-                    = bootstrap_icon 'emoji-smile', class: 'me-2'
+                    = bootstrap_icon 'buildings', class: 'me-2'
                     Supplier Information
 
                 .card-body
@@ -43,8 +43,8 @@
                           = bootstrap_icon 'check-circle-fill', class: 'me-1'
                           Trusted
                       - else
-                        %span.badge.bg-warning.text-dark.rounded-pill
-                          = bootstrap_icon 'hourglass-split', class: 'me-1'
+                        %span.badge.bg-secondary.rounded-pill
+                          = bootstrap_icon 'x-circle-fill', class: 'me-1'
                           Not Trusted
 
             -# Supplier History
@@ -52,24 +52,24 @@
               .card.modal-card
                 .card-header
                   %h5.text-uppercase
-                    = bootstrap_icon 'emoji-smile', class: 'me-2'
+                    = bootstrap_icon 'clock-history', class: 'me-2'
                     Supplier History
 
                 .card-body
                   %ul.list-group.list-group-flush
                     %li.list-group-item
                       %span.list-title Date Created
-                      %span.list-info= @supplier.created_at.strftime('%d %b %Y, %H:%M')
+                      %span.list-info= get_datetime_numerical(@supplier.created_at)
                     
                     %li.list-group-item
                       %span.list-title Last Updated
-                      %span.list-info= @supplier.updated_at.strftime('%d %b %Y, %H:%M')
+                      %span.list-info= get_datetime_numerical(@supplier.updated_at)
                     
                     %li.list-group-item
                       %span.list-title Last Used
                       %span.list-info
                         - if @supplier.last_used
-                          = @supplier.last_used.created_at.strftime('%d %b %Y, %H:%M')
+                          = get_datetime_numerical(@supplier.last_used.created_at)
                         - else
                           = '-'
 

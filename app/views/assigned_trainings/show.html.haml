@@ -24,7 +24,7 @@
               .card.modal-card
                 .card-header
                   %h5.text-uppercase
-                    = bootstrap_icon 'person-badge', class: 'me-2'
+                    = bootstrap_icon 'file-person', class: 'me-2'
                     Module and Trainee
 
                 .card-body
@@ -76,14 +76,14 @@
                     
                     %li.list-group-item
                       %span.list-title Date Allocated
-                      %span.list-info= @assigned_training.created_at.strftime('%d %b %Y, %H:%M')
+                      %span.list-info= get_datetime_numerical(@assigned_training.created_at)
                       %br
                       %span.list-title Allocated by #{creator.full_name}
                     
                     %li.list-group-item
                       %span.list-title Date Completed
                       - if @assigned_training.completed?
-                        %span.list-info= @assigned_training.completed_at.strftime('%d %b %Y, %H:%M')
+                        %span.list-info= get_datetime_numerical(@assigned_training.completed_at)
                         %br
                         %span.list-title Marked by #{marker.full_name}
                       - else

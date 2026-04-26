@@ -39,7 +39,7 @@
             -# %td
             -#   = format_value_as_gbp(get_total_cost(request.items.active))
             -# %td
-            -#   = request.created_at.strftime("%d/%m/%y")
+            -#   = get_date_numerical(request.created_at)
             %td
               = get_recent_editor(request)
             %td

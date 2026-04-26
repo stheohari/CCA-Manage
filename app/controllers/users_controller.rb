@@ -5,6 +5,7 @@
 class UsersController < ApplicationController
   include Pagy::Method
   before_action :authenticate_user!
+  before_action :set_user, only: %i[show edit update destroy]
 
   # GET users/ (manage users page)
   def index
@@ -70,6 +71,14 @@ class UsersController < ApplicationController
     end
   end
 
+  def show
+    authorize! :read, @user
+  end
+
+  def edit; end
+
+  def update; end
+
   def create
     user = User.new(user_params)
     # user = User.new(username: params[:user][:username])
@@ -77,7 +86,13 @@ class UsersController < ApplicationController
     user.save
   end
 
+  def destroy; end
+
   private
+
+  def set_user
+    @user = User.find(params.expect(:id))
+  end
 
   # funky session stuff for pages with tabs that have filters within the tabs
   def persist_page_result_limit

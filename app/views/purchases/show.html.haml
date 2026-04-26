@@ -103,11 +103,11 @@
         .col
           %small.text-muted
             Created:
-            = @purchase.created_at.strftime("%b %-d, %Y")
+            = get_datetime_long(@purchase.created_at)
         .col
           %small.text-muted
             Last Updated:
-            = @purchase.updated_at.strftime("%b %-d, %Y")
+            = get_datetime_long(@purchase.updated_at)
 
 
 -# item data
