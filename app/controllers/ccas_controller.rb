@@ -6,7 +6,7 @@
 class CcasController < ApplicationController
   before_action :authenticate_user!
   before_action :set_cca, only: [:show]
-  before_action :authorise_cca_access, only: [:show]
+  before_action :authorise_cca_access, only: %i[show]
 
   include CcaActivityHelper
 
@@ -28,6 +28,15 @@ class CcasController < ApplicationController
   # GET ccas/overview - staff
   def overview
     authorize! :read, Cca
+
+    # redirect if unauthorised
+    if current_user.user_type != UserType::STAFF
+      redirect_to(
+        root_path,
+        alert: "You are not authorised to access this page."
+      )
+      return
+    end
 
     # get all CCAs for switching between them
     @all_ccas = Cca.active.all

@@ -249,5 +249,6 @@ class Ability
     can :read, Purchase
     can :read, Budget
     can :read, :cca_budget
+    can :read, Supplier
   end
 end

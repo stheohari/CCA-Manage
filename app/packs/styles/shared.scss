@@ -480,3 +480,9 @@ input[type=number]::-webkit-outer-spin-button {
     }
   }
 }
+
+// prevent horizontal overflow on very small screens
+.filter-form, .pending-container, .page-header-container {
+  max-width: 100%;
+  overflow-x: hidden;
+}
