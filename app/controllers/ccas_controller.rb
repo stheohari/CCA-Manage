@@ -119,7 +119,7 @@ class CcasController < ApplicationController
   end
 
   def set_searches(is_staff)
-    @searches = [:brief_description_or_requestor_surname_or_supplier_supplier_name_cont]
+    @searches = [:brief_description_or_requestor_full_name_or_supplier_supplier_name_cont]
     @search_placeholder = 'Search desc/requestor/supplier...'
   end
 

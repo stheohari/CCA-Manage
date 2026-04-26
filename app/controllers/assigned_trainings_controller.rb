@@ -193,7 +193,7 @@ class AssignedTrainingsController < ApplicationController
 
   # complete and incomplete training tabs
   def set_user_training_search
-    @searches = [:user_first_name_or_user_surname_or_marker_first_name_or_user_surname_cont]
+    @searches = [:user_full_name_or_marker_full_name_cont]
     @search_placeholder = 'Search trainee or marker...'
   end
 
@@ -215,7 +215,7 @@ class AssignedTrainingsController < ApplicationController
       {
         label: 'Training Type',
         type: :select,
-        attribute: :training_module_training_type_eq,
+        attribute: :training_module_training_type_in,
         leave_format: true,
         collection: TrainingType::VALUES.map { |type| [TrainingType.humanise(type), type] }
       },
@@ -253,14 +253,14 @@ class AssignedTrainingsController < ApplicationController
       {
         label: 'Training Type',
         type: :select,
-        attribute: :training_module_training_type_eq,
+        attribute: :training_module_training_type_in,
         leave_format: true,
         collection: TrainingType::VALUES.map { |type| [TrainingType.humanise(type), type] }
       },
       {
-        label: 'Date Created',
+        label: 'Date Allocated',
         type: :date_range,
-        attribute: :created_at_date
+        attribute: :allocated_at_date
       }
     ]
     @sorts = [
@@ -280,7 +280,7 @@ class AssignedTrainingsController < ApplicationController
       {
         label: 'Training Type',
         type: :select,
-        attribute: :training_type_eq,
+        attribute: :training_type_in,
         leave_format: true,
         collection: TrainingType::VALUES.map { |type| [TrainingType.humanise(type), type] }
       },
@@ -292,7 +292,7 @@ class AssignedTrainingsController < ApplicationController
       {
         label: 'Date Created',
         type: :date_range,
-        attribute: :created_at_date
+        attribute: :created_date
       }
     ]
     @sorts = [

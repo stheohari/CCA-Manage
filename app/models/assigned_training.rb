@@ -45,7 +45,7 @@ class AssignedTraining < ApplicationRecord
   scope :pending,   -> { where(completed_at: nil) }
 
   # converts datetime to date for filtering
-  ransacker :created_at_date, type: :date do
+  ransacker :allocated_at_date, type: :date do
     Arel.sql('assigned_trainings.created_at::date')
   end
   ransacker :completed_at_date, type: :date do
@@ -53,7 +53,7 @@ class AssignedTraining < ApplicationRecord
   end
 
   def self.ransackable_attributes(_auth_object = nil)
-    %w[completed_at created_at updated_at completed_at_date created_at_date]
+    %w[completed_at created_at updated_at completed_at_date allocated_at_date]
   end
 
   def self.ransackable_associations(_auth_object = nil)

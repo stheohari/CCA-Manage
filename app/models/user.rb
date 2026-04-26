@@ -67,6 +67,15 @@ class User < ApplicationRecord
   scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
+  # allows easy search of full name
+  ransacker :full_name do |parent|
+    Arel.sql("CONCAT_WS(
+      '', 
+      #{parent.table_name}.first_name, 
+      #{parent.table_name}.surname)"
+    )
+  end
+
   def destroy
     update_columns(discarded_at: Time.current)
   end
@@ -112,7 +121,7 @@ class User < ApplicationRecord
 
   # Searchable attributes of the users table
   def self.ransackable_attributes(_auth_object = nil)
-    %w[first_name surname]
+    %w[first_name surname full_name]
   end
 
   def self.ransackable_associations(auth_object = nil)

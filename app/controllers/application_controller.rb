@@ -75,8 +75,10 @@ class ApplicationController < ActionController::Base
 
     # merge in typed searches
     if params[:search_query].present? && @searches.present?
-      ransack_key = @searches.join('_or_')
-      base_filters[ransack_key] = params[:search_query]
+      ransack_key = @searches.join('_or_').to_s.sub('_cont', '_cont_any')
+      raw_query = params[:search_query].squish
+      clean_query = params[:search_query].delete(' ')
+      base_filters[ransack_key] = [raw_query, clean_query].uniq
     end
 
     base_filters

@@ -33,7 +33,7 @@ class TrainingModule < ApplicationRecord
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   # converts datetime to date for filtering
-  ransacker :created_at_date, type: :date do
+  ransacker :created_date, type: :date do
     Arel.sql('training_modules.created_at::date')
   end
 
@@ -51,7 +51,7 @@ class TrainingModule < ApplicationRecord
   end
 
   def self.ransackable_attributes(_auth_object = nil)
-    %w[description title training_type created_at updated_at created_at_date total_trained]
+    %w[description title training_type created_at updated_at created_date total_trained]
   end
 
   def total_trained
