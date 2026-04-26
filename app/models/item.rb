@@ -50,6 +50,9 @@ class Item < ApplicationRecord
   scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
+  # for filtering to work properly
+  has_many :active_item_categories, -> { where(discarded_at: nil) }, class_name: 'ItemCategory'
+
   def destroy
     run_callbacks(:destroy) do
       update_columns(discarded_at: Time.current)
@@ -79,6 +82,6 @@ class Item < ApplicationRecord
 
   # Allow searching through associated tables
   def self.ransackable_associations(_auth_object = nil)
-    %w[item_categories purchase]
+    %w[active_item_categories item_categories purchase]
   end
 end

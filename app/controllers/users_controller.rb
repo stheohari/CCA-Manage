@@ -145,7 +145,7 @@ class UsersController < ApplicationController
         {
           label: 'Staff Role',
           type: :select,
-          attribute: :staff_accesses_role_in,
+          attribute: :active_staff_accesses_role_in,
           leave_format: true,
           collection: RoleMee::VALUES.map { |type| [RoleMee.humanise(type), type] }
         },

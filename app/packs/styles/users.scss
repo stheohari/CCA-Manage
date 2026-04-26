@@ -1,0 +1,29 @@
+.access-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 0.375rem;
+  padding: 0.5rem;
+  margin-top: 0.25rem;
+
+  .access-header {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+
+    .main-text {
+      font-weight: bold;
+    }
+
+    .secondary-text {
+      font-size: 0.9rem;
+      font-style: italic;
+    }
+    
+  }
+
+  .access-info {
+    font-size: 0.9rem;
+    color: var(--bs-secondary-color);
+  }
+}

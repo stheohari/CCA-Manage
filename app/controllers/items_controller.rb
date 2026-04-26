@@ -44,7 +44,7 @@ class ItemsController < ApplicationController
       {
         label: 'Categories',
         type: :select,
-        attribute: :item_categories_category_in,
+        attribute: :active_item_categories_category_in,
         collection: Category::VALUES.map { |cat| [Category.humanise(cat), cat] }
       },
       {

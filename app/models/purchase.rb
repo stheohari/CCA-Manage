@@ -67,7 +67,7 @@ class Purchase < ApplicationRecord
   end
 
   def self.ransackable_associations(_auth_object = nil)
-    %w[cca items budget supplier requestor current_step approval_steps]
+    %w[cca active_items items budget supplier requestor current_step approval_steps]
   end
 
   include LogChanges
@@ -89,6 +89,9 @@ class Purchase < ApplicationRecord
   scope :open_or_recently_closed, -> {
     joins(:current_step).merge(ApprovalStep.open_or_recently_closed)
   }
+
+  # for filtering to work properly
+  has_many :active_items, -> { where(discarded_at: nil) }, class_name: 'Item'
 
   # converts datetime to date for filtering
   ransacker :created_at_date, type: :date do

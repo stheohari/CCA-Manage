@@ -151,7 +151,7 @@ class CcasController < ApplicationController
         {
           label: 'Categories',
           type: :select,
-          attribute: :items_item_categories_category_in,
+          attribute: :active_items_item_categories_category_in,
           collection: Category::VALUES.map { |cat| [Category.humanise(cat), cat] }
         },
         {
@@ -195,7 +195,7 @@ class CcasController < ApplicationController
         {
           label: 'Categories',
           type: :select,
-          attribute: :items_item_categories_category_in,
+          attribute: :active_items_item_categories_category_in,
           collection: Category::VALUES.map { |cat| [Category.humanise(cat), cat] }
         },
         {

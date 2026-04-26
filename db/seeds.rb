@@ -503,10 +503,8 @@ hollow_five = Item.find_by(product_code: '0000005')
 hollow_six = Item.find_by(product_code: '0000006')
 
 item_categories_data = [
-  { item_id: ex_man.id, category: Category::MECHANICAL },
   { item_id: ex_man.id, category: Category::WIRING },
   { item_id: batt.id, category: Category::CHEMICAL },
-  { item_id: batt.id, category: Category::MECHANICAL },
   { item_id: int_valve.id, category: Category::MECHANICAL },
   { item_id: pcb.id, category: Category::ELECTRICAL },
   { item_id: pcb.id, category: Category::CIRCUITS },
