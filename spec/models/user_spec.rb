@@ -237,7 +237,7 @@ RSpec.describe User do
 
   describe '.ransackable_attributes' do
     it 'whitelists first_name and surname' do
-      expect(described_class.ransackable_attributes).to match_array(%w[first_name surname])
+      expect(described_class.ransackable_attributes).to match_array(%w[first_name surname full_name])
     end
   end
 end
