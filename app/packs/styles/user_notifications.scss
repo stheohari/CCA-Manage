@@ -1,0 +1,115 @@
+/* app/assets/stylesheets/user_notifications.scss */
+
+.notifications-container {
+  max-width: 800px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+
+  h1 {
+    color: rgb(51, 51, 51);
+    margin-bottom: 1.5rem;
+  }
+}
+
+.notifications-list {
+  list-style: none;
+  padding: 0;
+
+  .notification-item {
+    background: rgb(255, 255, 255);
+    border: 1px solid rgb(222, 226, 230);
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    padding: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: transform 0.2s;
+    border-left: 5px solid rgb(19, 105, 218);
+
+    &:hover {
+      transform: translateX(5px);
+    }
+
+    &.urgent:not(.is-read) {
+      border-left-color: rgb(255, 0, 0);
+      background-color: rgb(255, 255, 255);
+    }
+
+    &.is-read {
+      opacity: 0.7;
+      background-color: rgb(255, 255, 255);
+      border-left-color: rgb(128, 128, 128);
+
+      h3 {
+        color: rgb(128, 128, 128);
+      }
+    }
+
+    .content {
+      flex: 1;
+
+      h3 {
+        margin: 0 0 0.25rem 0;
+        font-size: 1.1rem;
+      }
+
+      p {
+        margin: 0;
+        color: rgb(104, 102, 102);
+      }
+
+      small {
+        color: rgb(128, 128, 128);
+        font-size: 0.85rem;
+      }
+    }
+  }
+}
+
+.btn-read,
+.btn-unmark {
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.btn-read {
+  background-color: rgb(13, 110, 253);
+  color: rgb(255, 255, 255);
+  border: none;
+
+  &:hover {
+    background-color: rgb(11, 94, 215);
+  }
+}
+
+.btn-unmark {
+  background-color: transparent;
+  border: 1px solid rgb(108, 117, 125);
+  color: rgb(108, 117, 125);
+
+  &:hover {
+    background-color: rgb(248, 249, 250);
+  }
+}
+
+.btn-clear-all {
+  padding: 0.6rem 1rem;
+  border: 1px solid rgb(204, 204, 204);
+  border-radius: 6px;
+  background: rgb(255, 255, 255);
+  color: rgb(51, 51, 51);
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.btn-clear-all:hover {
+  background: rgb(245, 245, 245);
+}
+
+.btn-clear-all:active {
+  transform: scale(0.98);
+}

@@ -19,7 +19,8 @@
 # The cleared flag allows marking as read without deleting it.
 
 class Notification < ApplicationRecord
-  has_many :user_notifications
+  has_many :user_notifications, dependent: :destroy
+  has_many :receivers, through: :user_notifications, source: :receiver
 
   validates :title, presence: true
   validates :message, presence: true

@@ -151,6 +151,6 @@ class User < ApplicationRecord
   end
 
   def unread_notifications
-    user_notifications.discarded.includes(:notification)
+    user_notifications.active.includes(:notification)
   end
 end

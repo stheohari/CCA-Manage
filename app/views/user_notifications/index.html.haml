@@ -1,25 +1,33 @@
 -# app/views/user_notifications/index.html.haml
-.notifications-container
-  %h1 Notifications
-  
+#notifications-page
+  = render 'shared/page_header', title: "Notifications"
   %ul.notifications-list
-    - @user_notifications.each do |un|
-      -# Define state
-      - is_read = un.discarded_at.present?
-      - urgency = un.notification.priority
-      
-      %li.notification-item{ class: [urgency, ("is-read" if is_read)] }
-        .content
-          %h3
-            = un.notification.title
-            - if urgency == 'urgent' && !is_read
-              %span.badge.bg-danger URGENT
-          
-          %p= un.notification.message
-          %small= "#{time_ago_in_words(un.created_at)} ago"
-
-        .actions
-          - if is_read
-            %span.text-muted Read
-          - else
-            = button_to 'Mark as Read', user_notification_path(un.notification_id), method: :patch, class: 'btn-read'
+    - if @user_notifications.empty?
+      %li.no-data No notifications yet!
+    - else
+      - @user_notifications.each do |un|
+        - is_read = un.discarded_at.present?
+        - urgency = un.notification.priority
+        
+        %li.notification-item{ class: [urgency, ("is-read" if is_read)] }
+          .content
+            %h3
+              = un.notification.title
+              - if urgency == 'urgent' && !is_read
+                %span.badge.bg-danger URGENT
+            %p= un.notification.message
+            %small= "#{time_ago_in_words(un.created_at)} ago"
+          .actions
+            - if is_read
+              = button_to 'Unmark as Read', user_notification_path(un.notification_id), |
+                method: :patch, |
+                class: 'btn-unmark'
+            - else
+              = button_to 'Mark as Read', user_notification_path(un.notification_id), |
+                method: :patch, |
+                class: 'btn-read'
+- if @user_notifications.any?
+  = button_to 'Clear All', clear_all_user_notifications_path, |
+    method: :patch, |
+    class: 'btn-clear-all', |
+    data: { confirm: 'Are you sure?' }

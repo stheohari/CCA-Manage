@@ -14,9 +14,14 @@ class UserNotificationsController < ApplicationController
     def update
         @user_notification = current_user.user_notifications.find_by!(notification_id: params[:id])
         
-        if @user_notification.update(discarded_at: Time.current)
-        redirect_back fallback_location: user_notifications_path, notice: "Notification cleared"
+        if @user_notification.discarded_at.present?
+            @user_notification.update(discarded_at: nil)
+            notice_msg = "Notification marked as unread."
+        else
+            @user_notification.update(discarded_at: Time.current)
+            notice_msg = "Notification marked as read."
         end
+        redirect_to user_notifications_path, notice: notice_msg
     end
 
     def clear_all

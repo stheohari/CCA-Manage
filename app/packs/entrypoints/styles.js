@@ -9,3 +9,4 @@ import '../styles/purchases';
 import '../styles/ccas';
 import '../styles/dashboards';
 import '../styles/errors';
+import '../styles/user_notifications'

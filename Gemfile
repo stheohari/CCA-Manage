@@ -77,8 +77,6 @@ gem 'pagy'
 gem 'ransack'
 gem 'turbo-rails'
 
-gem 'noticed'
-
 group :development, :test do
   gem 'factory_bot_rails'
   # For the sake of keeping code clean and consistent, we have RuboCop
