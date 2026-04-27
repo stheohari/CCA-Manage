@@ -3,6 +3,13 @@
 .page-header-container
   = render 'shared/page_header', title: 'Purchase Overview', small_text: 'See an overview of your purchase.'
 
+-# PDF download button for approved/ordered purchases
+- if [Stage::ORDER_APPROVED, Stage::ORDER_PLACED].include?(@purchase.current_stage)
+  .container.mb-2
+    = link_to purchase_path(@purchase, format: :pdf), class: 'btn btn-outline-secondary btn-sm' do
+      = bootstrap_icon 'file-earmark-pdf'
+      Download PDF
+
 -# timeline
 %section.container.mb-2
   .card
