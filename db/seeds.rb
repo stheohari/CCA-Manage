@@ -171,7 +171,7 @@ staff_access_data = [
   { user_id: anna.id, role: RoleMee::SAFETY_COORDINATOR, assigned_by_id: david.id },
   { user_id: estella.id, role: RoleMee::FINANCE_TEAM, assigned_by_id: david.id },
   { user_id: james.id, role: RoleMee::FINANCE_TEAM, assigned_by_id: david.id },
-{ user_id: conrad.id, role: RoleMee::CCA_TECHNICIAN, assigned_by_id: david.id },
+{ user_id: conrad.id, role: RoleMee::SAFETY_TEAM, assigned_by_id: david.id },
 ]
 StaffAccess.insert_all!(staff_access_data)
 

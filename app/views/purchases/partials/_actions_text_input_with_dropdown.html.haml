@@ -1,0 +1,35 @@
+-# locals: (background:, button_text:, placeholder: nil, path:, icon: nil, values:, human_values:, dropdown_placeholder:)
+
+:css
+  .interactive {
+    &:hover .expands,
+    &:focus-within .expands {
+      display: block;
+    }
+    .expands {
+      display: none;
+    }
+  }
+  .no-box-shadow {
+      box-shadow: none !important;
+  }
+  :root:has(.interactive:focus-within) .interactive:not(:focus-within):hover .expands {
+    display: none;
+  }
+
+- dropdown_values = values.zip(human_values)
+
+%div.mb-2
+  = form_with url: path, method: :patch do |f|
+    %div.interactive
+      = f.select :dropdown_selection, dropdown_values.map { |value, human| [human, value] },
+        { prompt: dropdown_placeholder}, class: %W{ rounded-0 form-select expands  no-box-shadow border-bottom-0 }, style: "height: 48px;"
+      = f.text_field :comment, class: %W{ no-box-shadow expands reason-input form-control rounded-0},
+       style: "height: 48px;",
+       placeholder: placeholder, type: 'text'
+      = f.button type: :submit,
+      class: %W{ d-flex align-items-center justify-content-center w-100 rounded-0 btn #{background}},
+      style: "height: 48px;" do
+        .me-2
+          = bootstrap_icon icon, style: "width: 1.1rem; height: 1.1rem;"
+        = button_text

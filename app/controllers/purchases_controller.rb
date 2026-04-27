@@ -295,7 +295,7 @@ class PurchasesController < ApplicationController
     authorize! :send_back, @purchase
 
     comment = params[:comment].to_s.strip
-    target_stage = params[:target_stage].to_s.strip
+    target_stage = params[:dropdown_selection].to_s.strip
 
     if comment.blank?
       redirect_to @purchase, alert: 'A comment is required when sending a request back.'

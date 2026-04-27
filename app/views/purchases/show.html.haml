@@ -14,11 +14,14 @@
         .card-body.container
           .row
             - stage_found = false
+            - completed_stages = []
             - @stages.each do |stage_name|
               - current_stage = false
               - if @current_step.stage == stage_name then
                 - stage_found = true
                 - current_stage = true
+              - unless stage_found
+                - completed_stages.push stage_name
               = render partial: "purchases/partials/timeline_element", locals: { stage_name: stage_name, current_stage: current_stage, stage_found: stage_found }
 
     -# purchase data
@@ -138,17 +141,11 @@
         = render partial: "purchases/partials/#{item.class.name.underscore}", locals: { item: item }
 
 
-        -# = form_with url: send_back_purchase_path(@purchase), method: :patch, class: 'mb-3' do |f|
-        -#   .input-group
-        -#     = f.select :target_stage, Stage.values.map { |s| [Stage.humanise(s), s] },
-        -#       { prompt: 'Send back to...' }, class: 'form-select'
-        -#     = f.text_field :comment, class: 'form-control', placeholder: 'Reason (required)...'
-        -#     = f.submit 'Send Back', class: 'btn btn-secondary'
 
 
+  -# if the purchase is terminal or you don't have permissions to do actions then don't display the actions panel
   - if not @purchase.terminal? and (can?(:withdraw, @purchase) or can?(:mark_ordered, @purchase) or can?(:approve, @purchase))
     .col-3.ps-0.position-relative
       .position-fixed{style: "width: 20vw; right: calc(var(--bs-gutter-x) * 0.5);"}
         -# actions panel
-        -# if the purchase is terminal or you don't have permissions to do actions then don't display the actions panel
-        = render "purchases/partials/actions_panel", purchase: @purchase
+        = render "purchases/partials/actions_panel", purchase: @purchase, completed_stages: completed_stages
