@@ -1,0 +1,8 @@
+.error-page
+  .error-container.centered
+    %h1{ style: "color: var(--UOS-purple);" } 500
+    %h2 Something went wrong
+    %p We hit an unexpected problem. This has been reported to the team automatically.
+    %p If this keeps happening, please contact a system administrator and let them know what you were doing when the error occurred.
+    = link_to 'Go to the home page', root_path, class: 'btn btn-primary mt-3', style: 'background-color: var(--UOS-purple); border-color: var(--UOS-purple);'
+    
