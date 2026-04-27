@@ -728,6 +728,12 @@ purchase_request_more_info = Notification.create!(
 budget_too_low = Notification.create!(
   title: 'Budget Too Low', message: 'WARNING : this request will send your budget to below 0.', priority: Priority::URGENT
 )
+budgets_exhausted = Notification.create!(
+  title: 'Budgets Exhausted', message: 'WARNING : this request will exhaust all your budgets.', priority: Priority::URGENT
+)
+purchase_incompatible = Notification.create!(
+  title: 'Incompatible Items', message: 'Some of the items in this purchase request are incompatible with each other.', priority: Priority::URGENT
+)
 
 user_notifications_data = [
   { receiver_id: harry.id, notification_id: purchase_request_approved.id },
@@ -738,6 +744,8 @@ user_notifications_data = [
   { receiver_id: harry.id, notification_id: purchase_request_reached_reviewer.id },
   { receiver_id: harry.id, notification_id: purchase_unable_to_review.id },
   { receiver_id: harry.id, notification_id: purchase_request_more_info.id },
-  { receiver_id: harry.id, notification_id: budget_too_low.id }
+  { receiver_id: harry.id, notification_id: budgets_exhausted.id },
+  { receiver_id: harry.id, notification_id: budget_too_low.id },
+  { receiver_id: harry.id, notification_id: purchase_incompatible.id }
 ]
 UserNotification.insert_all!(user_notifications_data)
