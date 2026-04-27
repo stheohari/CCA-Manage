@@ -33,7 +33,7 @@
               %button.nav-link{ type: 'button', role: 'tab', class: 'active', data: { bs_toggle: 'tab', bs_target: '#id1' } }
                 Budgets
           %li.nav-item{ role: 'presentation' }
-            %button.nav-link{ type: 'button', role: 'tab', class: unless budgets&.any? && can?(:read, Budget) then 'active' else '' end, data: { bs_toggle: 'tab', bs_target: '#id2' } }
+            %button.nav-link{ type: 'button', role: 'tab', class: @show_budgets ? '' : 'active', data: { bs_toggle: 'tab', bs_target: '#id2' } }
               Members
           %li.nav-item{ role: 'presentation' }
             %button.nav-link{ type: 'button', role: 'tab', class: '', data: { bs_toggle: 'tab', bs_target: '#id3' } }
@@ -62,7 +62,7 @@
                         %td
                           = number_to_currency(budget.budget_data.last.value, unit: '£')
 
-          .tab-pane.fade#id2{ role: 'tabpanel', class: unless budgets&.any? && can?(:read, Budget) then 'active show' else '' end }
+          .tab-pane.fade#id2{ role: 'tabpanel', class: @show_budgets ? '' : 'active show' }
             .table-container.cca-table
               %table.table
                 %thead

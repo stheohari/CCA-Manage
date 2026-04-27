@@ -12,7 +12,11 @@ class CcasController < ApplicationController
 
   # GET ccas/[id] - academics
   def show
-    @cca = @user_cca
+    unless @user_cca.present?
+      set_cca
+    else
+      @cca = @user_cca
+    end
     authorise_cca_access_for_cca(@cca)
 
     # only show budget to authorised users
