@@ -6,14 +6,17 @@
       .row
         -# centre column
         .col.p-0.border-top.border-1.border-black{style: "box-shadow: 0.5px 0 0 black;"}
-          - if current_stage
-            .rounded-circle.bg-primary{style: "width: 16px; height: 16px; transform: translate(-50%, -50%); margin-left: 100%; outline: 1px solid #204463;"}
+          - if terminal
+            .rounded-circle.bg-danger{style: "width: 16px; height: 16px; transform: translate(-50%, -50%); margin-left: 100%; outline: 1px solid #570503;"}
           - else
-            - if stage_found
-              .rounded-circle.bg-white{style: "width: 16px; height: 16px; transform: translate(-50%, -50%); margin-left: 100%; outline: 1px solid #666;"}
+            - if current_stage
+              .rounded-circle.bg-primary{style: "width: 16px; height: 16px; transform: translate(-50%, -50%); margin-left: 100%; outline: 1px solid #204463;"}
             - else
-              .rounded-circle{style: "width: 16px; height: 16px; transform: translate(-50%, -50%); margin-left: 100%; outline: 1px solid #194014; background-color: #54bf5f"}
+              - if stage_found
+                .rounded-circle.bg-white{style: "width: 16px; height: 16px; transform: translate(-50%, -50%); margin-left: 100%; outline: 1px solid #666;"}
+              - else
+                .rounded-circle{style: "width: 16px; height: 16px; transform: translate(-50%, -50%); margin-left: 100%; outline: 1px solid #194014; background-color: #54bf5f"}
 
         .col.p-0.border-top.border-1.border-black{style: "box-shadow: -0.5px 0 0 black;"}
       .d-flex.justify-content-center.text-center.align-items-center.text-muted.small{style: "min-height: 3rem;"}
-        = Stage.humanise(stage_name)
+        = stage_name

@@ -19,8 +19,12 @@
               - if @current_step.stage == stage_name then
                 - stage_found = true
                 - current_stage = true
-              = render partial: "purchases/partials/timeline_element", locals: { stage_name: stage_name, current_stage: current_stage, stage_found: stage_found }
-
+              = render partial: "purchases/partials/timeline_element", locals: { stage_name: Stage.humanise(stage_name), current_stage: current_stage, stage_found: stage_found, terminal: false }
+              - if current_stage then
+                - if not @current_step.reviewer_action.nil? and @current_step.reviewer_action.in?(Purchase::TERMINAL_ACTIONS)
+                  -# we are stopping here as the purchase has died
+                  = render partial: "purchases/partials/timeline_element", locals: { stage_name: ReviewerAction.humanise_past_tense(@current_step.reviewer_action), current_stage: false, stage_found: false, terminal: true }
+                  - break
     -# purchase data
     %section.container
       .card
