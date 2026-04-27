@@ -64,11 +64,24 @@ class PurchasesController < ApplicationController
 
       # @steps = @steps[...-1]
     end
+
     @items = @purchase.items.active
     @item_logs = @purchase.item_logs
     @purchase_logs = @purchase.purchase_logs
     @timeline_data = (@item_logs + @purchase_logs + @steps).sort_by(&:updated_at)
     @stages = Stage.values
+
+    # the legal transitions we can send back to are the ones before our current stage
+    # & the total set of legal transitions
+    @legal_transitions = []
+    @stages.each { |stage|
+      if stage == @current_step.stage
+        break
+      end
+      @legal_transitions.push stage
+    }
+    @legal_transitions = @legal_transitions & Purchase::TRANSITIONS[@current_step.stage]
+
     @item_total_cost = @items.reduce(0) { |sum, item| sum + item.total_cost }
     @total_number_items = @items.reduce(0) {|sum, item| sum + item.quantity}
   end

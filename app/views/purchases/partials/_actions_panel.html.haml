@@ -68,15 +68,16 @@
         placeholder: "What information is needed?",
         path: request_more_info_purchase_path(purchase),
         icon: 'chat-left'
-      = render "purchases/partials/actions_text_input_with_dropdown",
-        background: "neutral",
-        button_text: "Send Back",
-        placeholder: "Reason to send back",
-        path: send_back_purchase_path(purchase),
-        values: completed_stages,
-        human_values: completed_stages.map{ |v| Stage.humanise(v)},
-        dropdown_placeholder: "Send back to...",
-        icon: 'arrow-90deg-left'
+      - unless completed_stages.empty?
+        = render "purchases/partials/actions_text_input_with_dropdown",
+          background: "neutral",
+          button_text: "Send Back",
+          placeholder: "Reason to send back",
+          path: send_back_purchase_path(purchase),
+          values: completed_stages,
+          human_values: completed_stages.map{ |v| Stage.humanise(v)},
+          dropdown_placeholder: "Send back to...",
+          icon: 'arrow-90deg-left'
 
     - if can?(:mark_ordered, purchase)
       = render "purchases/partials/actions_button",

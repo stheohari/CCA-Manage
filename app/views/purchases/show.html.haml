@@ -14,14 +14,11 @@
         .card-body.container
           .row
             - stage_found = false
-            - completed_stages = []
             - @stages.each do |stage_name|
               - current_stage = false
               - if @current_step.stage == stage_name then
                 - stage_found = true
                 - current_stage = true
-              - unless stage_found
-                - completed_stages.push stage_name
               = render partial: "purchases/partials/timeline_element", locals: { stage_name: stage_name, current_stage: current_stage, stage_found: stage_found }
 
     -# purchase data
@@ -148,4 +145,4 @@
     .col-3.ps-0.position-relative
       .position-fixed{style: "width: 20vw; right: calc(var(--bs-gutter-x) * 0.5);"}
         -# actions panel
-        = render "purchases/partials/actions_panel", purchase: @purchase, completed_stages: completed_stages
+        = render "purchases/partials/actions_panel", purchase: @purchase, completed_stages: @legal_transitions
