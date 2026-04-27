@@ -64,7 +64,7 @@ class PurchasesController < ApplicationController
 
       # @steps = @steps[...-1]
     end
-    @items = @purchase.items::active
+    @items = @purchase.items.active
     @item_logs = @purchase.item_logs
     @purchase_logs = @purchase.purchase_logs
     @timeline_data = (@item_logs + @purchase_logs + @steps).sort_by(&:updated_at)
