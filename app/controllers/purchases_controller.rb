@@ -79,7 +79,7 @@ class PurchasesController < ApplicationController
     if can?(:create, Purchase)
       @q = Purchase.joins(:current_step)
                    .where(requestor: current_user.id)
-                   .open_or_recently_closed
+                   .open_or_recently_closed_without_withdraw
                    .ransack(params[:q])
       @q.sorts = 'updated_at desc' if @q.sorts.empty?
 

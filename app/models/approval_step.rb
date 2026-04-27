@@ -51,7 +51,9 @@ class ApprovalStep < ApplicationRecord
   scope :completed,       -> { where.not(reviewer_action: nil) }
   scope :terminal_action, -> { where(reviewer_action: Purchase::TERMINAL_ACTIONS) }
   scope :terminal_stage,  -> { where(stage: Stage::ORDER_PLACED) }
-  
+  scope :terminal_action_without_withdraw, -> { where(reviewer_action: ReviewerAction::DECLINE)}
+
+
   scope :open_request, -> { 
     where.not(reviewer_action: Purchase::TERMINAL_ACTIONS)
          .or(pending)
@@ -62,6 +64,11 @@ class ApprovalStep < ApplicationRecord
     open_request.or(
       terminal_action.or(terminal_stage).where(updated_at: 7.days.ago..)
     ) 
+  }
+  scope :open_or_recently_closed_without_withdraw, -> {
+    open_request.or(
+      terminal_action_without_withdraw.or(terminal_stage).where(updated_at: 7.days.ago..)
+    )
   }
 
   scope :reviewer_present, -> { where.not(reviewer: nil) }

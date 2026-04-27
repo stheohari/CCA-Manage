@@ -171,7 +171,7 @@ staff_access_data = [
   { user_id: anna.id, role: RoleMee::SAFETY_COORDINATOR, assigned_by_id: david.id },
   { user_id: estella.id, role: RoleMee::FINANCE_TEAM, assigned_by_id: david.id },
   { user_id: james.id, role: RoleMee::FINANCE_TEAM, assigned_by_id: david.id },
-# { user_id: conrad.id, role: RoleMee::CCA_TECHNICIAN, assigned_by_id: david.id },
+{ user_id: conrad.id, role: RoleMee::CCA_TECHNICIAN, assigned_by_id: david.id },
 ]
 StaffAccess.insert_all!(staff_access_data)
 
@@ -205,8 +205,7 @@ assigned_training = [
     marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
   { user_id: saul.id, training_id: finance.id,
     marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
-  { user_id: conrad.id, training_id: finance.id,
-    marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now }
+
 ]
 AssignedTraining.insert_all!(assigned_training)
 
@@ -360,13 +359,6 @@ hollow_purchase_three = Purchase.create!(requestor_id: alice.id,
                                          purpose: 'Testing purposes',
                                          risk_assessment_url: 'https://example.com/risk_assessment.pdf')
 
-conrad_purchase = Purchase.create!(
-                                    requestor_id: conrad.id,
-                                    cca: comp_sci,
-                                    supplier: tech_supplier,
-                                    budget: comp_sci_budget,
-                                    brief_description: "Conrad's test purchase!!",
-                                    purpose: 'Testing purposes so I can see the actions available')
 
 # Items ---------
 
@@ -702,13 +694,6 @@ fil_recent_step = ApprovalStep.create!(
 )
 filament_purchase.update_columns(approval_step_id: fil_recent_step.id)
 
-# Conrad's purchase steps
-
-conrad_new_step = ApprovalStep.create!(
-  purchase: conrad_purchase,
-  stage: Stage::REQUESTED
-)
-conrad_purchase.update_columns(approval_step_id: conrad_new_step.id)
 
 
 # ------------------------------------------------------------------------------

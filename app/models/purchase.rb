@@ -48,7 +48,6 @@ class Purchase < ApplicationRecord
 
   # Actions that end the request (no new step created)
   TERMINAL_ACTIONS = %w[decline withdraw].freeze
-
   # Actions that keep the request at the same stage
   SAME_STAGE_ACTIONS = %w[request_more_info].freeze
 
@@ -88,6 +87,10 @@ class Purchase < ApplicationRecord
 
   scope :open_or_recently_closed, -> {
     joins(:current_step).merge(ApprovalStep.open_or_recently_closed)
+  }
+
+  scope :open_or_recently_closed_without_withdraw, -> {
+    joins(:current_step).merge(ApprovalStep.open_or_recently_closed_without_withdraw )
   }
 
   # converts datetime to date for filtering
