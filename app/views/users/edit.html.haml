@@ -28,11 +28,13 @@
               include_blank: 'Select a User Type...',
               wrapper_html: { class: 'mb-3' }
 
-            -# - if @user.user_type == UserType::STAFF
-            -#   = f.input :user_type, as: :select, 
-            -#     collection: UserType::VALUES.map { |type| [UserType.humanise(type), type] }, 
-            -#     include_blank: 'Select a User Type...',
-            -#     wrapper_html: { class: 'mb-3' }
+            - if @user.user_type == UserType::STAFF
+              = link_to users_path(username: @user.username, tab: 'staff-roles'), 
+                target: '_blank', 
+                class: 'access-card-link',
+                rel: 'noopener' do
+                Edit Staff Accesses
+                = bootstrap_icon 'box-arrow-right', class: 'icon'
 
           .modal-footer.d-flex.justify-content-between
             %button.btn.btn-secondary{ type: 'button', data: { bs_dismiss: 'modal' } }

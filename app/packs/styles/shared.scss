@@ -320,9 +320,9 @@ input[type=number]::-webkit-outer-spin-button {
       }
 
       ul {
-        border: none;
+        border: 2px solid var(--high-contrast-purple);
         border-radius: 5px;
-        padding: 10px;
+        padding: 0.5rem;
 
         li {
           margin-bottom: 3px;

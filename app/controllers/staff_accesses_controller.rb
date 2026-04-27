@@ -28,12 +28,12 @@ class StaffAccessesController < ApplicationController
       end
     end
 
-    redirect_to users_path(list_params: list_params, username: params[:username]), 
+    redirect_to users_path(tab: 'staff-roles', username: params[:username]), 
                 notice: I18n.t('staff_accesses.update.success'),
                 status: :see_other
 
   rescue ActiveRecord::RecordInvalid => e
-    redirect_to users_path(list_params: list_params, username: params[:username]), 
+    redirect_to users_path(tab: 'staff-roles', username: params[:username]), 
                 alert: I18n.t('staff_accesses.update.failed'),
                 status: :see_other
   end
@@ -43,9 +43,7 @@ class StaffAccessesController < ApplicationController
   def list_params
     {
       q: params[:q]&.to_unsafe_h,
-      page: params[:page],
-      per_page: params[:per_page] || 10,
-      tab: 'staff-roles'
+      page: params[:page]
     }.compact_blank
   end
 

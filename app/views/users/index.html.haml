@@ -1,9 +1,6 @@
 -# TODO remind saul to show only active memberships
--# TODO should i add usernames to training page?
-
 -# TODO create users page
 -# TODO test what happens when deleted user tries to log in
--# TODO can't edit your own staff role
 
 .page-header-container
   = render 'shared/page_header', title: 'Manage Users', small_text: 'Manage users and user information.'
@@ -239,7 +236,6 @@
                           autocomplete: 'off'
                         = f.submit 'Find', class: 'btn btn-secondary'
 
-                    -# TODO fix later
                     - if @search_error
                       .search-error
                         = bootstrap_icon 'exclamation-triangle-fill'
@@ -289,8 +285,7 @@
                                 %span.action
                                   %span.default Click to remove
                         - else
-                          .p-4.bg-light.rounded.text-center
-                            %span.text-muted No active roles assigned.
+                          %span.text-muted.small No active roles assigned.
 
                         %h6.text-uppercase.mt-4 Available To Assign
                         - if @available_accesses.any?
@@ -308,8 +303,7 @@
                                 %span.action
                                   %span.default Click to add
                         - else
-                          .p-4.bg-light.rounded.text-center
-                            %span.text-muted All available roles are already assigned.
+                          %span.text-muted.small All available roles are already assigned.
               
                       .card-footer.d-flex.justify-content-center
                         = button_tag type: 'submit', class: 'btn btn-primary px-3 py-2 fw-bold' do

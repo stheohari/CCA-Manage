@@ -42,8 +42,14 @@
             %td
               = purchase.requestor.name_with_initial
             %td
-              %span.badge{ class: supplier.trusted ? 'supplier-trusted' : 'supplier-non-trusted' }
-                = supplier.supplier_name
+              - if supplier.trusted
+                %span.bg-success
+                  = bootstrap_icon 'check-lg', style: 'width: 1rem; height: 1rem;'
+                  = supplier.supplier_name
+              - else
+                %span.bg-secondary
+                  = bootstrap_icon 'x-circle-fill'
+                  = supplier.supplier_name
             %td
               - categories.each do |category|
                 %span.badge.text-bg-secondary

@@ -1,12 +1,5 @@
--# TODO update supplier perms
--# TODO fix flash message x icons
--# TODO make suppliers trusted/nontrusted NOT green and grey...
--# TODO make merged filters less uggers
--# TODO add border to sort dropdown
-
--# page-specific todos
--# TODO make edit/create modals not flash on error
--# TODO make edit/create modal less UGGERS
+-# TODO make merged filters less ugly, if i have the time
+-# TODO make edit/create modals not flash on error, if i have the time
 
 .page-header-container
   = render 'shared/page_header', title: 'Manage Training', small_text: 'Manage training modules and assign training completion.'
@@ -171,7 +164,6 @@
                           autocomplete: 'off'
                         = f.submit 'Find', class: 'btn btn-secondary'
 
-                    -# TODO fix later
                     - if @search_error
                       .search-error
                         = bootstrap_icon 'exclamation-triangle-fill'
@@ -209,8 +201,8 @@
                         %h5 Training Assignment
 
                       .card-body
+                        %h6.text-uppercase.mb-2 Existing Trainings
                         - if @existing_trainings.any?
-                          %h6.text-uppercase.mb-2 Existing Trainings
 
                           %table.table.table-responsive.table-sm
                             %thead.border-bottom
@@ -234,11 +226,10 @@
                                         Pending
                             
                         - else
-                          .p-4.bg-light.rounded.text-center
-                            %span.text-muted This user has no existing trainings.
+                          %span.text-muted.mb-3.small This user has no existing trainings.
 
+                        %h6.text-uppercase.mt-1.mb-2 Select Training Module
                         - if @available_modules.any?
-                          %h6.text-uppercase.mt-1.mb-2 Select Training Module
                           .selections
                             = f.collection_radio_buttons :training_id, @available_modules, :id, :title do |b|
                               .module-radio-card
@@ -255,8 +246,7 @@
                                     = b.object.description
                             
                         - else
-                          .p-4.bg-light.rounded.text-center
-                            %span.text-muted This user has already been assigned all available training modules.
+                          %span.text-muted.small This user has already been assigned all available training modules.
               
                       .card-footer.d-flex.justify-content-between
                         = button_tag type: 'submit', name: 'commit_type', value: 'allocate', class: 'btn btn-outline-primary fw-bold' do

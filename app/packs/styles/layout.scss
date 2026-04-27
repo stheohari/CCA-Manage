@@ -218,6 +218,7 @@ header {
     pointer-events: auto;
     animation: slide-down-fade-in 0.25s ease;
     box-shadow: 0 5px 10px rgba(var(--UOS-purple-rgb), 0.1);
+    padding-right: 2.25rem;
 
     &.fade {
       opacity: 0;
@@ -226,6 +227,12 @@ header {
       &.show {
         opacity: 1;
       }
+    }
+
+    button {
+      position: absolute;
+      top: 15px;
+      right: 10px;
     }
   }
 }

@@ -199,7 +199,7 @@ class AssignedTrainingsController < ApplicationController
 
   # complete and incomplete training tabs
   def set_user_training_search
-    @searches = [:user_full_name_or_marker_full_name_cont]
+    @searches = [:user_full_name_or_user_username_or_marker_full_name_or_marker_username_cont]
     @search_placeholder = 'Search trainee or marker...'
   end
 
