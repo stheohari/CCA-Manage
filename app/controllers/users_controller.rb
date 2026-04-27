@@ -68,6 +68,23 @@ class UsersController < ApplicationController
       #     @search_error = "No user found with username '#{params[:username]}'."
       #   end
       # end
+
+    when 'staff-roles'
+      if params[:username].present?
+        searched_user = User.find_by(username: params[:username].strip.downcase)
+
+        if searched_user
+          if searched_user.user_type == UserType::STAFF
+            @staff_user = searched_user
+            @existing_accesses = @staff_user.staff_accesses.active
+            @available_accesses = available_staff_accesses(@staff_user)
+          else
+            @search_error = "Cannot allocate staff roles to non-staff user '#{params[:username]}'."
+          end
+        else
+          @search_error = "No user found with username '#{params[:username]}'."
+        end
+      end
     end
   end
 
@@ -132,6 +149,13 @@ class UsersController < ApplicationController
 
   def user_params
     params.expect(user: %i[first_name surname user_type])
+  end
+
+  def available_staff_accesses(user)
+    already_assigned = user.staff_accesses
+                           .active
+                           .pluck(:role)
+    RoleMee::VALUES.excluding(already_assigned)
   end
 
   # funky session stuff for pages with tabs that have filters within the tabs

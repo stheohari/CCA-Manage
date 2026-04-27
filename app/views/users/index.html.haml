@@ -3,7 +3,7 @@
 
 -# TODO create users page
 -# TODO test what happens when deleted user tries to log in
--# TODO make it possible to assign staff role
+-# TODO can't edit your own staff role
 
 .page-header-container
   = render 'shared/page_header', title: 'Manage Users', small_text: 'Manage users and user information.'
@@ -27,6 +27,10 @@
       %li.nav-item{ role: 'presentation' }
         = link_to url_for(only_path: true, tab: 'create'), class: "nav-link #{'active' if @active_tab == 'create'}" do
           Create User
+
+      %li.nav-item{ role: 'presentation' }
+        = link_to url_for(only_path: true, tab: 'staff-roles'), class: "nav-link #{'active' if @active_tab == 'staff-roles'}" do
+          Edit Staff Roles
           
   .card-body.pt-2
     .tab-content
@@ -74,7 +78,7 @@
                               - if can?(:destroy, User)
                                 = link_to user_path(user, list_params), 
                                 class: 'table-link table-icon', 
-                                data: { confirm: "Are you sure you want to delete this user? They will no longer be able to access the site.", turbo_method: :delete, turbo_frame: '_top' } do
+                                data: { turbo_confirm: "Are you sure you want to delete this user? They will no longer be able to access the site.", turbo_method: :delete, turbo_frame: '_top' } do
                                   = bootstrap_icon('trash-fill')
                 
                 = render 'shared/pagy_nav'
@@ -116,8 +120,8 @@
                           %td= user.surname
                           %td= user.email
                           %td
-                            - if user.staff_accesses.size > 0
-                              = user.staff_accesses.map{ |a| RoleMee.humanise(a.role) }.join(', ')
+                            - if user.staff_accesses.active.size > 0
+                              = user.staff_accesses.active.map{ |a| RoleMee.humanise(a.role) }.join(', ')
                           %td.min-last
                             .btn-toolbar.flex-nowrap.gap-3.justify-content-center
                               = link_to user_path(user),
@@ -208,133 +212,113 @@
           .page-header-container
             = render 'shared/page_header', title: 'Create Users', small_text: 'Create new users of any type.'
 
-          -# = turbo_frame_tag 'create-users' do
-          -#   .row.g-4.make-grow
+      - if @active_tab == 'staff-roles'
+        .tab-pane.fade#staff-roles{ role: 'tabpanel', class: ('active show' if @active_tab == 'staff-roles') }
+          .page-header-container
+            = render 'shared/page_header', title: 'Edit Staff Roles', small_text: 'Change the active roles of any staff members.'
 
-          -#     -# user search & info side
-          -#     .col-lg-6
-          -#       .card.modal-card.not-modal-card
-          -#         .card-header
-          -#           %h5.text-uppercase
-          -#             = bootstrap_icon 'emoji-smile', class: 'me-2'
-          -#             - if @searched_user
-          -#               User Information
-          -#             - else
-          -#               Search For User
+          = turbo_frame_tag 'staff-roles' do
+            .row.g-4
 
-          -#         .card-body
-          -#           -# search for the user to assign training to
-          -#           .search-user-container.border.bg-light
-          -#             = form_with url: assigned_trainings_path, method: :get, data: { turbo_frame: 'assign-training' } do |f|
-          -#               = f.hidden_field :tab, value: 'assign'
+              -# search and user information
+              .col-lg-5
+                -# search for user
+                .card.manage-card.search-card
+                  .card-body
+                    %h6.text-uppercase
+                      = bootstrap_icon 'search', class: 'me-1'
+                      Find Staff User
+                    = form_with url: users_path, method: :get, data: { turbo_frame: 'staff-roles' } do |f|
+                      = f.hidden_field :tab, value: 'staff-roles'
+                      .input-group
+                        = f.text_field :username, 
+                          value: params[:username], 
+                          class: 'form-control bg-white', 
+                          placeholder: 'Username...', 
+                          required: true,
+                          autocomplete: 'off'
+                        = f.submit 'Find', class: 'btn btn-secondary'
+
+                    -# TODO fix later
+                    - if @search_error
+                      .search-error
+                        = bootstrap_icon 'exclamation-triangle-fill'
+                        = @search_error
+
+                -# user information
+                - if @staff_user
+                  .card.manage-card.info-card
+                    .card-body
+                      %h6.text-uppercase
+                        = bootstrap_icon 'file-person', class: 'me-1'
+                        Staff Information
+                      %ul.list-group.list-group-flush
+                        %li.list-group-item
+                          %span.list-title Full Name
+                          %span.list-info= @staff_user.full_name
                         
-          -#               %label.form-label Trainee Username
-          -#               .input-group
-          -#                 = f.text_field :username, 
-          -#                   value: params[:username], 
-          -#                   class: 'form-control', 
-          -#                   placeholder: 'Enter username...', 
-          -#                   required: true,
-          -#                   autocomplete: 'off'
-          -#                 = f.submit 'Find', class: 'btn btn-secondary px-3'
+                        %li.list-group-item
+                          %span.list-title Username
+                          %span.list-info= @staff_user.username
 
-          -#           - if @search_error
-          -#             .alert.alert-danger.d-flex.align-items-center
-          -#               = bootstrap_icon 'exclamation-triangle-fill', class: 'me-2'
-          -#               %span= @search_error
+              -# role allocation
+              .col-lg-7
+                - if @staff_user
+                  = form_with url: bulk_update_staff_accesses_path, method: :post, html: { data: { turbo_frame: '_top' } } do |f|
+                    = f.hidden_field :user_id, value: @staff_user.id
+                    = f.hidden_field :username, value: params[:username]
 
-          -#           - elsif @searched_user
-          -#             %ul.list-group.list-group-flush
-          -#               %li.list-group-item.bg-light.border
-          -#                 %span.list-title 
-          -#                   User Type
-          -#                 %span.list-info
-          -#                   = UserType.humanise(@searched_user.user_type)
-          -#               %li.list-group-item.w-100.bg-light.border
-          -#                 %span.list-title 
-          -#                   Full Name
-          -#                 %span.list-info
-          -#                   = @searched_user.full_name
-                      
-          -#             .existing-trainings-container.bg-light.border
-          -#               %h6.mb-1 Existing Trainings
+                    .card.manage-card.selection-card
+                      .card-header
+                        %h5 Manage Roles
 
-          -#               - if @existing_trainings.present?
-          -#                 %table.table.table-responsive.table-sm.mt-2
-          -#                   %thead.border-bottom
-          -#                     %tr.small.text-muted
-          -#                       %th Module Title
-          -#                       %th Training Type
-          -#                       %th Status
-          -#                   %tbody
-          -#                     - @existing_trainings.each do |et|
-          -#                       %tr
-          -#                         %td= et.training_module.title
-          -#                         %td= TrainingType.humanise(et.training_module.training_type)
-          -#                         %td
-          -#                           - if et.completed?
-          -#                             %span.badge.bg-success.rounded-pill
-          -#                               = bootstrap_icon 'check-lg', class: 'me-1'
-          -#                               Completed
-          -#                           - else
-          -#                             %span.badge.bg-secondary.rounded-pill
-          -#                               = bootstrap_icon 'clock-fill', class: 'me-1'
-          -#                               Pending
-          -#               - else
-          -#                 %span No training records exist for this user.
-                      
-          -#     -# module assignment side
-          -#     .col-lg-6
-          -#       .card.modal-card.not-modal-card
-          -#         .card-header
-          -#           %h5.text-uppercase
-          -#             = bootstrap_icon 'emoji-smile', class: 'me-2'
-          -#             Module Assignment
+                      .card-body
+                        %h6.text-uppercase Active Staff Roles
+                        - if @existing_accesses.any?
+                          .role-list
+                            - @existing_accesses.each do |access|
+                              = check_box_tag "remove_access_ids[]", access.id, false, 
+                                id: "remove_role_#{access.id}", 
+                                class: 'btn-check'
 
-          -#         .card-body
-          -#           - if @searched_user
-          -#             - if @available_modules.any?
-          -#               = simple_form_for @assigned_training, html: { data: { turbo_frame: '_top' } } do |f|
-          -#                 = f.hidden_field :user_id, value: @searched_user.id
+                              = label_tag "remove_role_#{access.id}", class: 'role-item role-item-remove' do
+                                .role-info
+                                  = bootstrap_icon 'check-circle-fill'
+                                  %span.role-name= RoleMee.humanise(access.role)
 
-          -#                 .assignment-selection.border.p-2.rounded.bg-light
-          -#                   %p Select Training Module:
+                                %span.action
+                                  %span.default Click to remove
+                        - else
+                          .p-4.bg-light.rounded.text-center
+                            %span.text-muted No active roles assigned.
 
-          -#                   .selections
-          -#                     = f.collection_radio_buttons :training_id, @available_modules, :id, :title do |b|
-          -#                       .module-radio-card
-          -#                         = b.radio_button(class: 'btn-check', required: true)
+                        %h6.text-uppercase.mt-4 Available To Assign
+                        - if @available_accesses.any?
+                          .role-list
+                            - @available_accesses.each do |role|
+                              = check_box_tag "add_roles[]", role, false, 
+                                id: "add_role_#{role}", 
+                                class: 'btn-check'
 
-          -#                         = b.label(class: 'card-label border rounded p-2 w-100 text-start cursor-pointer') do
-          -#                           .d-flex.justify-content-between.align-items-start
-          -#                             %span.card-title.fw-bold.mb-0
-          -#                               = b.object.title
-          -#                             %span.badge.bg-light.text-dark.border
-          -#                               = TrainingType.humanise(b.object.training_type)
-                                    
-          -#                           %span.small.text-muted.d-block.text-wrap
-          -#                             = b.object.description
+                              = label_tag "add_role_#{role}", class: 'role-item role-item-add' do
+                                .role-info
+                                  = bootstrap_icon 'circle'
+                                  %span.role-name= RoleMee.humanise(role)
 
-          -#                 .assignment-buttons
-          -#                   = button_tag 'Assign as Pending', 
-          -#                     type: 'submit', 
-          -#                     name: 'commit_type', 
-          -#                     value: 'allocate', 
-          -#                     class: 'btn btn-outline-primary flex-grow-1'
-          -#                   = button_tag 'Assign as Complete', 
-          -#                     type: 'submit', 
-          -#                     name: 'commit_type', 
-          -#                     value: 'complete', 
-          -#                     class: 'btn btn-primary flex-grow-1'
+                                %span.action
+                                  %span.default Click to add
+                        - else
+                          .p-4.bg-light.rounded.text-center
+                            %span.text-muted All available roles are already assigned.
+              
+                      .card-footer.d-flex.justify-content-center
+                        = button_tag type: 'submit', class: 'btn btn-primary px-3 py-2 fw-bold' do
+                          Save All Changes
 
-          -#             - else
-          -#               .alert.alert-success.d-flex.align-items-center
-          -#                 = bootstrap_icon 'check-circle-fill', class: 'me-3 fs-4 flex-shrink-0'
-          -#                 %div 
-          -#                   This user has already been assigned all available training modules.
-                    
-          -#           - else
-          -#             .waiting-search-container.bg-light.border.rounded.p-2
-          -#               %p.small.text-center.mb-0 Search for a user to begin assignment.
+                - else
+                  .card.manage-card.waiting-card
+                    .card-body
+                      = bootstrap_icon 'search'
+                      %span Use the search panel to find a staff member.
 
 = turbo_frame_tag 'remote_modal'

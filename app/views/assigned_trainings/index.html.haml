@@ -2,7 +2,6 @@
 -# TODO fix flash message x icons
 -# TODO make suppliers trusted/nontrusted NOT green and grey...
 -# TODO make merged filters less uggers
--# TODO make table hover responsive
 -# TODO add border to sort dropdown
 
 -# page-specific todos
@@ -151,58 +150,69 @@
             = render 'shared/page_header', title: 'Assign Training', small_text: 'Assign pending or completed training to existing users.'
 
           = turbo_frame_tag 'assign-training' do
-            .row.g-4.make-grow
+            .row.g-4
 
-              -# user search & info side
-              .col-lg-6
-                .card.modal-card.not-modal-card
-                  .card-header
-                    %h5.text-uppercase
-                      = bootstrap_icon 'file-person', class: 'me-2'
-                      - if @searched_user
-                        User Information
-                      - else
-                        Search For User
-
+              -# search and user information
+              .col-lg-5
+                -# search for user
+                .card.manage-card.search-card
                   .card-body
-                    -# search for the user to assign training to
-                    .search-user-container.border.bg-light
-                      = form_with url: assigned_trainings_path, method: :get, data: { turbo_frame: 'assign-training' } do |f|
-                        = f.hidden_field :tab, value: 'assign'
-                        
-                        %label.form-label Trainee Username
-                        .input-group
-                          = f.text_field :username, 
-                            value: params[:username], 
-                            class: 'form-control', 
-                            placeholder: 'Enter username...', 
-                            required: true,
-                            autocomplete: 'off'
-                          = f.submit 'Find', class: 'btn btn-secondary px-3'
+                    %h6.text-uppercase
+                      = bootstrap_icon 'search', class: 'me-1'
+                      Find User
+                    = form_with url: assigned_trainings_path, method: :get, data: { turbo_frame: 'assign-training' } do |f|
+                      = f.hidden_field :tab, value: 'assign'
+                      .input-group
+                        = f.text_field :username, 
+                          value: params[:username], 
+                          class: 'form-control bg-white', 
+                          placeholder: 'Enter trainee username...', 
+                          required: true,
+                          autocomplete: 'off'
+                        = f.submit 'Find', class: 'btn btn-secondary'
 
+                    -# TODO fix later
                     - if @search_error
-                      .alert.alert-danger.d-flex.align-items-center
-                        = bootstrap_icon 'exclamation-triangle-fill', class: 'me-2'
-                        %span= @search_error
+                      .search-error
+                        = bootstrap_icon 'exclamation-triangle-fill'
+                        = @search_error
 
-                    - elsif @searched_user
+                -# user information + trainings
+                - if @searched_user
+                  .card.manage-card.info-card
+                    .card-body
+                      %h6.text-uppercase
+                        = bootstrap_icon 'file-person', class: 'me-1'
+                        User Information
                       %ul.list-group.list-group-flush
-                        %li.list-group-item.bg-light.border
-                          %span.list-title 
-                            User Type
-                          %span.list-info
-                            = UserType.humanise(@searched_user.user_type)
-                        %li.list-group-item.w-100.bg-light.border
-                          %span.list-title 
-                            Full Name
-                          %span.list-info
-                            = @searched_user.full_name
-                      
-                      .existing-trainings-container.bg-light.border
-                        %h6.mb-1 Existing Trainings
+                        %li.list-group-item
+                          %span.list-title Full Name
+                          %span.list-info= @searched_user.full_name
+                        
+                        %li.list-group-item
+                          %span.list-title Username
+                          %span.list-info= @searched_user.username
 
-                        - if @existing_trainings.present?
-                          %table.table.table-responsive.table-sm.mt-2
+                        %li.list-group-item
+                          %span.list-title User Type
+                          %span.list-info= UserType.humanise(@searched_user.user_type)
+                
+              -# training assignment
+              .col-lg-7
+                - if @searched_user
+                  = simple_form_for @assigned_training, html: { data: { turbo_frame: '_top' } } do |f|
+                    = f.hidden_field :user_id, value: @searched_user.id
+                    = f.hidden_field :username, value: params[:username]
+
+                    .card.manage-card.selection-card
+                      .card-header
+                        %h5 Training Assignment
+
+                      .card-body
+                        - if @existing_trainings.any?
+                          %h6.text-uppercase.mb-2 Existing Trainings
+
+                          %table.table.table-responsive.table-sm
                             %thead.border-bottom
                               %tr.small.text-muted
                                 %th Module Title
@@ -222,62 +232,43 @@
                                       %span.badge.bg-secondary.rounded-pill
                                         = bootstrap_icon 'clock-fill', class: 'me-1'
                                         Pending
+                            
                         - else
-                          %span No training records exist for this user.
-                      
-              -# module assignment side
-              .col-lg-6
-                .card.modal-card.not-modal-card
-                  .card-header
-                    %h5.text-uppercase
-                      = bootstrap_icon 'mortarboard', class: 'me-2'
-                      Module Assignment
+                          .p-4.bg-light.rounded.text-center
+                            %span.text-muted This user has no existing trainings.
 
-                  .card-body
-                    - if @searched_user
-                      - if @available_modules.any?
-                        = simple_form_for @assigned_training, html: { data: { turbo_frame: '_top' } } do |f|
-                          = f.hidden_field :user_id, value: @searched_user.id
+                        - if @available_modules.any?
+                          %h6.text-uppercase.mt-1.mb-2 Select Training Module
+                          .selections
+                            = f.collection_radio_buttons :training_id, @available_modules, :id, :title do |b|
+                              .module-radio-card
+                                = b.radio_button(class: 'btn-check', required: true)
 
-                          .assignment-selection.border.p-2.rounded.bg-light
-                            %p Select Training Module:
+                                = b.label(class: 'card-label border rounded p-2 w-100 text-start cursor-pointer') do
+                                  .d-flex.justify-content-between.align-items-start
+                                    %span.card-title.fw-bold.mb-0
+                                      = b.object.title
+                                    %span.badge.bg-light.text-dark.border
+                                      = TrainingType.humanise(b.object.training_type)
+                                  
+                                  %span.small.text-muted.d-block.text-wrap
+                                    = b.object.description
+                            
+                        - else
+                          .p-4.bg-light.rounded.text-center
+                            %span.text-muted This user has already been assigned all available training modules.
+              
+                      .card-footer.d-flex.justify-content-between
+                        = button_tag type: 'submit', name: 'commit_type', value: 'allocate', class: 'btn btn-outline-primary fw-bold' do
+                          Assign as Pending
+                        = button_tag type: 'submit', name: 'commit_type', value: 'complete', class: 'btn btn-primary fw-bold' do
+                          Assign as Complete
 
-                            .selections
-                              = f.collection_radio_buttons :training_id, @available_modules, :id, :title do |b|
-                                .module-radio-card
-                                  = b.radio_button(class: 'btn-check', required: true)
-
-                                  = b.label(class: 'card-label border rounded p-2 w-100 text-start cursor-pointer') do
-                                    .d-flex.justify-content-between.align-items-start
-                                      %span.card-title.fw-bold.mb-0
-                                        = b.object.title
-                                      %span.badge.bg-light.text-dark.border
-                                        = TrainingType.humanise(b.object.training_type)
-                                    
-                                    %span.small.text-muted.d-block.text-wrap
-                                      = b.object.description
-
-                          .assignment-buttons
-                            = button_tag 'Assign as Pending', 
-                              type: 'submit', 
-                              name: 'commit_type', 
-                              value: 'allocate', 
-                              class: 'btn btn-outline-primary flex-grow-1'
-                            = button_tag 'Assign as Complete', 
-                              type: 'submit', 
-                              name: 'commit_type', 
-                              value: 'complete', 
-                              class: 'btn btn-primary flex-grow-1'
-
-                      - else
-                        .alert.alert-success.d-flex.align-items-center
-                          = bootstrap_icon 'check-circle-fill', class: 'me-3 fs-4 flex-shrink-0'
-                          %div 
-                            This user has already been assigned all available training modules.
-                    
-                    - else
-                      .waiting-search-container.bg-light.border.rounded.p-2
-                        %p.small.text-center.mb-0 Search for a user to begin assignment.
+                - else
+                  .card.manage-card.waiting-card
+                    .card-body
+                      = bootstrap_icon 'search'
+                      %span Use the search panel to begin training assignment.
 
       - if @active_tab == 'modules'
         .tab-pane.fade#modules{ role: 'tabpanel', class: ('active show' if @active_tab == 'modules') }

@@ -218,14 +218,16 @@ class Ability
   # System Administrator (Section 3.3)
   # =================================================================
   def system_admin_permissions
+    # User management
     can :manage, User
     can :manage, AcademicAccess
+    can :manage, StaffAccess
     can :assign_role, User
 
     # Training management (REQ-32, REQ-33, REQ-34)
+    can :manage,        TrainingModule
     can :manage,        AssignedTraining
     can :mark_complete, AssignedTraining
-    can :manage,        TrainingModule
 
     # View all data for admin purposes
     can :read, Cca

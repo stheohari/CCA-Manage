@@ -69,6 +69,11 @@
       }
     }
   }
+
+  .card-footer {
+    border-top-color: var(--med-contrast-purple);
+    background-color: var(--low-contrast-purple);
+  }
 }
 
 .custom-modal {

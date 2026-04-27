@@ -134,7 +134,7 @@
                   = bootstrap_icon 'shop'
                   Global Purchases
 
-            - if current_user.user_type == UserType::STAFF
+            - if current_user.user_type == UserType::STAFF && current_user.staff_accesses.active.any?
               %li.nav-subheading
                 %span MANAGE
 

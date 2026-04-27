@@ -119,11 +119,17 @@ class AssignedTrainingsController < ApplicationController
           notice = I18n.t('trainings.allocate.success')
         end
         
-        redirect_to assigned_trainings_path(tab: 'assign'), 
-                    notice: notice
+        redirect_to assigned_trainings_path(
+          list_params: list_params, 
+          tab: 'assign', 
+          username: @assigned_training.user.username
+        ), notice: notice
       else
-        redirect_to assigned_trainings_path(tab: 'assign', username: @assigned_training.user.username),
-                    alert: I18n.t('trainings.allocate.failed')
+        redirect_to assigned_trainings_path(
+          list_params: list_params, 
+          tab: 'assign', 
+          username: @assigned_training.user.username
+        ), alert: I18n.t('trainings.allocate.failed')
       end
     end
   end
