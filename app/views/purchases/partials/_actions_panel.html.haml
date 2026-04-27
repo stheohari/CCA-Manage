@@ -1,0 +1,71 @@
+-# locals: (purchase:)
+
+:css
+  .positive {
+    background-color: hsl(110 100% 80%);
+    color: hsl(110 100% 20%);
+  }
+  .positive:hover {
+    background-color: hsl(110 100% 70%);
+  }
+  .negative {
+    background-color: hsl(8 100% 80%);
+    color: hsl(8 100% 30%);
+  }
+  .negative:hover {
+    background-color: hsl(8 100% 70%);
+  }
+  .neutral {
+    background-color: hsl(42 100% 80%);
+    color: hsl(42 100% 30%);
+  }
+  .neutral:hover {
+    background-color: hsl(42 100% 70%);
+  }
+
+
+.card
+  .card-header.text-white.fw-bold.d-flex.align-items-center.justify-content-center{style: "background-color: var(--UOS-purple)"}
+    .card-title.m-0 Actions
+  .card-body
+    - if can?(:approve, purchase)
+      = render "purchases/partials/actions_button",
+        background: "positive",
+        button_text: "Approve",
+        confirmation_message: "Are you sure you want to approve this request?",
+        path: approve_purchase_path(purchase),
+        icon: 'check-lg'
+
+      = render "purchases/partials/actions_text_input",
+        background: "negative",
+        button_text: "Decline",
+        placeholder: "Reason for declining",
+        path: decline_purchase_path(purchase),
+        icon: 'x-lg'
+      = render "purchases/partials/actions_text_input",
+        background: "neutral",
+        button_text: "Request More Info",
+        placeholder: "What information is needed?",
+        path: request_more_info_purchase_path(purchase),
+        icon: 'chat-left'
+      -# TODO: send back to
+    - if can?(:mark_ordered, purchase)
+      = render "purchases/partials/actions_button",
+        background: "positive",
+        button_text: "Purchase Ordered",
+        confirmation_message: "Confirm this purchase has been ordered?",
+        path: mark_ordered_purchase_path(purchase),
+        icon: 'cart-check'
+      = render "purchases/partials/actions_text_input",
+        background: "negative",
+        button_text: "Unable to Order",
+        placeholder: "Reason...",
+        path: mark_unable_to_order_purchase_path(purchase),
+        icon: 'ban'
+    - if can?(:withdraw, purchase)
+      = render "purchases/partials/actions_text_input",
+          background: "negative",
+          button_text: "Withdraw",
+          placeholder: "Reason for withdrawal",
+          path: withdraw_purchase_path(purchase),
+          icon: 'cart-x'

@@ -39,30 +39,6 @@
               .card-title{style: "color: #253b7d; font-weight: 600;"} Purchase Purpose
               %p.m-0= @purchase.purpose
 
-      -# supplier card
-      .card.mb-4{style: "border: 1px solid #db781a66;"}
-        .card-body.container
-          .card-title{style: "color: #915013; font-weight: 600;"}
-            = bootstrap_icon 'shop'
-            Supplier Details
-            - if @purchase.supplier.trusted
-              %span.badge.rounded-pill.ms-1{style: "background-color: #198754; color: #ffffff"} Trusted
-            - else
-              %span.badge.rounded-pill.ms-1{style: "background-color: #dc3545; color: #ffffff"} Not Trusted
-
-          .row
-            .col
-              %small.text-muted Supplier Name
-              %br
-              %span.fw-bold.text-black= @purchase.supplier.supplier_name
-            .col
-              %small.text-muted Supplier Code
-              %br
-              %span.fw-bold.text-black= @purchase.supplier.supplier_code
-        - unless @purchase.untrusted_supplier_reason.nil?
-          .card-footer{style: "border-top: 1px solid #b358cc66;"}
-            %small.text-muted Alternative Supplier Reason
-            %p.m-0= @purchase.untrusted_supplier_reason
           -# supplier card
           .card.mb-4{style: "border: 1px solid #db781a66;"}
             .card-body.container
@@ -70,9 +46,10 @@
                 = bootstrap_icon 'shop'
                 Supplier Details
                 - if @purchase.supplier.trusted
-                  %span.badge.rounded-pill.ms-1{style: "background-color: #31b53377; border: 1px solid #164016; color: #164016"} Trusted
+                  %span.badge.rounded-pill.ms-1{style: "background-color: #198754; color: #ffffff"} Trusted
                 - else
-                  %span.badge.rounded-pill.ms-1{style: "background-color: ##db1a1477; border: 1px solid #591715; color: #591715"} Not Trusted
+                  %span.badge.rounded-pill.ms-1{style: "background-color: #dc3545; color: #ffffff"} Not Trusted
+
               .row
                 .col
                   %small.text-muted Supplier Name
@@ -86,7 +63,6 @@
               .card-footer{style: "border-top: 1px solid #b358cc66;"}
                 %small.text-muted Alternative Supplier Reason
                 %p.m-0= @purchase.untrusted_supplier_reason
-
           -# budget card
           .card.mb-4{style: "border: 1px solid #b358cc66;"}
             .card-body.container
@@ -116,6 +92,8 @@
               %br
               %span.fs-3.fw-bold{class: (if @item_total_cost <= @budget_data.value then "text-success" else "text-danger" end)}= number_to_currency(@item_total_cost, unit: '£')
           .fw-bold.small.pb-2 Supporting Documents
+          - if @purchase.risk_assessment_url.nil? and @purchase.technical_file_url.nil?
+            %p.m-0.small.text-secondary No supporting documents attached
           - if !@purchase.risk_assessment_url.nil? then
             %a.btn.btn-light.btn-outline-secondary{href: @purchase.risk_assessment_url}
               = bootstrap_icon 'shield'
@@ -137,7 +115,7 @@
 
     -# item data
     %section.container.pt-4
-      %h2.m-4.mb-2.mt-2 Itemss
+      %h2.m-4.mb-2.mt-2 Items
       .card
         .card-header
           %ul.card-header-tabs.nav-tabs.nav{role: "tablist"}
@@ -154,7 +132,7 @@
     %section.container
       -# Timeline
       %h2.m-4.mb-2 Activity
-      - @timeline_data.each do |item|
+      - @timeline_data.reverse.each do |item|
         = render partial: "purchases/partials/#{item.class.name.underscore}", locals: { item: item }
       - if @current_step.present?
         = render partial: 'purchases/partials/approval_step', locals: { item: @current_step, is_current: true }
@@ -212,9 +190,5 @@
 
   .col-3.ps-0
     -# actions panel
-    .card
-      .card-header.bg-primary.text-white.fw-bold.d-flex.align-items-center.justify-content-center
-        .card-title.m-0 Actions
-      .card-body
-      -# panels:
-      -#
+    -# TODO: if there are no actions to complete then do not render the panel
+    = render "purchases/partials/actions_panel", purchase: @purchase

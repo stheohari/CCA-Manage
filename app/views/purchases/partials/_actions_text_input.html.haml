@@ -1,0 +1,33 @@
+-# locals: (background:, button_text:, placeholder: nil, path:, icon: nil)
+
+:css
+  .interactive {
+    &:hover .expands,
+    &:focus-within .expands {
+      display: block;
+    }
+    .expands {
+      display: none;
+    }
+  }
+  .action-text-input-field {
+      box-shadow: none !important;
+  }
+  :root:has(.interactive:focus-within) .interactive:not(:focus-within):hover .expands {
+    display: none;
+  }
+
+
+
+%div.mb-2
+  = form_with url: path, method: :patch do |f|
+    %div.interactive
+      = f.text_field :comment, class: %W{ action-text-input-field expands reason-input form-control rounded-0},
+       style: "height: 48px;",
+       placeholder: placeholder, type: 'text'
+      = f.button type: :submit,
+      class: %W{ d-flex align-items-center justify-content-center w-100 rounded-0 btn #{background}},
+      style: "height: 48px;" do
+        .me-2
+          = bootstrap_icon icon, style: "width: 1.1rem; height: 1.1rem;"
+        = button_text
