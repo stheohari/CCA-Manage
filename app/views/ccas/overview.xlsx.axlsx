@@ -16,25 +16,26 @@ end
 wb.add_worksheet(name: 'Purchases') do |sheet|
   @purchases.each do |purchase|
     sheet.add_row [
-      'ID', 'Description', 'Purpose', 'Risk Assessment URL',
+      'Name', 'Purpose', 'Risk Assessment URL',
       'Technical File URL', 'Supplier', 'Supplier Trusted?',
-      'Untrusted Supplier Reason', 'Approval Stage', 'Budget', 'Requestor'
+      'Untrusted Supplier Reason', 'Approval Stage', 'Budget Cost Code', 'Requestor'
     ]
 
     supplier = Supplier.where(id: purchase.supplier_id).first
 
     sheet.add_row [
-      purchase.id, purchase.brief_description, purchase.purpose,
+      purchase.brief_description, purchase.purpose,
       purchase.risk_assessment_url, purchase.technical_file_url,
       supplier.supplier_name, supplier.trusted,
-      purchase.untrusted_supplier_reason, purchase.approval_step_id,
-      purchase.budget_id, User.where(id: purchase.requestor_id).first.full_name,
+      purchase.untrusted_supplier_reason, Stage.humanise(purchase.current_stage),
+      Budget.where(id: purchase.budget_id).first.cost_code,
+      User.where(id: purchase.requestor_id).first.full_name,
     ]
 
     # Display each item in the purchase underneath, indented by one
-    sheet.add_row ['', "Purchase's Items"]
+    sheet.add_row []
     sheet.add_row [
-      '', 'Description', 'Product Code', 'Category', 'Product URL', 'Quantity',
+      "Purchase's Items", 'Description', 'Product Code', 'Category', 'Product URL', 'Quantity',
       'Unit Cost', 'VAT Included?',
     ]
     Item.active.where(purchase_id: purchase.id).find_each do |item|

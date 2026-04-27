@@ -58,7 +58,9 @@ class CcasController < ApplicationController
                            .merge(AcademicAccess.active)
                            .order('team_roles.id')
 
-        @purchases = Purchase.active.where(cca_id: @selected_cca.id)
+        # We don't call .active as for Purchase, we don't have a way to soft-
+        # -delete them
+        @purchases = Purchase.where(cca_id: @selected_cca.id)
 
         response.headers[
           'Content-Disposition'

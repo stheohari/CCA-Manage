@@ -65,7 +65,6 @@ gem 'smarter_csv', '~> 1.15.0'
 # Excel Export
 gem 'caxlsx'
 gem 'caxlsx_rails'
-# gem 'acts_as_caxlsx'
 
 gem 'daemons'
 gem 'delayed_job'
