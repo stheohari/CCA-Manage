@@ -26,6 +26,7 @@ class PurchasesController < ApplicationController
   ].freeze
 
   ITEM_FIELDS = [
+    :id,
     :description,
     :item_cost,
     :item_url,
@@ -214,6 +215,146 @@ class PurchasesController < ApplicationController
     @form_state = build_form_state_from_params(params)
     flash.now[:alert] = e.record.errors.full_messages.to_sentence
     render :new, status: :unprocessable_content
+  end
+
+  def edit
+    @purchase = Purchase.find(params[:id])
+    authorize! :update, @purchase
+
+    if @purchase.terminal? || !Purchase.editable_statuses.include?(@purchase.current_stage)
+      redirect_to @purchase, alert: 'This purchase request can no longer be edited.'
+      return
+    end
+
+    load_categories
+    @form_state = build_form_state_from_purchase(@purchase)
+  end
+
+  def update
+    @purchase = Purchase.find(params[:id])
+    authorize! :update, @purchase
+
+    if @purchase.terminal? || !Purchase.editable_statuses.include?(@purchase.current_stage)
+      redirect_to @purchase, alert: 'This purchase request can no longer be edited.'
+      return
+    end
+
+    load_categories
+
+    errors = []
+    budget = fetch_budget_for_current_user(errors)
+    supplier = resolve_supplier(errors)
+    items_payload = parse_items_payload(errors)
+
+    brief_description = normalise_text(purchase_field(:brief_description), max_length: 1000)
+    purpose = normalise_text(purchase_field(:purpose), max_length: 1000)
+    errors << 'Brief description is required.' if brief_description.blank?
+    errors << 'Purpose is required.' if purpose.blank?
+
+    risk_ass_covered = normalise_text(purchase_field(:risk_ass_covered))&.downcase
+    tech_file_needed = normalise_text(purchase_field(:tech_file_needed))&.downcase
+
+    risk_assessment_url = parse_optional_http_url(purchase_field(:risk_ass_url), field_name: 'Risk assessment URL',
+                                                                                 errors: errors)
+    technical_file_url = parse_optional_http_url(purchase_field(:tech_file_url), field_name: 'Technical file URL',
+                                                                                 errors: errors)
+
+    if risk_ass_covered == 'no' && risk_assessment_url.blank?
+      errors << 'Risk assessment URL is required for items not covered by CCA risk assessment.'
+    end
+
+    if tech_file_needed == 'yes' && technical_file_url.blank?
+      errors << 'You\'ve indicated a technical file is necessary for items in this request, please provide the file\'s URL in the correct field.'
+    end
+
+    untrusted_supplier_reason = nil
+    if supplier&.trusted == false
+      untrusted_supplier_reason = normalise_text(purchase_field(:supplier_reason), max_length: 500)
+      errors << 'Reason for using a non-trusted supplier is required.' if untrusted_supplier_reason.blank?
+    end
+
+    if errors.any?
+      @form_state = build_form_state_from_params(params)
+      flash.now[:alert] = errors.join("\n")
+      return render :edit, status: :unprocessable_content
+    end
+
+    Purchase.transaction do
+      supplier.save! if supplier.new_record?
+
+      @purchase.log_creator_id = current_user.id
+      @purchase.update!(
+        budget: budget,
+        supplier: supplier,
+        purpose: purpose,
+        brief_description: brief_description,
+        risk_assessment_url: risk_assessment_url,
+        technical_file_url: technical_file_url,
+        untrusted_supplier_reason: untrusted_supplier_reason,
+      )
+
+      # Match submitted items to existing rows by database id. Update in
+      # place, create new rows for items added on this submit, and soft-delete
+      # rows that no longer appear. LogChanges fires only on real attribute
+      # changes (it inspects saved_changes), so unchanged items produce no
+      # log noise; only fields that actually move write a log row.
+      existing_items = @purchase.items.active.index_by(&:id)
+      submitted_ids = []
+
+      items_payload.each do |item_payload|
+        if item_payload[:id] && (item = existing_items[item_payload[:id]])
+          submitted_ids << item.id
+          item.log_creator_id = current_user.id
+          item.update!(
+            description: item_payload[:description],
+            product_code: item_payload[:product_code],
+            product_url: item_payload[:product_url],
+            quantity: item_payload[:quantity],
+            unit_cost: item_payload[:unit_cost],
+            vat_included: item_payload[:vat_included]
+          )
+
+          current_cats = item.item_categories.active.map(&:category)
+          new_cats = item_payload[:categories]
+
+          (current_cats - new_cats).each do |cat|
+            ic = item.item_categories.active.find_by(category: cat)
+            next unless ic
+            ic.log_creator_id = current_user.id
+            ic.destroy
+          end
+
+          (new_cats - current_cats).each do |cat|
+            item.item_categories.create!(category: cat, log_creator_id: current_user.id)
+          end
+        else
+          item = @purchase.items.create!(
+            description: item_payload[:description],
+            product_code: item_payload[:product_code],
+            product_url: item_payload[:product_url],
+            quantity: item_payload[:quantity],
+            unit_cost: item_payload[:unit_cost],
+            vat_included: item_payload[:vat_included]
+          )
+
+          item_payload[:categories].each do |category|
+            item.item_categories.create!(category: category, log_creator_id: current_user.id)
+          end
+        end
+      end
+
+      (existing_items.keys - submitted_ids).each do |removed_id|
+        item = existing_items[removed_id]
+        item.log_creator_id = current_user.id
+        item.destroy
+      end
+    end
+
+    redirect_to @purchase, notice: 'Purchase request updated successfully.'
+  rescue ActiveRecord::RecordInvalid => e
+    @form_state = build_form_state_from_params(params)
+    flash.now[:alert] = e.record.errors.full_messages.to_sentence
+    render :edit, status: :unprocessable_content
   end
 
   # ---------------------------------------------------------------
@@ -495,6 +636,7 @@ class PurchasesController < ApplicationController
       end
 
       items << {
+        id: item_params[:id].presence&.to_i,
         description: description,
         product_code: product_code,
         product_url: product_url,
@@ -680,6 +822,40 @@ class PurchasesController < ApplicationController
 
     state[:items] = default_form_state[:items] if state[:items].empty?
     state
+  end
+
+  def build_form_state_from_purchase(purchase)
+    supplier_value = if purchase.supplier
+                       "#{purchase.supplier.supplier_code} #{purchase.supplier.trusted ? '(Trusted)' : '(Not trusted)'}"
+                     end
+
+    {
+      brief_description: purchase.brief_description,
+      budget: purchase.budget_id.to_s,
+      no_of_items: purchase.items.active.sum(:quantity).to_s,
+      risk_ass_covered: purchase.risk_assessment_url.present? ? 'no' : 'yes',
+      tech_file_needed: purchase.technical_file_url.present? ? 'yes' : 'no',
+      risk_ass_url: purchase.risk_assessment_url,
+      tech_file_url: purchase.technical_file_url,
+      purpose: purchase.purpose,
+      supplier: supplier_value,
+      other_supplier: nil,
+      other_supplier_code: nil,
+      supplier_reason: purchase.untrusted_supplier_reason,
+      items: purchase.items.active.each_with_index.map do |item, i|
+        {
+          id: item.id,
+          index: i + 1,
+          description: item.description,
+          categories: item.item_categories.active.map(&:category),
+          item_cost: item.product_code,
+          item_url: item.product_url,
+          quantity: item.quantity.to_s,
+          unit_cost: item.unit_cost.to_s,
+          vat_included: item.vat_included ? 'yes' : 'no'
+        }
+      end
+    }
   end
 
   def item_indices_from_params(source_params)
