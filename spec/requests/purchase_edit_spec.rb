@@ -142,4 +142,30 @@ RSpec.describe 'Purchase editing', type: :request do
       expect(response).to have_http_status(:unprocessable_content)
     end
   end
+
+  describe 'audit trail continuity across edits' do
+    let(:item) { purchase.items.first }
+
+    before { login_as student, scope: :user }
+
+    it 'preserves item id and writes one log row per real change' do
+      original_id = item.id
+
+      patch purchase_path(purchase), params: {
+        purchase: { brief_description: 'Updated description', purpose: purchase.purpose,
+                    budget: budget.id, risk_ass_covered: 'yes', tech_file_needed: 'no' },
+        supplier: { selected: "#{supplier.supplier_code} (Trusted)" },
+        item_1: { id: original_id, description: 'Raspberry Pi 5 16GB', item_cost: item.product_code,
+                  item_url: item.product_url, quantity: item.quantity, unit_cost: item.unit_cost,
+                  vat_included: 'yes', category: { Category::ELECTRICAL => '1' } }
+      }
+
+      expect(response).to redirect_to(purchase_path(purchase))
+      expect(purchase.items.active.count).to eq(1)
+      expect(purchase.items.active.first.id).to eq(original_id)
+      logs = ItemLog.where(item_id: original_id).order(:created_at)
+      expect(logs.where(field_changed: 'description').count).to eq(1)
+      expect(logs.where(field_changed: 'item_removed').count).to eq(0)
+    end
+  end
 end

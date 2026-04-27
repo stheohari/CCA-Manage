@@ -86,6 +86,8 @@
       - index = item[:index].to_i
       - selected_categories = Array(item[:categories]).map(&:to_s)
       .item-panel{ id: "item-panel-#{index}" }
+        - if item[:id].present?
+          %input{ type: 'hidden', name: "item_#{index}[id]", value: item[:id] }
         %h2= "Item #{index}"
         .form-row
           .form-column

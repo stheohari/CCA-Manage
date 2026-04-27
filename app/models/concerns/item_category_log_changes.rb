@@ -24,13 +24,13 @@ module ItemCategoryLogChanges
   end
 
   def log_destroy
-    categories = ItemCategory.active.where!(item_id: item_id).map(&:category)
+    remaining = ItemCategory.active.where(item_id: item_id).map(&:category)
     ItemLog.create!(
       item_id: item_id,
       creator_id: log_creator_id,
       field_changed: 'categories',
-      old_value: "#{categories.join(', ')}, #{category}",
-      new_value: categories.join(', ')
+      old_value: (remaining + [category]).join(', '),
+      new_value: remaining.join(', ')
     )
   end
 end

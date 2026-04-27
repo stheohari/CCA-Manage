@@ -26,6 +26,7 @@ class PurchasesController < ApplicationController
   ].freeze
 
   ITEM_FIELDS = [
+    :id,
     :description,
     :item_cost,
     :item_url,
@@ -292,29 +293,60 @@ class PurchasesController < ApplicationController
         untrusted_supplier_reason: untrusted_supplier_reason,
       )
 
-      # Update existing items and handle additions/removals
-      existing_items = @purchase.items.active.to_a
-      
-      # Remove items that are no longer in the payload
-      existing_items.each do |item|
-        item.log_creator_id = current_user.id
-        item.destroy
+      # Match submitted items to existing rows by database id. Update in
+      # place, create new rows for items added on this submit, and soft-delete
+      # rows that no longer appear. LogChanges fires only on real attribute
+      # changes (it inspects saved_changes), so unchanged items produce no
+      # log noise; only fields that actually move write a log row.
+      existing_items = @purchase.items.active.index_by(&:id)
+      submitted_ids = []
+
+      items_payload.each do |item_payload|
+        if item_payload[:id] && (item = existing_items[item_payload[:id]])
+          submitted_ids << item.id
+          item.log_creator_id = current_user.id
+          item.update!(
+            description: item_payload[:description],
+            product_code: item_payload[:product_code],
+            product_url: item_payload[:product_url],
+            quantity: item_payload[:quantity],
+            unit_cost: item_payload[:unit_cost],
+            vat_included: item_payload[:vat_included]
+          )
+
+          current_cats = item.item_categories.active.map(&:category)
+          new_cats = item_payload[:categories]
+
+          (current_cats - new_cats).each do |cat|
+            ic = item.item_categories.active.find_by(category: cat)
+            next unless ic
+            ic.log_creator_id = current_user.id
+            ic.destroy
+          end
+
+          (new_cats - current_cats).each do |cat|
+            item.item_categories.create!(category: cat, log_creator_id: current_user.id)
+          end
+        else
+          item = @purchase.items.create!(
+            description: item_payload[:description],
+            product_code: item_payload[:product_code],
+            product_url: item_payload[:product_url],
+            quantity: item_payload[:quantity],
+            unit_cost: item_payload[:unit_cost],
+            vat_included: item_payload[:vat_included]
+          )
+
+          item_payload[:categories].each do |category|
+            item.item_categories.create!(category: category, log_creator_id: current_user.id)
+          end
+        end
       end
 
-      # Create new items from payload (with logging)
-      items_payload.each do |item_payload|
-        item = @purchase.items.create!(
-          description: item_payload[:description],
-          product_code: item_payload[:product_code],
-          product_url: item_payload[:product_url],
-          quantity: item_payload[:quantity],
-          unit_cost: item_payload[:unit_cost],
-          vat_included: item_payload[:vat_included]
-        )
-
-        item_payload[:categories].each do |category|
-          ItemCategory.insert!({ item_id: item.id, category: category })
-        end
+      (existing_items.keys - submitted_ids).each do |removed_id|
+        item = existing_items[removed_id]
+        item.log_creator_id = current_user.id
+        item.destroy
       end
     end
 
@@ -604,6 +636,7 @@ class PurchasesController < ApplicationController
       end
 
       items << {
+        id: item_params[:id].presence&.to_i,
         description: description,
         product_code: product_code,
         product_url: product_url,
@@ -811,6 +844,7 @@ class PurchasesController < ApplicationController
       supplier_reason: purchase.untrusted_supplier_reason,
       items: purchase.items.active.each_with_index.map do |item, i|
         {
+          id: item.id,
           index: i + 1,
           description: item.description,
           categories: item.item_categories.active.map(&:category),
