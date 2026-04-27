@@ -60,7 +60,9 @@ class CcasController < ApplicationController
 
         # We don't call .active as for Purchase, we don't have a way to soft-
         # -delete them
-        @purchases = Purchase.where(cca_id: @selected_cca.id)
+        @purchases = Purchase.where(cca_id: @selected_cca.id).includes(
+          :requestor, :budget, :items
+        )
 
         response.headers[
           'Content-Disposition'

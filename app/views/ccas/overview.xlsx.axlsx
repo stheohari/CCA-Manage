@@ -38,6 +38,7 @@ wb.add_worksheet(name: 'Purchases') do |sheet|
       "Purchase's Items", 'Description', 'Product Code', 'Category', 'Product URL', 'Quantity',
       'Unit Cost', 'VAT Included?',
     ]
+    # cannot for the life of me figure out how to preload this
     Item.active.where(purchase_id: purchase.id).find_each do |item|
       sheet.add_row [
         '', item.description, item.product_code,
