@@ -24,6 +24,26 @@
   }
 
 
+
+  .interactive {
+    &:hover .expands,
+    &:focus-within .expands {
+      max-height: 200px;
+      transition: max-height 0.35s ease-in;
+    }
+    .expands {
+      max-height: 0px;
+      overflow: hidden;
+      transition: max-height 0.2s ease-out;
+    }
+  }
+  .no-box-shadow {
+      box-shadow: none !important;
+  }
+  :root:has(.interactive:focus-within) .interactive:not(:focus-within):hover .expands {
+    max-height: 0px;
+  }
+
 .card
   .card-header.text-white.fw-bold.d-flex.align-items-center.justify-content-center{style: "background-color: var(--UOS-purple)"}
     .card-title.m-0 Actions
