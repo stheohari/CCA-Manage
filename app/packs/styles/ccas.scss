@@ -13,53 +13,120 @@
 }
 
 // For the cca show page
-.cca-select {
-  border-radius: 25px;
-  border: none;
-  background: var(--UOS-purple);
-  color: ghostwhite;
+#cca {
+  border: 2px solid var(--UOS-purple);
+  border-radius: 8px;
+  padding: 0;
+  max-height: 85vh;
+  height: fit-content;
+  gap: 0;
+  flex-wrap: nowrap;
+  justify-content: space-between;
 
-  margin-bottom: 1%;
+  background: white;
 
-  @media(max-width: 1100px) {
-    max-width: 75vw;
-    overflow: auto;
+  .cca-header-row{
+    padding: 1rem;
+    height: auto;
+    flex-wrap: wrap;
+    gap: 0;
+
+    @media(min-width: 769px) {
+      flex-wrap: nowrap;
+      justify-content: space-between;
+    }
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .cca-link {
+    display: flex;
+    justify-content: flex-start;
+    margin: 0;
+
+    @media(min-width: 769px) {
+      justify-content: end;
+    }
+  }
+
+  .custom-card {
+    border: none;
+    border-radius: 8px;
+    width: 100%;
+    padding: 0;
+    height: 100%;
+
+    .card-header {
+      padding: 0;
+      border: none;
+      background: none;
+
+      .card-header-tabs {
+        margin-left: 0.1%;
+        max-width: 99.8%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+
+        .nav-item {
+          margin-left: 0.2rem;
+        }
+
+        .nav-link {
+          font-size: 0.8rem;
+          padding: 0.5rem;
+          text-wrap: nowrap;
+
+          @media(min-width: 769px) {
+            font-size: 1.2rem;
+            padding: 0.5rem 1rem;
+          }
+
+          border: none;
+
+          &:not(.active) {
+            color: var(--UOS-purple);
+            background-color: var(--low-contrast-purple);
+
+            &:hover {
+              color: var(--UOS-purple-dark);
+              background-color: var(--med-contrast-purple);
+            }
+          }
+
+          &.active {
+            color: white;
+            background: var(--UOS-purple);
+          }
+        }
+      }
+    }
+
+    .card-body {
+      height: 100%;
+      padding: 0.5rem 0 0;
+    }
+
+    .tab-content, .tab-pane {
+      border-top: 1px solid var(--UOS-purple);
+      height: 100%;
+    }
   }
 }
 
-.team-overview-container {
-  margin: 3vw;
-  padding: 1vw;
+.cca-select {
+  border-radius: 8px;
+  border: none;
+  background: var(--UOS-purple);
+  color: white;
 
-  display: flex;
-  flex-direction: column;
-  flex-wrap: wrap;
-  gap: 2vh;
+  margin-bottom: 1%;
 
-  border: 2px solid var(--UOS-purple);
-  border-radius: 25px;
-
-  background: ghostwhite;
-  width: 90%;
-
-  .badge-warning {
-    background-color: orange;
-    color: ghostwhite;
-  }
-
-  .badge-success {
-    background-color: green;
-    color: ghostwhite;
-  }
-
-  .badge-danger {
-    background-color: red;
-    color: ghostwhite;
-  }
-
-  .badge-info {
-    background-color: dodgerblue;
-    color: ghostwhite;
+  @media(max-width: 769px) {
+    max-width: 75vw;
+    overflow: auto;
   }
 }
 
@@ -68,36 +135,40 @@
   flex-direction: row;
   justify-content: flex-start;
 
-  @media (max-width: 1100px) {
+  @media (max-width: 769px) {
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
   }
 
   gap: 5vw;
-  padding: 0.5vw;
+  padding: 0;
   margin: 0;
+  max-width: 100%;
+  height: 100%;
 }
 
 .cca-column {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
+  max-width: 100%;
+  height: 100%;
 
   gap: 1vh;
   width: 75vw;
   margin: 0;
 
-  @media(min-width: 1100px) {
+  @media(min-width: 769px) {
     width: 100%;
   }
 }
 
-.cca-activity-table {
-  max-height: 70vh;
-  overflow-y: auto;
+.cca-table {
   width: 100%;
-
-  justify-content: stretch;
+  max-height: 60vh !important;
+  overflow: auto !important;
+  border-radius: 0 0 8px 8px;
+  border: none;
 
   th {
     position: sticky;

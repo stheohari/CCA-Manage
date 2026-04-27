@@ -1,13 +1,9 @@
 .page-header-container
   = render 'shared/page_header', title: 'Your Dashboard',
-      small_text: 'Personalised dashboard showing recent activity and pending actions.'
+      small_text: "Welcome back, #{current_user.first_name}! Here you can find an overview of your recent activity, pending tasks, and important notifications."
 
-.dashboard-container
-  .dashboard-header-row
-    %h2 Dashboard
-  %p
-    = "Welcome back, #{current_user.first_name}! Here you can find an overview of your recent activity, pending tasks, and important notifications."
-
-    .dashboard-row
+.content-container
+  .dashboard-row{ style: 'justify-content: center; text-align: center;' }
+    .dashboard-column
       %h4 UNDER CONSTRUCTION
       %p This section is currently being developed. Please check back soon for updates on your tasks, notifications, and training modules. We are working hard to bring you a comprehensive dashboard experience!
