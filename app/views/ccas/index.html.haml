@@ -24,7 +24,7 @@
           %th
             Last Updated
           %th
-            View
+            Actions
 
       %tbody
         - @ccas.each do |cca|
@@ -48,9 +48,19 @@
                 No risk assessment link
             %td
               = cca.updated_at.strftime('%d %b %Y')
-            %td.min-last
-              = link_to "/ccas/#{cca.id}", target: '_blank', rel: 'noopener', class: 'table-link' do
-                = bootstrap_icon 'eye', class: 'table-icon'
+            %td{ style: 'font-size: 0.8rem;' }
+              - if can?(:read, cca)
+                = link_to "/ccas/#{cca.id}", target: '_blank', rel: 'noopener', class: 'table-link' do
+                  = bootstrap_icon 'eye', class: 'table-icon'
+                  View
+              - if can?(:update, cca)
+                = link_to edit_cca_path(cca), target: '_blank', rel: 'noopener', class: 'table-link' do
+                  = bootstrap_icon 'pencil', class: 'table-icon'
+                  Edit
+              - if can?(:destroy, cca)
+                = link_to cca_path(cca), method: :delete, data: { confirm: 'Are you sure?' }, class: 'table-link text-danger' do
+                  = bootstrap_icon 'trash', class: 'table-icon'
+                  Delete
 
   - if @ccas.any?
     = render 'shared/pagy_nav'
