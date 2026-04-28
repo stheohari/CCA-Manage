@@ -20,11 +20,12 @@
 #
 # Indexes
 #
-#  index_purchases_on_approval_step_id  (approval_step_id)
-#  index_purchases_on_budget_id         (budget_id)
-#  index_purchases_on_cca_id            (cca_id)
-#  index_purchases_on_requestor_id      (requestor_id)
-#  index_purchases_on_supplier_id       (supplier_id)
+#  index_purchases_on_approval_step_id        (approval_step_id)
+#  index_purchases_on_brief_description_trgm  (brief_description) USING gin
+#  index_purchases_on_budget_id               (budget_id)
+#  index_purchases_on_cca_id                  (cca_id)
+#  index_purchases_on_requestor_id            (requestor_id)
+#  index_purchases_on_supplier_id             (supplier_id)
 #
 # Foreign Keys
 #

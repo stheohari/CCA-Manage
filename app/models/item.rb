@@ -16,7 +16,9 @@
 #
 # Indexes
 #
-#  index_items_on_purchase_id  (purchase_id)
+#  index_items_on_description_trgm   (description) USING gin
+#  index_items_on_product_code_trgm  (product_code) USING gin
+#  index_items_on_purchase_id        (purchase_id)
 #
 # Foreign Keys
 #
