@@ -42,6 +42,8 @@ module Project
     config.action_dispatch.rescue_responses['URI::InvalidURIError'] = :bad_request
     config.action_dispatch.rescue_responses['CanCan::AccessDenied'] = :forbidden
 
+    config.exceptions_app = routes
+
     config.time_zone = 'London'
 
     config.generators do |g|

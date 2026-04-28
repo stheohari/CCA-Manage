@@ -15,8 +15,9 @@
 #
 # Indexes
 #
-#  index_suppliers_on_supplier_code  (supplier_code) UNIQUE
-#  index_suppliers_on_trusted        (trusted)
+#  index_suppliers_on_supplier_code       (supplier_code) UNIQUE
+#  index_suppliers_on_supplier_name_trgm  (supplier_name) USING gin
+#  index_suppliers_on_trusted             (trusted)
 #
 FactoryBot.define do
   factory :supplier do

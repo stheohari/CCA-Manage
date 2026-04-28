@@ -144,6 +144,33 @@ class User < ApplicationRecord
       .exists?(assigned_trainings: { discarded_at: nil })
   end
 
+  # --- LDAP User Lookup tools ---
+  # Useful for finding users who exist within the wider MUSE system, but may not
+  # have logged into our system yet.
+
+  def self.ldap_user_exists?(identifier)
+    !SheffieldLdapLookup::LdapFinder.new(identifier).lookup.nil?
+  end
+
+  def self.get_basic_ldap_user_info(identifier)
+    user_info = SheffieldLdapLookup::LdapFinder.new(identifier).lookup
+    return if user_info.nil?
+
+    {
+      first_name: user_info[:givenname],
+      surname: user_info[:sn],
+      display_name: user_info[:displayname],
+      email: user_info[:mail],
+    }
+  end
+
+  def self.get_ldap_user_account_type(identifier)
+    user_info = SheffieldLdapLookup::LdapFinder.new(identifier).lookup
+    return if user_info.nil?
+
+    user_info[:employeetype][0]
+  end
+
   private
 
   def set_default_user_type
