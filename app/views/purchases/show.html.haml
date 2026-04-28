@@ -3,6 +3,13 @@
 .page-header-container
   = render 'shared/page_header', title: 'Purchase Overview', small_text: 'See an overview of your purchase.'
 
+-# PDF download button for approved/ordered purchases
+- if [Stage::ORDER_APPROVED, Stage::ORDER_PLACED].include?(@purchase.current_stage)
+  .container.mb-2
+    = link_to purchase_path(@purchase, format: :pdf), class: 'btn btn-outline-secondary btn-sm' do
+      = bootstrap_icon 'file-earmark-pdf'
+      Download PDF
+
 -# timeline
 %section.container.mb-2
   .card
@@ -179,6 +186,10 @@
             .input-group
               = f.text_field :comment, class: 'form-control', placeholder: 'Reason unable to order (required)...'
               = f.submit 'Unable to Order', class: 'btn btn-warning'
+
+        -# Student actions: edit
+        - if can?(:update, @purchase)
+          = link_to 'Edit Request', edit_purchase_path(@purchase), class: 'btn btn-primary mb-3'
 
         -# Student actions: withdraw
         - if can?(:withdraw, @purchase)

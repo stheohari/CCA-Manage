@@ -1,0 +1,6 @@
+.page-header-container
+  = render 'shared/page_header', title: 'Edit Purchase Request', small_text: 'Edit your existing purchase request.'
+%script
+  window.categories = #{raw(@categories.to_json)};
+
+= render 'purchases/form', form_action: purchase_path(@purchase), method_override: 'patch', submit_label: 'Save Changes'

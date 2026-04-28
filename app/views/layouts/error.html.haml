@@ -1,0 +1,12 @@
+!!!
+%html{ lang: 'en-GB' }
+  %head
+    %meta{ 'http-equiv': 'content-type', content: 'text/html; charset=utf-8' }
+    %meta{ name: 'viewport', content: 'width=device-width, initial-scale=1.0' }
+    %title CCAmanage
+    = stylesheet_pack_tag 'styles', media: 'all'
+
+  %body
+    %main.center-main
+      .container-fluid
+        = yield

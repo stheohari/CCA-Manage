@@ -208,6 +208,8 @@ assigned_training = [
 ]
 AssignedTraining.insert_all!(assigned_training)
 
+AssignedTraining.create!(user_id: anna.id, training_id: finance.id, marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now)
+
 # ------------------------------------------------------------------------------
 # CCAs, Budgets
 # ------------------------------------------------------------------------------
