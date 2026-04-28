@@ -4,6 +4,7 @@
   = render 'shared/page_header', title: 'Purchase Overview', small_text: 'See an overview of your purchase.'
 
 -# content
+
 .row
   .col.p-0
     -# timeline
@@ -13,28 +14,44 @@
           .text-muted.small Timeline
         .card-body.container
           .row
+            -# I'm genuinely sorry for this logic
+            -# it loops over the stages until the current one is found
+            -# this enables different colours. It also has special logic for early declined/withdrawn purchases
+            -# finally, it handles bolding the current stage
+            -# inevitably this needs refactoring
             - stage_found = false
             - @stages.each do |stage_name|
               - current_stage = false
+              - terminal_element_visible = false
               - if @current_step.stage == stage_name then
                 - stage_found = true
                 - current_stage = true
-              = render partial: "purchases/partials/timeline_element", locals: { stage_name: Stage.humanise(stage_name), current_stage: current_stage, stage_found: stage_found, terminal: false }
+                - terminal_element_visible = not @current_step.reviewer_action.nil? and @current_step.reviewer_action.in?(Purchase::TERMINAL_ACTIONS)
+              = render partial: "purchases/partials/timeline_element", locals: { stage_name: Stage.humanise(stage_name), current_stage: current_stage, stage_found: stage_found, terminal: false, bold: (current_stage and not terminal_element_visible) }
               - if current_stage then
-                - if not @current_step.reviewer_action.nil? and @current_step.reviewer_action.in?(Purchase::TERMINAL_ACTIONS)
-                  -# we are stopping here as the purchase has died
-                  = render partial: "purchases/partials/timeline_element", locals: { stage_name: ReviewerAction.humanise_past_tense(@current_step.reviewer_action), current_stage: false, stage_found: false, terminal: true }
+                - if terminal_element_visible then
+                  -# we are stopping here as the purchase has withdrawn/declined early
+                  = render partial: "purchases/partials/timeline_element", locals: { stage_name: ReviewerAction.humanise_past_tense(@current_step.reviewer_action), current_stage: false, stage_found: false, terminal: true, bold: true }
                   - break
     -# purchase data
     %section.container
       .card
-        .card-header
-          %h3.m-0.p-0.fw-bold= @purchase.brief_description.titleize
-          %small.text-muted For
-          %small.text-primary.fw-bold= @purchase.cca.title
-          %span.m-0.text-muted
-            = bootstrap_icon 'person'
-            %span.fw-bold= @purchase.requestor.username
+        .card-header.d-flex.justify-content-between
+          %div
+            %h3.m-0.p-0.fw-bold= @purchase.brief_description.titleize
+            %small.text-muted For
+            %small.text-primary.fw-bold= @purchase.cca.title
+            %span.m-0.text-muted
+              = bootstrap_icon 'person'
+              %span.fw-bold= @purchase.requestor.username
+          %div.d-flex.align-items-center
+            -# PDF download button for approved/ordered purchases
+            - if [Stage::ORDER_APPROVED, Stage::ORDER_PLACED].include?(@purchase.current_stage)
+              .container.mb-2
+                = link_to purchase_path(@purchase, format: :pdf), class: 'btn btn-outline-secondary btn-sm' do
+                  = bootstrap_icon 'file-earmark-pdf'
+                  Download PDF
+
         .card-body.container
 
           -# purpose card

@@ -44,7 +44,7 @@ james = User.create!(
 
 conrad = User.create!(
   username: 'aca24cr', first_name: 'Conrad', surname: 'Robinson',
-  email: 'crobinson6@sheffield.ac.uk', user_type: UserType::ACADEMIC
+  email: 'crobinson6@sheffield.ac.uk', user_type: UserType::STAFF
 )
 saul = User.create!(
   username: 'ace23st', first_name: 'Saul', surname: 'Theohari',
@@ -171,7 +171,7 @@ staff_access_data = [
   { user_id: anna.id, role: RoleMee::SAFETY_COORDINATOR, assigned_by_id: david.id },
   { user_id: estella.id, role: RoleMee::FINANCE_TEAM, assigned_by_id: david.id },
   { user_id: james.id, role: RoleMee::FINANCE_TEAM, assigned_by_id: david.id },
-{ user_id: conrad.id, role: RoleMee::SAFETY_TEAM, assigned_by_id: david.id },
+{ user_id: conrad.id, role: RoleMee::ADMIN_TEAM, assigned_by_id: david.id },
 ]
 StaffAccess.insert_all!(staff_access_data)
 
@@ -271,7 +271,7 @@ academic_data = [
   { user_id: rachel.id, cca_id: physics.id, team_role_id: TeamRole.where(role_name: 'Safety Officer').first.id, assigned_by_id: david.id }, # 6 - Safety officer
   { user_id: saul.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Custom').first.id, assigned_by_id: david.id }, # 5 - Custom role
   { user_id: anna.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Project Lead').first.id, assigned_by_id: david.id }, # 1 - Project lead
-  { user_id: conrad.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Project Lead').first.id, assigned_by_id: david.id },
+  # { user_id: conrad.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Project Lead').first.id, assigned_by_id: david.id },
 ]
 AcademicAccess.insert_all!(academic_data)
 
