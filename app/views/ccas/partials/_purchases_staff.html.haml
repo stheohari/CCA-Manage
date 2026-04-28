@@ -37,7 +37,7 @@
             %td
               = purchase.brief_description
             %td
-              = link_to (overview_ccas_path + "?cca_id=#{purchase.cca.id}"), target: '_blank', class: 'table-link', rel: 'noopener' do
+              = link_to ccas_path(purchase.cca), target: '_blank', class: 'table-link', rel: 'noopener' do
                 = purchase.cca.title
             %td
               = purchase.requestor.name_with_initial
