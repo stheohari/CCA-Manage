@@ -1,14 +1,3 @@
--# page to make purchaser request for cca
-
-- form_state = @form_state || {}
-- selected_budget = form_state[:budget].to_s
-- selected_risk = form_state[:risk_ass_covered].to_s.presence || 'yes'
-- selected_tech_file = form_state[:tech_file_needed].to_s.presence || 'no'
-- supplier_value = form_state[:supplier].to_s
-- show_other_supplier_fields = supplier_value.casecmp('other').zero?
-- show_supplier_reason = show_other_supplier_fields || supplier_value.include?('(Not trusted)')
-- items = form_state[:items].presence || [{ index: 1, categories: [] }]
-
 .page-header-container
   = render 'shared/page_header', title: 'New Purchase Request', small_text: 'Make a new purchase request for your CCA.'
 %script

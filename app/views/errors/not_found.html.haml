@@ -1,7 +1,8 @@
-.page-header-container
-  = render 'shared/page_header', title: 'Page Not Found', small_text: 'The page you are looking for does not exist.'
-
 .error-page
   .error-container.centered
-    %h1 404 - Not Found
-    %p The page you are looking for cannot be found. Please check the URL and try again. If you believe this is an error, please contact a system admin.
+    %h1{ style: "color: var(--UOS-purple);" } 404
+    %h2 Page not found
+    %p The page you are looking for does not exist or has been moved. Check the URL and try again.
+    %p If you believe this is an error, please contact a system administrator.
+    = link_to 'Go to the home page', root_path, class: 'btn btn-primary mt-3', style: 'background-color: var(--UOS-purple); border-color: var(--UOS-purple);'
+    
