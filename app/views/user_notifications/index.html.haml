@@ -19,7 +19,7 @@
             %small= "#{time_ago_in_words(un.created_at)} ago"
           .actions
             - if is_read
-              = button_to 'Unmark as Read', user_notification_path(un.notification_id), |
+              = button_to 'Mark as Unread', user_notification_path(un.notification_id), |
                 method: :patch, |
                 class: 'btn-unmark'
             - else

@@ -34,7 +34,7 @@ class UserNotificationsController < ApplicationController
   end
 
   def clear_all
-    current_user.user_notifications.active.update_all!(discarded_at: Time.current)
+    current_user.user_notifications.active.update_all(discarded_at: Time.current)
     redirect_back_or_to(user_notifications_path, notice: 'All cleared')
   end
 end
