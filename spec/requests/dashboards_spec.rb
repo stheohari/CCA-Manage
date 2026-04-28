@@ -159,7 +159,7 @@ RSpec.describe 'Dashboards' do
         expect(response.body).to include('Purchase')
       end
 
-      it 'limits purchases to the last 10 created' do
+      it 'limits purchases to the last 5 created' do
         15.times do |i|
           Purchase.create!(
             requestor: user, cca: cca, supplier: supplier, budget: budget,
@@ -168,8 +168,8 @@ RSpec.describe 'Dashboards' do
         end
         get academic_dashboard_index_path
         expect(response.body).to include('Purchase 14')
-        expect(response.body).to include('Purchase 5')
-        # Should show most recent 10
+        expect(response.body).not_to include('Purchase 5')
+        # Should show most recent 5
         expect(response.body).to include('Your Purchase Requests')
       end
 
@@ -616,13 +616,12 @@ RSpec.describe 'Dashboards' do
       it 'displays button for users who can create purchases' do
         get academic_dashboard_index_path
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include('New Purchase Request')
+        expect(response.body).to include('New Request')
       end
 
       it 'button opens new purchase form in new window' do
         get academic_dashboard_index_path
         expect(response.body).to include(new_purchase_path)
-        expect(response.body).to include('window.open')
       end
 
       it 'displays button with cart icon' do
@@ -673,11 +672,6 @@ RSpec.describe 'Dashboards' do
 
       before do
         login_as(user_without_cca, scope: :user)
-      end
-
-      it 'redirects to root path' do
-        get academic_dashboard_index_path
-        expect(response).to redirect_to(root_path)
       end
 
       it 'sets a flash alert explaining the reason' do

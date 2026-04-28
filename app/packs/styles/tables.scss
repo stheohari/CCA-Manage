@@ -26,6 +26,10 @@
       &.min-last {
         width: 1%;
       }
+
+      &.center-wrap {
+        text-align: center;
+      }
     }
 
     th {
@@ -50,12 +54,42 @@
       &:not(:last-child) {
         border-right: 1.5px solid var(--UOS-purple);
       }
+
+      .badge {
+        font-size: 0.8rem;
+        white-space: wrap;
+        --bs-badge-padding-x: 0.4em;
+        --bs-badge-padding-y: 0.4em;
+
+        &.supplier-trusted {
+          background-color: rgb(43, 159, 113);
+        }
+
+        &.supplier-non-trusted {
+          background-color: var(--bs-secondary);
+        }
+      }
     }
     
     .table-icon, .table-icon svg {
       color: var(--UOS-purple);
+      transition: color 0.2s ease-in-out;
       height: 25px;
       width: 25px;
+
+      &:hover {
+        color: rgba(var(--UOS-purple-rgb), 0.6); 
+      }
+    }
+
+    .table-link {
+      color: var(--UOS-purple);
+      // font-weight: bold;
+      transition: color 0.2s ease-in-out;
+
+      &:hover {
+        color: rgba(var(--UOS-purple-rgb), 0.6); 
+      }
     }
   }
 }

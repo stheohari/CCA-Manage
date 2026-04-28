@@ -32,7 +32,40 @@ TeamRole.delete_all
 User.delete_all
 
 # ------------------------------------------------------------------------------
-# Users
+# Real Users
+# ------------------------------------------------------------------------------
+
+james = User.create!(
+  username: 'el1jss', first_name: 'James', surname: 'Screaton',
+  email: 'j.screaton@sheffield.ac.uk', user_type: UserType::STAFF,
+)
+
+# Team 29 Users ---------
+
+conrad = User.create!(
+  username: 'aca24cr', first_name: 'Conrad', surname: 'Robinson',
+  email: 'crobinson6@sheffield.ac.uk', user_type: UserType::ACADEMIC
+)
+saul = User.create!(
+  username: 'ace23st', first_name: 'Saul', surname: 'Theohari',
+  email: 'sigmaballs@eg.com', user_type: UserType::ACADEMIC
+)
+estella = User.create!(
+  username: 'acb23ep', first_name: 'Estella', surname: 'Perkons',
+  email: 'eperkons1@sheffield.ac.uk', user_type: UserType::STAFF
+)
+anna = User.create!(
+  username: 'acd24ap', first_name: 'Anna', surname: 'Pakhaliuk',
+  email: 'apakhaliuk1@sheffield.ac.uk', user_type: UserType::ACADEMIC
+)
+owen = User.create!(
+  username: 'acb23ob', first_name: 'Owen', surname: 'Brooks',
+  email: 'obrooks1@sheffield.ac.uk', user_type: UserType::NONE
+)
+
+
+# ------------------------------------------------------------------------------
+# Demo Users
 # ------------------------------------------------------------------------------
 
 # No-Type-Assigned Users ---------
@@ -124,31 +157,31 @@ rachel = User.create!(
   email: 'rachel@example.com', user_type: UserType::ACADEMIC
 )
 abe = User.create!(
-  username: 'Abe341', first_name: 'Abe', surname: 'Labe', 
+  username: 'Abe341', first_name: 'Abe', surname: 'Labe',
   email: 'abe@example.com', user_type: UserType::ACADEMIC
 )
 graham = User.create!(
-  username: 'Graham633', first_name: 'Graham', surname: 'White', 
+  username: 'Graham633', first_name: 'Graham', surname: 'White',
   email: 'graham@example.com', user_type: UserType::ACADEMIC
 )
 candy = User.create!(
-  username: 'Candy222', first_name: 'Candy', surname: 'Morris', 
+  username: 'Candy222', first_name: 'Candy', surname: 'Morris',
   email: 'candy@example.com', user_type: UserType::ACADEMIC
 )
 lola = User.create!(
-  username: 'Lola330', first_name: 'Lola', surname: 'Plant', 
+  username: 'Lola330', first_name: 'Lola', surname: 'Plant',
   email: 'lola@example.com', user_type: UserType::ACADEMIC
 )
 orson = User.create!(
-  username: 'Orson533', first_name: 'Orson', surname: 'Maxwell', 
+  username: 'Orson533', first_name: 'Orson', surname: 'Maxwell',
   email: 'orson@example.com', user_type: UserType::ACADEMIC
 )
 jax = User.create!(
-  username: 'Jax678', first_name: 'Jax', surname: 'Jackson', 
+  username: 'Jax678', first_name: 'Jax', surname: 'Jackson',
   email: 'jax@example.com', user_type: UserType::ACADEMIC
 )
 maia = User.create!(
-  username: 'maia222', first_name: 'Maia', surname: 'Maeson', 
+  username: 'maia222', first_name: 'Maia', surname: 'Maeson',
   email: 'maia@example.com', user_type: UserType::ACADEMIC
 )
 
@@ -175,6 +208,11 @@ owen = User.create!(
   email: 'obrooks1@sheffield.ac.uk', user_type: UserType::NONE
 )
 
+harry = User.create!(
+  username: 'aca24hej', first_name: 'Harry', surname: 'James',
+  email: 'hejames1@sheffield.ac.uk', user_type: UserType::STAFF
+)
+
 # ------------------------------------------------------------------------------
 # Staff Assignments
 # ------------------------------------------------------------------------------
@@ -187,7 +225,9 @@ staff_access_data = [
   { user_id: david.id, role: RoleMee::ADMIN_TEAM, assigned_by_id: david.id },
   { user_id: isobel.id, role: RoleMee::READ_ONLY_REVIEWER, assigned_by_id: david.id },
   { user_id: jordan.id, role: RoleMee::CCA_TECHNICIAN, assigned_by_id: david.id },
-  { user_id: anna.id, role: RoleMee::SAFETY_COORDINATOR, assigned_by_id: david.id }
+  { user_id: anna.id, role: RoleMee::SAFETY_COORDINATOR, assigned_by_id: david.id },
+  { user_id: estella.id, role: RoleMee::FINANCE_TEAM, assigned_by_id: david.id },
+  { user_id: james.id, role: RoleMee::FINANCE_TEAM, assigned_by_id: david.id }
 ]
 StaffAccess.insert_all!(staff_access_data)
 
@@ -270,28 +310,20 @@ team_roles = [
 TeamRole.upsert_all(team_roles)
 
 academic_data = [
-  { user_id: alice.id, cca_id: comp_sci.id, team_role_id: 1, assigned_by_id: david.id },
-  { user_id: charlie.id, cca_id: comp_sci.id, team_role_id: 4, assigned_by_id: david.id },
-  { user_id: oscar.id, cca_id: comp_sci.id, team_role_id: 3, assigned_by_id: david.id },
-  { user_id: lisa.id, cca_id: comp_sci.id, team_role_id: 2, assigned_by_id: david.id },
-  { user_id: abe.id, cca_id: comp_sci.id, team_role_id: 2, assigned_by_id: david.id },
-  { user_id: graham.id, cca_id: comp_sci.id, team_role_id: 2, assigned_by_id: david.id },
-  { user_id: candy.id, cca_id: comp_sci.id, team_role_id: 2, assigned_by_id: david.id },
-  { user_id: lola.id, cca_id: comp_sci.id, team_role_id: 2, assigned_by_id: david.id },
-  { user_id: orson.id, cca_id: comp_sci.id, team_role_id: 2, assigned_by_id: david.id },
-  { user_id: jax.id, cca_id: comp_sci.id, team_role_id: 2, assigned_by_id: david.id },
-  { user_id: maia.id, cca_id: comp_sci.id, team_role_id: 2, assigned_by_id: david.id },
-  { user_id: paul.id, cca_id: math.id, team_role_id: 6, assigned_by_id: david.id },
-  { user_id: nancy.id, cca_id: math.id, team_role_id: 4, assigned_by_id: david.id },
-  { user_id: kate.id, cca_id: math.id, team_role_id: 1, assigned_by_id: david.id },
-  { user_id: quincy.id, cca_id: math.id, team_role_id: 3, assigned_by_id: david.id },
-  { user_id: jacob.id, cca_id: physics.id, team_role_id: 1, assigned_by_id: david.id },
-  { user_id: michael.id, cca_id: physics.id, team_role_id: 4, assigned_by_id: david.id },
-  { user_id: eve.id, cca_id: physics.id, team_role_id: 3, assigned_by_id: david.id },
-  { user_id: rachel.id, cca_id: physics.id, team_role_id: 6, assigned_by_id: david.id },
-  { user_id: saul.id, cca_id: comp_sci.id, team_role_id: 5, assigned_by_id: david.id },
-  { user_id: anna.id, cca_id: comp_sci.id, team_role_id: 1, assigned_by_id: david.id },
-  { user_id: estella.id, cca_id: comp_sci.id, team_role_id: 2, assigned_by_id: david.id }
+  { user_id: alice.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Project Lead').first.id, assigned_by_id: david.id }, # 1 - Project lead
+  { user_id: charlie.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Academic Lead').first.id, assigned_by_id: david.id }, # 4 - Academic lead
+  { user_id: oscar.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Finance Officer').first.id, assigned_by_id: david.id }, # 3 - Finance officer
+  { user_id: lisa.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Project Lead').first.id, assigned_by_id: david.id }, # 1 - Project lead
+  { user_id: paul.id, cca_id: math.id, team_role_id: TeamRole.where(role_name: 'Safety Officer').first.id, assigned_by_id: david.id }, # 6 - Safety officer
+  { user_id: nancy.id, cca_id: math.id, team_role_id: TeamRole.where(role_name: 'Academic Lead').first.id, assigned_by_id: david.id }, # 4 - Academic lead
+  { user_id: kate.id, cca_id: math.id, team_role_id: TeamRole.where(role_name: 'Project Lead').first.id, assigned_by_id: david.id }, # 1 - Project lead
+  { user_id: quincy.id, cca_id: math.id, team_role_id: TeamRole.where(role_name: 'Finance Officer').first.id, assigned_by_id: david.id }, # 3 - Finance officer
+  { user_id: jacob.id, cca_id: physics.id, team_role_id: TeamRole.where(role_name: 'Project Lead').first.id, assigned_by_id: david.id }, # 1 - Project lead
+  { user_id: michael.id, cca_id: physics.id, team_role_id: TeamRole.where(role_name: 'Academic Lead').first.id, assigned_by_id: david.id }, # 4 - Academic lead
+  { user_id: eve.id, cca_id: physics.id, team_role_id: TeamRole.where(role_name: 'Finance Officer').first.id, assigned_by_id: david.id }, # 3 - Finance officer
+  { user_id: rachel.id, cca_id: physics.id, team_role_id: TeamRole.where(role_name: 'Safety Officer').first.id, assigned_by_id: david.id }, # 6 - Safety officer
+  { user_id: saul.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Custom').first.id, assigned_by_id: david.id }, # 5 - Custom role
+  { user_id: anna.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Project Lead').first.id, assigned_by_id: david.id } # 1 - Project lead
 ]
 AcademicAccess.insert_all!(academic_data)
 
