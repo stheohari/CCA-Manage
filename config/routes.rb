@@ -31,7 +31,7 @@ Rails.application.routes.draw do
 
   # Purchases with approval workflow actions (REQ-14, REQ-17, REQ-21, REQ-24, REQ-25)
   get 'audit_trail', to: 'audit_trail#index'
-  resources :purchases, only: %i[index show new create] do
+  resources :purchases, only: %i[index show new create edit update] do
     member do
       patch :approve
       patch :decline
@@ -79,6 +79,9 @@ Rails.application.routes.draw do
   patch 'current_cca', to: 'current_cca#update'
 
   root 'pages#home'
+
+  match '/404', to: 'errors#not_found', via: :all
+  match '/500', to: 'errors#internal_server_error', via: :all
 
   match '*path', to: 'errors#not_found', via: :all unless Rails.env.development?
 end
