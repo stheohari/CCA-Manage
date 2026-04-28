@@ -10,12 +10,36 @@ class CcasController < ApplicationController
 
   include CcaActivityHelper
 
+  def index
+    unless current_user.user_type == UserType::STAFF || (current_user.user_type == UserType::ACADEMIC && can?(:edit, Cca))
+      redirect_to(
+        cca_path(current_user.ccas.first),
+        alert: "You are not authorised to access the CCA list. Redirected to your CCA page instead."
+      )
+      return
+    end
+
+    @q = Cca.active
+            .ransack(params[:q])
+
+    # sorts and pagination
+    result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 10
+    @q.sorts = 'updated_at desc' if @q.sorts.empty?
+
+    @ccas = @q.result
+    @pagy, @ccas = pagy(@ccas, limit: result_limit)
+
+    set_searches_ccas
+    set_filters_ccas
+    set_sorts_ccas
+  end
+
   # GET ccas/[id] - academics
   def show
-    unless @user_cca.present?
-      set_cca
-    else
+    if current_user.user_type != UserType::STAFF && @user_cca.present?
       @cca = @user_cca
+    else
+      set_cca
     end
     authorise_cca_access_for_cca(@cca)
 
@@ -23,34 +47,25 @@ class CcasController < ApplicationController
     @budgets = can?(:read, Budget) ? Budget.active.where(cca_id: @cca.id) : nil
     @show_budgets = (can?(:read, Budget) && @budgets&.any?)
 
-    # get members for the cca
-    @members = AcademicAccess.where(cca_id: @cca.id).includes(:user).map(&:user)
+    # get members for the cca, separating those with roles (e.g. academic lead) from those without (e.g. student)
+    no_perms_roles = TeamRole
+                       .where(role_type: RoleTypeAcademic::STUDENT)
+                       .or(
+                         TeamRole
+                             .where(role_type: RoleTypeAcademic::CUSTOM)
+                       )
+                       .pluck(:id)
+    @non_roled_members = AcademicAccess.where(cca_id: @cca.id)
+                                     .where(team_role_id: no_perms_roles)
+                                     .includes(:user, :team_role)
+                                     .map(&:user)
+    @roled_members = AcademicAccess.where(cca_id: @cca.id)
+                                   .where.not(team_role_id: no_perms_roles)
+                                   .includes(:user)
+                                   .map(&:user)
 
     # get recent activity for this cca, including purchase updates, budget updates, cca changes
     @recent_activity = get_recent_activity_for_cca(@cca.id, 20)
-  end
-
-  # GET ccas/overview - staff
-  def overview
-    authorize! :read, Cca
-
-    # redirect if unauthorised
-    if current_user.user_type != UserType::STAFF
-      redirect_to(
-        root_path,
-        alert: "You are not authorised to access this page."
-      )
-      return
-    end
-
-    # get all CCAs for switching between them
-    @all_ccas = Cca.active.all
-
-    # get data for the specific CCA
-    @selected_cca = params[:cca_id].blank? ? @all_ccas.first : Cca.find(params[:cca_id])
-    @budgets = Budget.active.where(cca_id: @selected_cca.id)
-    @members = AcademicAccess.where(cca_id: @selected_cca.id).includes(:user).map(&:user)
-    @recent_activity = get_recent_activity_for_cca(@selected_cca.id, 20)
   end
 
   # GET ccas/purchases
@@ -82,7 +97,7 @@ class CcasController < ApplicationController
                    .includes(:requestor, :current_step, :supplier, items: :item_categories)
                    .ransack(params[:q])
       @page_title = "Your CCA's Purchases"
-      @page_text = "Open and closed purchase requests for #{@user_cca.title}."
+      @page_text = "Open and closed purchase requests for #{@user_cca&.title}."
     end
 
     @q.sorts = 'updated_at desc' if @q.sorts.empty?
@@ -90,9 +105,9 @@ class CcasController < ApplicationController
     result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 10
     @pagy, @purchases = pagy(@purchases, limit: result_limit)
 
-    set_searches(is_staff)
-    set_filters(is_staff)
-    set_sorts(is_staff)
+    set_searches_purchases(is_staff)
+    set_filters_purchases(is_staff)
+    set_sorts_purchases(is_staff)
 
     @staff_user = is_staff
   end
@@ -107,7 +122,7 @@ class CcasController < ApplicationController
     # Check if user can access this CCA
     unless can?(:read, @cca)
       redirect_to root_path, status: :forbidden
-      return
+      nil
     end
   end
 
@@ -115,15 +130,15 @@ class CcasController < ApplicationController
     # Check if user can access the given CCA
     unless can?(:read, cca)
       redirect_to root_path, status: :forbidden
-      return
+      nil
     end
   end
 
   def parse_decimal(value)
-    return nil if value.blank?
+    nil if value.blank?
 
     BigDecimal(value.to_s)
-  rescue ArgumentError
+    rescue ArgumentError
     nil
   end
 
@@ -131,12 +146,29 @@ class CcasController < ApplicationController
     params.expect(cca: %i[title description risk_assessment_url])
   end
 
-  def set_searches(is_staff)
+  def set_searches_ccas
+    @searches = [:title_or_description_cont]
+    @search_placeholder = 'Search title/description...'
+  end
+
+  def set_filters_ccas
+    @filters = [
+
+    ]
+  end
+
+  def set_sorts_ccas
+    @sorts = [
+
+    ]
+  end
+
+  def set_searches_purchases(is_staff)
     @searches = [:brief_description_or_requestor_surname_or_supplier_supplier_name_cont]
     @search_placeholder = 'Search desc/requestor/supplier...'
   end
 
-  def set_filters(is_staff)
+  def set_filters_purchases(is_staff)
     if is_staff
       @filters = [
         {
@@ -227,7 +259,7 @@ class CcasController < ApplicationController
     end
   end
 
-  def set_sorts(is_staff)
+  def set_sorts_purchases(is_staff)
     if is_staff
       @sorts = [
         ['Recently Updated', 'updated_at desc'],

@@ -1,0 +1,56 @@
+.page-header-container
+  = render 'shared/page_header', title: 'All CCAs', small_text: 'Showing info for all CCAs.'
+  = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'ccas-table'
+
+-# turbo frame to ensure only cca table is re-rendered when filters/search/sort change
+= turbo_frame_tag 'ccas-table', data: { turbo_action: 'advance' } do
+
+  -# badges displaying any active filters
+  = render 'shared/filter_badges', q: @q
+
+  -# global purchases table
+  .table-container
+    %table.table
+      %thead
+        %tr
+          %th
+            Title
+          %th
+            Description
+          %th
+            Academic Lead(s)
+          %th
+            Risk Assessment Link
+          %th
+            Last Updated
+          %th
+            View
+
+      %tbody
+        - @ccas.each do |cca|
+          - academic_lead_role = TeamRole.find_by(role_type: RoleTypeAcademic::ACADEMIC_LEAD)
+          - academic_leads = academic_lead_role ? cca.academic_accesses.where(team_role_id: academic_lead_role.id).map(&:user) : []
+          %tr
+            %td
+              = cca.title
+            %td
+              = truncate(cca.description, length: 100) + "..."
+            %td
+              - academic_leads.each do |al|
+                %span.badge.text-bg-secondary
+                  = "#{al.first_name} #{al.surname}"
+            %td
+              - if cca.risk_assessment_url.present?
+                = link_to cca.risk_assessment_url, target: '_blank', rel: 'noopener', class: 'table-link' do
+                  = bootstrap_icon 'file-earmark-text', class: 'table-icon'
+                  View Risk Assessment
+              - else
+                No risk assessment link
+            %td
+              = cca.updated_at.strftime('%d %b %Y')
+            %td.min-last
+              = link_to "/ccas/#{cca.id}", target: '_blank', rel: 'noopener', class: 'table-link' do
+                = bootstrap_icon 'eye', class: 'table-icon'
+
+  - if @ccas.any?
+    = render 'shared/pagy_nav'

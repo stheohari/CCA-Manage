@@ -106,7 +106,7 @@
               -# for staff
               - if current_user.user_type == UserType::STAFF
                 %li.nav-item
-                  = link_to overview_ccas_path, class: get_nav_link_active(overview_ccas_path) do
+                  = link_to ccas_path, class: get_nav_link_active(ccas_path) do
                     = bootstrap_icon 'people'
                     View CCAs
 
