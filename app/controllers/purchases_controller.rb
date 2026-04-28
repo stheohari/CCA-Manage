@@ -4,6 +4,8 @@ class PurchasesController < ApplicationController
   include Pagy::Method
   before_action :authenticate_user!
   # load_and_authorize_resource except: %i[pending]
+  before_action :load_purchase, only: %i[approve decline request_more_info send_back withdraw mark_ordered mark_unable_to_order]
+  before_action :block_if_awaiting_student_response, only: %i[approve decline request_more_info send_back]
 
   PURCHASE_FIELDS = %i[
     brief_description
@@ -394,7 +396,6 @@ class PurchasesController < ApplicationController
   # Safety approve -> moves to MEE Finance Review.
   # Finance approve -> moves to Order Approved.
   def approve
-    @purchase = Purchase.find(params[:id])
     authorize! :approve, @purchase
 
     next_stage = determine_next_stage_for_approve(@purchase)
@@ -413,7 +414,6 @@ class PurchasesController < ApplicationController
   # Safety/Finance staff decline a purchase request.
   # Comment required. Request is permanently closed.
   def decline
-    @purchase = Purchase.find(params[:id])
     authorize! :decline, @purchase
 
     comment = params[:comment].to_s.strip
@@ -437,7 +437,6 @@ class PurchasesController < ApplicationController
   # Safety/Finance staff request more information.
   # Comment required. Stays at the same stage with a new pending step.
   def request_more_info
-    @purchase = Purchase.find(params[:id])
     authorize! :request_more_info, @purchase
 
     comment = params[:comment].to_s.strip
@@ -461,7 +460,6 @@ class PurchasesController < ApplicationController
   # Safety/Finance staff send request back to a previous stage.
   # Comment required. Dropdown selects which stage to return to.
   def send_back
-    @purchase = Purchase.find(params[:id])
     authorize! :send_back, @purchase
 
     comment = params[:comment].to_s.strip
@@ -492,7 +490,6 @@ class PurchasesController < ApplicationController
   # Student withdraws their own request.
   # Brief reason required. Cannot be reactivated.
   def withdraw
-    @purchase = Purchase.find(params[:id])
     authorize! :withdraw, @purchase
 
     comment = params[:comment].to_s.strip
@@ -510,7 +507,6 @@ class PurchasesController < ApplicationController
 
   # CCA Technician marks an approved purchase as ordered.
   def mark_ordered
-    @purchase = Purchase.find(params[:id])
     authorize! :mark_ordered, @purchase
 
     @purchase.mark_ordered!(user: current_user)
@@ -523,7 +519,6 @@ class PurchasesController < ApplicationController
   # CCA Technician marks an approved purchase as unable to order.
   # Sends request back to student to find alternative supplier.
   def mark_unable_to_order
-    @purchase = Purchase.find(params[:id])
     authorize! :mark_unable_to_order, @purchase
 
     comment = params[:comment].to_s.strip
@@ -1021,5 +1016,17 @@ class PurchasesController < ApplicationController
         ['Oldest Submitted', 'created_at asc']
       ]
     end
+  end
+
+  def load_purchase
+    @purchase = Purchase.find(params[:id])
+  end
+
+  def block_if_awaiting_student_response
+    return unless @purchase.awaiting_student_response?
+
+    redirect_to @purchase,
+                alert: "This request is awaiting the student's response. " \
+                       'You can act on it once they have updated their submission.'
   end
 end
