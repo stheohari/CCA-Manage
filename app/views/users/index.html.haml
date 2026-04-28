@@ -290,7 +290,7 @@
                         = f.text_field :user_lookup,
                           value: params[:user_lookup], 
                           class: 'form-control bg-white', 
-                          placeholder: "Enter user's username or email...", 
+                          placeholder: "Enter username or email...", 
                           required: true,
                           autocomplete: 'off'
                         = f.submit 'Find', class: 'btn btn-secondary'
@@ -393,10 +393,10 @@
                     = form_with url: users_path, method: :get, data: { turbo_frame: 'staff-roles' } do |f|
                       = f.hidden_field :tab, value: 'staff-roles'
                       .input-group
-                        = f.text_field :username, 
-                          value: params[:username], 
+                        = f.text_field :user_lookup, 
+                          value: params[:user_lookup], 
                           class: 'form-control bg-white', 
-                          placeholder: 'Username...', 
+                          placeholder: 'Enter username or email...', 
                           required: true,
                           autocomplete: 'off'
                         = f.submit 'Find', class: 'btn btn-secondary'
@@ -427,7 +427,7 @@
                 - if @staff_user
                   = form_with url: bulk_update_staff_accesses_path, method: :post, html: { data: { turbo_frame: '_top' } } do |f|
                     = f.hidden_field :user_id, value: @staff_user.id
-                    = f.hidden_field :username, value: params[:username]
+                    = f.hidden_field :user_lookup, value: params[:user_lookup]
 
                     .card.manage-card.selection-card
                       .card-header

@@ -82,8 +82,8 @@ class UsersController < ApplicationController
       end
 
     when 'staff-roles'
-      if params[:username].present?
-        searched_user = User.find_by(username: params[:username].strip.downcase)
+      if params[:user_lookup].present?
+        searched_user = User.find_by(username: params[:user_lookup].strip.downcase) || User.find_by(email: params[:user_lookup].strip.downcase)
 
         if searched_user
           if searched_user.user_type == UserType::STAFF
@@ -91,10 +91,10 @@ class UsersController < ApplicationController
             @existing_accesses = @staff_user.staff_accesses.active
             @available_accesses = available_staff_accesses(@staff_user)
           else
-            @search_error = "Cannot allocate staff roles to non-staff user '#{params[:username]}'."
+            @search_error = "Cannot allocate staff roles to non-staff user '#{params[:user_lookup]}'."
           end
         else
-          @search_error = "No user found with username '#{params[:username]}'."
+          @search_error = "No user found for '#{params[:user_lookup]}'."
         end
       end
     end

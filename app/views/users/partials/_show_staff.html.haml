@@ -27,20 +27,28 @@
           %span.list-info
             = user.email
 
-.col-md-6
-  .card.modal-card
-    .card-header
-      %h5.text-uppercase
-        = bootstrap_icon 'clock-history', class: 'me-2'
-        User History
-
-    .card-body
-      %ul.list-group.list-group-flush
         %li.list-group-item
           %span.list-title 
             Date Created
           %span.list-info
             = get_datetime_numerical(user.created_at)
+
+.col-md-6
+  .card.modal-card
+    .card-header
+      %h5.text-uppercase
+        = bootstrap_icon 'clock-history', class: 'me-2'
+        Staff Roles
+
+    .card-body
+      %ul.list-group.list-group-flush
+        %li.list-group-item
+          = link_to users_path(search_query: @user.username, user_lookup: @user.username, tab: 'staff-roles'), 
+            target: '_blank', 
+            class: 'access-card-link',
+            rel: 'noopener' do
+            Edit Staff Accesses
+            = bootstrap_icon 'box-arrow-right', class: 'icon'
 
         %li.list-group-item
           %span.list-title 

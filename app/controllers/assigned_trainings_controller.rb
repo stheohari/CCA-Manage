@@ -45,14 +45,14 @@ class AssignedTrainingsController < ApplicationController
     when 'assign'
       @assigned_training = AssignedTraining.new
 
-      if params[:username].present?
-        @searched_user = User.find_by(username: params[:username].strip.downcase)
+      if params[:user_lookup].present?
+        @searched_user = User.find_by(username: params[:user_lookup].strip.downcase) || User.find_by(email: params[:user_lookup].strip.downcase)
 
         if @searched_user
           @existing_trainings = @searched_user.assigned_trainings.active
           @available_modules = available_training_modules(@searched_user)
         else
-          @search_error = "No user found with username '#{params[:username]}'."
+          @search_error = "No user found for '#{params[:user_lookup]}'."
         end
       end
 
@@ -102,7 +102,7 @@ class AssignedTrainingsController < ApplicationController
         redirect_to assigned_trainings_path(tab: 'assign'), 
                     notice: notice
       else
-        redirect_to assigned_trainings_path(tab: 'assign', username: existing_training.user.username), 
+        redirect_to assigned_trainings_path(tab: 'assign', user_lookup: existing_training.user.username), 
                     alert: I18n.t('trainings.allocate.failed')
       end
 
@@ -122,13 +122,13 @@ class AssignedTrainingsController < ApplicationController
         redirect_to assigned_trainings_path(
           list_params: list_params, 
           tab: 'assign', 
-          username: @assigned_training.user.username
+          user_lookup: @assigned_training.user.username
         ), notice: notice
       else
         redirect_to assigned_trainings_path(
           list_params: list_params, 
           tab: 'assign', 
-          username: @assigned_training.user.username
+          user_lookup: @assigned_training.user.username
         ), alert: I18n.t('trainings.allocate.failed')
       end
     end

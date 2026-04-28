@@ -28,12 +28,12 @@ class StaffAccessesController < ApplicationController
       end
     end
 
-    redirect_to users_path(tab: 'staff-roles', username: params[:username]), 
+    redirect_to users_path(tab: 'staff-roles', user_lookup: params[:user_lookup]), 
                 notice: I18n.t('staff_accesses.update.success'),
                 status: :see_other
 
   rescue ActiveRecord::RecordInvalid => e
-    redirect_to users_path(tab: 'staff-roles', username: params[:username]), 
+    redirect_to users_path(tab: 'staff-roles', user_lookup: params[:user_lookup]), 
                 alert: I18n.t('staff_accesses.update.failed'),
                 status: :see_other
   end
