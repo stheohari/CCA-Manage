@@ -55,7 +55,16 @@ Rails.application.routes.draw do
   end
 
   # member management (admins)
-  resources :users
+  resources :users do
+    collection do
+      post :manual_create
+    end
+
+    member do
+      patch :reactivate
+    end
+  end
+
   resources :staff_accesses, only: [] do
     collection do
       post :bulk_update

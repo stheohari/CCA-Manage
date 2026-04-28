@@ -5,7 +5,7 @@
 class UsersController < ApplicationController
   include Pagy::Method
   before_action :authenticate_user!
-  before_action :set_user, only: %i[show edit update destroy]
+  before_action :set_user, only: %i[show edit update destroy reactivate]
 
   # GET users/ (manage users page)
   def index
@@ -54,20 +54,32 @@ class UsersController < ApplicationController
 
       set_filters('unset')
       set_sorts
+
+    when 'deactivated'
+      set_searches
+
+      @q = User.discarded
+               .ransack(global_search_params)
+      @q.sorts = 'username asc' if @q.sorts.empty?
+      @users = @q.result
+      @pagy, @users = pagy(@users, limit: result_limit)
+
+      set_filters('deactivated')
+      set_sorts
     
     when 'create'
       @user = User.new
 
-      # if params[:username].present?
-      #   @searched_user = User.find_by(username: params[:username].strip.downcase)
+      if params[:user_lookup].present?
+        @ldap_user = User.get_basic_ldap_user_info(params[:user_lookup])
 
-      #   if @searched_user
-      #     @existing_trainings = @searched_user.assigned_trainings.active
-      #     @available_modules = available_training_modules(@searched_user)
-      #   else
-      #     @search_error = "No user found with username '#{params[:username]}'."
-      #   end
-      # end
+        if @ldap_user
+          @searched_user = User.find_by(username: @ldap_user[:username])
+          @ldap_user_type = User.get_ldap_user_account_type(params[:user_lookup])
+        else
+          @search_error = "No UOS user found for '#{params[:user_lookup]}'."
+        end
+      end
 
     when 'staff-roles'
       if params[:username].present?
@@ -92,12 +104,14 @@ class UsersController < ApplicationController
     authorize! :read, @user
   end
 
-  def edit; end
+  def edit
+    authorize! :edit, User
+  end
 
   def update
     authorize! :edit, User
     
-    if @user.update(user_params)
+    if @user.update(user_type_params)
       redirect_to users_path(list_params), 
                   notice: I18n.t('users.update.success'),
                   status: :see_other
@@ -111,6 +125,23 @@ class UsersController < ApplicationController
     # user = User.new(username: params[:user][:username])
     user.get_info_from_ldap
     user.save
+  end
+
+  def manual_create
+    authorize! :create, User
+
+    # can't use the user_params method, so this safe extracts the user_type inline
+    user_type = params.require(:user).permit(:user_type)[:user_type]
+
+    user = User.create_new_user_from_ldap(params[:user_lookup], user_type)
+    if user.save
+      redirect_to users_path(tab: 'create'),
+                  notice: I18n.t('users.create.success'),
+                  status: :see_other
+    else
+      redirect_to users_path(tab: 'create', user_lookup: params[:user_lookup]), 
+                  alert: I18n.t('users.create.failed')
+    end
   end
 
   def destroy
@@ -141,10 +172,28 @@ class UsersController < ApplicationController
                 status: :see_other
   end
 
+  def reactivate
+    authorize! :destroy, User
+
+    @user.discarded_at = nil
+    
+    if @user.save
+      redirect_to users_path(list_params), 
+                  notice: I18n.t('users.reactivate.success'),
+                  status: :see_other
+    else
+      render :edit, status: :unprocessable_content
+    end
+  end
+
   private
 
   def set_user
     @user = User.find(params.expect(:id))
+  end
+
+  def user_type_params
+    params.exepct(user: %i[user_type])
   end
 
   def user_params
@@ -194,12 +243,12 @@ class UsersController < ApplicationController
     when 'academics'
       @filters = [
         {
-          label: 'Created At',
+          label: 'Date Created',
           type: :date_range,
           attribute: :user_created_at_date
         },
         {
-          label: 'Updated At',
+          label: 'Date Updated',
           type: :date_range,
           attribute: :user_updated_at_date
         }
@@ -214,12 +263,12 @@ class UsersController < ApplicationController
           collection: RoleMee::VALUES.map { |type| [RoleMee.humanise(type), type] }
         },
         {
-          label: 'Created At',
+          label: 'Date Created',
           type: :date_range,
           attribute: :user_created_at_date
         },
         {
-          label: 'Updated At',
+          label: 'Date Updated',
           type: :date_range,
           attribute: :user_updated_at_date
         }
@@ -227,14 +276,34 @@ class UsersController < ApplicationController
     when 'unset'
       @filters = [
         {
-          label: 'Created At',
+          label: 'Date Created',
           type: :date_range,
           attribute: :user_created_at_date
         },
         {
-          label: 'Updated At',
+          label: 'Date Updated',
           type: :date_range,
           attribute: :user_updated_at_date
+        }
+      ]
+    when 'deactivated'
+      @filters = [
+        {
+          label: 'User Type',
+          type: :select,
+          attribute: :user_type_in,
+          leave_format: true,
+          collection: UserType::VALUES.map { |type| [UserType.humanise(type), type] }
+        },
+        {
+          label: 'Date Created',
+          type: :date_range,
+          attribute: :user_created_at_date
+        },
+        {
+          label: 'Date Deactivated',
+          type: :date_range,
+          attribute: :user_discarded_at_date
         }
       ]
     end

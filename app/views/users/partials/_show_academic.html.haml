@@ -95,7 +95,7 @@
                   .d-flex.flex-row.justify-content-between
                     %span.access-info
                       Type: #{TrainingType.humanise(training.training_module.training_type)}
-                    = link_to assigned_trainings_path(id: training.training_id, user_id: user.id, tab: (training.completed? ? 'view-trained' : 'view-untrained')), 
+                    = link_to assigned_trainings_path(search_query: user.username, id: training.training_id, user_id: user.id, tab: (training.completed? ? 'view-trained' : 'view-untrained')), 
                       target: '_blank', 
                       class: 'access-card-link', 
                       rel: 'noopener' do

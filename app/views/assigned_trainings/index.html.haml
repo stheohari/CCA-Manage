@@ -1,6 +1,3 @@
--# TODO make merged filters less ugly, if i have the time
--# TODO make edit/create modals not flash on error, if i have the time
-
 .page-header-container
   = render 'shared/page_header', title: 'Manage Training', small_text: 'Manage training modules and assign training completion.'
 
@@ -255,7 +252,7 @@
                           Assign as Complete
 
                 - else
-                  .card.manage-card.waiting-card
+                  .card.manage-card.waiting-card.h-100
                     .card-body
                       = bootstrap_icon 'search'
                       %span Use the search panel to begin training assignment.

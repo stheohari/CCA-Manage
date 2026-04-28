@@ -78,6 +78,10 @@ class User < ApplicationRecord
     Arel.sql('user.updated_at::date')
   end
 
+  ransacker :user_discarded_at_date, type: :date do
+    Arel.sql('user.discarded_at::date')
+  end
+
   # allows easy search of full name
   ransacker :full_name do |parent|
     Arel.sql("CONCAT_WS(
@@ -132,7 +136,7 @@ class User < ApplicationRecord
 
   # Searchable attributes of the users table
   def self.ransackable_attributes(_auth_object = nil)
-    %w[first_name surname full_name username user_type user_created_at_date user_updated_at_date]
+    %w[first_name surname full_name username user_type user_created_at_date user_updated_at_date user_discarded_at_date]
   end
 
   def self.ransackable_associations(auth_object = nil)
@@ -178,6 +182,7 @@ class User < ApplicationRecord
     return if user_info.nil?
 
     {
+      username: user_info[:uid],
       first_name: user_info[:givenname],
       surname: user_info[:sn],
       display_name: user_info[:displayname],
@@ -190,6 +195,27 @@ class User < ApplicationRecord
     return if user_info.nil?
 
     user_info[:employeetype][0]
+  end
+
+  # Creates a new user from their identifier, if the identifier is found. If the
+  # user already exists, it returns that user. If the identifier is invalid, it
+  # returns nil.
+  def self.create_new_user_from_ldap(identifier, user_type)
+    # If the user is already in the system, just return them.
+    return User.first(username: identifier) if User.exists?(username: identifier)
+    return User.first(email: identifier) if User.exists?(email: identifier)
+
+    ldap_info = SheffieldLdapLookup::LdapFinder.new(identifier).lookup
+    return nil if ldap_info.nil?
+    
+    new_user = User.create(
+      username: ldap_info[:uid].join,
+      first_name: ldap_info[:givenname].join,
+      surname: ldap_info[:sn].join,
+      email: ldap_info[:mail].join,
+      user_type: user_type,
+    )
+    new_user
   end
 
   private
