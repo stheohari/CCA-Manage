@@ -95,8 +95,8 @@ RSpec.describe Cca do
   end
 
   describe '.ransackable_attributes' do
-    it 'whitelists only title' do
-      expect(described_class.ransackable_attributes).to eq(%w[title])
+    it 'whitelists title, description, risk assessment url and timestamps' do
+      expect(described_class.ransackable_attributes).to eq(%w[title description risk_assessment_url created_at updated_at])
     end
   end
 end

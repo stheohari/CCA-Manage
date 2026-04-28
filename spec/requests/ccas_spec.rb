@@ -139,7 +139,7 @@ RSpec.describe 'CCAs' do
         expect(response.body).to include('https://example.com/risk.pdf')
       end
 
-      it 'displays CCA members with their roles' do
+      it 'displays CCA members with their roles except default student role' do
         other_student = create(:user, user_type: UserType::ACADEMIC)
         AcademicAccess.create!(
           user: other_student,
@@ -151,7 +151,7 @@ RSpec.describe 'CCAs' do
         get cca_path(cca)
         expect(response.body).to include(student.first_name)
         expect(response.body).to include(student.surname)
-        expect(response.body).to include('Student')
+        expect(response.body).not_to include('Student')
         expect(response.body).to include(other_student.first_name)
         expect(response.body).to include(other_student.surname)
         expect(response.body).to include('Finance Officer')
@@ -220,7 +220,7 @@ RSpec.describe 'CCAs' do
       before { login_as(finance_coordinator, scope: :user) }
 
       it 'can view any CCA' do
-        get overview_ccas_path + "?cca_id=#{cca.id}"
+        get ccas_path(cca)
         expect(response).to have_http_status(:ok)
         expect(response.body).to include(cca.title)
       end
@@ -230,7 +230,7 @@ RSpec.describe 'CCAs' do
       before { login_as(finance_team, scope: :user) }
 
       it 'can view any CCA' do
-        get overview_ccas_path + "?cca_id=#{cca.id}"
+        get ccas_path(cca)
         expect(response).to have_http_status(:ok)
         expect(response.body).to include(cca.title)
       end
@@ -240,7 +240,7 @@ RSpec.describe 'CCAs' do
       before { login_as(safety_coordinator, scope: :user) }
 
       it 'can view any CCA' do
-        get overview_ccas_path + "?cca_id=#{cca.id}"
+        get ccas_path(cca)
         expect(response).to have_http_status(:ok)
         expect(response.body).to include(cca.title)
       end
