@@ -980,7 +980,7 @@ class PurchasesController < ApplicationController
           collection: Cca.active.distinct.order(:title).pluck(:title)
         },
         {
-          label: 'Date Created',
+          label: 'Date Submit',
           type: :date_range,
           attribute: :created_at_date
         }

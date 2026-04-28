@@ -76,7 +76,7 @@ module FilterPartialHelper
   def attr_to_label(attribute)
     case attribute
 
-    when 'item_categories_category_in', 'items_item_categories_category_in'
+    when 'active_item_categories_category_in', 'active_items_item_categories_category_in'
       'Category = '
     when 'unit_cost_gteq'
       'Unit Cost >= £'
@@ -100,6 +100,18 @@ module FilterPartialHelper
       'Submit After '
     when 'created_at_date_lteq'
       'Submit Before '
+    when 'user_created_at_date_gteq'
+      'Created After '
+    when 'user_created_at_date_lteq'
+      'Created Before '
+    when 'user_updated_at_date_gteq'
+      'Updated After '
+    when 'user_updated_at_date_lteq'
+      'Updated Before '
+    when 'user_discarded_at_date_gteq'
+      'Deactivated After '
+    when 'user_discarded_at_date_lteq'
+      'Deactivated Before '
     when 'created_date_gteq'
       'Created After '
     when 'created_date_lteq'
@@ -118,6 +130,10 @@ module FilterPartialHelper
       'Module Title = '
     when 'training_module_training_type_in', 'training_type_in'
       'Training Type = '
+    when 'active_staff_accesses_role_in'
+      'Staff Role = '
+    when 'user_type_in'
+      'User Type = '
 
     else
       "label unset for #{attribute}, update helper"

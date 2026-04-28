@@ -179,7 +179,7 @@ class CcasController < ApplicationController
           ]
         },
         {
-          label: 'Date Created',
+          label: 'Date Submit',
           type: :date_range,
           attribute: :created_at_date
         }
@@ -216,7 +216,7 @@ class CcasController < ApplicationController
           ]
         },
         {
-          label: 'Date Created',
+          label: 'Date Submit',
           type: :date_range,
           attribute: :created_at_date
         }

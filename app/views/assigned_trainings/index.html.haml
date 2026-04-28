@@ -24,6 +24,21 @@
   .card-body.pt-2
     .tab-content
 
+      -# for creating a new training module
+      - if can?(:create, TrainingModule) && @active_tab == 'modules'
+        .icons-container.tab.d-sm-flex.d-none
+          = link_to new_training_module_path(list_params), data: { turbo_frame: 'remote_modal' }, class: 'sliding-container' do
+            .icon-btn
+              = bootstrap_icon 'plus'
+            .span-container
+              %span Create
+        .icons-container.other-version.d-flex.d-sm-none
+          = link_to new_training_module_path(list_params), data: { turbo_frame: 'remote_modal' }, class: 'sliding-container' do
+            .icon-btn
+              = bootstrap_icon 'plus'
+            .span-container
+              %span Create
+
       - if @active_tab == 'view-trained'
         .tab-pane.fade#view-trained{ role: 'tabpanel', class: ('active show' if @active_tab == 'view-trained') }
           .page-header-container
@@ -259,16 +274,6 @@
 
       - if @active_tab == 'modules'
         .tab-pane.fade#modules{ role: 'tabpanel', class: ('active show' if @active_tab == 'modules') }
-
-          -# for creating a new training module
-          - if can?(:create, TrainingModule)
-            - content_for :tab_extra_icons do
-              = link_to new_training_module_path(list_params), data: { turbo_frame: 'remote_modal' }, class: 'sliding-container' do
-                .icon-btn
-                  = bootstrap_icon 'plus'
-                .span-container
-                  %span Create
-
           .page-header-container
             = render 'shared/page_header', title: 'Training Modules', small_text: 'Showing existing training modules.'
             = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'training-modules-table'

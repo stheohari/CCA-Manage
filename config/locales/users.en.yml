@@ -1,8 +1,11 @@
 en:
   users:
+    reactivate:
+      success: 'User was successfully reactivated.'
     create:
       success: 'User was successfully created.'
+      failed: 'User creation was unsuccessful.'
     update:
       success: 'User was successfully updated.'
     delete:
-      success: 'User was successfully deleted.'
+      success: 'User was successfully deactivated.'
