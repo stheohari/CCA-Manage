@@ -17,7 +17,10 @@ class UserNotificationsController < ApplicationController
                         END ASC,
                         user_notifications.created_at DESC"
                                 ))
-    @pagy, @user_notifications = pagy(scoped, items: 10)
+
+    result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 10
+    
+    @pagy, @user_notifications = pagy(scoped, limit: result_limit)
   end
 
   def update
