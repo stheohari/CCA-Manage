@@ -1,0 +1,10 @@
+-# locals: (background:, button_text:, path:, icon: nil)
+
+%div.mb-2
+  = link_to path,
+  style: "height: 48px;",
+  class: %W{w-100 opacity text-decoration-none d-flex align-items-center justify-content-center border #{background}} do
+    - if local_assigns.key?(:icon)
+      .me-2
+        = bootstrap_icon icon, style: "width: 1.3rem; height: 1.3rem;"
+    = button_text

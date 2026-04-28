@@ -4,7 +4,7 @@
   = button_to path, method: :patch,
   style: "height: 48px;",
   class: %W{w-100 opacity d-flex align-items-center justify-content-center border #{background}},
-  data: { turbo_confirm: confirmation_message} do
+  data: { turbo_confirm: confirmation_message}.compact do
     - if local_assigns.key?(:icon)
       .me-2
         = bootstrap_icon icon, style: "width: 1.3rem; height: 1.3rem;"

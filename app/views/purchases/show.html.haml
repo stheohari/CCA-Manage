@@ -26,7 +26,7 @@
               - if @current_step.stage == stage_name then
                 - stage_found = true
                 - current_stage = true
-                - terminal_element_visible = not @current_step.reviewer_action.nil? and @current_step.reviewer_action.in?(Purchase::TERMINAL_ACTIONS)
+                - terminal_element_visible = ((not @current_step.reviewer_action.nil?) and @current_step.reviewer_action.in?(Purchase::TERMINAL_ACTIONS))
               = render partial: "purchases/partials/timeline_element", locals: { stage_name: Stage.humanise(stage_name), current_stage: current_stage, stage_found: stage_found, terminal: false, bold: (current_stage and not terminal_element_visible) }
               - if current_stage then
                 - if terminal_element_visible then
@@ -47,8 +47,8 @@
           %div.d-flex.align-items-center
             -# PDF download button for approved/ordered purchases
             - if [Stage::ORDER_APPROVED, Stage::ORDER_PLACED].include?(@purchase.current_stage)
-              .container.mb-2
-                = link_to purchase_path(@purchase, format: :pdf), class: 'btn btn-outline-secondary btn-sm' do
+              .container.h-75
+                = link_to purchase_path(@purchase, format: :pdf), class: 'd-flex align-items-center btn h-100 btn-outline-secondary btn-sm' do
                   = bootstrap_icon 'file-earmark-pdf'
                   Download PDF
 

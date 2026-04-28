@@ -205,6 +205,8 @@ assigned_training = [
     marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
   { user_id: saul.id, training_id: finance.id,
     marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
+  { user_id: conrad.id, training_id: finance.id,
+    marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
 
 ]
 AssignedTraining.insert_all!(assigned_training)

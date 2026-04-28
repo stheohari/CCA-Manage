@@ -92,6 +92,12 @@
         placeholder: "Reason...",
         path: mark_unable_to_order_purchase_path(purchase),
         icon: 'ban'
+    - if can?(:update, purchase)
+      = render "purchases/partials/actions_link",
+          background: "neutral",
+          button_text: "Edit Request",
+          icon: "pencil",
+          path: edit_purchase_path(@purchase)
     - if can?(:withdraw, purchase)
       = render "purchases/partials/actions_text_input",
           background: "negative",
