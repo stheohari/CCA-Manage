@@ -121,6 +121,25 @@ class Purchase < ApplicationRecord
     current_step&.stage
   end
 
+  # True when the most recent completed step at the current stage was a
+  # request_more_info AND the student has not yet responded (no
+  # purchase_logs or item_logs created after that step's updated_at).
+  # Reviewers are blocked from acting until the student edits the request.
+  def awaiting_student_response?
+    return false unless current_step&.pending?
+
+    last_completed = approval_steps
+                     .completed
+                     .where(stage: current_step.stage)
+                     .order(created_at: :desc)
+                     .first
+    return false unless last_completed&.reviewer_action == ReviewerAction::REQUEST_MORE_INFO
+
+    cutoff = last_completed.updated_at
+    purchase_logs.where('purchase_logs.created_at > ?', cutoff).none? &&
+      item_logs.where('item_logs.created_at > ?', cutoff).none?
+  end
+
   # Returns true if the purchase has been terminally actioned (declined/withdrawn)
   def terminal?
     current_step&.reviewer_action.in?(TERMINAL_ACTIONS)
