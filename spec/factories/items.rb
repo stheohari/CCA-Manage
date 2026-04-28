@@ -26,5 +26,21 @@
 #
 FactoryBot.define do
   factory :item do
+    sequence(:description)  { |n| "Test item #{n}" }
+    sequence(:product_code) { |n| "SKU-#{n}" }
+    product_url  { 'https://example.com/product' }
+    quantity     { 1 }
+    unit_cost    { 9.99 }
+    vat_included { true }
+
+    purchase
+
+    trait :vat_excluded do
+      vat_included { false }
+    end
+
+    trait :discarded do
+      discarded_at { Time.current }
+    end
   end
 end

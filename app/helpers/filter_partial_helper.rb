@@ -93,6 +93,9 @@ module FilterPartialHelper
       'Submit After '
     when 'created_at_date_lteq'
       'Submit Before '
+    when 'purchase_current_step_stage_eq'
+      'Approval Status '
+
     else
       "label unset for #{attribute}, update helper"
     end

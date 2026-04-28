@@ -12,8 +12,7 @@ class ApplicationController < ActionController::Base
   # may be worth enabling caching for performance.
   before_action :update_headers_to_disable_caching
 
-  # Enforcing SSO Authentication for the CCA Management System (REQ-01 and
-  # REQ-02)
+  # Enforcing SSO Authentication for the CCA Management System
   # The system must authenticate all users via university SSO (MUSE credentials)
   # using the epiCAS gem.
   # The system must be completely inaccessible without a valid login. All pages,
@@ -21,7 +20,14 @@ class ApplicationController < ActionController::Base
   # page.
   before_action :authenticate_user!
 
-  before_action :set_cca_ids
+  before_action :set_user_cca
+
+  # Catch CanCanCan authorisation failures centrally so individual actions
+  # don't each need their own rescue, and users don't see a raw 500.
+  rescue_from CanCan::AccessDenied do |_exception|
+    redirect_to root_path,
+                alert: 'You are not authorised to perform that action.'
+  end
 
   private
 
@@ -32,16 +38,29 @@ class ApplicationController < ActionController::Base
     response.headers['Expires'] = '-1'
   end
 
-  # get the relevant CCA ids (this will change, temp)
-  def set_cca_ids
-    return unless current_user
-
-    if current_user.student?
-      @cca_id = current_user.cca_ids.first
-    elsif current_user.academic_lead?
-      @cca_id = current_user.led_cca_ids.first
-    end
+  # populate CCA navbar dropdown for academic leads
+  def set_led_ccas
+    return unless current_user&.academic_lead?
+    @led_ccas = Cca.find(id: user.led_cca_ids)
   end
+
+  def set_user_cca
+    @user_cca = if current_user&.user_type == UserType::ACADEMIC
+                  current_user.academic_accesses.first&.cca
+                elsif current_user&.user_type == UserType::STAFF
+                  Cca.active.first
+                end
+    session[:user_cca_id] = @user_cca&.id
+  end
+  def set_user_cca
+    @user_cca = if current_user&.user_type == UserType::ACADEMIC
+                  current_user.academic_accesses.first&.cca
+                elsif current_user&.user_type == UserType::STAFF
+                  Cca.active.first
+                end
+    session[:user_cca_id] = @user_cca&.id
+  end
+
   def not_found
     redirect_back_or_to("/404")
   end
