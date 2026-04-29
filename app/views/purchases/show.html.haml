@@ -15,7 +15,7 @@
           .flex-grow-1
           - if ((not @current_step.reviewer_action.nil?) and @current_step.reviewer_action.in?(Purchase::TERMINAL_ACTIONS))
             .rounded-circle.bg-danger{style: "width: 24px; height: 24px; outline: 1px solid #570503;"}
-            .small.ms-3.text-secondary.fw-bold.fs-4=ReviewerAction.humanise(@current_step.reviewer_action)
+            .small.ms-3.text-secondary.fw-bold.fs-4=ReviewerAction.humanise_past_tense(@current_step.reviewer_action)
           - else
             .rounded-circle.bg-primary{style: "width: 24px; height: 24px; outline: 1px solid #204463;"}
             .small.ms-3.text-secondary.fw-bold.fs-4=Stage.humanise(@current_step.stage)
@@ -59,7 +59,7 @@
           %div.d-flex.align-items-center
             -# PDF download button for approved/ordered purchases
             - if [Stage::ORDER_APPROVED, Stage::ORDER_PLACED].include?(@purchase.current_stage)
-              .container.h-75
+              .container.h-75{style: "max-height: 65px"}
                 = link_to purchase_path(@purchase, format: :pdf), class: 'd-flex align-items-center btn h-100 btn-outline-secondary btn-sm' do
                   = bootstrap_icon 'file-earmark-pdf'
                   Download PDF
@@ -175,6 +175,6 @@
 
   -# if the purchase is terminal or you don't have permissions to do actions then don't display the actions panel
   - if not @purchase.terminal? and (can?(:withdraw, @purchase) or can?(:mark_ordered, @purchase) or can?(:approve, @purchase))
-    .col-3.position-relative.w-100.flex-first-child.mb-2{style: "padding-left: 0.75rem; padding-right: 0.75rem;"}
+    .col-3.position-relative.actions-panel-container.mb-2{style: "padding-left: 0.75rem; padding-right: 0.75rem;"}
       -# actions panel
       = render "purchases/partials/actions_panel", purchase: @purchase, completed_stages: @legal_transitions

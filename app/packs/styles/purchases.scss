@@ -403,8 +403,9 @@
   .hide-lg {
     display: block;
   }
-  .flex-first-child {
+  .actions-panel-container {
     order: -1;
+    flex-grow: 1;
   }
 }
 @media(min-width: 993px) {
@@ -418,5 +419,3 @@
     order: 0;
   }
 }
-
-
