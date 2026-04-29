@@ -7,8 +7,20 @@
 
 .row
   .col.p-0
+    -# if the display is too small for the timeline, show a message with your current block
     -# timeline
-    %section.container.mb-2
+    %section.container.mb-2.hide-lg
+      .card
+        .card-body.rounded-2.d-flex.align-items-center
+          .flex-grow-1
+          - if ((not @current_step.reviewer_action.nil?) and @current_step.reviewer_action.in?(Purchase::TERMINAL_ACTIONS))
+            .rounded-circle.bg-danger{style: "width: 24px; height: 24px; outline: 1px solid #570503;"}
+            .small.ms-3.text-secondary.fw-bold.fs-4=ReviewerAction.humanise(@current_step.reviewer_action)
+          - else
+            .rounded-circle.bg-primary{style: "width: 24px; height: 24px; outline: 1px solid #204463;"}
+            .small.ms-3.text-secondary.fw-bold.fs-4=Stage.humanise(@current_step.stage)
+          .flex-grow-1
+    %section.container.mb-2.show-lg
       .card
         .card-header
           .text-muted.small Timeline
@@ -151,7 +163,6 @@
 
     -# comments thread
     %section.container
-      -# Timeline
       %h2.m-4.mb-2 Activity
       - if @current_step.present?
         - awaiting_response = @purchase.awaiting_student_response?
@@ -164,7 +175,6 @@
 
   -# if the purchase is terminal or you don't have permissions to do actions then don't display the actions panel
   - if not @purchase.terminal? and (can?(:withdraw, @purchase) or can?(:mark_ordered, @purchase) or can?(:approve, @purchase))
-    .col-3.ps-0.position-relative
-      .position-fixed{style: "width: 20vw; right: calc(var(--bs-gutter-x) * 0.5);"}
-        -# actions panel
-        = render "purchases/partials/actions_panel", purchase: @purchase, completed_stages: @legal_transitions
+    .col-3.position-relative.w-100.flex-first-child.mb-2{style: "padding-left: 0.75rem; padding-right: 0.75rem;"}
+      -# actions panel
+      = render "purchases/partials/actions_panel", purchase: @purchase, completed_stages: @legal_transitions
