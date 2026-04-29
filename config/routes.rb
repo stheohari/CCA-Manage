@@ -55,7 +55,7 @@ Rails.application.routes.draw do
   end
 
   # member management (admins)
-  resources :users do
+  resources :users, except: %i[create] do
     collection do
       post :manual_create
     end

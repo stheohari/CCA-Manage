@@ -193,7 +193,7 @@ class UsersController < ApplicationController
   end
 
   def user_type_params
-    params.exepct(user: %i[user_type])
+    params.expect(user: %i[user_type])
   end
 
   def user_params

@@ -202,8 +202,8 @@ class User < ApplicationRecord
   # returns nil.
   def self.create_new_user_from_ldap(identifier, user_type)
     # If the user is already in the system, just return them.
-    return User.first(username: identifier) if User.exists?(username: identifier)
-    return User.first(email: identifier) if User.exists?(email: identifier)
+    return User.find_by(username: identifier) if User.exists?(username: identifier)
+    return User.find_by(email: identifier) if User.exists?(email: identifier)
 
     ldap_info = SheffieldLdapLookup::LdapFinder.new(identifier).lookup
     return nil if ldap_info.nil?

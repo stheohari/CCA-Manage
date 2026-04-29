@@ -35,11 +35,11 @@
               = purchase.brief_description
             %td
               - if supplier.trusted
-                %span.bg-success
+                %span.badge.bg-success
                   = bootstrap_icon 'check-lg', style: 'width: 1rem; height: 1rem;'
                   = supplier.supplier_name
               - else
-                %span.bg-secondary
+                %span.badge.bg-secondary
                   = bootstrap_icon 'x-circle-fill'
                   = supplier.supplier_name
             %td

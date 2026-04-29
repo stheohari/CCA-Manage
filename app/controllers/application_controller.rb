@@ -22,8 +22,6 @@ class ApplicationController < ActionController::Base
 
   before_action :set_user_cca
 
-  before_action :apply_global_search_query
-
   # Catch CanCanCan authorisation failures centrally so individual actions
   # don't each need their own rescue, and users don't see a raw 500.
   rescue_from CanCan::AccessDenied do |_exception|
@@ -56,18 +54,7 @@ class ApplicationController < ActionController::Base
   def not_found
     redirect_back_or_to("/404")
   end
-
-  # standardises the search parameter so that it doesn't show as a filter badge
-  def apply_global_search_query
-    return if params[:search_query].blank? || @searches.blank?
-
-    # check that params[:q] actually exists, or make a new hash if it doesn't
-    params[:q] ||= {}
-    
-    # inject the search params as search_query into the url
-    params[:q][@searches] = params[:search_query]
-  end
-
+  
   # sorts out issue with multiple search bars on a page (tabs) + reworked search bar
   def global_search_params
     # get existing filters or make a new hash
