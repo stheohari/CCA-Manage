@@ -316,7 +316,7 @@ engine_purchase = Purchase.create!(
   risk_assessment_url: 'coolurl.com', technical_file_url: 'othercoolurl.com'
 )
 pcb_purchase = Purchase.create!(
-  requestor_id: oscar.id, cca: comp_sci, supplier: tech_supplier, budget: comp_sci_budget,
+  requestor_id: saul.id, cca: comp_sci, supplier: tech_supplier, budget: comp_sci_budget,
   brief_description: 'PCB Boards', purpose: 'PCB board stuff'
 )
 energy_purchase = Purchase.create!(
@@ -643,6 +643,8 @@ pcb_purchase.current_step.update!(
   reviewer: frank, reviewer_action: ReviewerAction::REQUEST_MORE_INFO,
   comment: "Aren't these going to blow up?", updated_at: Time.now
 )
+# create blank step and update the purchase current step
+pcb_purchase.update_columns(:approval_step_id => ApprovalStep.create!(reviewer: nil, stage: Stage::MEE_SAFETY_REVIEW, reviewer_action: nil, purchase: pcb_purchase).id)
 
 # ENERGY --- request declined
 
@@ -685,6 +687,8 @@ hollow_purchase_three.log_creator_id = david.id
 hollow_purchase_one.update_attribute(:approval_step_id, ApprovalStep.find_by(purchase_id: hollow_purchase_one.id).id)
 hollow_purchase_two.update_attribute(:approval_step_id, ApprovalStep.find_by(purchase_id: hollow_purchase_two.id).id)
 hollow_purchase_three.update_attribute(:approval_step_id, ApprovalStep.find_by(purchase_id: hollow_purchase_three.id).id)
+
+hollow_purchase_two.update_attribute(:approval_step_id, ApprovalStep.create(purchase_id: hollow_purchase_two.id, stage: Stage::ORDER_PLACED).id)
 
 # FILAMENT --- needs reviewing by finance
 

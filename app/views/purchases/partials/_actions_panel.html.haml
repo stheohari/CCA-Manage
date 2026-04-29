@@ -1,5 +1,6 @@
 -# locals: (purchase:, completed_stages:)
 
+-# are you about to tell me I'm not allowed in file css...
 :css
   .positive {
     background-color: hsl(110 100% 80%);
@@ -22,9 +23,6 @@
   .neutral:hover {
     background-color: hsl(42 100% 70%);
   }
-
-
-
   .interactive {
     &:hover .expands,
     &:focus-within .expands {
@@ -32,7 +30,7 @@
       transition: max-height 0.35s ease-in;
     }
     .expands {
-      max-height: 0px;
+      max-height: 0;
       overflow: hidden;
       transition: max-height 0.2s ease-out;
     }
@@ -48,36 +46,44 @@
   .card-header.text-white.fw-bold.d-flex.align-items-center.justify-content-center{style: "background-color: var(--UOS-purple)"}
     .card-title.m-0 Actions
   .card-body
-    - if can?(:approve, purchase)
-      = render "purchases/partials/actions_button",
-        background: "positive",
-        button_text: "Approve",
-        confirmation_message: "Are you sure you want to approve this request?",
-        path: approve_purchase_path(purchase),
-        icon: 'check-lg'
 
-      = render "purchases/partials/actions_text_input",
-        background: "negative",
-        button_text: "Decline",
-        placeholder: "Reason for declining",
-        path: decline_purchase_path(purchase),
-        icon: 'x-lg'
-      = render "purchases/partials/actions_text_input",
-        background: "neutral",
-        button_text: "Request More Info",
-        placeholder: "What information is needed?",
-        path: request_more_info_purchase_path(purchase),
-        icon: 'chat-left'
-      - unless completed_stages.empty?
-        = render "purchases/partials/actions_text_input_with_dropdown",
+    - if can?(:approve, purchase)
+      - if purchase.awaiting_student_response?
+        .w-100.rounded-2.d-flex.align-items-center.justify-content-center{style: "height: 48px; background-color: #cbe7f5; border: 1px solid #93cfed; color: #185d80;"}
+          Review actions awaiting&nbsp;
+          %span.fw-bold
+            = purchase.requestor.username
+          's&nbsp;response
+      - else
+        = render "purchases/partials/actions_button",
+          background: "positive",
+          button_text: "Approve",
+          confirmation_message: "Are you sure you want to approve this request?",
+          path: approve_purchase_path(purchase),
+          icon: 'check-lg'
+
+        = render "purchases/partials/actions_text_input",
+          background: "negative",
+          button_text: "Decline",
+          placeholder: "Reason for declining",
+          path: decline_purchase_path(purchase),
+          icon: 'x-lg'
+        = render "purchases/partials/actions_text_input",
           background: "neutral",
-          button_text: "Send Back",
-          placeholder: "Reason to send back",
-          path: send_back_purchase_path(purchase),
-          values: completed_stages,
-          human_values: completed_stages.map{ |v| Stage.humanise(v)},
-          dropdown_placeholder: "Send back to...",
-          icon: 'arrow-90deg-left'
+          button_text: "Request More Info",
+          placeholder: "What information is needed?",
+          path: request_more_info_purchase_path(purchase),
+          icon: 'chat-left'
+        - unless completed_stages.empty?
+          = render "purchases/partials/actions_text_input_with_dropdown",
+            background: "neutral",
+            button_text: "Send Back",
+            placeholder: "Reason to send back",
+            path: send_back_purchase_path(purchase),
+            values: completed_stages,
+            human_values: completed_stages.map{ |v| Stage.humanise(v)},
+            dropdown_placeholder: "Send back to...",
+            icon: 'arrow-90deg-left'
 
     - if can?(:mark_ordered, purchase)
       = render "purchases/partials/actions_button",
@@ -97,7 +103,7 @@
           background: "neutral",
           button_text: "Edit Request",
           icon: "pencil",
-          path: edit_purchase_path(@purchase)
+          path: edit_purchase_path(purchase)
     - if can?(:withdraw, purchase)
       = render "purchases/partials/actions_text_input",
           background: "negative",

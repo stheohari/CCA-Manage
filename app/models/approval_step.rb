@@ -48,6 +48,7 @@ class ApprovalStep < ApplicationRecord
   validates :reviewer_action, inclusion: { in: ReviewerAction.values }, allow_nil: true
 
   scope :pending,         -> { where(reviewer_action: nil) }
+  scope :pending_without_awaiting_response, -> { where(reviewer_action: nil).and(where()) }
   scope :completed,       -> { where.not(reviewer_action: nil) }
   scope :terminal_action, -> { where(reviewer_action: Purchase::TERMINAL_ACTIONS) }
   scope :terminal_stage,  -> { where(stage: Stage::ORDER_PLACED) }
@@ -93,6 +94,7 @@ class ApprovalStep < ApplicationRecord
   def pending?
     reviewer_action.nil?
   end
+
 
   def completed?
     reviewer_action.present?

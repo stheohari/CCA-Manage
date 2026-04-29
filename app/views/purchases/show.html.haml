@@ -154,7 +154,8 @@
       -# Timeline
       %h2.m-4.mb-2 Activity
       - if @current_step.present?
-        = render partial: 'purchases/partials/approval_step', locals: { item: @current_step, is_current: true }
+        - awaiting_response = @purchase.awaiting_student_response?
+        = render partial: 'purchases/partials/approval_step', locals: { item: @current_step, is_current: true, awaiting_changes: awaiting_response }
       - @timeline_data.reverse.each do |item|
         = render partial: "purchases/partials/#{item.class.name.underscore}", locals: { item: item }
 

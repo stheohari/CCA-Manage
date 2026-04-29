@@ -120,6 +120,7 @@ class PurchasesController < ApplicationController
       @q = Purchase.accessible_by(current_ability, :approve)
                    .joins(:current_step)
                    .merge(ApprovalStep.pending)
+                   .where.not(id: Purchase.awaiting_student_response)
                    .ransack(params[:q])
       @q.sorts = 'updated_at asc' if @q.sorts.empty?
 
