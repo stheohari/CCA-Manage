@@ -3,6 +3,13 @@
 .page-header-container
   = render 'shared/page_header', title: 'Purchase Overview', small_text: 'See an overview of your purchase.'
 
+-# PDF download button for approved/ordered purchases
+- if [Stage::ORDER_APPROVED, Stage::ORDER_PLACED].include?(@purchase.current_stage)
+  .container.mb-2
+    = link_to purchase_path(@purchase, format: :pdf), class: 'btn btn-outline-secondary btn-sm' do
+      = bootstrap_icon 'file-earmark-pdf'
+      Download PDF
+
 -# timeline
 %section.container.mb-2
   .card
@@ -148,26 +155,30 @@
 
         -# Reviewer actions: approve, decline, request more info, send back
         - if can?(:approve, @purchase)
-          .d-flex.gap-2.mb-3
-            = button_to 'Approve', approve_purchase_path(@purchase), method: :patch,
-              class: 'btn btn-success', data: { turbo_confirm: 'Are you sure you want to approve this request?' }
+          - if @purchase.awaiting_student_response?
+            .alert.alert-info.mb-3{ role: 'alert' }
+              Awaiting student response. Action buttons return when the student edits this request.
+          - else
+            .d-flex.gap-2.mb-3
+              = button_to 'Approve', approve_purchase_path(@purchase), method: :patch,
+                class: 'btn btn-success', data: { turbo_confirm: 'Are you sure you want to approve this request?' }
 
-          = form_with url: decline_purchase_path(@purchase), method: :patch, class: 'mb-3' do |f|
-            .input-group
-              = f.text_field :comment, class: 'form-control', placeholder: 'Reason for declining (required)...'
-              = f.submit 'Decline', class: 'btn btn-danger'
+            = form_with url: decline_purchase_path(@purchase), method: :patch, class: 'mb-3' do |f|
+              .input-group
+                = f.text_field :comment, class: 'form-control', placeholder: 'Reason for declining (required)...'
+                = f.submit 'Decline', class: 'btn btn-danger'
 
-          = form_with url: request_more_info_purchase_path(@purchase), method: :patch, class: 'mb-3' do |f|
-            .input-group
-              = f.text_field :comment, class: 'form-control', placeholder: 'What information is needed? (required)...'
-              = f.submit 'Request More Info', class: 'btn btn-warning'
+            = form_with url: request_more_info_purchase_path(@purchase), method: :patch, class: 'mb-3' do |f|
+              .input-group
+                = f.text_field :comment, class: 'form-control', placeholder: 'What information is needed? (required)...'
+                = f.submit 'Request More Info', class: 'btn btn-warning'
 
-          = form_with url: send_back_purchase_path(@purchase), method: :patch, class: 'mb-3' do |f|
-            .input-group
-              = f.select :target_stage, Stage.values.map { |s| [Stage.humanise(s), s] },
-                { prompt: 'Send back to...' }, class: 'form-select'
-              = f.text_field :comment, class: 'form-control', placeholder: 'Reason (required)...'
-              = f.submit 'Send Back', class: 'btn btn-secondary'
+            = form_with url: send_back_purchase_path(@purchase), method: :patch, class: 'mb-3' do |f|
+              .input-group
+                = f.select :target_stage, Stage.values.map { |s| [Stage.humanise(s), s] },
+                  { prompt: 'Send back to...' }, class: 'form-select'
+                = f.text_field :comment, class: 'form-control', placeholder: 'Reason (required)...'
+                = f.submit 'Send Back', class: 'btn btn-secondary'
 
         -# Technician actions: mark ordered, unable to order
         - if can?(:mark_ordered, @purchase)
@@ -179,6 +190,10 @@
             .input-group
               = f.text_field :comment, class: 'form-control', placeholder: 'Reason unable to order (required)...'
               = f.submit 'Unable to Order', class: 'btn btn-warning'
+
+        -# Student actions: edit
+        - if can?(:update, @purchase)
+          = link_to 'Edit Request', edit_purchase_path(@purchase), class: 'btn btn-primary mb-3'
 
         -# Student actions: withdraw
         - if can?(:withdraw, @purchase)

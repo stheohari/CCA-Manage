@@ -76,6 +76,8 @@ gem 'bootstrap-icons-helper'
 gem 'pagy'
 gem 'ransack'
 gem 'turbo-rails'
+gem 'prawn'
+gem 'prawn-table'
 
 group :development, :test do
   gem 'factory_bot_rails'
