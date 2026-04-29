@@ -414,6 +414,9 @@
   .hide-lg {
     display:none;
   }
+  .flex-first-child {
+    order: 0;
+  }
 }
 
 
