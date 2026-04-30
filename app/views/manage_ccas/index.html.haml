@@ -1,0 +1,162 @@
+.page-header-container
+  = render 'shared/page_header', title: 'Manage CCAs', small_text: 'Manage CCA details, memberships, and member roles.'
+
+.card.custom-card.extend-full
+  .card-header
+    %ul.card-header-tabs.nav-tabs.nav{ role: 'tablist' }
+
+      %li.nav-item{ role: 'presentation' }
+        = link_to url_for(only_path: true, tab: 'ccas'), class: "nav-link #{'active' if @active_tab == 'ccas'}" do
+          Active CCAs
+
+      %li.nav-item{ role: 'presentation' }
+        = link_to url_for(only_path: true, tab: 'ccas-inactive'), class: "nav-link #{'active' if @active_tab == 'ccas-inactive'}" do
+          Inactive CCAs
+
+      %li.nav-item{ role: 'presentation' }
+        = link_to url_for(only_path: true, tab: 'ccas-upload'), class: "nav-link #{'active' if @active_tab == 'ccas-upload'}" do
+          CCA Upload
+
+      %li.nav-item{ role: 'presentation' }
+        = link_to url_for(only_path: true, tab: 'ccas-create'), class: "nav-link #{'active' if @active_tab == 'ccas-create'}" do
+          Create CCAs
+
+      %li.nav-item{ role: 'presentation' }
+        = link_to url_for(only_path: true, tab: 'cca-members'), class: "nav-link #{'active' if @active_tab == 'cca-members'}" do
+          Edit CCA Members
+          
+  .card-body.pt-2
+    .tab-content
+
+      - if @active_tab == 'ccas'
+        .tab-pane.fade#ccas{ role: 'tabpanel', class: ('active show' if @active_tab == 'ccas') }
+          .page-header-container
+            = render 'shared/page_header', title: 'Active CCAs', small_text: 'Showing CCA overview information for all active CCAs.'
+            = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'admin-ccas-table'
+          
+          = turbo_frame_tag 'admin-ccas-table', data: { turbo_action: 'advance' } do
+            = render 'shared/filter_badges', q: @q
+
+            - if @ccas.any?
+              .contain-table
+                .table-container
+                  %table.table
+                    %thead
+                      %tr
+                        %th Title
+                        %th.min-last Member Count
+                        %th.min-last
+                          .d-flex.gap-2
+                            Total Requests
+                            = render 'shared/tooltip_table_header', text: 'The total number of purchase requests, including approved and bought purchases, made by members of this CCA.'
+                        %th.min-last
+                          .d-flex.gap-2
+                            Total Purchases
+                            = render 'shared/tooltip_table_header', text: 'The total number of purchase requests that have been approved and bought for this CCA.'
+                        %th.min-last Actions
+                    %tbody
+                      - @ccas.each do |cca|
+                        %tr
+                          %td= cca.title
+                          %td= cca.academic_accesses.active.size
+                          %td= cca.purchases.size
+                          %td= cca.purchases.completed.count
+                          %td.min-last
+                            .btn-toolbar.flex-nowrap.gap-3.justify-content-center
+                              = link_to manage_cca_path(cca),
+                              class: 'table-link table-icon', 
+                              data: { turbo_frame: 'remote_modal' } do
+                                = bootstrap_icon('eye-fill')
+
+                              = link_to edit_manage_cca_path(cca, list_params),
+                              class: 'table-link table-icon',
+                              data: { turbo_frame: 'remote_modal' } do
+                                = bootstrap_icon 'pencil-square'
+
+                              = link_to manage_ccas_path(cca_lookup: cca.title, tab: 'cca-members'), 
+                              target: '_blank', 
+                              class: 'access-card-link',
+                              rel: 'noopener' do
+                                = bootstrap_icon 'person-fill-gear', class: 'table-link table-icon'
+
+                              = link_to manage_cca_path(cca, list_params), 
+                              class: 'table-link table-icon', 
+                              data: { confirm: "Are you sure you want to deactivate this CCA? This will revoke all memberships for that CCA.", turbo_method: :delete, turbo_frame: '_top' } do
+                                = bootstrap_icon 'trash-fill'
+                
+                = render 'shared/pagy_nav'
+
+            - else
+              .no-pending-requests
+                .active-purchase-text
+                  - if get_active_filters(@q).blank? && params[:search_query].blank?
+                    There are no existing CCAs.
+                  - else
+                    There are no CCAs that match the current filters.
+
+      - if @active_tab == 'ccas-inactive'
+        .tab-pane.fade#ccas-inactive{ role: 'tabpanel', class: ('active show' if @active_tab == 'ccas-inactive') }
+          .page-header-container
+            = render 'shared/page_header', title: 'Inactive CCAs', small_text: 'Showing CCA overview information for all inactive CCAs.'
+            = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'admin-inactive-ccas-table'
+          
+          = turbo_frame_tag 'admin-inactive-ccas-table', data: { turbo_action: 'advance' } do
+            = render 'shared/filter_badges', q: @q
+
+            - if @ccas.any?
+              .contain-table
+                .table-container
+                  %table.table
+                    %thead
+                      %tr
+                        %th Title
+                        %th.min-last
+                          .d-flex.gap-2
+                            Total Requests
+                            = render 'shared/tooltip_table_header', text: 'The total number of purchase requests, including approved and bought purchases, made by members of this CCA.'
+                        %th.min-last
+                          .d-flex.gap-2
+                            Total Purchases
+                            = render 'shared/tooltip_table_header', text: 'The total number of purchase requests that have been approved and bought for this CCA.'
+                        %th Discarded At
+                        %th.min-last Actions
+                    %tbody
+                      - @ccas.each do |cca|
+                        %tr
+                          %td= cca.title
+                          %td= cca.purchases.size
+                          %td= cca.purchases.completed.count
+                          %td= get_datetime_numerical(cca.discarded_at)
+                          %td.min-last
+                            .btn-toolbar.flex-nowrap.gap-3.justify-content-center
+                              = link_to manage_cca_path(cca),
+                              class: 'table-link table-icon', 
+                              data: { turbo_frame: 'remote_modal' } do
+                                = bootstrap_icon('eye-fill')
+                
+                = render 'shared/pagy_nav'
+
+            - else
+              .no-pending-requests
+                .active-purchase-text
+                  - if get_active_filters(@q).blank? && params[:search_query].blank?
+                    There are no inactive CCAs.
+                  - else
+                    There are no active CCAs that match the current filters.
+
+      - if @active_tab == 'ccas-upload'
+        .tab-pane.fade#ccas-upload{ role: 'tabpanel', class: ('active show' if @active_tab == 'ccas-upload') }
+          .page-header-container
+            = render 'shared/page_header', title: 'Upload CCAs', small_text: 'Upload CCAs to streamline the process of adding them to the system.'
+
+      - if @active_tab == 'ccas-create'
+        .tab-pane.fade#ccas-create{ role: 'tabpanel', class: ('active show' if @active_tab == 'ccas-create') }
+          .page-header-container
+            = render 'shared/page_header', title: 'Create CCAs', small_text: 'Manually create CCAs.'
+
+      - if @active_tab == 'cca-members'
+        .tab-pane.fade#cca-members{ role: 'tabpanel', class: ('active show' if @active_tab == 'cca-members') }
+          .page-header-container
+            = render 'shared/page_header', title: 'Manage CCA Memberships', small_text: "Assign and revoke members of a CCA, and edit the members' roles."
+
+= turbo_frame_tag 'remote_modal'
