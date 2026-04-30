@@ -67,11 +67,24 @@ class PurchasesController < ApplicationController
 
       # @steps = @steps[...-1]
     end
-    @items = @purchase.items::active
+
+    @items = @purchase.items.active
     @item_logs = @purchase.item_logs
     @purchase_logs = @purchase.purchase_logs
     @timeline_data = (@item_logs + @purchase_logs + @steps).sort_by(&:updated_at)
     @stages = Stage.values
+
+    # the legal transitions we can send back to are the ones before our current stage
+    # & the total set of legal transitions
+    @legal_transitions = []
+    @stages.each { |stage|
+      if stage == @current_step.stage
+        break
+      end
+      @legal_transitions.push stage
+    }
+    @legal_transitions = @legal_transitions & Purchase::TRANSITIONS[@current_step.stage]
+
     @item_total_cost = @items.reduce(0) { |sum, item| sum + item.total_cost }
     @total_number_items = @items.reduce(0) {|sum, item| sum + item.quantity}
 
@@ -98,7 +111,7 @@ class PurchasesController < ApplicationController
     if can?(:create, Purchase)
       @q = Purchase.joins(:current_step)
                    .where(requestor: current_user.id)
-                   .open_or_recently_closed
+                   .open_or_recently_closed_without_withdraw
                    .ransack(params[:q])
       @q.sorts = 'updated_at desc' if @q.sorts.empty?
 
@@ -107,6 +120,7 @@ class PurchasesController < ApplicationController
       @q = Purchase.accessible_by(current_ability, :approve)
                    .joins(:current_step)
                    .merge(ApprovalStep.pending)
+                   .where.not(id: Purchase.awaiting_student_response)
                    .ransack(params[:q])
       @q.sorts = 'updated_at asc' if @q.sorts.empty?
 
@@ -450,7 +464,7 @@ class PurchasesController < ApplicationController
     authorize! :send_back, @purchase
 
     comment = params[:comment].to_s.strip
-    target_stage = params[:target_stage].to_s.strip
+    target_stage = params[:dropdown_selection].to_s.strip
 
     if comment.blank?
       redirect_to @purchase, alert: 'A comment is required when sending a request back.'
