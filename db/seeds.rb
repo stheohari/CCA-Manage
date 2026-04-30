@@ -44,7 +44,7 @@ james = User.create!(
 
 conrad = User.create!(
   username: 'aca24cr', first_name: 'Conrad', surname: 'Robinson',
-  email: 'crobinson6@sheffield.ac.uk', user_type: UserType::ACADEMIC
+  email: 'crobinson6@sheffield.ac.uk', user_type: UserType::STAFF
 )
 saul = User.create!(
   username: 'ace23st', first_name: 'Saul', surname: 'Theohari',
@@ -62,7 +62,6 @@ owen = User.create!(
   username: 'acb23ob', first_name: 'Owen', surname: 'Brooks',
   email: 'obrooks1@sheffield.ac.uk', user_type: UserType::NONE
 )
-
 
 # ------------------------------------------------------------------------------
 # Demo Users
@@ -172,6 +171,7 @@ staff_access_data = [
   { user_id: anna.id, role: RoleMee::SAFETY_COORDINATOR, assigned_by_id: david.id },
   { user_id: estella.id, role: RoleMee::FINANCE_TEAM, assigned_by_id: david.id },
   { user_id: james.id, role: RoleMee::FINANCE_TEAM, assigned_by_id: david.id },
+{ user_id: conrad.id, role: RoleMee::FINANCE_TEAM, assigned_by_id: david.id },
 ]
 StaffAccess.insert_all!(staff_access_data)
 
@@ -204,7 +204,10 @@ assigned_training = [
   { user_id: rachel.id, training_id: health_safety.id,
     marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
   { user_id: saul.id, training_id: finance.id,
-    marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now }
+    marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
+  { user_id: conrad.id, training_id: finance.id,
+    marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
+
 ]
 AssignedTraining.insert_all!(assigned_training)
 
@@ -269,7 +272,8 @@ academic_data = [
   { user_id: eve.id, cca_id: physics.id, team_role_id: TeamRole.where(role_name: 'Finance Officer').first.id, assigned_by_id: david.id }, # 3 - Finance officer
   { user_id: rachel.id, cca_id: physics.id, team_role_id: TeamRole.where(role_name: 'Safety Officer').first.id, assigned_by_id: david.id }, # 6 - Safety officer
   { user_id: saul.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Custom').first.id, assigned_by_id: david.id }, # 5 - Custom role
-  { user_id: anna.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Project Lead').first.id, assigned_by_id: david.id } # 1 - Project lead
+  { user_id: anna.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Project Lead').first.id, assigned_by_id: david.id }, # 1 - Project lead
+  # { user_id: conrad.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Project Lead').first.id, assigned_by_id: david.id },
 ]
 AcademicAccess.insert_all!(academic_data)
 
@@ -312,7 +316,7 @@ engine_purchase = Purchase.create!(
   risk_assessment_url: 'coolurl.com', technical_file_url: 'othercoolurl.com'
 )
 pcb_purchase = Purchase.create!(
-  requestor_id: oscar.id, cca: comp_sci, supplier: tech_supplier, budget: comp_sci_budget,
+  requestor_id: saul.id, cca: comp_sci, supplier: tech_supplier, budget: comp_sci_budget,
   brief_description: 'PCB Boards', purpose: 'PCB board stuff'
 )
 energy_purchase = Purchase.create!(
@@ -358,6 +362,7 @@ hollow_purchase_three = Purchase.create!(requestor_id: alice.id,
                                          brief_description: 'Hollow Purchase 3',
                                          purpose: 'Testing purposes',
                                          risk_assessment_url: 'https://example.com/risk_assessment.pdf')
+
 
 # Items ---------
 
@@ -638,6 +643,8 @@ pcb_purchase.current_step.update!(
   reviewer: frank, reviewer_action: ReviewerAction::REQUEST_MORE_INFO,
   comment: "Aren't these going to blow up?", updated_at: Time.now
 )
+# create blank step and update the purchase current step
+pcb_purchase.update_columns(:approval_step_id => ApprovalStep.create!(reviewer: nil, stage: Stage::MEE_SAFETY_REVIEW, reviewer_action: nil, purchase: pcb_purchase).id)
 
 # ENERGY --- request declined
 
@@ -681,6 +688,8 @@ hollow_purchase_one.update_attribute(:approval_step_id, ApprovalStep.find_by(pur
 hollow_purchase_two.update_attribute(:approval_step_id, ApprovalStep.find_by(purchase_id: hollow_purchase_two.id).id)
 hollow_purchase_three.update_attribute(:approval_step_id, ApprovalStep.find_by(purchase_id: hollow_purchase_three.id).id)
 
+hollow_purchase_two.update_attribute(:approval_step_id, ApprovalStep.create(purchase_id: hollow_purchase_two.id, stage: Stage::ORDER_PLACED).id)
+
 # FILAMENT --- needs reviewing by finance
 
 # safety approves
@@ -692,6 +701,8 @@ fil_recent_step = ApprovalStep.create!(
   stage: Stage::MEE_FINANCE_REVIEW, purchase: filament_purchase, updated_at: Time.now
 )
 filament_purchase.update_columns(approval_step_id: fil_recent_step.id)
+
+
 
 # ------------------------------------------------------------------------------
 # Notifications

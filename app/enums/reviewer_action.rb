@@ -31,6 +31,24 @@ class ReviewerAction
     valid?(value) ? value.to_sym : nil
   end
 
+  def self.humanise_past_tense(value)
+    nil unless valid?(value)
+    case value
+    when 'approve'
+      'Approved'
+    when 'decline'
+      'Declined'
+    when 'request_more_info'
+      'Requested More Info'
+    when 'send_to_previous_stage'
+      'Sent to Previous Stage'
+    when 'withdraw'
+      'Withdrawn'
+    else
+      raise(ArgumentError, "Invalid value for humanisation: #{value}")
+    end
+  end
+
   def self.humanise(value)
     nil unless valid?(value)
 

@@ -117,7 +117,7 @@ RSpec.describe 'Approval Workflow', type: :request do
 
       patch send_back_purchase_path(purchase), params: {
         comment: 'Needs safety re-check',
-        target_stage: Stage::MEE_SAFETY_REVIEW
+        dropdown_selection: Stage::MEE_SAFETY_REVIEW
       }
       purchase.reload
 
