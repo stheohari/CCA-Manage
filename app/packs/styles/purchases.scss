@@ -393,3 +393,39 @@
 .timeline-line:last-child {
   display: none;
 }
+
+
+
+.status-positive {
+  background-color: hsl(140 80% 90%);
+  color: hsl(140 80% 20%);
+  border-color: hsl(140 80% 40%);
+}
+.icon-positive {
+  color: hsl(140 90% 35%);
+}
+.status-negative {
+  background-color: hsl(8 100% 90%);
+  color: hsl(8 100% 30%);
+  border-color: hsl(8 100% 50%);
+
+}
+.icon-negative {
+  color: hsl(8 100% 50%);
+}
+.status-neutral {
+  background-color: hsl(42 100% 90%);
+  color: hsl(36, 100%, 30%);
+  border-color: hsl(42 100% 50%);
+}
+.icon-neutral {
+  color: hsl(34, 100%, 50%);
+}
+.status-informative {
+  background-color: hsl(210, 100%, 90%);
+  color: hsl(210, 100%, 30%);
+  border-color: hsl(210 100% 50%);
+}
+.icon-informative {
+  color: hsl(210 100% 50%);
+}

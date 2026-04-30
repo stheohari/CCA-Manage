@@ -48,21 +48,21 @@ module PurchasesHelper
   # get the message shown on the student 'your request' page
   def get_pending_request_info(step, date_created)    
     date_str = date_created.strftime("%d/%m/%y")
-    reviewer = "<strong>#{get_name_of_stage(step.stage)}</strong>"
+    reviewer = "#{get_name_of_stage(step.stage)}"
 
     status_message = if step.pending?
       case step.stage
       when 'order_approved'
-        "has been <strong>approved</strong> at all stages and is <strong>waiting to be ordered</strong> by #{reviewer}."
+        "is waiting to be ordered by #{reviewer}."
       when 'order_placed'
-        "has been ordered by #{reviewer}, and does not require any further action from you."
+        "has been ordered by #{reviewer}."
       else
-        "is currently <strong>awaiting review</strong> by #{reviewer}. Go to the request to view it in full or edit it."
+        "is currently awaiting review by #{reviewer}."
       end
     elsif step.reviewer_action == 'decline'
-      "has been <strong>declined</strong> and closed by #{reviewer}. For more information, please go to the request."
+      "has been declined and closed by #{reviewer}. For more information, please go to the request."
     else
-      "has been marked as <strong>needing changes</strong> by #{reviewer}. Please edit the request soon in order to progress the purchasing process."
+      "has been marked as needing changes by #{reviewer}. Please edit the request soon in order to progress the purchasing process."
     end
 
     "Purchase request made on #{date_str} #{status_message}".html_safe
@@ -82,6 +82,22 @@ module PurchasesHelper
       ['declined', 'Request Declined', 'x-lg']
     else
       ['warning', 'Changes Required', 'exclamation-triangle-fill']
+    end
+  end
+
+  def get_stage_info_for_pending(step)
+    if step.stage == 'order_placed'
+      ['positive', 'Order Placed', 'bag-check-fill']
+    elsif step.pending?
+      if step.stage == 'order_approved'
+        ['informative', 'Purchase Pending', 'cart']
+      else
+        ['informative', 'Review Pending', 'clock-fill']
+      end
+    elsif step.reviewer_action == 'decline'
+      ['negative', 'Request Declined', 'x-circle']
+    else
+      ['neutral', 'Changes Required', 'exclamation-circle']
     end
   end
 

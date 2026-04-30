@@ -44,7 +44,7 @@ james = User.create!(
 
 conrad = User.create!(
   username: 'aca24cr', first_name: 'Conrad', surname: 'Robinson',
-  email: 'crobinson6@sheffield.ac.uk', user_type: UserType::ACADEMIC
+  email: 'crobinson6@sheffield.ac.uk', user_type: UserType::STAFF
 )
 saul = User.create!(
   username: 'ace23st', first_name: 'Saul', surname: 'Theohari',
@@ -172,6 +172,7 @@ staff_access_data = [
   { user_id: anna.id, role: RoleMee::SAFETY_COORDINATOR, assigned_by_id: david.id },
   { user_id: estella.id, role: RoleMee::FINANCE_TEAM, assigned_by_id: david.id },
   { user_id: james.id, role: RoleMee::FINANCE_TEAM, assigned_by_id: david.id },
+  { user_id: conrad.id, role: RoleMee::SAFETY_TEAM, assigned_by_id: david.id }
 ]
 StaffAccess.insert_all!(staff_access_data)
 
@@ -316,12 +317,12 @@ pcb_purchase = Purchase.create!(
   brief_description: 'PCB Boards', purpose: 'PCB board stuff'
 )
 energy_purchase = Purchase.create!(
-  requestor_id: oscar.id, cca: comp_sci, supplier: office_essentials, budget: comp_sci_budget,
+  requestor_id: saul.id, cca: comp_sci, supplier: office_essentials, budget: comp_sci_budget,
   brief_description: 'Energy Drinks', purpose: 'Will give the team energy to complete their tasks.',
   untrusted_supplier_reason: 'They seemed fine in my opinion, they were so much cheaper than every other supplier'
 )
 peripherals_purchase = Purchase.create!(
-  requestor_id: oscar.id, cca: comp_sci, supplier: office_essentials, budget: comp_sci_budget,
+  requestor_id: saul.id, cca: comp_sci, supplier: office_essentials, budget: comp_sci_budget,
   brief_description: 'Peripherals for our custom setups', purpose: "Needed in order to be able to interact with the custom, homemade setups we're building",
   untrusted_supplier_reason: 'They are the only supplier who seem to sell keyboards with kettle plug connectors (trust me, we need them to be kettle plugs)'
 )
@@ -338,20 +339,20 @@ filament_purchase = Purchase.create!(
   requestor_id: eve.id, cca: physics, supplier: tech_supplier, budget: physics_budget,
   brief_description: 'Filament for 3D-printed physics models', purpose: 'Used for academic demonstrations'
 )
-hollow_purchase_one = Purchase.create!(requestor_id: alice.id,
+hollow_purchase_one = Purchase.create!(requestor_id: saul.id,
                                        cca: comp_sci,
                                        supplier: tech_supplier,
                                        budget: comp_sci_budget,
                                        brief_description: 'Hollow Purchase 1',
                                        purpose: 'Testing purposes')
-hollow_purchase_two = Purchase.create!(requestor_id: alice.id,
+hollow_purchase_two = Purchase.create!(requestor_id: saul.id,
                                        cca: comp_sci,
                                        supplier: office_essentials,
                                        budget: comp_sci_budget,
                                        brief_description: 'Hollow Purchase 2',
                                        purpose: 'Testing purposes',
                                        technical_file_url: 'https://example.com/technical_file.pdf')
-hollow_purchase_three = Purchase.create!(requestor_id: alice.id,
+hollow_purchase_three = Purchase.create!(requestor_id: saul.id,
                                          cca: comp_sci,
                                          supplier: lab_equipment,
                                          budget: comp_sci_budget,
