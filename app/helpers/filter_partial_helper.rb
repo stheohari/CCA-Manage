@@ -33,9 +33,8 @@ module FilterPartialHelper
 
     params_list = []
 
-    # search and sort should be in the first 2 params if there are any params
-    parameters.to_unsafe_h.drop(2).each do |param, val|
-      next if val.blank? || param == 's'
+    parameters.to_unsafe_h.each do |param, val|
+      next if val.blank? || param == 's' || param == 'search_query'
 
       if val.is_a?(Array)
         val.uniq.each do |unique_val|
@@ -77,7 +76,7 @@ module FilterPartialHelper
   def attr_to_label(attribute)
     case attribute
 
-    when 'item_categories_category_in', 'items_item_categories_category_in'
+    when 'active_item_categories_category_in', 'active_items_item_categories_category_in'
       'Category = '
     when 'unit_cost_gteq'
       'Unit Cost >= £'
@@ -87,6 +86,10 @@ module FilterPartialHelper
       'Total Cost >= £'
     when 'total_cost_lteq'
       'Total Cost <= £'
+    when 'total_trained_gteq'
+      'Trained Users >= '
+    when 'total_trained_lteq'
+      'Trained Users <= '
     when 'purchase_supplier_trusted_eq', 'trusted_eq', 'supplier_trusted_eq'
       'Trusted Supplier = '
     when 'purchase_cca_title_in', 'cca_title_in'
@@ -97,8 +100,40 @@ module FilterPartialHelper
       'Submit After '
     when 'created_at_date_lteq'
       'Submit Before '
+    when 'user_created_at_date_gteq'
+      'Created After '
+    when 'user_created_at_date_lteq'
+      'Created Before '
+    when 'user_updated_at_date_gteq'
+      'Updated After '
+    when 'user_updated_at_date_lteq'
+      'Updated Before '
+    when 'user_discarded_at_date_gteq'
+      'Deactivated After '
+    when 'user_discarded_at_date_lteq'
+      'Deactivated Before '
+    when 'created_date_gteq'
+      'Created After '
+    when 'created_date_lteq'
+      'Created Before '
+    when 'completed_at_date_gteq'
+      'Completed After '
+    when 'completed_at_date_lteq'
+      'Completed Before '
+    when 'allocated_at_date_gteq'
+      'Allocated After '
+    when 'allocated_at_date_lteq'
+      'Allocated Before '
     when 'purchase_current_step_stage_eq', 'current_step_stage_eq'
       'Approval Stage = '
+    when 'training_module_title_in'
+      'Module Title = '
+    when 'training_module_training_type_in', 'training_type_in'
+      'Training Type = '
+    when 'active_staff_accesses_role_in'
+      'Staff Role = '
+    when 'user_type_in'
+      'User Type = '
 
     else
       "label unset for #{attribute}, update helper"

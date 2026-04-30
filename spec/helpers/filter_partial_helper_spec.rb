@@ -92,12 +92,88 @@ RSpec.describe FilterPartialHelper do
   end
 
   describe '#attr_to_label' do
-    it 'returns Category = label' do
-      expect(helper.attr_to_label('item_categories_category_in')).to eq('Category = ')
+    it 'returns Trained Users >= label' do
+      expect(helper.attr_to_label('total_trained_gteq')).to eq('Trained Users >= ')
+    end
+
+    it 'returns Trained Users <= label' do
+      expect(helper.attr_to_label('total_trained_lteq')).to eq('Trained Users <= ')
+    end
+
+    it 'returns Created After label' do
+      expect(helper.attr_to_label('user_created_at_date_gteq')).to eq('Created After ')
+    end
+
+    it 'returns Created Before label' do
+      expect(helper.attr_to_label('user_created_at_date_lteq')).to eq('Created Before ')
+    end
+
+    it 'returns Updated After label' do
+      expect(helper.attr_to_label('user_updated_at_date_gteq')).to eq('Updated After ')
+    end
+
+    it 'returns Updated Before label' do
+      expect(helper.attr_to_label('user_updated_at_date_lteq')).to eq('Updated Before ')
+    end
+
+    it 'returns Deactivated After label' do
+      expect(helper.attr_to_label('user_discarded_at_date_gteq')).to eq('Deactivated After ')
+    end
+
+    it 'returns Deactivated Before label' do
+      expect(helper.attr_to_label('user_discarded_at_date_lteq')).to eq('Deactivated Before ')
+    end
+
+    it 'returns Created After label' do
+      expect(helper.attr_to_label('created_date_gteq')).to eq('Created After ')
+    end
+
+    it 'returns Created Before label' do
+      expect(helper.attr_to_label('created_date_lteq')).to eq('Created Before ')
+    end
+
+    it 'returns Completed After label' do
+      expect(helper.attr_to_label('completed_at_date_gteq')).to eq('Completed After ')
+    end
+
+    it 'returns Completed Before label' do
+      expect(helper.attr_to_label('completed_at_date_lteq')).to eq('Completed Before ')
+    end
+
+    it 'returns Allocated After label' do
+      expect(helper.attr_to_label('allocated_at_date_gteq')).to eq('Allocated After ')
+    end
+
+    it 'returns Allocated Before label' do
+      expect(helper.attr_to_label('allocated_at_date_lteq')).to eq('Allocated Before ')
+    end
+
+    it 'returns Module Title = label' do
+      expect(helper.attr_to_label('training_module_title_in')).to eq('Module Title = ')
+    end
+
+    it 'returns Training Type = label' do
+      expect(helper.attr_to_label('training_module_training_type_in')).to eq('Training Type = ')
+    end
+
+    it 'returns Training Type = label' do
+      expect(helper.attr_to_label('training_type_in')).to eq('Training Type = ')
+    end
+
+    it 'returns Staff Role = label' do
+      expect(helper.attr_to_label('active_staff_accesses_role_in')).to eq('Staff Role = ')
+    end
+
+    it 'returns User Type = label' do
+      expect(helper.attr_to_label('user_type_in')).to eq('User Type = ')
     end
 
     it 'returns Category = label' do
-      expect(helper.attr_to_label('items_item_categories_category_in')).to eq('Category = ')
+      expect(helper.attr_to_label('active_item_categories_category_in')).to eq('Category = ')
+    end
+
+    it 'returns Category = label' do
+      expect(helper.attr_to_label('active_items_item_categories_category_in')).to eq('Category = ')
     end
 
     it 'returns Unit Cost >= £label' do

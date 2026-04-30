@@ -44,7 +44,7 @@ james = User.create!(
 
 conrad = User.create!(
   username: 'aca24cr', first_name: 'Conrad', surname: 'Robinson',
-  email: 'crobinson6@sheffield.ac.uk', user_type: UserType::ACADEMIC
+  email: 'crobinson6@sheffield.ac.uk', user_type: UserType::STAFF
 )
 saul = User.create!(
   username: 'ace23st', first_name: 'Saul', surname: 'Theohari',
@@ -171,8 +171,9 @@ staff_access_data = [
   { user_id: isobel.id, role: RoleMee::READ_ONLY_REVIEWER, assigned_by_id: david.id },
   { user_id: jordan.id, role: RoleMee::CCA_TECHNICIAN, assigned_by_id: david.id },
   { user_id: anna.id, role: RoleMee::SAFETY_COORDINATOR, assigned_by_id: david.id },
-  { user_id: estella.id, role: RoleMee::FINANCE_TEAM, assigned_by_id: david.id },
-  { user_id: james.id, role: RoleMee::FINANCE_TEAM, assigned_by_id: david.id }
+  { user_id: estella.id, role: RoleMee::ADMIN_TEAM, assigned_by_id: david.id },
+  { user_id: james.id, role: RoleMee::FINANCE_TEAM, assigned_by_id: david.id },
+{ user_id: conrad.id, role: RoleMee::FINANCE_TEAM, assigned_by_id: david.id },
 ]
 StaffAccess.insert_all!(staff_access_data)
 
@@ -180,15 +181,20 @@ StaffAccess.insert_all!(staff_access_data)
 # Training
 # ------------------------------------------------------------------------------
 
-# TODO: consider whether these need to be enums? or osmething? there was an issue where finance used to be called Finance Training
-
 health_safety = TrainingModule.create!(
   title: 'Health and Safety',
-  description: 'Mandatory health and safety training for all staff and students.'
+  description: 'Mandatory health and safety training for all staff and students.',
+  training_type: TrainingType::SAFETY
 )
 finance = TrainingModule.create!(
   title: 'Finance',
-  description: 'Training on data protection and privacy regulations.'
+  description: 'Training on data protection and privacy regulations.',
+  training_type: TrainingType::FINANCE
+)
+driving = TrainingModule.create!(
+  title: "Driver's License",
+  description: 'Training on getting a license.',
+  training_type: TrainingType::CUSTOM
 )
 
 assigned_training = [
@@ -196,20 +202,28 @@ assigned_training = [
     marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
   { user_id: eve.id, training_id: finance.id,
     marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
-  { user_id: paul.id, training_id: health_safety.id,
+  { user_id: paul.id, training_id: driving.id,
     marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
   { user_id: oscar.id, training_id: finance.id,
     marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
-  { user_id: quincy.id, training_id: health_safety.id,
-    marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
-  { user_id: rachel.id, training_id: health_safety.id,
-    marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
   { user_id: saul.id, training_id: finance.id,
-    marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now }
+    marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
+  { user_id: conrad.id, training_id: finance.id,
+    marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now },
+
 ]
 AssignedTraining.insert_all!(assigned_training)
 
-AssignedTraining.create!(user_id: anna.id, training_id: finance.id, marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now)
+AssignedTraining.create!(
+  user_id: anna.id, training_id: finance.id, marker_id: david.id, creator_id: david.id, completed_at: Time.zone.now
+)
+
+AssignedTraining.create!(
+  user_id: quincy.id, training_id: health_safety.id, creator_id: david.id
+)
+AssignedTraining.create(
+  user_id: rachel.id, training_id: health_safety.id, creator_id: david.id
+)
 
 # ------------------------------------------------------------------------------
 # CCAs, Budgets
@@ -270,7 +284,8 @@ academic_data = [
   { user_id: eve.id, cca_id: physics.id, team_role_id: TeamRole.where(role_name: 'Finance Officer').first.id, assigned_by_id: david.id }, # 3 - Finance officer
   { user_id: rachel.id, cca_id: physics.id, team_role_id: TeamRole.where(role_name: 'Safety Officer').first.id, assigned_by_id: david.id }, # 6 - Safety officer
   { user_id: saul.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Custom').first.id, assigned_by_id: david.id }, # 5 - Custom role
-  { user_id: anna.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Project Lead').first.id, assigned_by_id: david.id } # 1 - Project lead
+  { user_id: anna.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Project Lead').first.id, assigned_by_id: david.id }, # 1 - Project lead
+  # { user_id: conrad.id, cca_id: comp_sci.id, team_role_id: TeamRole.where(role_name: 'Project Lead').first.id, assigned_by_id: david.id },
 ]
 AcademicAccess.insert_all!(academic_data)
 
@@ -313,7 +328,7 @@ engine_purchase = Purchase.create!(
   risk_assessment_url: 'coolurl.com', technical_file_url: 'othercoolurl.com'
 )
 pcb_purchase = Purchase.create!(
-  requestor_id: oscar.id, cca: comp_sci, supplier: tech_supplier, budget: comp_sci_budget,
+  requestor_id: saul.id, cca: comp_sci, supplier: tech_supplier, budget: comp_sci_budget,
   brief_description: 'PCB Boards', purpose: 'PCB board stuff'
 )
 energy_purchase = Purchase.create!(
@@ -359,6 +374,7 @@ hollow_purchase_three = Purchase.create!(requestor_id: alice.id,
                                          brief_description: 'Hollow Purchase 3',
                                          purpose: 'Testing purposes',
                                          risk_assessment_url: 'https://example.com/risk_assessment.pdf')
+
 
 # Items ---------
 
@@ -498,10 +514,8 @@ hollow_five = Item.find_by(product_code: '0000005')
 hollow_six = Item.find_by(product_code: '0000006')
 
 item_categories_data = [
-  { item_id: ex_man.id, category: Category::MECHANICAL },
   { item_id: ex_man.id, category: Category::WIRING },
   { item_id: batt.id, category: Category::CHEMICAL },
-  { item_id: batt.id, category: Category::MECHANICAL },
   { item_id: int_valve.id, category: Category::MECHANICAL },
   { item_id: pcb.id, category: Category::ELECTRICAL },
   { item_id: pcb.id, category: Category::CIRCUITS },
@@ -640,6 +654,8 @@ pcb_purchase.current_step.update!(
   reviewer: frank, reviewer_action: ReviewerAction::REQUEST_MORE_INFO,
   comment: "Aren't these going to blow up?", updated_at: Time.now
 )
+# create blank step and update the purchase current step
+pcb_purchase.update_columns(:approval_step_id => ApprovalStep.create!(reviewer: nil, stage: Stage::MEE_SAFETY_REVIEW, reviewer_action: nil, purchase: pcb_purchase).id)
 
 # ENERGY --- request declined
 
@@ -684,8 +700,9 @@ hollow_purchase_two.log_creator_id = david.id
 hollow_purchase_three.log_creator_id = david.id
 hollow_purchase_one.update_attribute(:approval_step_id, ApprovalStep.find_by(purchase_id: hollow_purchase_one.id).id)
 hollow_purchase_two.update_attribute(:approval_step_id, ApprovalStep.find_by(purchase_id: hollow_purchase_two.id).id)
-hollow_purchase_three.update_attribute(:approval_step_id,
-                                       ApprovalStep.find_by(purchase_id: hollow_purchase_three.id).id)
+hollow_purchase_three.update_attribute(:approval_step_id, ApprovalStep.find_by(purchase_id: hollow_purchase_three.id).id)
+
+hollow_purchase_two.update_attribute(:approval_step_id, ApprovalStep.create(purchase_id: hollow_purchase_two.id, stage: Stage::ORDER_PLACED).id)
 
 # FILAMENT --- needs reviewing by finance
 
@@ -698,6 +715,8 @@ fil_recent_step = ApprovalStep.create!(
   stage: Stage::MEE_FINANCE_REVIEW, purchase: filament_purchase, updated_at: Time.now
 )
 filament_purchase.update_columns(approval_step_id: fil_recent_step.id)
+
+
 
 # ------------------------------------------------------------------------------
 # Notifications

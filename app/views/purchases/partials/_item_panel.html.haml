@@ -8,10 +8,10 @@
     %p
       %span.text-muted.small Product Code:
       %code.bg-body-secondary.rounded-2.p-1= item.product_code
-    - unless item.item_categories.empty?
+    - unless item.item_categories.active.empty?
       %p
         = bootstrap_icon 'tag', class: 'text-muted small'
-        - item.item_categories.each do |item_category|
+        - item.item_categories.active.each do |item_category|
           %span.bg-secondary.text-white.fw-bold.rounded-2.small.p-1.me-1
             = Category.humanise(item_category.category)
     %hr

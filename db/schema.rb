@@ -250,6 +250,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_23_160000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "discarded_at", precision: nil
+    t.string "training_type", null: false
+    t.index ["training_type"], name: "index_training_modules_on_training_type"
   end
 
   create_table "user_notifications", primary_key: ["receiver_id", "notification_id"], force: :cascade do |t|

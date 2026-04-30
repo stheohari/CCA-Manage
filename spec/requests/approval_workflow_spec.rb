@@ -9,7 +9,7 @@ RSpec.describe 'Approval Workflow', type: :request do
   let(:supplier) { create(:supplier) }
   let(:student) { create(:user, user_type: UserType::ACADEMIC) }
   let(:finance_module) do
-    TrainingModule.find_or_create_by!(title: 'Finance', description: 'Finance training')
+    TrainingModule.find_or_create_by!(title: 'Finance', description: 'Finance training', training_type: TrainingType::FINANCE)
   end
 
   let(:safety_reviewer) { create(:user, :safety_coordinator, user_type: UserType::STAFF) }
@@ -117,7 +117,7 @@ RSpec.describe 'Approval Workflow', type: :request do
 
       patch send_back_purchase_path(purchase), params: {
         comment: 'Needs safety re-check',
-        target_stage: Stage::MEE_SAFETY_REVIEW
+        dropdown_selection: Stage::MEE_SAFETY_REVIEW
       }
       purchase.reload
 

@@ -67,11 +67,24 @@ class PurchasesController < ApplicationController
 
       # @steps = @steps[...-1]
     end
-    @items = @purchase.items::active
+
+    @items = @purchase.items.active
     @item_logs = @purchase.item_logs
     @purchase_logs = @purchase.purchase_logs
     @timeline_data = (@item_logs + @purchase_logs + @steps).sort_by(&:updated_at)
     @stages = Stage.values
+
+    # the legal transitions we can send back to are the ones before our current stage
+    # & the total set of legal transitions
+    @legal_transitions = []
+    @stages.each { |stage|
+      if stage == @current_step.stage
+        break
+      end
+      @legal_transitions.push stage
+    }
+    @legal_transitions = @legal_transitions & Purchase::TRANSITIONS[@current_step.stage]
+
     @item_total_cost = @items.reduce(0) { |sum, item| sum + item.total_cost }
     @total_number_items = @items.reduce(0) {|sum, item| sum + item.quantity}
 
@@ -94,12 +107,14 @@ class PurchasesController < ApplicationController
 
   # GET /purchases/pending
   def pending
+    set_searches
+      
     # students viewing their own requests
     if can?(:create, Purchase)
       @q = Purchase.joins(:current_step)
                    .where(requestor: current_user.id)
-                   .open_or_recently_closed
-                   .ransack(params[:q])
+                   .open_or_recently_closed_without_withdraw
+                   .ransack(global_search_params)
       @q.sorts = 'updated_at desc' if @q.sorts.empty?
 
     # request reviewers
@@ -107,7 +122,8 @@ class PurchasesController < ApplicationController
       @q = Purchase.accessible_by(current_ability, :approve)
                    .joins(:current_step)
                    .merge(ApprovalStep.pending)
-                   .ransack(params[:q])
+                   .where.not(id: Purchase.awaiting_student_response)
+                   .ransack(global_search_params)
       @q.sorts = 'updated_at asc' if @q.sorts.empty?
 
     # cca technicians
@@ -115,7 +131,7 @@ class PurchasesController < ApplicationController
       @q = Purchase.accessible_by(current_ability, :mark_ordered)
                    .joins(:current_step)
                    .merge(ApprovalStep.pending)
-                   .ransack(params[:q])
+                   .ransack(global_search_params)
       @q.sorts = 'updated_at asc' if @q.sorts.empty?
 
     # deny access - unauthorised
@@ -131,7 +147,6 @@ class PurchasesController < ApplicationController
 
     # set up page
     set_page_header_text(can?(:create, Purchase), can?(:approve, Purchase))
-    set_searches(can?(:create, Purchase))
     set_filters(can?(:create, Purchase))
     set_sorts(can?(:create, Purchase))
   end
@@ -450,7 +465,7 @@ class PurchasesController < ApplicationController
     authorize! :send_back, @purchase
 
     comment = params[:comment].to_s.strip
-    target_stage = params[:target_stage].to_s.strip
+    target_stage = params[:dropdown_selection].to_s.strip
 
     if comment.blank?
       redirect_to @purchase, alert: 'A comment is required when sending a request back.'
@@ -944,14 +959,9 @@ class PurchasesController < ApplicationController
     end
   end
   
-  def set_searches(is_student)
-    if is_student
-      @searches = [:brief_description_cont]
-      @search_placeholder = 'Search purchase desc...'
-    else
-      @searches = [:brief_description_cont]
-      @search_placeholder = 'Search purchase desc...'
-    end
+  def set_searches
+    @searches = [:brief_description_cont]
+    @search_placeholder = 'Search purchase desc...'
   end
 
   def set_filters(is_student)
@@ -979,7 +989,7 @@ class PurchasesController < ApplicationController
           collection: Cca.active.distinct.order(:title).pluck(:title)
         },
         {
-          label: 'Date Created',
+          label: 'Date Submit',
           type: :date_range,
           attribute: :created_at_date
         }

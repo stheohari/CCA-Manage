@@ -182,7 +182,7 @@ RSpec.describe T05Permissions do
 
   describe '#finance_trained?' do
     let(:finance_module) do
-      TrainingModule.create!(title: 'Finance', description: 'Finance training')
+      TrainingModule.create!(title: 'Finance', description: 'Finance training', training_type: TrainingType::FINANCE)
     end
     let(:marker) { create(:user) }
 

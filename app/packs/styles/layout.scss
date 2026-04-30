@@ -68,7 +68,7 @@ header {
   justify-content: center;
   
   &.logo-padded {
-    padding-top: 0.225rem;
+    padding-top: 0.27rem;
     padding-bottom: 0.5rem;
   }
 }
@@ -84,7 +84,7 @@ header {
 
   // sidebar for larger screens
   @media (min-width: 768px) {
-    width: 230px;
+    width: 215px;
     height: 100vh;
     padding: 15px 10px;
     position: fixed;
@@ -113,8 +113,18 @@ header {
   .nav-pills {
     display: flex;
     flex-direction: column;
-    row-gap: 0.5rem;
+    row-gap: 0.4rem;
     margin-top: 0.5rem;
+
+    .nav-subheading {
+      margin-left: 0.65rem;
+      margin-top: 0.75rem;
+
+      span {
+        font-size: 0.85rem;
+        color: rgb(115, 80, 158);
+      }
+    }
 
     .nav-link {
       display: flex;
@@ -180,7 +190,7 @@ header {
 // stop content from hiding behind sidebar
 .offset-main {
   @media (min-width: 768px) {
-    margin-left: 230px;
+    margin-left: 215px;
   }
 }
 
@@ -208,6 +218,7 @@ header {
     pointer-events: auto;
     animation: slide-down-fade-in 0.25s ease;
     box-shadow: 0 5px 10px rgba(var(--UOS-purple-rgb), 0.1);
+    padding-right: 2.25rem;
 
     &.fade {
       opacity: 0;
@@ -216,6 +227,12 @@ header {
       &.show {
         opacity: 1;
       }
+    }
+
+    button {
+      position: absolute;
+      top: 15px;
+      right: 10px;
     }
   }
 }
@@ -233,6 +250,25 @@ header {
     top: 85px;
     right: 12.5px;
     position: absolute;
+    z-index: 0;
+  }
+
+  // for pages that are split with tabs
+  &.tab {
+    top: 55px;
+    right: 15px;
+    position: absolute;
+    z-index: 0;
+
+    @media (max-width: 991.9px) {
+      top: 60px;
+    }
+  }
+
+  &.other-version {
+    top: 80px;
+    right: 15px;
+    position: fixed;
     z-index: 0;
   }
 
@@ -275,6 +311,7 @@ header {
       overflow: hidden;
 
       span {
+        white-space: nowrap;
         padding: 0 10px 0 5px;
         font-weight: bold;
         color: white;
@@ -410,7 +447,7 @@ header {
 
   .dropdown-header {
     font-size: 1rem;
-    font-weight: bold;
+    // font-weight: bold;
     color: var(--UOS-purple);
   }
 
