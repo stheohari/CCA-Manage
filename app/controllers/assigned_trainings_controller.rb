@@ -51,6 +51,10 @@ class AssignedTrainingsController < ApplicationController
         if @searched_user
           @existing_trainings = @searched_user.assigned_trainings.active
           @available_modules = available_training_modules(@searched_user)
+          @only_safety = StaffAccess.where(
+            user_id: current_user.id, 
+            role: [RoleMee::CCA_TECHNICIAN, RoleMee::ADMIN_TEAM]
+          ).none?
         else
           @search_error = "No user found for '#{params[:user_lookup]}'."
         end

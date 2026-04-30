@@ -75,11 +75,14 @@
                               data: { turbo_frame: 'remote_modal' } do
                                 = bootstrap_icon('eye-fill')
 
-                              - if can?(:destroy, AssignedTraining)
+                              - if can?(:destroy, training)
                                 = link_to assigned_training_path(id: training.training_id, user_id: training.user_id, list_params: list_params), 
                                 class: 'table-link table-icon', 
                                 data: { confirm: "Are you sure you want to remove this user's training?", turbo_method: :delete, turbo_frame: '_top' } do
                                   = bootstrap_icon('trash-fill')
+                              - else
+                                .table-link.table-icon
+                                  = bootstrap_icon ('trash-fill'), class: 'disabled'
                 
                 = render 'shared/pagy_nav'
 
@@ -127,17 +130,23 @@
                               data: { turbo_frame: 'remote_modal' } do
                                 = bootstrap_icon('eye-fill')
 
-                              - if can?(:mark_complete, AssignedTraining)
+                              - if can?(:mark_complete, training)
                                 = link_to mark_complete_assigned_training_path(id: training.training_id, user_id: training.user_id, list_params: list_params), 
                                 class: 'table-link table-icon', 
                                 data: { turbo_confirm: "Mark this user's training as completed?", turbo_method: :patch, turbo_frame: '_top' } do
                                   = bootstrap_icon('check-circle-fill')
+                              - else
+                                .table-link.table-icon
+                                  = bootstrap_icon ('check-circle-fill'), class: 'disabled'
 
-                              - if can?(:destroy, AssignedTraining)
+                              - if can?(:destroy, training)
                                 = link_to assigned_training_path(id: training.training_id, user_id: training.user_id, list_params: list_params), 
                                 class: 'table-link table-icon', 
                                 data: { turbo_confirm: "Are you sure you want to remove this user's training?", turbo_method: :delete, turbo_frame: '_top' } do
                                   = bootstrap_icon('trash-fill')
+                              - else
+                                .table-link.table-icon
+                                  = bootstrap_icon ('trash-fill'), class: 'disabled'
               
                 = render 'shared/pagy_nav'
               
@@ -244,10 +253,12 @@
                         - if @available_modules.any?
                           .selections
                             = f.collection_radio_buttons :training_id, @available_modules, :id, :title do |b|
-                              .module-radio-card
-                                = b.radio_button(class: 'btn-check', required: true)
+                              - is_disabled = @only_safety && b.object.training_type != TrainingType::SAFETY
 
-                                = b.label(class: 'card-label border rounded p-2 w-100 text-start cursor-pointer') do
+                              .module-radio-card
+                                = b.radio_button(class: 'btn-check', required: true, disabled: is_disabled)
+
+                                = b.label(class: get_radio_class(is_disabled)) do
                                   .d-flex.justify-content-between.align-items-start
                                     %span.card-title.fw-bold.mb-0
                                       = b.object.title

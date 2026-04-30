@@ -82,6 +82,14 @@
       &:hover {
         color: rgba(var(--UOS-purple-rgb), 0.6); 
       }
+
+      &.disabled {
+        color: rgba(var(--UOS-purple-rgb), 0.5); 
+
+        &:hover {
+          color: rgba(var(--UOS-purple-rgb), 0.5); 
+        }
+      }
     }
 
     .table-link {

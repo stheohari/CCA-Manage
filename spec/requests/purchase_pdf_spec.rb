@@ -19,7 +19,10 @@ RSpec.describe 'Purchase PDF export', type: :request do
   let(:student) do
     user = create(:user, user_type: UserType::ACADEMIC)
     AcademicAccess.create!(user: user, cca: cca, team_role: student_role, assigned_by_id: user.id)
-    finance_mod = TrainingModule.find_or_create_by!(title: 'Finance') { |m| m.description = 'Test', m.training_type = TrainingType::FINANCE }
+    finance_mod = TrainingModule.find_or_create_by!(title: 'Finance') do |m| 
+      m.description = 'Test' 
+      m.training_type = TrainingType::FINANCE 
+    end
     create(:assigned_training, :completed, user: user, training_module: finance_mod)
     user
   end
