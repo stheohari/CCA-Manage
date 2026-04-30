@@ -36,7 +36,7 @@
     - unless devise_controller?
       %header.d-md-none
         = link_to '/', class: 'site-logo' do
-          = image_pack_tag 'images/UOS_vector.svg', height: 35, alt: 'University of Sheffield logo'
+          = image_pack_tag 'images/UOS_vector.svg', height: 32.5, alt: 'University of Sheffield logo'
         
         -# needs to link to notifs page, mobile view too small to show notifications dropdown
         .icons-container
@@ -51,7 +51,7 @@
       %nav#nav-menu{ aria: { label: 'Main navigation' } }
         #nav-content
           = link_to '/', class: 'site-logo d-none d-md-flex logo-padded' do
-            = image_pack_tag 'images/UOS_vector.svg', height: 35, alt: 'University of Sheffield logo'
+            = image_pack_tag 'images/UOS_vector.svg', height: 32.5, alt: 'University of Sheffield logo'
 
           -# dropdown for academic leads and students with multiple ccas to switch CCA
           - if current_user.user_type == UserType::ACADEMIC && current_user.ccas.size > 1
@@ -98,12 +98,19 @@
             - if can?(:read, Cca) 
               -# for students and academic leads
               - if current_user.user_type == UserType::ACADEMIC && @user_cca
+                %li.nav-subheading
+                  %span YOUR CCA
+
                 %li.nav-item
                   = link_to cca_path(@user_cca.id), class: get_nav_link_active(cca_path(@user_cca.id)) do
                     = bootstrap_icon 'people'
                     CCA Overview
+
               -# for staff
               - if current_user.user_type == UserType::STAFF
+                %li.nav-subheading
+                  %span BROWSE
+
                 %li.nav-item
                   = link_to overview_ccas_path, class: get_nav_link_active(overview_ccas_path) do
                     = bootstrap_icon 'people'
@@ -118,17 +125,49 @@
 
             -# GLOBAL PURCHASES - all
             - if can?(:read, :global_purchases)
+              - if current_user.user_type == UserType::ACADEMIC
+                %li.nav-subheading
+                  %span BROWSE
+
               %li.nav-item
                 = link_to items_path, class: get_nav_link_active(items_path) do
                   = bootstrap_icon 'shop'
                   Global Purchases
+
+            - if current_user.user_type == UserType::STAFF && current_user.staff_accesses.active.any?
+              %li.nav-subheading
+                %span MANAGE
+
+            -# MANAGE USERS - admins
+            - if can?(:manage, User)
+              %li.nav-item
+                = link_to users_path, class: get_nav_link_active(users_path) do
+                  = bootstrap_icon 'person-gear'
+                  Manage Users
+
+            -# MANAGE CCAS - admins
+            - if can?(:manage, AcademicAccess) && can?(:manage, Cca)
+              %li.nav-item
+                = link_to manage_ccas_path, class: get_nav_link_active(manage_ccas_path) do
+                  = bootstrap_icon 'diagram-3'
+                  Manage CCAs
+
+            -# MANAGE TRAINING - staff
+            - if can?(:mark_complete, AssignedTraining)
+              %li.nav-item
+                = link_to assigned_trainings_path, class: get_nav_link_active(assigned_trainings_path) do
+                  = bootstrap_icon 'mortarboard'
+                  Manage Training
 
             -# SUPPLIERS - staff
             - if can?(:read, Supplier)
               %li.nav-item
                 = link_to suppliers_path, class: get_nav_link_active(suppliers_path) do
                   = bootstrap_icon 'buildings'
-                  Suppliers
+                  - if can?(:import, Supplier)
+                    Manage Suppliers
+                  - else
+                    View Suppliers
 
             -# AUDIT TRAIL
             - if can?(:read, :audit_trail)

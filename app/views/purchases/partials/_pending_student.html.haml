@@ -14,7 +14,8 @@
             %th.text-white.text-center{style: "background-color: var(--UOS-purple);"}(scope="col") Actions
         %tbody
           - requests.each do |request|
-            - info = get_stage_info_for_pending(request.current_step)
+            - awaiting_response = request.awaiting_student_response?
+            - info = get_stage_info_for_pending(request.current_step, awaiting_response: awaiting_response)
             - request_text = get_pending_request_info(request.current_step, request.created_at)
             %tr
               %td.align-middle
@@ -34,7 +35,6 @@
 
               %td.align-middle.small
                 .d-flex.flex-row.align-items-center
-                  -# %div.rounded-circle.bg-primary.me-1{style: "width: 8px; height: 8px;"}
                   = Stage.humanise(request.current_step.stage)
               %td.align-middle
                 .small= request.updated_at.strftime("%d/%m/%y")

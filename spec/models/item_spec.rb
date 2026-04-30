@@ -184,7 +184,7 @@ RSpec.describe Item do
 
   describe '.ransackable_associations' do
     it 'whitelists item_categories and purchase' do
-      expect(described_class.ransackable_associations).to match_array(%w[item_categories purchase])
+      expect(described_class.ransackable_associations).to match_array(%w[active_item_categories item_categories purchase])
     end
   end
 end

@@ -1,0 +1,486 @@
+-# TODO what happens when deleted user tries to log in
+-# TODO make edit/create modals not flash on error, if i have the time
+
+.page-header-container
+  = render 'shared/page_header', title: 'Manage Users', small_text: 'Manage users and user information.'
+
+.card.custom-card.extend-full
+  .card-header
+    %ul.card-header-tabs.nav-tabs.nav{ role: 'tablist' }
+
+      %li.nav-item{ role: 'presentation' }
+        = link_to url_for(only_path: true, tab: 'academics'), class: "nav-link #{'active' if @active_tab == 'academics'}" do
+          Academics
+
+      %li.nav-item{ role: 'presentation' }
+        = link_to url_for(only_path: true, tab: 'staff'), class: "nav-link #{'active' if @active_tab == 'staff'}" do
+          Staff
+
+      %li.nav-item{ role: 'presentation' }
+        = link_to url_for(only_path: true, tab: 'unset'), class: "nav-link #{'active' if @active_tab == 'unset'}" do
+          Unset Users
+
+      %li.nav-item{ role: 'presentation' }
+        = link_to url_for(only_path: true, tab: 'deactivated'), class: "nav-link #{'active' if @active_tab == 'deactivated'}" do
+          Deactivated Users
+      
+      %li.nav-item{ role: 'presentation' }
+        = link_to url_for(only_path: true, tab: 'create'), class: "nav-link #{'active' if @active_tab == 'create'}" do
+          Create User
+
+      %li.nav-item{ role: 'presentation' }
+        = link_to url_for(only_path: true, tab: 'staff-roles'), class: "nav-link #{'active' if @active_tab == 'staff-roles'}" do
+          Edit Staff Roles
+          
+  .card-body.pt-2
+    .tab-content
+
+      - if @active_tab == 'academics'
+        .tab-pane.fade#academics{ role: 'tabpanel', class: ('active show' if @active_tab == 'academics') }
+          .page-header-container
+            = render 'shared/page_header', title: 'Academic Users', small_text: 'Showing academic users, including students and academic leads.'
+            = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'academics-table'
+          
+          = turbo_frame_tag 'academics-table', data: { turbo_action: 'advance' } do
+            = render 'shared/filter_badges', q: @q
+
+            - if @users.any?
+              .contain-table
+                .table-container
+                  %table.table
+                    %thead
+                      %tr
+                        %th Username
+                        %th First Name
+                        %th Surname
+                        %th Email Address
+                        %th Actions
+                    %tbody
+                      - @users.each do |user|
+                        %tr
+                          %td= user.username
+                          %td= user.first_name
+                          %td= user.surname
+                          %td= user.email
+                          %td.min-last
+                            .btn-toolbar.flex-nowrap.gap-3.justify-content-center
+                              = link_to user_path(user),
+                              class: 'table-link table-icon', 
+                              data: { turbo_frame: 'remote_modal' } do
+                                = bootstrap_icon('eye-fill')
+
+                              - if can?(:edit, User)
+                                = link_to edit_user_path(user, list_params), 
+                                class: 'table-link table-icon', 
+                                data: { turbo_frame: 'remote_modal' } do
+                                  = bootstrap_icon('pencil-square')
+
+                              - if can?(:destroy, User)
+                                = link_to user_path(user, list_params), 
+                                class: 'table-link table-icon', 
+                                data: { turbo_confirm: "Are you sure you want to deactivate this user? They will no longer be able to access the site.", turbo_method: :delete, turbo_frame: '_top' } do
+                                  = bootstrap_icon('trash-fill')
+                
+                = render 'shared/pagy_nav'
+
+            - else
+              .no-pending-requests
+                .active-purchase-text
+                  - if get_active_filters(@q).blank? && params[:search_query].blank?
+                    There are no existing academic users.
+                  - else
+                    There are no academic users that match the current filters.
+
+      - if @active_tab == 'staff'
+        .tab-pane.fade#staff{ role: 'tabpanel', class: ('active show' if @active_tab == 'staff') }
+          .page-header-container
+            = render 'shared/page_header', title: 'Staff Users', small_text: 'Showing staff users, including MEE staff and system administrators.'
+            = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'staff-table'
+          
+          = turbo_frame_tag 'staff-table', data: { turbo_action: 'advance' } do
+            = render 'shared/filter_badges', q: @q
+
+            - if @users.any?
+              .contain-table
+                .table-container
+                  %table.table
+                    %thead
+                      %tr
+                        %th Username
+                        %th First Name
+                        %th Surname
+                        %th Email Address
+                        %th Active Staff Roles
+                        %th Actions
+                    %tbody
+                      - @users.each do |user|
+                        %tr
+                          %td= user.username
+                          %td= user.first_name
+                          %td= user.surname
+                          %td= user.email
+                          %td
+                            - if user.staff_accesses.active.size > 0
+                              = user.staff_accesses.active.map{ |a| RoleMee.humanise(a.role) }.join(', ')
+                          %td.min-last
+                            .btn-toolbar.flex-nowrap.gap-3.justify-content-center
+                              = link_to user_path(user),
+                              class: 'table-link table-icon', 
+                              data: { turbo_frame: 'remote_modal' } do
+                                = bootstrap_icon('eye-fill')
+
+                              - if can?(:edit, User)
+                                = link_to edit_user_path(user, list_params), 
+                                class: 'table-link table-icon', 
+                                data: { turbo_frame: 'remote_modal' } do
+                                  = bootstrap_icon('pencil-square')
+
+                              - if can?(:destroy, User)
+                                = link_to user_path(user, list_params), 
+                                class: 'table-link table-icon', 
+                                data: { turbo_confirm: "Are you sure you want to deactivate this user? They will no longer be able to access the site.", turbo_method: :delete, turbo_frame: '_top' } do
+                                  = bootstrap_icon('trash-fill')
+              
+                = render 'shared/pagy_nav'
+              
+            - else
+              .no-pending-requests
+                .active-purchase-text
+                  - if get_active_filters(@q).blank? && params[:search_query].blank?
+                    There are no existing staff users.
+                  - else
+                    There are no staff users that match the current filters.
+
+      - if @active_tab == 'unset'
+        .tab-pane.fade#unset{ role: 'tabpanel', class: ('active show' if @active_tab == 'unset') }
+          .page-header-container
+            = render 'shared/page_header', title: 'Unset Users', small_text: 'Showing users who have no assigned user type.'
+            = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'unset-table'
+          
+          = turbo_frame_tag 'unset-table', data: { turbo_action: 'advance' } do
+            = render 'shared/filter_badges', q: @q
+
+            - if @users.any?
+              .contain-table
+                .table-container
+                  %table.table
+                    %thead
+                      %tr
+                        %th Username
+                        %th First Name
+                        %th Surname
+                        %th Email Address
+                        %th Actions
+                    %tbody
+                      - @users.each do |user|
+                        %tr
+                          %td= user.username
+                          %td= user.first_name
+                          %td= user.surname
+                          %td= user.email
+                          %td.min-last
+                            .btn-toolbar.flex-nowrap.gap-3.justify-content-center
+                              = link_to user_path(user),
+                              class: 'table-link table-icon', 
+                              data: { turbo_frame: 'remote_modal' } do
+                                = bootstrap_icon('eye-fill')
+
+                              - if can?(:edit, User)
+                                = link_to edit_user_path(user, list_params), 
+                                class: 'table-link table-icon', 
+                                data: { turbo_frame: 'remote_modal' } do
+                                  = bootstrap_icon('pencil-square')
+
+                              - if can?(:destroy, User)
+                                = link_to user_path(user, list_params), 
+                                class: 'table-link table-icon', 
+                                data: { turbo_confirm: "Are you sure you want to deactivate this user? They will no longer be able to access the site.", turbo_method: :delete, turbo_frame: '_top' } do
+                                  = bootstrap_icon('trash-fill')
+              
+                = render 'shared/pagy_nav'
+              
+            - else
+              .no-pending-requests
+                .active-purchase-text
+                  - if get_active_filters(@q).blank? && params[:search_query].blank?
+                    There are no unset users.
+                  - else
+                    There are no unset users that match the current filters.
+
+      - if @active_tab == 'deactivated'
+        .tab-pane.fade#deactivated{ role: 'tabpanel', class: ('active show' if @active_tab == 'deactivated') }
+          .page-header-container
+            = render 'shared/page_header', title: 'Deactivated Users', small_text: 'Showing users whose accounts have been deactivated by an admin.'
+            = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'deactivated-table'
+          
+          = turbo_frame_tag 'deactivated-table', data: { turbo_action: 'advance' } do
+            = render 'shared/filter_badges', q: @q
+
+            - if @users.any?
+              .contain-table
+                .table-container
+                  %table.table
+                    %thead
+                      %tr
+                        %th Username
+                        %th First Name
+                        %th Surname
+                        %th Email Address
+                        %th User Type
+                        %th Date Deactivated
+                        %th Actions
+                    %tbody
+                      - @users.each do |user|
+                        %tr
+                          %td= user.username
+                          %td= user.first_name
+                          %td= user.surname
+                          %td= user.email
+                          %td 
+                            - if user.user_type == UserType::NONE
+                              Unset
+                            - else
+                              = UserType.humanise(user.user_type)
+                          %td= get_datetime_numerical(user.discarded_at)
+                          %td.min-last
+                            .btn-toolbar.flex-nowrap.gap-3.justify-content-center
+                              = link_to user_path(user),
+                              class: 'table-link table-icon', 
+                              data: { turbo_frame: 'remote_modal' } do
+                                = bootstrap_icon('eye-fill')
+
+                              - if can?(:destroy, User)
+                                = link_to reactivate_user_path(user, list_params), 
+                                class: 'table-link table-icon', 
+                                data: { turbo_confirm: "Are you sure you want to reactivate this user? They will be able to access the site.", turbo_method: :patch, turbo_frame: '_top' } do
+                                  = bootstrap_icon('person-fill-check')
+              
+                = render 'shared/pagy_nav'
+              
+            - else
+              .no-pending-requests
+                .active-purchase-text
+                  - if get_active_filters(@q).blank? && params[:search_query].blank?
+                    There are no deactivated users.
+                  - else
+                    There are no deactivated users that match the current filters.
+
+      - if @active_tab == 'create'
+        .tab-pane.fade#create{ role: 'tabpanel', class: ('active show' if @active_tab == 'create') }
+          .page-header-container
+            = render 'shared/page_header', title: 'Create Users', small_text: 'Create new users of any type.'
+
+          = turbo_frame_tag 'create' do
+            .row.g-4
+
+              -# search and user information
+              .col-lg-5
+                -# search for user
+                .card.manage-card.search-card
+                  .card-body
+                    %h6.text-uppercase
+                      = bootstrap_icon 'search', class: 'me-1'
+                      Find UOS Account
+
+                    = form_with url: users_path, method: :get, data: { turbo_frame: 'create' } do |f|
+                      = f.hidden_field :tab, value: 'create'
+                      .input-group
+                        = f.text_field :user_lookup,
+                          value: params[:user_lookup], 
+                          class: 'form-control bg-white', 
+                          placeholder: "Enter username or email...", 
+                          required: true,
+                          autocomplete: 'off'
+                        = f.submit 'Find', class: 'btn btn-secondary'
+
+                    - if @search_error
+                      .search-error
+                        = bootstrap_icon 'exclamation-triangle-fill'
+                        = @search_error
+
+                -# user information
+                - if @ldap_user
+                  .card.manage-card.info-card
+                    .card-body
+                      %h6.text-uppercase
+                        = bootstrap_icon 'file-person', class: 'me-1'
+                        UOS Information
+                      %ul.list-group.list-group-flush
+                        %li.list-group-item
+                          %span.list-title Full Name
+                          %span.list-info= @ldap_user[:display_name].join("")
+                        
+                        %li.list-group-item
+                          %span.list-title Username
+                          %span.list-info= @ldap_user[:username].join("")
+
+                        %li.list-group-item
+                          %span.list-title Email Address
+                          %span.list-info= @ldap_user[:email].join("")
+
+                        %li.list-group-item
+                          %span.list-title UOS User Type
+                          %span.list-info= @ldap_user_type.titleize
+                
+              -# editing any details
+              .col-lg-7
+                - if @ldap_user
+                  - if @searched_user.blank?
+                    = simple_form_for @user, url: manual_create_users_path, method: :post, html: { class: 'h-100', data: { turbo_frame: '_top' } } do |f|
+                      = hidden_field_tag :user_lookup, params[:user_lookup]
+
+                      .card.manage-card.selection-card.h-100
+                        .card-header
+                          %h5 Create User
+
+                        .card-body                          
+                          %h6.text-uppercase.mt-1.mb-3 Select User Type
+
+                          .selections.gap-2
+                            = f.collection_radio_buttons :user_type, UserType::VALUES.map { |type| [UserType.humanise(type), type] }, :last, :first do |b|
+                              - is_disabled_staff = (@ldap_user_type&.downcase == 'student' && b.value == 'staff')
+
+                              .module-radio-card
+                                = b.radio_button(class: 'btn-check', required: true, disabled: is_disabled_staff)
+
+                                = b.label(class: get_radio_class(is_disabled_staff)) do
+                                  .d-flex.justify-content-between.align-items-start
+                                    %span.card-title.fw-bold.mb-0
+                                      = b.text
+                                  
+                                  %span.small.text-muted.d-block.text-wrap
+                                    = get_user_type_desc(b.value)
+                
+                        .card-footer.d-flex.justify-content-between
+                          = button_tag type: 'submit', class: 'btn btn-outline-primary fw-bold' do
+                            Create User
+                            
+                  - else
+                    .card.manage-card.waiting-card.h-100
+                      .card-body.flex-column
+                        %span{ style: 'font-size: 1.1rem;' } This user already exists on CCAmanage.
+                        = link_to users_path(search_query: @searched_user.username, user_id: @searched_user.id, tab: get_tab_from_user_type(@searched_user.user_type)), 
+                          target: '_blank', 
+                          class: 'access-card-link fs-5',
+                          rel: 'noopener' do
+                          View User Account
+                          = bootstrap_icon 'box-arrow-right', class: 'icon ms-2'
+
+                - else
+                  .card.manage-card.waiting-card.h-100
+                    .card-body
+                      = bootstrap_icon 'search'
+                      %span Use the search panel to begin user creation.
+
+      - if @active_tab == 'staff-roles'
+        .tab-pane.fade#staff-roles{ role: 'tabpanel', class: ('active show' if @active_tab == 'staff-roles') }
+          .page-header-container
+            = render 'shared/page_header', title: 'Edit Staff Roles', small_text: 'Change the active roles of any staff members.'
+
+          = turbo_frame_tag 'staff-roles' do
+            .row.g-4
+
+              -# search and user information
+              .col-lg-5
+                -# search for user
+                .card.manage-card.search-card
+                  .card-body
+                    %h6.text-uppercase
+                      = bootstrap_icon 'search', class: 'me-1'
+                      Find Staff User
+                    = form_with url: users_path, method: :get, data: { turbo_frame: 'staff-roles' } do |f|
+                      = f.hidden_field :tab, value: 'staff-roles'
+                      .input-group
+                        = f.text_field :user_lookup, 
+                          value: params[:user_lookup], 
+                          class: 'form-control bg-white', 
+                          placeholder: 'Enter username or email...', 
+                          required: true,
+                          autocomplete: 'off'
+                        = f.submit 'Find', class: 'btn btn-secondary'
+
+                    - if @search_error
+                      .search-error
+                        = bootstrap_icon 'exclamation-triangle-fill'
+                        = @search_error
+
+                -# user information
+                - if @staff_user
+                  .card.manage-card.info-card
+                    .card-body
+                      %h6.text-uppercase
+                        = bootstrap_icon 'file-person', class: 'me-1'
+                        Staff Information
+                      %ul.list-group.list-group-flush
+                        %li.list-group-item
+                          %span.list-title Full Name
+                          %span.list-info= @staff_user.full_name
+                        
+                        %li.list-group-item
+                          %span.list-title Username
+                          %span.list-info= @staff_user.username
+
+              -# role allocation
+              .col-lg-7
+                - if @staff_user
+                  = form_with url: bulk_update_staff_accesses_path, method: :post, html: { data: { turbo_frame: '_top' } } do |f|
+                    = f.hidden_field :user_id, value: @staff_user.id
+                    = f.hidden_field :user_lookup, value: params[:user_lookup]
+
+                    .card.manage-card.selection-card
+                      .card-header
+                        %h5 Manage Roles
+
+                      .card-body
+                        %h6.text-uppercase Active Staff Roles
+                        - if @existing_accesses.any?
+                          .role-list
+                            - @existing_accesses.each do |access|
+                              = check_box_tag "remove_access_ids[]", access.id, false, 
+                                id: "remove_role_#{access.id}", 
+                                class: 'btn-check'
+
+                              = label_tag "remove_role_#{access.id}", class: 'role-item role-item-remove' do
+                                .role-info
+                                  = bootstrap_icon 'check-circle-fill'
+                                  %span.role-name= RoleMee.humanise(access.role)
+
+                                %span.action
+                                  %span.default Click to remove
+                        - else
+                          %span.text-muted.small No active roles assigned.
+
+                        %h6.text-uppercase.mt-4 Available To Assign
+                        - if @available_accesses.any?
+                          .role-list
+                            - @available_accesses.each do |role|
+                              = check_box_tag "add_roles[]", role, false, 
+                                id: "add_role_#{role}", 
+                                class: 'btn-check'
+
+                              = label_tag "add_role_#{role}", class: 'role-item role-item-add' do
+                                .role-info
+                                  = bootstrap_icon 'circle'
+                                  %span.role-name= RoleMee.humanise(role)
+
+                                %span.action
+                                  %span.default Click to add
+                        - else
+                          %span.text-muted.small All available roles are already assigned.
+              
+                      .card-footer.d-flex.justify-content-center
+                        = button_tag type: 'submit', class: 'btn btn-primary px-3 py-2 fw-bold' do
+                          Save All Changes
+
+                - else
+                  .card.manage-card.waiting-card.h-100
+                    .card-body
+                      = bootstrap_icon 'search'
+                      %span Use the search panel to find a staff member.
+
+- if params[:user_id].present?
+  -# if arriving from a 'go to' link on another page
+  = turbo_frame_tag 'remote_modal', src: user_path(params[:user_id])
+- else
+  -# standard opening via clicking on view icon
+  = turbo_frame_tag 'remote_modal'

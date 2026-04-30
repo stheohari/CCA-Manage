@@ -35,8 +35,9 @@ RSpec.describe Ability do
   end
 
   let(:finance_module) do
-    TrainingModule.find_or_create_by!(title: 'Finance') do |m|
+    TrainingModule.find_or_create_by!(training_type: TrainingType::FINANCE) do |m|
       m.description = 'Finance training module'
+      m.title = 'Finance'
     end
   end
 

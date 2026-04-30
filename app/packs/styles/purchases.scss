@@ -394,6 +394,33 @@
   display: none;
 }
 
+//Conrad's show page !!
+//I don't understand the order of media queries so idk how to make one of these default
+@media(max-width: 992px) {
+  .show-lg {
+    display: none;
+  }
+  .hide-lg {
+    display: block;
+  }
+  .actions-panel-container {
+    order: -1;
+    flex-grow: 1;
+  }
+}
+@media(min-width: 993px) {
+  .show-lg {
+    display:block;
+  }
+  .hide-lg {
+    display:none;
+  }
+  .flex-first-child {
+    order: 0;
+  }
+}
+
+
 
 
 .status-positive {
