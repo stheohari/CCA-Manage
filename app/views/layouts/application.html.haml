@@ -159,28 +159,46 @@
         .icons-container.d-none.d-md-flex
           = yield :extra_icons
 
+          - unread_count = current_user.user_notifications.active.count
+
           .dropdown
-            = link_to '#', class: 'dropdown-toggle icon-btn', id: 'notification-dropdown', role: 'button', data: { bs_toggle: 'dropdown', bs_display: 'static' }, aria: { expanded: 'false', label: 'Notifications' } do
-              = bootstrap_icon 'bell-fill'
-            -#notification dropdown
+            = link_to '#',
+              class: 'dropdown-toggle icon-btn notification-trigger',
+              id: 'notification-dropdown',
+              role: 'button',
+              data: { bs_toggle: 'dropdown', bs_display: 'static' },
+              aria: { expanded: 'false', label: 'Notifications' } do
+
+              .notification-icon-wrap
+                = bootstrap_icon 'bell-fill'
+
+                - if unread_count.positive?
+                  %span.button-badge
+                    = unread_count > 99 ? "99+" : unread_count
+
             %ul.dropdown-menu.notifications-dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'notification-dropdown' } }
-              - if current_user.user_notifications.active.any?
-                -current_user.user_notifications.active.includes(:notification).order(created_at: :desc).limit(3).each do |un|
+
+              - if unread_count.positive?
+                - current_user.user_notifications.active.includes(:notification).order(created_at: :desc).limit(3).each do |un|
+
                   %li
-                    = link_to user_notifications_path, class: 'dropdown-item' do
+                    = link_to user_notifications_path, class: 'dropdown-item notification-preview' do
                       .notification-summary
-                        %strong= un.notification.title 
-                        %p.mb-0.text-truncate{style:'max-width: 200px;' }=un.notification.message
+                        %strong= un.notification.title
+                        %p.mb-0.text-truncate{ style: 'max-width: 220px;' }= un.notification.message
                         %small.text-muted= "#{time_ago_in_words(un.created_at)} ago"
+
                   %li
                     %hr.dropdown-divider
-              -else
-                %li.no-new-notif
-                No new notifications to display.
-              
+
+              - else
+                %li
+                  %span.dropdown-item-text.text-muted No new notifications to display.
+
               %li
-                = link_to user_notifications_path, class: 'dropdown-item dropdown-inner-button' do
-                  Go to Notifications
+                = link_to user_notifications_path,
+                  class: 'dropdown-item dropdown-inner-button text-center fw-semibold' do
+                  View all notifications
         
         .container-fluid.px-3.py-2.py-md-3
           = yield
