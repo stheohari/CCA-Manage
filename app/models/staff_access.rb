@@ -42,6 +42,10 @@ class StaffAccess < ApplicationRecord
   scope :active,    -> { where(revoked_at: nil) }
   scope :discarded, -> { where.not(revoked_at: nil) }
 
+  def self.ransackable_attributes(_auth_object = nil)
+    %w[role]
+  end
+
   def destroy
     update_columns(revoked_at: Time.current)
   end

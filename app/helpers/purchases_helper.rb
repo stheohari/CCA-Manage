@@ -47,7 +47,7 @@ module PurchasesHelper
 
   # get the message shown on the student 'your request' page
   def get_pending_request_info(step, date_created, awaiting_response: false)
-    date_str = date_created.strftime("%d/%m/%y")
+    date_str = get_date_long(date_created)
     reviewer = "<strong>#{get_name_of_stage(step.stage)}</strong>"
     if awaiting_response
       return "Purchase request made on #{date_str} has been marked as <strong>needing changes</strong> by #{reviewer}.

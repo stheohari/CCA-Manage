@@ -67,7 +67,7 @@ class Purchase < ApplicationRecord
   end
 
   def self.ransackable_associations(_auth_object = nil)
-    %w[cca items budget supplier requestor current_step approval_steps]
+    %w[cca active_items items budget supplier requestor current_step approval_steps]
   end
 
   include LogChanges
@@ -90,8 +90,11 @@ class Purchase < ApplicationRecord
     joins(:current_step).merge(ApprovalStep.open_or_recently_closed)
   }
 
+  # for filtering to work properly
+  has_many :active_items, -> { where(discarded_at: nil) }, class_name: 'Item'
+
   scope :open_or_recently_closed_without_withdraw, -> {
-    joins(:current_step).merge(ApprovalStep.open_or_recently_closed_without_withdraw )
+    joins(:current_step).merge(ApprovalStep.open_or_recently_closed_without_withdraw)
   }
 
   # a ridiculous translation of the method awaiting_student_response
@@ -114,20 +117,19 @@ class Purchase < ApplicationRecord
                           .where(reviewer_action: ReviewerAction::REQUEST_MORE_INFO)
                           .where(<<-SQL.squish)
       NOT EXISTS (
-        SELECT 1 FROM purchase_logs 
-        WHERE purchase_logs.purchase_id = approval_steps.purchase_id 
+        SELECT 1 FROM purchase_logs
+        WHERE purchase_logs.purchase_id = approval_steps.purchase_id
           AND purchase_logs.created_at > approval_steps.updated_at
       )
       AND NOT EXISTS (
-        SELECT 1 FROM item_logs 
+        SELECT 1 FROM item_logs
         INNER JOIN items ON items.id = item_logs.item_id
-        WHERE items.purchase_id = approval_steps.purchase_id 
+        WHERE items.purchase_id = approval_steps.purchase_id
           AND item_logs.created_at > approval_steps.updated_at
       )
     SQL
     )
   }
-
 
   # converts datetime to date for filtering
   ransacker :created_at_date, type: :date do

@@ -15,10 +15,10 @@
           .flex-grow-1
           - if ((not @current_step.reviewer_action.nil?) and @current_step.reviewer_action.in?(Purchase::TERMINAL_ACTIONS))
             .rounded-circle.bg-danger{style: "width: 24px; height: 24px; outline: 1px solid #570503;"}
-            .small.ms-3.text-secondary.fw-bold.fs-4=ReviewerAction.humanise_past_tense(@current_step.reviewer_action)
+            .small.ms-3.text-secondary.fw-bold.fs-4= ReviewerAction.humanise_past_tense(@current_step.reviewer_action)
           - else
             .rounded-circle.bg-primary{style: "width: 24px; height: 24px; outline: 1px solid #204463;"}
-            .small.ms-3.text-secondary.fw-bold.fs-4=Stage.humanise(@current_step.stage)
+            .small.ms-3.text-secondary.fw-bold.fs-4= Stage.humanise(@current_step.stage)
           .flex-grow-1
     %section.container.mb-2.show-lg
       .card
@@ -45,6 +45,7 @@
                   -# we are stopping here as the purchase has withdrawn/declined early
                   = render partial: "purchases/partials/timeline_element", locals: { stage_name: ReviewerAction.humanise_past_tense(@current_step.reviewer_action), current_stage: false, stage_found: false, terminal: true, bold: true }
                   - break
+
     -# purchase data
     %section.container
       .card
@@ -96,6 +97,7 @@
               .card-footer{style: "border-top: 1px solid #b358cc66;"}
                 %small.text-muted Alternative Supplier Reason
                 %p.m-0= @purchase.untrusted_supplier_reason
+
           -# budget card
           .card.mb-4{style: "border: 1px solid #b358cc66;"}
             .card-body.container
@@ -115,6 +117,7 @@
               .card-footer{style: "border-top: 1px solid #b358cc66;"}
                 %small.text-muted Budget Description
                 %p.m-0= @purchase.budget.purpose
+
           .row.mb-5
             .col.ps-4.rounded-2.ms-4.me-4.pb-4.pt-2{style: "background-color: #f8f8f8"}
               %small.text-muted Total Items
@@ -124,6 +127,7 @@
               %small.text-muted Total Value
               %br
               %span.fs-3.fw-bold{class: (if @item_total_cost <= @budget_data.value then "text-success" else "text-danger" end)}= number_to_currency(@item_total_cost, unit: '£')
+
           .fw-bold.small.pb-2 Supporting Documents
           - if @purchase.risk_assessment_url.nil? and @purchase.technical_file_url.nil?
             %p.m-0.small.text-secondary No supporting documents attached
@@ -140,11 +144,11 @@
             .col
               %small.text-muted
                 Created:
-                = @purchase.created_at.strftime("%b %-d, %Y")
+                = get_datetime_long(@purchase.created_at)
             .col
               %small.text-muted
                 Last Updated:
-                = @purchase.updated_at.strftime("%b %-d, %Y")
+                = get_datetime_long(@purchase.updated_at)
 
     -# item data
     %section.container.pt-4
@@ -170,11 +174,12 @@
       - @timeline_data.reverse.each do |item|
         = render partial: "purchases/partials/#{item.class.name.underscore}", locals: { item: item }
 
-
-
-
   -# if the purchase is terminal or you don't have permissions to do actions then don't display the actions panel
   - if not @purchase.terminal? and (can?(:withdraw, @purchase) or can?(:mark_ordered, @purchase) or can?(:approve, @purchase))
     .col-3.position-relative.actions-panel-container.mb-2{style: "padding-left: 0.75rem; padding-right: 0.75rem;"}
-      -# actions panel
-      = render "purchases/partials/actions_panel", purchase: @purchase, completed_stages: @legal_transitions
+      - if @purchase.awaiting_student_response? && can?(:approve, @purchase)
+        .alert.alert-info.mb-3{ role: 'alert' }
+          Awaiting student response. Action buttons return when the student edits this request.
+      - else
+        -# actions panel
+        = render "purchases/partials/actions_panel", purchase: @purchase, completed_stages: @legal_transitions

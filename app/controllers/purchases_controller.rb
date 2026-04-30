@@ -107,12 +107,14 @@ class PurchasesController < ApplicationController
 
   # GET /purchases/pending
   def pending
+    set_searches
+      
     # students viewing their own requests
     if can?(:create, Purchase)
       @q = Purchase.joins(:current_step)
                    .where(requestor: current_user.id)
                    .open_or_recently_closed_without_withdraw
-                   .ransack(params[:q])
+                   .ransack(global_search_params)
       @q.sorts = 'updated_at desc' if @q.sorts.empty?
 
     # request reviewers
@@ -121,7 +123,7 @@ class PurchasesController < ApplicationController
                    .joins(:current_step)
                    .merge(ApprovalStep.pending)
                    .where.not(id: Purchase.awaiting_student_response)
-                   .ransack(params[:q])
+                   .ransack(global_search_params)
       @q.sorts = 'updated_at asc' if @q.sorts.empty?
 
     # cca technicians
@@ -129,7 +131,7 @@ class PurchasesController < ApplicationController
       @q = Purchase.accessible_by(current_ability, :mark_ordered)
                    .joins(:current_step)
                    .merge(ApprovalStep.pending)
-                   .ransack(params[:q])
+                   .ransack(global_search_params)
       @q.sorts = 'updated_at asc' if @q.sorts.empty?
 
     # deny access - unauthorised
@@ -145,7 +147,6 @@ class PurchasesController < ApplicationController
 
     # set up page
     set_page_header_text(can?(:create, Purchase), can?(:approve, Purchase))
-    set_searches(can?(:create, Purchase))
     set_filters(can?(:create, Purchase))
     set_sorts(can?(:create, Purchase))
   end
@@ -958,14 +959,9 @@ class PurchasesController < ApplicationController
     end
   end
   
-  def set_searches(is_student)
-    if is_student
-      @searches = [:brief_description_cont]
-      @search_placeholder = 'Search purchase desc...'
-    else
-      @searches = [:brief_description_cont]
-      @search_placeholder = 'Search purchase desc...'
-    end
+  def set_searches
+    @searches = [:brief_description_cont]
+    @search_placeholder = 'Search purchase desc...'
   end
 
   def set_filters(is_student)
@@ -993,7 +989,7 @@ class PurchasesController < ApplicationController
           collection: Cca.active.distinct.order(:title).pluck(:title)
         },
         {
-          label: 'Date Created',
+          label: 'Date Submit',
           type: :date_range,
           attribute: :created_at_date
         }

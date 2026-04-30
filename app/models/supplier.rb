@@ -62,6 +62,10 @@ class Supplier < ApplicationRecord
       .first(rows)
   end
 
+  def last_used
+    purchases.order(:updated_at).first
+  end
+
   # Searchable attributes of the suppliers table
   def self.ransackable_attributes(_auth_object = nil)
     %w[supplier_code supplier_name trusted]
