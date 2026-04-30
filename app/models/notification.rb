@@ -12,7 +12,6 @@
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
 #
-# frozen_string_literal: true
 
 # A system notification. Notifications are never deleted (audit trail).
 # Linked to recipient users via UserNotification join table.

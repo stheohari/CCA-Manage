@@ -9,17 +9,17 @@ class UserNotificationsController < ApplicationController
     scoped = current_user.user_notifications
                          .includes(:notification)
                          .references(:notification)
-                         .order(Arel.sql(
-                                  "CASE
-                        WHEN discarded_at IS NULL AND notifications.priority = 'urgent' THEN 1
-                        WHEN discarded_at IS NULL AND notifications.priority = 'non_urgent' THEN 2
-                        ELSE 3
-                        END ASC,
-                        user_notifications.created_at DESC"
-                                ))
+                         .order(Arel.sql("
+  CASE
+    WHEN user_notifications.discarded_at IS NULL AND notifications.priority = 'urgent' THEN 1
+    WHEN user_notifications.discarded_at IS NULL AND notifications.priority = 'not_urgent' THEN 2
+    ELSE 3
+  END ASC,
+  user_notifications.created_at DESC
+"))
 
     result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 10
-    
+
     @pagy, @user_notifications = pagy(scoped, limit: result_limit)
   end
 
@@ -33,7 +33,7 @@ class UserNotificationsController < ApplicationController
       @user_notification.update(discarded_at: Time.current)
       notice_msg = 'Notification marked as read.'
     end
-    redirect_to user_notifications_path, notice: notice_msg
+    redirect_to user_notification_path(@user_notification), notice: notice_msg
   end
 
   def clear_all
