@@ -32,6 +32,8 @@ Rails.application.routes.draw do
     end
   end
 
+  resources :manage_ccas, path: 'manage_ccas', as: :manage_ccas, only: %i[index]
+
   # Purchases with approval workflow actions (REQ-14, REQ-17, REQ-21, REQ-24, REQ-25)
   get 'audit_trail', to: 'audit_trail#index'
   resources :purchases, only: %i[index show new create edit update] do
@@ -55,7 +57,7 @@ Rails.application.routes.draw do
   end
 
   # member management (admins)
-  resources :users, except: %i[create] do
+  resources :users, path: 'manage_users', except: %i[create] do
     collection do
       post :manual_create
     end
@@ -75,7 +77,7 @@ Rails.application.routes.draw do
   resources :training_modules, only: %i[show new create edit update destroy]
 
   # Training assignment and completion (REQ-32, REQ-33)
-  resources :assigned_trainings, only: %i[index show new create destroy] do
+  resources :assigned_trainings, path: 'manage_trainings', only: %i[index show new create destroy] do
     member do
       patch :mark_complete
     end

@@ -146,9 +146,9 @@
                   Manage Users
 
             -# MANAGE CCAS - admins
-            - if can?(:manage, AcademicAccess)
+            - if can?(:manage, AcademicAccess) && can?(:manage, Cca)
               %li.nav-item
-                = link_to ccas_path, class: get_nav_link_active(ccas_path) do
+                = link_to manage_ccas_path, class: get_nav_link_active(manage_ccas_path) do
                   = bootstrap_icon 'diagram-3'
                   Manage CCAs
 

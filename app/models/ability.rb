@@ -218,8 +218,9 @@ class Ability
   # System Administrator (Section 3.3)
   # =================================================================
   def system_admin_permissions
-    # User management
+    # Admin management
     can :manage, User
+    can :manage, Cca
     can :manage, AcademicAccess
     can :manage, StaffAccess
     can :assign_role, User
