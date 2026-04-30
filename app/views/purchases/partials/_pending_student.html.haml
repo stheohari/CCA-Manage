@@ -2,7 +2,8 @@
 
 - if requests.any?
   - requests.each do |request|
-    - stage_info = get_stage_info(request.current_step)
+    - awaiting_response = request.awaiting_student_response?
+    - stage_info = get_stage_info(request.current_step, awaiting_response: awaiting_response)
     .pending-container.mb-3
       .pending-card
         .icon-section{ class: "request-#{stage_info[0]}" }
@@ -17,7 +18,7 @@
             %span
               = "Last Updated: #{get_datetime_long(request.updated_at)}"
           .content
-            = get_pending_request_info(request.current_step, request.created_at)
+            = get_pending_request_info(request.current_step, request.created_at, awaiting_response: awaiting_response)
 
         = link_to purchase_path(request), data: { turbo_frame: "_top" }, class: 'icon-section action-link' do
           = bootstrap_icon 'eye-fill', class: 'icon'

@@ -29,7 +29,8 @@
           - supplier = purchase.supplier
           - approval_step = purchase.current_step || purchase.approval_steps.order(created_at: :asc).last
           - categories = purchase.items.active.flat_map(&:item_categories).map(&:category).uniq
-          - stage_info = get_stage_info(approval_step)
+          - awaiting_student_response = purchase.awaiting_student_response?
+          - stage_info = get_stage_info(approval_step, awaiting_response: awaiting_student_response)
           %tr
             %td
               = purchase.brief_description
