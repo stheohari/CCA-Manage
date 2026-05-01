@@ -22,9 +22,7 @@ class ItemsController < ApplicationController
     # sorts and pagination
     result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 10
     @q.sorts = 'updated_at desc' if @q.sorts.empty?
-
-    @items = @q.result
-    @pagy, @items = pagy(@items, limit: result_limit)
+    @pagy, @items = pagy(@q.result, limit: result_limit)
 
     set_filters
     set_sorts

@@ -68,7 +68,7 @@
                               data: { turbo_frame: 'remote_modal' } do
                                 = bootstrap_icon('eye-fill')
 
-                              = link_to edit_manage_cca_path(cca, list_params),
+                              = link_to edit_manage_cca_path(cca, **list_params),
                               class: 'table-link table-icon',
                               data: { turbo_frame: 'remote_modal' } do
                                 = bootstrap_icon 'pencil-square'
@@ -79,7 +79,7 @@
                               rel: 'noopener' do
                                 = bootstrap_icon 'person-fill-gear', class: 'table-link table-icon'
 
-                              = link_to manage_cca_path(cca, list_params), 
+                              = link_to manage_cca_path(cca, **list_params), 
                               class: 'table-link table-icon', 
                               data: { confirm: "Are you sure you want to deactivate this CCA? This will revoke all memberships for that CCA.", turbo_method: :delete, turbo_frame: '_top' } do
                                 = bootstrap_icon 'trash-fill'

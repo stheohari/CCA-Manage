@@ -18,12 +18,15 @@ class SuppliersController < ApplicationController
     # sorts and pagination
     result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 10
     @q.sorts = 'supplier_code asc' if @q.sorts.empty?
-    
-    @suppliers = @q.result
-    @pagy, @suppliers = pagy(@suppliers, limit: result_limit)
+    @pagy, @suppliers = pagy(@q.result, limit: result_limit)
 
     set_sorts
     set_filters
+
+    # when deleting the only supplier on a page, redirect to the previous page to avoid issues
+    if @pagy && @suppliers.empty? && @pagy.count.positive? && @pagy.page > 1
+      redirect_to suppliers_path(list_params.merge(page: @pagy.last)) and return
+    end
   end
 
   def show

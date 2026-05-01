@@ -1,6 +1,8 @@
 -# TODO what happens when deleted user tries to log in
 -# TODO make edit/create modals not flash on error, if i have the time
 
+= hidden_field_tag :tab, params[:tab]
+
 .page-header-container
   = render 'shared/page_header', title: 'Manage Users', small_text: 'Manage users and user information.'
 
@@ -70,13 +72,13 @@
                                 = bootstrap_icon('eye-fill')
 
                               - if can?(:edit, User)
-                                = link_to edit_user_path(user, list_params), 
+                                = link_to edit_user_path(user, **list_params), 
                                 class: 'table-link table-icon', 
                                 data: { turbo_frame: 'remote_modal' } do
                                   = bootstrap_icon('pencil-square')
 
                               - if can?(:destroy, User)
-                                = link_to user_path(user, list_params), 
+                                = link_to user_path(user, **list_params), 
                                 class: 'table-link table-icon', 
                                 data: { turbo_confirm: "Are you sure you want to deactivate this user? They will no longer be able to access the site.", turbo_method: :delete, turbo_frame: '_top' } do
                                   = bootstrap_icon('trash-fill')
@@ -130,13 +132,13 @@
                                 = bootstrap_icon('eye-fill')
 
                               - if can?(:edit, User)
-                                = link_to edit_user_path(user, list_params), 
+                                = link_to edit_user_path(user, **list_params), 
                                 class: 'table-link table-icon', 
                                 data: { turbo_frame: 'remote_modal' } do
                                   = bootstrap_icon('pencil-square')
 
                               - if can?(:destroy, User)
-                                = link_to user_path(user, list_params), 
+                                = link_to user_path(user, **list_params), 
                                 class: 'table-link table-icon', 
                                 data: { turbo_confirm: "Are you sure you want to deactivate this user? They will no longer be able to access the site.", turbo_method: :delete, turbo_frame: '_top' } do
                                   = bootstrap_icon('trash-fill')
@@ -186,13 +188,13 @@
                                 = bootstrap_icon('eye-fill')
 
                               - if can?(:edit, User)
-                                = link_to edit_user_path(user, list_params), 
+                                = link_to edit_user_path(user, **list_params), 
                                 class: 'table-link table-icon', 
                                 data: { turbo_frame: 'remote_modal' } do
                                   = bootstrap_icon('pencil-square')
 
                               - if can?(:destroy, User)
-                                = link_to user_path(user, list_params), 
+                                = link_to user_path(user, **list_params), 
                                 class: 'table-link table-icon', 
                                 data: { turbo_confirm: "Are you sure you want to deactivate this user? They will no longer be able to access the site.", turbo_method: :delete, turbo_frame: '_top' } do
                                   = bootstrap_icon('trash-fill')
@@ -250,7 +252,7 @@
                                 = bootstrap_icon('eye-fill')
 
                               - if can?(:destroy, User)
-                                = link_to reactivate_user_path(user, list_params), 
+                                = link_to reactivate_user_path(user, **list_params), 
                                 class: 'table-link table-icon', 
                                 data: { turbo_confirm: "Are you sure you want to reactivate this user? They will be able to access the site.", turbo_method: :patch, turbo_frame: '_top' } do
                                   = bootstrap_icon('person-fill-check')

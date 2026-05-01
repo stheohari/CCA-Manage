@@ -22,8 +22,7 @@ class UsersController < ApplicationController
                .where(user_type: UserType::ACADEMIC)
                .ransack(global_search_params)
       @q.sorts = 'username asc' if @q.sorts.empty?
-      @users = @q.result
-      @pagy, @users = pagy(@users, limit: result_limit)
+      @pagy, @users = pagy(@q.result, limit: result_limit)
 
       set_filters('academics')
       set_sorts
@@ -36,8 +35,7 @@ class UsersController < ApplicationController
                .includes(:staff_accesses)
                .ransack(global_search_params)
       @q.sorts = 'username asc' if @q.sorts.empty?
-      @users = @q.result
-      @pagy, @users = pagy(@users, limit: result_limit)
+      @pagy, @users = pagy(@q.result, limit: result_limit)
 
       set_filters('staff')
       set_sorts
@@ -49,8 +47,7 @@ class UsersController < ApplicationController
                .where(user_type: UserType::NONE)
                .ransack(global_search_params)
       @q.sorts = 'username asc' if @q.sorts.empty?
-      @users = @q.result
-      @pagy, @users = pagy(@users, limit: result_limit)
+      @pagy, @users = pagy(@q.result, limit: result_limit)
 
       set_filters('unset')
       set_sorts
@@ -61,8 +58,7 @@ class UsersController < ApplicationController
       @q = User.discarded
                .ransack(global_search_params)
       @q.sorts = 'username asc' if @q.sorts.empty?
-      @users = @q.result
-      @pagy, @users = pagy(@users, limit: result_limit)
+      @pagy, @users = pagy(@q.result, limit: result_limit)
 
       set_filters('deactivated')
       set_sorts
@@ -83,7 +79,8 @@ class UsersController < ApplicationController
 
     when 'staff-roles'
       if params[:user_lookup].present?
-        searched_user = User.find_by(username: params[:user_lookup].strip.downcase) || User.find_by(email: params[:user_lookup].strip.downcase)
+        searched_user = User.find_by(username: params[:user_lookup].strip.downcase) || 
+                        User.find_by(email: params[:user_lookup].strip.downcase)
 
         if searched_user
           if searched_user.user_type == UserType::STAFF
@@ -98,6 +95,11 @@ class UsersController < ApplicationController
         end
       end
     end
+
+    # when deleting the only item on a page, redirect to the previous page to avoid issues
+    if @pagy && @users.empty? && @pagy.count.positive? && @pagy.page > 1
+      redirect_to users_path(list_params.merge(page: @pagy.last)) and return
+    end
   end
 
   def show
@@ -108,6 +110,9 @@ class UsersController < ApplicationController
     authorize! :edit, User
   end
 
+  # TODO cannot make LDAP student into staff
+  # TODO if student is set to staff, remove academic accesses first
+  # TODO if staff is set to student, remove staff accesses first
   def update
     authorize! :edit, User
     
@@ -327,7 +332,8 @@ class UsersController < ApplicationController
   def list_params
     {
       q: params[:q]&.to_unsafe_h,
-      page: params[:page]
+      page: params[:page],
+      tab: params[:tab] || @active_tab
     }.compact_blank
   end
 

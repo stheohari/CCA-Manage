@@ -1,10 +1,8 @@
 # frozen_string_literal: true
 
 # TODO show modal
-# TODO deleting a cca sends you to the cca-create tab
 # TODO create cca
 # TODO cca members
-# TODO check that filters aren't resetting
 
 class ManageCcasController < ApplicationController
   include Pagy::Method
@@ -25,8 +23,7 @@ class ManageCcasController < ApplicationController
               .includes(:academic_accesses, purchases: :current_step)
               .ransack(global_search_params)
       @q.sorts = 'title asc' if @q.sorts.empty?
-      @ccas = @q.result
-      @pagy, @ccas = pagy(@ccas, limit: result_limit)
+      @pagy, @ccas = pagy(@q.result, limit: result_limit)
 
       set_ccas_filters
 
@@ -37,8 +34,7 @@ class ManageCcasController < ApplicationController
               .includes(purchases: :current_step)
               .ransack(global_search_params)
       @q.sorts = 'title asc' if @q.sorts.empty?
-      @ccas = @q.result
-      @pagy, @ccas = pagy(@ccas, limit: result_limit)
+      @pagy, @ccas = pagy(@q.result, limit: result_limit)
 
       set_ccas_inactive_filters
 
@@ -55,6 +51,11 @@ class ManageCcasController < ApplicationController
         end
       end
 
+    end
+
+    # when deleting the only item on a page, redirect to the previous page to avoid issues
+    if @pagy && @ccas.empty? && @pagy.count.positive? && @pagy.page > 1
+      redirect_to manage_ccas_path(list_params.merge(page: @pagy.last)) and return
     end
   end
 
@@ -199,7 +200,8 @@ class ManageCcasController < ApplicationController
   def list_params
     {
       q: params[:q]&.to_unsafe_h,
-      page: params[:page]
+      page: params[:page],
+      tab: params[:tab] || @active_tab
     }.compact_blank
   end
 

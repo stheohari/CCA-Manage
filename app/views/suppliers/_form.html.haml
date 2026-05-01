@@ -1,6 +1,6 @@
 -# frozen_string_literal: true
 
-- form_url = supplier.persisted? ? supplier_path(supplier, list_params) : suppliers_path(list_params)
+- form_url = supplier.persisted? ? supplier_path(supplier, **list_params) : suppliers_path(list_params)
 
 = simple_form_for(supplier, url: form_url) do |f|
 
