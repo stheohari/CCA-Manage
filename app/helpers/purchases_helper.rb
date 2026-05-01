@@ -72,9 +72,7 @@ module PurchasesHelper
   # get the background, subtext, and icon for the student 'your requests' page
   # awaiting response relies on the previous step so have to pass in separate param
   def get_stage_info(step, awaiting_response: false)
-    if awaiting_response
-      return ['warning', 'Changes Required', 'exclamation-triangle-fill']
-    end
+    return ['warning', 'Changes Required', 'exclamation-triangle-fill'] if awaiting_response
     if step.stage == 'order_placed'
       ['ordered', 'Order Placed', 'bag-check-fill']
     elsif step.pending?
@@ -88,7 +86,8 @@ module PurchasesHelper
     end
   end
 
-  def get_stage_info_for_pending(step)
+  def get_stage_info_for_pending(step, awaiting_response: false)
+    return ['neutral', 'Changes Required', 'exclamation-circle'] if awaiting_response
     if step.stage == 'order_placed'
       ['positive', 'Order Placed', 'bag-check-fill']
     elsif step.pending?
@@ -99,8 +98,6 @@ module PurchasesHelper
       end
     elsif step.reviewer_action == 'decline'
       ['negative', 'Request Declined', 'x-circle']
-    else
-      ['neutral', 'Changes Required', 'exclamation-circle']
     end
   end
 

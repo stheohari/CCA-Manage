@@ -429,7 +429,7 @@
   border-color: hsl(140 80% 40%);
 }
 .icon-positive {
-  color: hsl(140 90% 35%);
+  color: hsl(140 90% 35%) !important;
 }
 .status-negative {
   background-color: hsl(8 100% 90%);
@@ -438,7 +438,7 @@
 
 }
 .icon-negative {
-  color: hsl(8 100% 50%);
+  color: hsl(8 100% 50%) !important;
 }
 .status-neutral {
   background-color: hsl(42 100% 90%);
@@ -446,7 +446,7 @@
   border-color: hsl(42 100% 50%);
 }
 .icon-neutral {
-  color: hsl(34, 100%, 50%);
+  color: hsl(34, 100%, 50%) !important;
 }
 .status-informative {
   background-color: hsl(210, 100%, 90%);
@@ -454,5 +454,19 @@
   border-color: hsl(210 100% 50%);
 }
 .icon-informative {
-  color: hsl(210 100% 50%);
+  color: hsl(210 100% 50%) !important;
+}
+
+
+.status-negative-light {
+  background-color: hsl(8 100% 95%);
+  color: hsl(8 100% 30%);
+  border-color: hsl(8 100% 50%);
+
+}
+
+.status-neutral-light {
+  background-color: hsl(42 100% 95%);
+  color: hsl(36, 100%, 30%);
+  border-color: hsl(42 100% 50%);
 }
