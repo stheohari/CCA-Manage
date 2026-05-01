@@ -30,6 +30,7 @@
         - @purchases.each do |purchase|
           - supplier = purchase.supplier
           - step = purchase.current_step || purchase.approval_steps.order(created_at: :asc).last
+          - awaiting_student_response = purchase.awaiting_student_response?
           - categories = purchase.items.active.flat_map(&:item_categories).map(&:category).uniq
           %tr
             %td
@@ -59,7 +60,7 @@
             %td
               = Stage.humanise(step.stage)
             %td
-              - stage_info = get_stage_info(step)
+              - stage_info = get_stage_info(step, awaiting_response: awaiting_student_response)
               %span.badge{ class: "request-#{stage_info[0]}" }
                 = stage_info[1]
             %td.centered

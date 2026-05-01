@@ -49,7 +49,6 @@ class Purchase < ApplicationRecord
 
   # Actions that end the request (no new step created)
   TERMINAL_ACTIONS = %w[decline withdraw].freeze
-
   # Actions that keep the request at the same stage
   SAME_STAGE_ACTIONS = %w[request_more_info].freeze
 
@@ -98,6 +97,44 @@ class Purchase < ApplicationRecord
   # for filtering to work properly
   has_many :active_items, -> { where(discarded_at: nil) }, class_name: 'Item'
 
+  scope :open_or_recently_closed_without_withdraw, -> {
+    joins(:current_step).merge(ApprovalStep.open_or_recently_closed_without_withdraw)
+  }
+
+  # a ridiculous translation of the method awaiting_student_response
+  # The logic looks like this ---
+  # get the approval step's purchase ID if the returned collection includes
+  # the purchase ID we are working with.
+  # this collection is defined as such:
+  #   the most recent approval step on each purchase where the action is not nil and is equal to request_more_info
+  # After comparing this to our purchase ID we have a approval step
+  # if no purchase logs or item logs for our purchase were made after the step was, we are waiting for an edit
+  # sorry yappa yappa I tried my best to make this maintainable
+  scope :awaiting_student_response, -> {
+    latest_actioned_step_ids = ApprovalStep
+                              .select('DISTINCT ON (purchase_id) id')
+                              .where.not(reviewer_action: nil)
+                              .order('purchase_id, created_at DESC')
+
+    where(id: ApprovalStep.select(:purchase_id)
+                          .where(id: latest_actioned_step_ids)
+                          .where(reviewer_action: ReviewerAction::REQUEST_MORE_INFO)
+                          .where(<<-SQL.squish)
+      NOT EXISTS (
+        SELECT 1 FROM purchase_logs
+        WHERE purchase_logs.purchase_id = approval_steps.purchase_id
+          AND purchase_logs.created_at > approval_steps.updated_at
+      )
+      AND NOT EXISTS (
+        SELECT 1 FROM item_logs
+        INNER JOIN items ON items.id = item_logs.item_id
+        WHERE items.purchase_id = approval_steps.purchase_id
+          AND item_logs.created_at > approval_steps.updated_at
+      )
+    SQL
+    )
+  }
+
   # converts datetime to date for filtering
   ransacker :created_at_date, type: :date do
     Arel.sql('purchases.created_at::date')
@@ -131,7 +168,6 @@ class Purchase < ApplicationRecord
   # Reviewers are blocked from acting until the student edits the request.
   def awaiting_student_response?
     return false unless current_step&.pending?
-
     last_completed = approval_steps
                      .completed
                      .where(stage: current_step.stage)
