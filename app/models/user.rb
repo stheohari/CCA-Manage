@@ -56,6 +56,8 @@ class User < ApplicationRecord
 
   # --- Callbacks ---
   before_validation :set_default_user_type, on: :create
+  before_validation :normalise_username
+  before_validation :set_uid_from_username
 
   # --- Validations ---
   validates :username, presence: true, uniqueness: true
@@ -239,6 +241,14 @@ class User < ApplicationRecord
   end
 
   private
+
+  def normalise_username
+    self.username = username.downcase if username.present?
+  end
+
+  def set_uid_from_username
+    self.uid ||= username if username.present?
+  end
 
   def set_default_user_type
     self.user_type ||= UserType::ACADEMIC
