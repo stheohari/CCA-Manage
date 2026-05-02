@@ -54,6 +54,11 @@ RSpec.describe 'Purchase takeover (Finance Officer)', type: :feature do
   end
 
   specify 'visiting the purchase show page after takeover surfaces the original requestor' do
+    # :budget factory doesn't create a linked BudgetDatum, so the show
+    # page's BudgetDatum.find(...) would crash. Wire one up here.
+    datum = BudgetDatum.create!(budget: budget, value: 1000)
+    budget.update!(budget_data_id: datum.id)
+
     purchase.takeover!(new_requestor: finance_officer, comment: 'test setup')
 
     login_as finance_officer, scope: :user

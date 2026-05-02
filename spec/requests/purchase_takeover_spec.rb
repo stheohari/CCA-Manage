@@ -76,7 +76,7 @@ RSpec.describe 'Purchase takeover', type: :request do
 
       notification = original_requestor.user_notifications.last.notification
       expect(notification.title).to eq('Purchase request taken over')
-      expect(notification.message).to include('bob' )  # full_name happens to start with username here
+      expect(notification.message).to include(purchase.brief_description)
       expect(notification.message).to include('Original on holiday')
     end
 
