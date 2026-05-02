@@ -128,6 +128,10 @@ class User < ApplicationRecord
     self.user_type = UserType::NONE
   end
 
+  def uid
+    super || username
+  end
+
   # ---------------------------------------------------------------
   # Aliases required by epi_cas's get_ldap_info_from_database
   # (lib/epi_cas/ldap_info.rb:208-215). The gem reads LDAP-named

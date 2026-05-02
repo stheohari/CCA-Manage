@@ -72,13 +72,10 @@ module PurchasesHelper
   # get the background, subtext, and icon for the student 'your requests' page
   # awaiting response relies on the previous step so have to pass in separate param
   def get_stage_info(step, awaiting_response: false)
-    if awaiting_response
-      return ['warning', 'Changes Required', 'exclamation-triangle-fill']
-    end
-    if step.stage == 'order_placed'
-      # explicit return so it doesn't default to the final awaiting response clause
-      ['ordered', 'Order Placed', 'bag-check-fill']
-    elsif step.pending?
+    return ['warning', 'Changes Required', 'exclamation-triangle-fill'] if awaiting_response
+    return ['ordered', 'Order Placed', 'bag-check-fill'] if step.stage == 'order_placed'
+
+    if step.pending?
       if step.stage == 'order_approved'
         ['approved', 'Purchase Pending', 'cart-fill']
       else
@@ -86,6 +83,11 @@ module PurchasesHelper
       end
     elsif step.reviewer_action == 'decline'
       ['declined', 'Request Declined', 'x-lg']
+    elsif step.reviewer_action == 'withdraw'
+      ['declined', 'Withdrawn', 'arrow-return-left']
+    else
+      # Safety net never let the helper return nil and crash the view.
+      ['pending', 'Status Unknown', 'question-circle']
     end
   end
 
