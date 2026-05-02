@@ -1,13 +1,155 @@
 .page-header-container
   = render 'shared/page_header', title: 'Your Dashboard',
-      small_text: 'Personalised dashboard showing recent activity and pending actions.'
+      small_text: "Welcome back, #{current_user.first_name}. Showing your work as #{@role_label}."
 
-.dashboard-container
-  .dashboard-header-row
-    %h2 Dashboard
-  %p
-    = "Welcome back, #{current_user.first_name}! Here you can find an overview of your recent activity, pending tasks, and important notifications."
+.content-container
+  -# Four stat tiles in a row
+  .row.g-3.mb-4
+    .col-6.col-md-3
+      .card.h-100
+        .card-body
+          %small.text-muted
+            - if @pending_kind == :mark_ordered
+              = bootstrap_icon 'cart-check-fill', style: 'color: var(--UOS-purple);'
+              Awaiting your order
+            - else
+              = bootstrap_icon 'clipboard-check-fill', style: 'color: var(--UOS-purple);'
+              Pending you
+          %h3.fw-bold.m-0.mt-2= @stat_pending_count
+    .col-6.col-md-3
+      .card.h-100
+        .card-body
+          %small.text-muted
+            = bootstrap_icon 'clock-fill', style: 'color: var(--UOS-purple);'
+            Avg days waiting
+          %h3.fw-bold.m-0.mt-2= @stat_avg_days
+    .col-6.col-md-3
+      .card.h-100
+        .card-body
+          %small.text-muted
+            = bootstrap_icon 'check-circle-fill', style: 'color: var(--UOS-purple);'
+            Reviewed this week
+          %h3.fw-bold.m-0.mt-2= @stat_reviewed_this_week
+    .col-6.col-md-3
+      .card.h-100
+        .card-body
+          %small.text-muted
+            = bootstrap_icon 'graph-up-arrow', style: 'color: var(--UOS-purple);'
+            Open across system
+          %h3.fw-bold.m-0.mt-2= @stat_open_total
 
-    .dashboard-row
-      %h4 UNDER CONSTRUCTION
-      %p This section is currently being developed. Please check back soon for updates on your tasks, notifications, and training modules. We are working hard to bring you a comprehensive dashboard experience!
+  -# Pending + Quick Actions
+  .row.g-3.mb-4
+    .col-12.col-lg-8
+      .card.h-100
+        .card-header.d-flex.justify-content-between.align-items-center
+          %h5.m-0= @pending_label || 'Nothing assigned to you'
+          - if @pending_kind
+            = link_to pending_purchases_path, class: 'text-decoration-none', style: 'color: var(--UOS-purple);' do
+              View all
+              = bootstrap_icon 'box-arrow-up-right'
+        .card-body
+          - if @pending_purchases.any?
+            .table-container
+              %table.table.mb-0
+                %thead
+                  %tr
+                    %th ID
+                    %th Description
+                    %th CCA
+                    %th Days waiting
+                %tbody
+                  - @pending_purchases.each do |purchase|
+                    %tr
+                      %td= link_to "##{purchase.id}", purchase_path(purchase), class: 'text-decoration-none', style: 'color: var(--UOS-purple);'
+                      %td= purchase.brief_description
+                      %td= purchase.cca.title
+                      %td= get_time_waiting(purchase.current_step.created_at)
+          - else
+            %p.text-muted.m-0 No pending requests right now. Nice.
+
+    .col-12.col-lg-4
+      .card.h-100
+        .card-header
+          %h5.m-0 Quick Actions
+        .card-body
+          %ul.list-unstyled.m-0
+            - if @pending_kind
+              %li.mb-2
+                = link_to pending_purchases_path, class: 'text-decoration-none', style: 'color: var(--UOS-purple);' do
+                  = bootstrap_icon 'card-checklist'
+                  Pending review queue
+            %li.mb-2
+              = link_to overview_ccas_path, class: 'text-decoration-none', style: 'color: var(--UOS-purple);' do
+                = bootstrap_icon 'people-fill'
+                All CCAs
+            %li.mb-2
+              = link_to suppliers_path, class: 'text-decoration-none', style: 'color: var(--UOS-purple);' do
+                = bootstrap_icon 'truck'
+                Suppliers
+            %li.mb-2
+              = link_to audit_trail_path, class: 'text-decoration-none', style: 'color: var(--UOS-purple);' do
+                = bootstrap_icon 'journal-text'
+                Audit trail
+
+  -# Recent activity (full width, matches academic dashboard's CCA Activity table)
+  .row.g-3
+    .col-12
+      .card
+        .card-header
+          %h5.m-0 Recent Activity
+        .card-body.p-0
+          - if @recent_activity.any?
+            .table-container{ style: 'max-height: 400px; overflow-y: auto;' }
+              %table.table.mb-0
+                %thead{ style: 'position: sticky; top: 0; background: white; z-index: 1;' }
+                  %tr
+                    %th Changes
+                    %th.text-center Link
+                    %th.text-end Date
+                %tbody
+                  - @recent_activity.each do |activity|
+                    %tr
+                      %td
+                        - if activity.is_a?(PurchaseLog)
+                          = "Purchase (#{activity.purchase.brief_description.downcase}):"
+                          %br
+                          = activity.field_changed.to_s.gsub('_', ' ').strip.squish.titleize
+                          (
+                          = activity.old_value.to_s.gsub('_', ' ').strip.squish.capitalize
+                          →
+                          = activity.new_value.to_s.gsub('_', ' ').strip.squish.capitalize
+                          )
+                        - elsif activity.is_a?(ApprovalStep)
+                          = "Purchase (#{activity.purchase.brief_description.downcase}) approval status changed to:"
+                          %br
+                          = ApprovalStageBadgeDecorator.decorate(activity).badge
+                        - elsif activity.is_a?(BudgetDatum)
+                          Budget updated:
+                          = number_to_currency(activity.value, unit: '£')
+                          - if activity.comment.present?
+                            (
+                            = activity.comment.to_s.gsub('_', ' ').strip.squish.capitalize
+                            )
+                        - elsif activity.is_a?(ItemLog)
+                          Item (#{activity.item.description.downcase}):
+                          %br
+                          = activity.field_changed.to_s.gsub('_', ' ').strip.squish.titleize
+                          - unless activity.field_changed == 'item_removed' || activity.field_changed == 'categories'
+                            (
+                            = activity.old_value.to_s.gsub('_', ' ').strip.squish.capitalize
+                            →
+                            = activity.new_value.to_s.gsub('_', ' ').strip.squish.capitalize
+                            )
+                      %td.text-center
+                        - if activity.is_a?(PurchaseLog) || activity.is_a?(ApprovalStep)
+                          = link_to purchase_path(activity.purchase), class: 'text-decoration-none', style: 'color: var(--UOS-purple);' do
+                            = bootstrap_icon 'box-arrow-up-right'
+                        - elsif activity.is_a?(ItemLog)
+                          = link_to purchase_path(activity.item.purchase), class: 'text-decoration-none', style: 'color: var(--UOS-purple);' do
+                            = bootstrap_icon 'box-arrow-up-right'
+                      %td.text-end.text-muted
+                        = activity.created_at.strftime('%d/%m/%y')
+          - else
+            %p.text-muted.m-3 No recent activity yet.
+            

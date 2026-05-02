@@ -30,10 +30,12 @@ class DashboardController < ApplicationController
   end
 
   def staff
-    return if current_user.user_type == 'staff'
+    unless current_user.user_type == UserType::STAFF
+      redirect_to root_path
+      return
+    end
 
-    redirect_to root_path
-    nil
+    init_staff_dashboard_data
   end
 
   def none
@@ -82,5 +84,56 @@ class DashboardController < ApplicationController
       .sort_by(&:updated_at)
       .reverse
       .take(10)
+  end
+
+  def init_staff_dashboard_data
+    case
+    when current_user.safety_team? || current_user.safety_coordinator?
+      @role_label    = 'Safety Team'
+      @pending_label = 'Pending your safety review'
+      @pending_kind  = :approve
+    when current_user.finance_team? || current_user.finance_coordinator?
+      @role_label    = 'Finance Team'
+      @pending_label = 'Pending your finance review'
+      @pending_kind  = :approve
+    when current_user.cca_technician?
+      @role_label    = 'CCA Technician'
+      @pending_label = 'Approved purchases awaiting order'
+      @pending_kind  = :mark_ordered
+    else
+      @role_label    = 'Staff'
+      @pending_label = nil
+      @pending_kind  = nil
+    end
+
+    if @pending_kind
+      base = Purchase.accessible_by(current_ability, @pending_kind)
+                     .joins(:current_step)
+                     .merge(ApprovalStep.pending)
+      base = base.where.not(id: Purchase.awaiting_student_response) if @pending_kind == :approve
+
+      @pending_purchases = base.order('approval_steps.created_at asc').limit(5)
+      @stat_pending_count = base.count
+      @stat_avg_days = average_days_waiting(base)
+    else
+      @pending_purchases  = []
+      @stat_pending_count = 0
+      @stat_avg_days      = 0
+    end
+
+    @stat_reviewed_this_week = ApprovalStep.completed
+                                           .where(reviewer_id: current_user.id, updated_at: 1.week.ago..)
+                                           .count
+    @stat_open_total = Purchase.joins(:current_step).merge(ApprovalStep.pending).count
+
+    @recent_activity = get_recent_staff_activity(10)
+  end
+
+  def average_days_waiting(scope)
+    rows = scope.includes(:current_step).to_a
+    return 0 if rows.empty?
+
+    total_seconds = rows.sum { |p| Time.current - p.current_step.created_at }
+    ((total_seconds / rows.size) / 86_400.0).round(1)
   end
 end
