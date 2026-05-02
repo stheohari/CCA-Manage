@@ -15,7 +15,6 @@
 #  approval_step_id          :bigint
 #  budget_id                 :bigint           not null
 #  cca_id                    :bigint           not null
-#  previous_requestor_id     :bigint
 #  requestor_id              :bigint           not null
 #  supplier_id               :bigint           not null
 #
@@ -25,7 +24,6 @@
 #  index_purchases_on_brief_description_trgm  (brief_description) USING gin
 #  index_purchases_on_budget_id               (budget_id)
 #  index_purchases_on_cca_id                  (cca_id)
-#  index_purchases_on_previous_requestor_id   (previous_requestor_id)
 #  index_purchases_on_requestor_id            (requestor_id)
 #  index_purchases_on_supplier_id             (supplier_id)
 #
@@ -34,7 +32,6 @@
 #  fk_rails_...  (approval_step_id => approval_steps.id)
 #  fk_rails_...  (budget_id => budgets.id)
 #  fk_rails_...  (cca_id => ccas.id)
-#  fk_rails_...  (previous_requestor_id => users.id)
 #  fk_rails_...  (requestor_id => users.id)
 #  fk_rails_...  (supplier_id => suppliers.id)
 #
@@ -298,7 +295,7 @@ class Purchase < ApplicationRecord
       self.log_creator_id = new_requestor.id
       update!(
         requestor_id:          new_requestor.id,
-        previous_requestor_id: displaced_requestor_id
+        previous_requestor_id: previous_requestor_id || displaced_requestor_id
       )
     end
 
