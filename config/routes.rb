@@ -45,6 +45,7 @@ Rails.application.routes.draw do
       patch :withdraw
       patch :mark_ordered
       patch :mark_unable_to_order
+      patch :takeover
     end
 
     collection do
