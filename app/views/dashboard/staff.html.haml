@@ -1,155 +1,358 @@
 .page-header-container
-  = render 'shared/page_header', title: 'Your Dashboard',
-      small_text: "Welcome back, #{current_user.first_name}. Showing your work as #{@role_label}."
+  = render 'shared/page_header', title: 'Staff Dashboard',
+      small_text: 'Pending actions, queue counts, and recent activity for your role.'
 
-.content-container
-  -# Four stat tiles in a row
+.container-fluid
+  -# ====================== Welcome + notifications ======================
   .row.g-3.mb-4
-    .col-6.col-md-3
-      .card.h-100
-        .card-body
-          %small.text-muted
-            - if @pending_kind == :mark_ordered
-              = bootstrap_icon 'cart-check-fill', style: 'color: var(--UOS-purple);'
-              Awaiting your order
-            - else
-              = bootstrap_icon 'clipboard-check-fill', style: 'color: var(--UOS-purple);'
-              Pending you
-          %h3.fw-bold.m-0.mt-2= @stat_pending_count
-    .col-6.col-md-3
-      .card.h-100
-        .card-body
-          %small.text-muted
-            = bootstrap_icon 'clock-fill', style: 'color: var(--UOS-purple);'
-            Avg days waiting
-          %h3.fw-bold.m-0.mt-2= @stat_avg_days
-    .col-6.col-md-3
-      .card.h-100
-        .card-body
-          %small.text-muted
-            = bootstrap_icon 'check-circle-fill', style: 'color: var(--UOS-purple);'
-            Reviewed this week
-          %h3.fw-bold.m-0.mt-2= @stat_reviewed_this_week
-    .col-6.col-md-3
-      .card.h-100
-        .card-body
-          %small.text-muted
-            = bootstrap_icon 'graph-up-arrow', style: 'color: var(--UOS-purple);'
-            Open across system
-          %h3.fw-bold.m-0.mt-2= @stat_open_total
+    .col-12.col-lg-9
+      %h2.h4
+        = "Welcome back, #{current_user.first_name}."
+      %p.text-muted.mb-0
+        Showing items that need your attention across the CCAs and stages you can act on.
 
-  -# Pending + Quick Actions
-  .row.g-3.mb-4
-    .col-12.col-lg-8
-      .card.h-100
-        .card-header.d-flex.justify-content-between.align-items-center
-          %h5.m-0= @pending_label || 'Nothing assigned to you'
-          - if @pending_kind
-            = link_to pending_purchases_path, class: 'text-decoration-none', style: 'color: var(--UOS-purple);' do
-              View all
-              = bootstrap_icon 'box-arrow-up-right'
-        .card-body
-          - if @pending_purchases.any?
-            .table-container
-              %table.table.mb-0
-                %thead
-                  %tr
-                    %th ID
-                    %th Description
-                    %th CCA
-                    %th Days waiting
-                %tbody
-                  - @pending_purchases.each do |purchase|
-                    %tr
-                      %td= link_to "##{purchase.id}", purchase_path(purchase), class: 'text-decoration-none', style: 'color: var(--UOS-purple);'
-                      %td= purchase.brief_description
-                      %td= purchase.cca.title
-                      %td= get_time_waiting(purchase.current_step.created_at)
-          - else
-            %p.text-muted.m-0 No pending requests right now. Nice.
+    .col-12.col-lg-3
+      = link_to '/', class: 'card text-decoration-none text-reset' do
+        .card-body.d-flex.align-items-center.gap-3.py-2
+          = bootstrap_icon 'bell-fill', class: 'fs-3 flex-shrink-0', style: 'color: var(--UOS-purple);', 'aria-hidden': true
+          .flex-grow-1.min-w-0
+            .h4.fw-bold.m-0{ aria: { label: "#{@unread_notification_count} unread notifications" } }
+              = @unread_notification_count
+            .text-muted.small Unread notifications
+          = bootstrap_icon 'chevron-right', class: 'flex-shrink-0 text-muted', 'aria-hidden': true
 
-    .col-12.col-lg-4
-      .card.h-100
-        .card-header
-          %h5.m-0 Quick Actions
-        .card-body
-          %ul.list-unstyled.m-0
-            - if @pending_kind
-              %li.mb-2
-                = link_to pending_purchases_path, class: 'text-decoration-none', style: 'color: var(--UOS-purple);' do
-                  = bootstrap_icon 'card-checklist'
-                  Pending review queue
-            %li.mb-2
-              = link_to overview_ccas_path, class: 'text-decoration-none', style: 'color: var(--UOS-purple);' do
-                = bootstrap_icon 'people-fill'
-                All CCAs
-            %li.mb-2
-              = link_to suppliers_path, class: 'text-decoration-none', style: 'color: var(--UOS-purple);' do
-                = bootstrap_icon 'truck'
-                Suppliers
-            %li.mb-2
-              = link_to audit_trail_path, class: 'text-decoration-none', style: 'color: var(--UOS-purple);' do
-                = bootstrap_icon 'journal-text'
-                Audit trail
+  -# ============================== SAFETY ==============================
+  - if @safety_widgets
+    %section.mb-4{ aria: { labelledby: 'safety-heading' } }
+      %h3#safety-heading.h5.mb-3 Safety Review
 
-  -# Recent activity (full width, matches academic dashboard's CCA Activity table)
-  .row.g-3
-    .col-12
-      .card
-        .card-header
-          %h5.m-0 Recent Activity
-        .card-body.p-0
-          - if @recent_activity.any?
-            .table-container{ style: 'max-height: 400px; overflow-y: auto;' }
-              %table.table.mb-0
-                %thead{ style: 'position: sticky; top: 0; background: white; z-index: 1;' }
-                  %tr
-                    %th Changes
-                    %th.text-center Link
-                    %th.text-end Date
-                %tbody
-                  - @recent_activity.each do |activity|
-                    %tr
-                      %td
-                        - if activity.is_a?(PurchaseLog)
-                          = "Purchase (#{activity.purchase.brief_description.downcase}):"
-                          %br
-                          = activity.field_changed.to_s.gsub('_', ' ').strip.squish.titleize
-                          (
-                          = activity.old_value.to_s.gsub('_', ' ').strip.squish.capitalize
-                          →
-                          = activity.new_value.to_s.gsub('_', ' ').strip.squish.capitalize
-                          )
-                        - elsif activity.is_a?(ApprovalStep)
-                          = "Purchase (#{activity.purchase.brief_description.downcase}) approval status changed to:"
-                          %br
-                          = ApprovalStageBadgeDecorator.decorate(activity).badge
-                        - elsif activity.is_a?(BudgetDatum)
-                          Budget updated:
-                          = number_to_currency(activity.value, unit: '£')
-                          - if activity.comment.present?
-                            (
-                            = activity.comment.to_s.gsub('_', ' ').strip.squish.capitalize
-                            )
-                        - elsif activity.is_a?(ItemLog)
-                          Item (#{activity.item.description.downcase}):
-                          %br
-                          = activity.field_changed.to_s.gsub('_', ' ').strip.squish.titleize
-                          - unless activity.field_changed == 'item_removed' || activity.field_changed == 'categories'
-                            (
-                            = activity.old_value.to_s.gsub('_', ' ').strip.squish.capitalize
-                            →
-                            = activity.new_value.to_s.gsub('_', ' ').strip.squish.capitalize
-                            )
-                      %td.text-center
-                        - if activity.is_a?(PurchaseLog) || activity.is_a?(ApprovalStep)
-                          = link_to purchase_path(activity.purchase), class: 'text-decoration-none', style: 'color: var(--UOS-purple);' do
-                            = bootstrap_icon 'box-arrow-up-right'
-                        - elsif activity.is_a?(ItemLog)
-                          = link_to purchase_path(activity.item.purchase), class: 'text-decoration-none', style: 'color: var(--UOS-purple);' do
-                            = bootstrap_icon 'box-arrow-up-right'
-                      %td.text-end.text-muted
-                        = activity.created_at.strftime('%d/%m/%y')
-          - else
-            %p.text-muted.m-3 No recent activity yet.
-            
+      .row.g-3.mb-3
+        - @safety_widgets[:stats].each do |stat|
+          .col-6.col-md-3
+            .card.h-100
+              .card-body
+                %small.text-muted
+                  = bootstrap_icon stat[:icon], class: 'me-1', style: 'color: var(--UOS-purple);', 'aria-hidden': true
+                  = stat[:label]
+                %h3.fw-bold.m-0.mt-2{ aria: { label: "#{stat[:value]} #{stat[:label].downcase}" } }
+                  = stat[:value]
+
+      .row.g-3
+        .col-md-6
+          .card.h-100
+            .card-header.d-flex.justify-content-between.align-items-center
+              %span
+                = bootstrap_icon 'shield-check', class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
+                Pending Safety Reviews
+              %span.badge.bg-primary.rounded-pill{ aria: { label: "#{@safety_widgets[:pending_count]} pending" } }
+                = @safety_widgets[:pending_count]
+            .card-body.p-0
+              - if @safety_widgets[:pending_recent].any?
+                %ul.list-group.list-group-flush
+                  - @safety_widgets[:pending_recent].each do |purchase|
+                    %li.list-group-item
+                      = link_to purchase, class: 'text-decoration-none' do
+                        %strong= purchase.brief_description
+                      .small.text-muted
+                        = purchase.cca.title
+                        \·
+                        = purchase.requestor.full_name
+                        \·
+                        Waiting since
+                        = get_date_numerical(purchase.current_step.created_at)
+              - else
+                .p-3.text-muted.mb-0 No purchase requests waiting for safety review. You're all caught up.
+            - if @safety_widgets[:pending_count].positive?
+              .card-footer.text-end
+                = link_to 'View all pending requests', pending_purchases_path, class: 'small'
+
+        .col-md-6
+          .card.h-100
+            .card-header
+              = bootstrap_icon 'hourglass-split', class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
+              Awaiting Student Response
+            .card-body.p-0
+              - if @safety_widgets[:awaiting_response].any?
+                %ul.list-group.list-group-flush
+                  - @safety_widgets[:awaiting_response].each do |purchase|
+                    %li.list-group-item
+                      = link_to purchase, class: 'text-decoration-none' do
+                        %strong= purchase.brief_description
+                      .small.text-muted
+                        = purchase.cca.title
+                        \·
+                        = purchase.requestor.full_name
+              - else
+                .p-3.text-muted.mb-0 No safety-stage requests are currently waiting on a student.
+
+        .col-12
+          .card
+            .card-header
+              = bootstrap_icon 'clock-history', class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
+              Your Recent Safety Decisions
+            .card-body.p-0
+              - if @safety_widgets[:my_recent_decisions].any?
+                .table-container
+                  %table.table.mb-0
+                    %thead
+                      %tr
+                        %th Purchase
+                        %th CCA
+                        %th Decision
+                        %th Date
+                        %th.min-last Open
+                    %tbody
+                      - @safety_widgets[:my_recent_decisions].each do |step|
+                        %tr
+                          %td= step.purchase.brief_description
+                          %td= step.purchase.cca.title
+                          %td= ApprovalStageBadgeDecorator.decorate(step).badge
+                          %td= get_date_numerical(step.created_at)
+                          %td.min-last
+                            = link_to purchase_path(step.purchase), class: 'table-link table-icon', aria: { label: "Open purchase #{step.purchase.id}" } do
+                              = bootstrap_icon 'box-arrow-up-right', 'aria-hidden': true
+              - else
+                .p-3.text-muted.mb-0 You haven't made any safety decisions yet.
+
+  -# ============================= FINANCE ==============================
+  - if @finance_widgets
+    %section.mb-4{ aria: { labelledby: 'finance-heading' } }
+      %h3#finance-heading.h5.mb-3 Finance Review
+
+      .row.g-3.mb-3
+        - @finance_widgets[:stats].each do |stat|
+          .col-6.col-md-3
+            .card.h-100
+              .card-body
+                %small.text-muted
+                  = bootstrap_icon stat[:icon], class: 'me-1', style: 'color: var(--UOS-purple);', 'aria-hidden': true
+                  = stat[:label]
+                %h3.fw-bold.m-0.mt-2{ aria: { label: "#{stat[:value]} #{stat[:label].downcase}" } }
+                  = stat[:value]
+
+      .row.g-3
+        .col-md-6
+          .card.h-100
+            .card-header.d-flex.justify-content-between.align-items-center
+              %span
+                = bootstrap_icon 'cash-coin', class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
+                Pending Finance Reviews
+              %span.badge.bg-primary.rounded-pill{ aria: { label: "#{@finance_widgets[:pending_count]} pending" } }
+                = @finance_widgets[:pending_count]
+            .card-body.p-0
+              - if @finance_widgets[:pending_recent].any?
+                %ul.list-group.list-group-flush
+                  - @finance_widgets[:pending_recent].each do |purchase|
+                    %li.list-group-item
+                      = link_to purchase, class: 'text-decoration-none' do
+                        %strong= purchase.brief_description
+                      .small.text-muted
+                        = purchase.cca.title
+                        \·
+                        = purchase.requestor.full_name
+                        \·
+                        Waiting since
+                        = get_date_numerical(purchase.current_step.created_at)
+              - else
+                .p-3.text-muted.mb-0 No purchase requests waiting for finance review. You're all caught up.
+            - if @finance_widgets[:pending_count].positive?
+              .card-footer.text-end
+                = link_to 'View all pending requests', pending_purchases_path, class: 'small'
+
+        .col-md-6
+          .card.h-100
+            .card-header
+              = bootstrap_icon 'exclamation-triangle', class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
+              Budget Warnings
+              %span.text-muted.small.ms-2 (open value vs total allocation)
+            .card-body.p-0
+              - if @finance_widgets[:budget_warnings].any?
+                %ul.list-group.list-group-flush
+                  - @finance_widgets[:budget_warnings].each do |warning|
+                    %li.list-group-item
+                      .d-flex.justify-content-between
+                        = link_to warning[:cca].title, cca_path(warning[:cca]), class: 'text-decoration-none fw-bold'
+                        %span.badge{ class: warning[:ratio] >= 1 ? 'bg-danger' : 'bg-warning text-dark', aria: { label: "#{(warning[:ratio] * 100).round}% of budget committed" } }
+                          = "#{(warning[:ratio] * 100).round}%"
+                      .small.text-muted
+                        = number_to_currency(warning[:open_total], unit: '£')
+                        of
+                        = number_to_currency(warning[:budget_total], unit: '£')
+              - else
+                .p-3.text-muted.mb-0 No CCAs are near their budget cap.
+
+        .col-12
+          .card
+            .card-header
+              = bootstrap_icon 'clock-history', class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
+              Your Recent Finance Decisions
+            .card-body.p-0
+              - if @finance_widgets[:my_recent_decisions].any?
+                .table-container
+                  %table.table.mb-0
+                    %thead
+                      %tr
+                        %th Purchase
+                        %th CCA
+                        %th Decision
+                        %th Date
+                        %th.min-last Open
+                    %tbody
+                      - @finance_widgets[:my_recent_decisions].each do |step|
+                        %tr
+                          %td= step.purchase.brief_description
+                          %td= step.purchase.cca.title
+                          %td= ApprovalStageBadgeDecorator.decorate(step).badge
+                          %td= get_date_numerical(step.created_at)
+                          %td.min-last
+                            = link_to purchase_path(step.purchase), class: 'table-link table-icon', aria: { label: "Open purchase #{step.purchase.id}" } do
+                              = bootstrap_icon 'box-arrow-up-right', 'aria-hidden': true
+              - else
+                .p-3.text-muted.mb-0 You haven't made any finance decisions yet.
+
+  -# =========================== TECHNICIAN ==============================
+  - if @technician_widgets
+    %section.mb-4{ aria: { labelledby: 'technician-heading' } }
+      %h3#technician-heading.h5.mb-3 Order Placement
+
+      .row.g-3.mb-3
+        - @technician_widgets[:stats].each do |stat|
+          .col-6.col-md-3
+            .card.h-100
+              .card-body
+                %small.text-muted
+                  = bootstrap_icon stat[:icon], class: 'me-1', style: 'color: var(--UOS-purple);', 'aria-hidden': true
+                  = stat[:label]
+                %h3.fw-bold.m-0.mt-2{ aria: { label: "#{stat[:value]} #{stat[:label].downcase}" } }
+                  = stat[:value]
+
+      .row.g-3
+        .col-md-6
+          .card.h-100
+            .card-header.d-flex.justify-content-between.align-items-center
+              %span
+                = bootstrap_icon 'box-seam', class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
+                Awaiting Order Placement
+              %span.badge.bg-primary.rounded-pill{ aria: { label: "#{@technician_widgets[:awaiting_order_count]} awaiting" } }
+                = @technician_widgets[:awaiting_order_count]
+            .card-body.p-0
+              - if @technician_widgets[:awaiting_order].any?
+                %ul.list-group.list-group-flush
+                  - @technician_widgets[:awaiting_order].each do |purchase|
+                    %li.list-group-item
+                      = link_to purchase, class: 'text-decoration-none' do
+                        %strong= purchase.brief_description
+                      .small.text-muted
+                        = purchase.cca.title
+                        \·
+                        = purchase.supplier&.supplier_name || 'No supplier'
+                        \·
+                        Approved
+                        = get_date_numerical(purchase.current_step.created_at)
+              - else
+                .p-3.text-muted.mb-0 No purchases are waiting to be ordered.
+            - if @technician_widgets[:awaiting_order_count].positive?
+              .card-footer.text-end
+                = link_to 'View all', pending_purchases_path, class: 'small'
+
+        .col-md-6
+          .card.h-100
+            .card-header
+              = bootstrap_icon 'arrow-counterclockwise', class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
+              Unable to Order — Waiting on Student
+            .card-body.p-0
+              - if @technician_widgets[:unable_to_order].any?
+                %ul.list-group.list-group-flush
+                  - @technician_widgets[:unable_to_order].each do |purchase|
+                    %li.list-group-item
+                      = link_to purchase, class: 'text-decoration-none' do
+                        %strong= purchase.brief_description
+                      .small.text-muted
+                        = purchase.cca.title
+                        \·
+                        = purchase.requestor.full_name
+              - else
+                .p-3.text-muted.mb-0 No purchases are blocked on alternative-supplier replies.
+
+        .col-12
+          .card
+            .card-header
+              = bootstrap_icon 'check2-circle', class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
+              Recently Ordered
+            .card-body.p-0
+              - if @technician_widgets[:recently_ordered].any?
+                .table-container
+                  %table.table.mb-0
+                    %thead
+                      %tr
+                        %th Purchase
+                        %th CCA
+                        %th Supplier
+                        %th Ordered
+                        %th.min-last Open
+                    %tbody
+                      - @technician_widgets[:recently_ordered].each do |purchase|
+                        %tr
+                          %td= purchase.brief_description
+                          %td= purchase.cca.title
+                          %td= purchase.supplier&.supplier_name || '—'
+                          %td= get_date_numerical(purchase.current_step.updated_at)
+                          %td.min-last
+                            = link_to purchase_path(purchase), class: 'table-link table-icon', aria: { label: "Open purchase #{purchase.id}" } do
+                              = bootstrap_icon 'box-arrow-up-right', 'aria-hidden': true
+              - else
+                .p-3.text-muted.mb-0 No orders placed recently.
+
+  -# ============================= SYSADMIN ==============================
+  - if @sysadmin_widgets
+    %section.mb-4{ aria: { labelledby: 'sysadmin-heading' } }
+      %h3#sysadmin-heading.h5.mb-3 System Overview
+
+      .row.g-3.mb-3
+        - @sysadmin_widgets[:stats].each do |stat|
+          .col-6.col-md-3
+            .card.h-100
+              .card-body.text-center
+                = bootstrap_icon stat[:icon], class: 'fs-4 text-muted', 'aria-hidden': true
+                .display-6.fw-bold{ aria: { label: "#{stat[:value]} #{stat[:label].downcase}" } }
+                  = stat[:value]
+                .text-muted.small= stat[:label]
+                = link_to 'Manage', stat[:path], class: 'btn btn-sm btn-outline-secondary mt-2'
+
+      .row.g-3
+        .col-12
+          .card
+            .card-header
+              = bootstrap_icon 'activity', class: 'me-2', 'aria-hidden': true
+              Recent Approval Activity
+            .card-body.p-0
+              - if @sysadmin_widgets[:recent_activity].any?
+                .table-container
+                  %table.table.mb-0
+                    %thead
+                      %tr
+                        %th When
+                        %th Reviewer
+                        %th CCA
+                        %th Purchase
+                        %th Action
+                        %th.min-last Open
+                    %tbody
+                      - @sysadmin_widgets[:recent_activity].each do |step|
+                        %tr
+                          %td= get_date_numerical(step.created_at)
+                          %td= step.reviewer&.full_name || '—'
+                          %td= step.purchase.cca.title
+                          %td= step.purchase.brief_description
+                          %td= ApprovalStageBadgeDecorator.decorate(step).badge
+                          %td.min-last
+                            = link_to purchase_path(step.purchase), class: 'table-link table-icon', aria: { label: "Open purchase #{step.purchase.id}" } do
+                              = bootstrap_icon 'box-arrow-up-right', 'aria-hidden': true
+              - else
+                .p-3.text-muted.mb-0 No approval activity recorded yet.
+
+  -# ===================== Fallback (no role widgets) ====================
+  - unless @safety_widgets || @finance_widgets || @technician_widgets || @sysadmin_widgets
+    .alert.alert-info.mt-3
+      You're signed in as a staff user but no specific staff role is assigned to your account yet.
+      Contact a system administrator if this is unexpected.

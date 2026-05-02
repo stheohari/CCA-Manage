@@ -30,12 +30,14 @@ class DashboardController < ApplicationController
   end
 
   def staff
-    unless current_user.user_type == UserType::STAFF
-      redirect_to root_path
-      return
-    end
+    authorize! :read, :analytics_dashboard
 
-    init_staff_dashboard_data
+    @safety_widgets     = init_safety_widgets     if safety_staff?
+    @finance_widgets    = init_finance_widgets    if finance_staff?
+    @technician_widgets = init_technician_widgets if current_user.cca_technician?
+    @sysadmin_widgets   = init_sysadmin_widgets   if current_user.system_admin?
+
+    @unread_notification_count = current_user.user_notifications.active.count
   end
 
   def none
@@ -49,6 +51,14 @@ class DashboardController < ApplicationController
   end
 
   private
+
+  def safety_staff?
+    current_user.safety_team? || current_user.safety_coordinator?
+  end
+
+  def finance_staff?
+    current_user.finance_team? || current_user.finance_coordinator?
+  end
 
   def init_academic_dashboard_data
     @user_purchases = Purchase.where(requestor_id: current_user.id).includes(:approval_steps).order(:created_at).last(10)
@@ -86,54 +96,186 @@ class DashboardController < ApplicationController
       .take(10)
   end
 
-  def init_staff_dashboard_data
-    case
-    when current_user.safety_team? || current_user.safety_coordinator?
-      @role_label    = 'Safety Team'
-      @pending_label = 'Pending your safety review'
-      @pending_kind  = :approve
-    when current_user.finance_team? || current_user.finance_coordinator?
-      @role_label    = 'Finance Team'
-      @pending_label = 'Pending your finance review'
-      @pending_kind  = :approve
-    when current_user.cca_technician?
-      @role_label    = 'CCA Technician'
-      @pending_label = 'Approved purchases awaiting order'
-      @pending_kind  = :mark_ordered
-    else
-      @role_label    = 'Staff'
-      @pending_label = nil
-      @pending_kind  = nil
-    end
+  # =================================================================
+  # Staff dashboard widgets — one builder per role.
+  # Each returns a hash of named lists/counts the view destructures.
+  # All queries reuse existing scopes; lists capped at 10.
+  # =================================================================
 
-    if @pending_kind
-      base = Purchase.accessible_by(current_ability, @pending_kind)
-                     .joins(:current_step)
-                     .merge(ApprovalStep.pending)
-      base = base.where.not(id: Purchase.awaiting_student_response) if @pending_kind == :approve
+  def init_safety_widgets
+    pending_scope = Purchase.joins(:current_step)
+                            .merge(ApprovalStep.pending)
+                            .where(approval_steps: { stage: Stage::MEE_SAFETY_REVIEW })
+                            .where.not(id: Purchase.awaiting_student_response)
+    pending_count = pending_scope.count
 
-      @pending_purchases = base.order('approval_steps.created_at asc').limit(5)
-      @stat_pending_count = base.count
-      @stat_avg_days = average_days_waiting(base)
-    else
-      @pending_purchases  = []
-      @stat_pending_count = 0
-      @stat_avg_days      = 0
-    end
-
-    @stat_reviewed_this_week = ApprovalStep.completed
-                                           .where(reviewer_id: current_user.id, updated_at: 1.week.ago..)
-                                           .count
-    @stat_open_total = Purchase.joins(:current_step).merge(ApprovalStep.pending).count
-
-    @recent_activity = get_recent_staff_activity(10)
+    {
+      pending_count: pending_count,
+      pending_recent: pending_scope
+                      .includes(:cca, :requestor, :supplier, :current_step)
+                      .order('approval_steps.created_at ASC')
+                      .limit(10),
+      awaiting_response: Purchase.awaiting_student_response
+                                 .joins(:current_step)
+                                 .where(approval_steps: { stage: Stage::MEE_SAFETY_REVIEW })
+                                 .includes(:cca, :requestor, :current_step)
+                                 .limit(10),
+      my_recent_decisions: ApprovalStep.completed
+                                       .where(reviewer_id: current_user.id,
+                                              stage: Stage::MEE_SAFETY_REVIEW)
+                                       .includes(purchase: %i[cca requestor])
+                                       .order(created_at: :desc)
+                                       .limit(10),
+      stats: build_stat_tiles(
+        pending_label: 'Pending you',
+        pending_icon:  'clipboard-check-fill',
+        pending_count: pending_count,
+        pending_scope: pending_scope
+      )
+    }
   end
 
-  def average_days_waiting(scope)
+  def init_finance_widgets
+    pending_scope = Purchase.joins(:current_step)
+                            .merge(ApprovalStep.pending)
+                            .where(approval_steps: { stage: Stage::MEE_FINANCE_REVIEW })
+                            .where.not(id: Purchase.awaiting_student_response)
+    pending_count = pending_scope.count
+
+    {
+      pending_count: pending_count,
+      pending_recent: pending_scope
+                      .includes(:cca, :requestor, :supplier, :current_step)
+                      .order('approval_steps.created_at ASC')
+                      .limit(10),
+      budget_warnings: compute_budget_warnings,
+      my_recent_decisions: ApprovalStep.completed
+                                       .where(reviewer_id: current_user.id,
+                                              stage: Stage::MEE_FINANCE_REVIEW)
+                                       .includes(purchase: %i[cca requestor])
+                                       .order(created_at: :desc)
+                                       .limit(10),
+      stats: build_stat_tiles(
+        pending_label: 'Pending you',
+        pending_icon:  'clipboard-check-fill',
+        pending_count: pending_count,
+        pending_scope: pending_scope
+      )
+    }
+  end
+
+  def init_technician_widgets
+    awaiting_scope = Purchase.joins(:current_step)
+                             .merge(ApprovalStep.pending)
+                             .where(approval_steps: { stage: Stage::ORDER_APPROVED })
+    awaiting_count = awaiting_scope.count
+
+    {
+      awaiting_order_count: awaiting_count,
+      awaiting_order: awaiting_scope
+                      .includes(:cca, :requestor, :supplier, :current_step)
+                      .order('approval_steps.created_at ASC')
+                      .limit(10),
+      recently_ordered: Purchase.joins(:current_step)
+                                .where(approval_steps: { stage: Stage::ORDER_PLACED })
+                                .includes(:cca, :requestor, :supplier, :current_step)
+                                .order('approval_steps.updated_at DESC')
+                                .limit(10),
+      unable_to_order: Purchase.joins(:current_step)
+                               .where(approval_steps: { stage: Stage::UNABLE_TO_ORDER })
+                               .includes(:cca, :requestor, :supplier, :current_step)
+                               .order('approval_steps.updated_at DESC')
+                               .limit(10),
+      stats: build_stat_tiles(
+        pending_label: 'Awaiting your order',
+        pending_icon:  'cart-check-fill',
+        pending_count: awaiting_count,
+        pending_scope: awaiting_scope
+      )
+    }
+  end
+
+  def init_sysadmin_widgets
+    user_count            = User.active.count
+    cca_count             = Cca.active.count
+    open_purchase_count   = Purchase.joins(:current_step).merge(ApprovalStep.pending).count
+    training_module_count = TrainingModule.active.count
+
+    {
+      user_count: user_count,
+      cca_count: cca_count,
+      open_purchase_count: open_purchase_count,
+      training_module_count: training_module_count,
+      recent_activity: ApprovalStep.completed
+                                   .includes(:reviewer, purchase: :cca)
+                                   .order(created_at: :desc)
+                                   .limit(10),
+      stats: [
+        { label: 'Active users',     value: user_count,            path: users_path,              icon: 'people' },
+        { label: 'Active CCAs',      value: cca_count,             path: manage_ccas_path,        icon: 'diagram-3' },
+        { label: 'Open purchases',   value: open_purchase_count,   path: purchases_ccas_path,     icon: 'basket' },
+        { label: 'Training modules', value: training_module_count, path: assigned_trainings_path, icon: 'mortarboard' }
+      ]
+    }
+  end
+
+  # TODO: replace with REQ-29's committed / pending / spent figures
+  # once those are computed on Budget. For now: flag CCAs whose open
+  # purchase value is >= 80% of their total allocated budget.
+  # Open = current step is not Order Placed and not declined/withdrawn
+  # (uses ApprovalStep.open_request scope).
+  def compute_budget_warnings(threshold: 0.8, limit: 5)
+    budget_totals = Budget.active
+                          .joins('INNER JOIN budget_data ON budget_data.id = budgets.budget_data_id')
+                          .group(:cca_id)
+                          .sum('budget_data.value')
+
+    open_totals = Purchase.joins(:items, :current_step)
+                          .merge(ApprovalStep.open_request)
+                          .where(items: { discarded_at: nil })
+                          .group(:cca_id)
+                          .sum(<<-SQL.squish)
+                            items.quantity * items.unit_cost *
+                            CASE WHEN items.vat_included THEN 1.0 ELSE 1.2 END
+                          SQL
+
+    cca_lookup = Cca.active.where(id: budget_totals.keys).index_by(&:id)
+
+    budget_totals.filter_map { |cca_id, budget_total|
+      next if budget_total.to_d.zero?
+      next unless (cca = cca_lookup[cca_id])
+
+      open_total = open_totals[cca_id] || 0
+      ratio = open_total.to_d / budget_total.to_d
+      next if ratio < threshold
+
+      { cca: cca, budget_total: budget_total, open_total: open_total, ratio: ratio }
+    }.sort_by { |w| -w[:ratio] }.first(limit)
+  end
+
+  def build_stat_tiles(pending_label:, pending_icon:, pending_count:, pending_scope:)
+    [
+      { label: pending_label,        value: pending_count,                  icon: pending_icon },
+      { label: 'Avg days waiting',   value: avg_days_waiting(pending_scope), icon: 'clock-fill' },
+      { label: 'Reviewed this week', value: reviewed_this_week_count,        icon: 'check-circle-fill' },
+      { label: 'Open across system', value: open_across_system_count,        icon: 'graph-up-arrow' }
+    ]
+  end
+
+  def avg_days_waiting(scope)
     rows = scope.includes(:current_step).to_a
     return 0 if rows.empty?
-
     total_seconds = rows.sum { |p| Time.current - p.current_step.created_at }
     ((total_seconds / rows.size) / 86_400.0).round(1)
+  end
+
+  def reviewed_this_week_count
+    ApprovalStep.completed
+                .where(reviewer_id: current_user.id, updated_at: 1.week.ago..)
+                .count
+  end
+
+  def open_across_system_count
+    Purchase.joins(:current_step).merge(ApprovalStep.pending).count
   end
 end

@@ -33,6 +33,8 @@
             -# inevitably this needs refactoring
             - stage_found = false
             - @stages.each do |stage_name|
+              - next if stage_name == Stage::UNABLE_TO_ORDER && @current_step.stage != Stage::UNABLE_TO_ORDER
+              - next if stage_name == Stage::ORDER_PLACED && @current_step.stage == Stage::UNABLE_TO_ORDER
               - current_stage = false
               - terminal_element_visible = false
               - if @current_step.stage == stage_name then
@@ -110,7 +112,7 @@
                   %br
                   %span.fw-bold.text-black= @purchase.budget.cost_code
                 .col
-                  %small.text-muted Budget Remaining
+                  %small.text-muted Total Budget
                   %br
                   %span.fw-bold.text-black= number_to_currency(@budget_data.value, unit: '£')
             - if !@purchase.budget.purpose.nil?
