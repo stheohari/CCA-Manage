@@ -187,51 +187,91 @@
                           required: true,
                           autocomplete: 'off'
                         = f.submit 'Find', class: 'btn btn-secondary'
-              
-              -# CCA member count
-              .col-lg-2
-                .card.manage-card.search-card.h-100
-                  .card-body.px-3.py-2
-                    %h6.text-uppercase.mb-2
-                      Members
-                    %span.fs-5.mt-2
-                      - if @searched_cca
-                        = @searched_cca.academic_accesses.active.size
-                      - else
-                        = '-'
 
-              -# CCA created at date
-              .col-lg-2
-                .card.manage-card.search-card.h-100
-                  .card-body.px-3.py-2
-                    %h6.text-uppercase.mb-2
-                      Created
-                    %span.fs-5.mt-2
-                      - if @searched_cca
-                        = get_date_numerical(@searched_cca.created_at)
-                      - else
-                        = '-'
+              -# CCA basic information
+              .col-lg-6
+                .card.manage-card.stats-card.h-100
+                  .card-body
 
-              -# CCA status
-              .col-lg-2
-                .card.manage-card.search-card.h-100
-                  .card-body.px-3.py-2
-                    %h6.text-uppercase.mb-2
-                      Status
-                    %span.fs-5.mt-2
+                    .stat-block
+                      %h6.text-uppercase.mb-1 Members
+                      %span.stat-text
+                        - if @searched_cca
+                          = @searched_cca.academic_accesses.active.size
+                        - else
+                          = '-'
+                    
+                    .divider
+                    
+                    .stat-block
+                      %h6.text-uppercase.mb-1 Created
+                      %span.stat-text
+                        - if @searched_cca
+                          = get_date_numerical(@searched_cca.created_at)
+                        - else
+                          = '-'
+
+                    .divider
+                    
+                    .stat-block
+                      %h6.text-uppercase.mb-1 Status
                       - if @searched_cca
                         - if @searched_cca.discarded_at.present?
-                          %span.badge.bg-secondary
+                          %span.badge.bg-secondary.rounded-pill 
                             = bootstrap_icon 'x-lg'
                             Inactive
                         - else
-                          %span.badge.bg-success
+                          %span.badge.bg-success.rounded-pill 
                             = bootstrap_icon 'check-circle-fill'
                             Active
                       - else
-                        = '-'
+                        %span.stat-text
+                          = '-'
+              
+              -# CCA member count
+              -# .col-lg-2
+              -#   .card.manage-card.search-card.h-100
+              -#     .card-body.px-3.py-2
+              -#       %h6.text-uppercase.mb-2
+              -#         Members
+              -#       %span.fs-5.mt-2
+              -#         - if @searched_cca
+              -#           = @searched_cca.academic_accesses.active.size
+              -#         - else
+              -#           = '-'
 
-            -# management
+              -# -# CCA created at date
+              -# .col-lg-2
+              -#   .card.manage-card.search-card.h-100
+              -#     .card-body.px-3.py-2
+              -#       %h6.text-uppercase.mb-2
+              -#         Created
+              -#       %span.fs-5.mt-2
+              -#         - if @searched_cca
+              -#           = get_date_numerical(@searched_cca.created_at)
+              -#         - else
+              -#           = '-'
+
+              -# -# CCA status
+              -# .col-lg-2
+              -#   .card.manage-card.search-card.h-100
+              -#     .card-body.px-3.py-2
+              -#       %h6.text-uppercase.mb-2
+              -#         Status
+              -#       %span.fs-5.mt-2
+              -#         - if @searched_cca
+              -#           - if @searched_cca.discarded_at.present?
+              -#             %span.badge.bg-secondary
+              -#               = bootstrap_icon 'x-lg'
+              -#               Inactive
+              -#           - else
+              -#             %span.badge.bg-success
+              -#               = bootstrap_icon 'check-circle-fill'
+              -#               Active
+              -#         - else
+              -#           = '-'
+
+            -# CCA management
             .row
               - if @searched_cca
 

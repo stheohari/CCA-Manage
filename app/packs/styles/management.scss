@@ -345,6 +345,36 @@
   }
 }
 
+.stats-card {
+
+  .card-body {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0.5rem;
+
+    .stat-block {
+      text-align: center;
+
+      h6 {
+        color: var(--UOS-purple);
+        font-size: 0.85rem;
+      }
+
+      .stat-text {
+        font-size: 1.15rem;
+        font-weight: bold;
+        color: var(--UOS-purple-dark);
+      }
+    }
+
+    .divider {
+      border-left: 2px solid var(--less-contrast-purple);
+      height: 50px;
+    }
+  }
+}
+
 // allows for two different forms to look like they're one
 .layout-container {
   display: grid;
