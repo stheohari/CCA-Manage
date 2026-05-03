@@ -99,23 +99,23 @@ class CcasController < ApplicationController
   end
 
   def import_ccas
-    puts params.inspect
-    puts params[:upload][:document]
-    puts helpers.get_uploaded_files(params)
+    # puts params.inspect
+    # puts params[:upload][:document]
+    # puts helpers.get_uploaded_files(params)
     # authorize! :import, Cca
 
-    file_paths = helpers.get_uploaded_files(params)
-    if file_paths.length == 0
+    files = helpers.get_uploaded_files(params)
+    if files.empty?
       flash.now[:alert] = I18n.t('upload.must-select-file')
       render :upload, status: :unprocessable_content
     end
 
     successes = 0
     failures = 0
-    file_paths.each do |file_path|
-      if helpers.uploaded_file_exists?(file_path)
+    files.each do |file|
+      if helpers.uploaded_file_exists?(file.path)
         successes += 1
-        helpers.process_cca_xlsx_file(file_path)
+        helpers.process_cca_xlsx_file(file)
       else
         failures += 1
       end

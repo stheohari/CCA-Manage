@@ -5,15 +5,15 @@ module FileUploadHelper
   end
 
   def get_uploaded_files(params)
-    paths = []
+    files = []
     params[:upload][:document].each do |file|
       # Need to do this as (in manual testing) it has a habit of adding
       # a blank string at the start of the list of files
       next unless file.is_a? ActionDispatch::Http::UploadedFile
 
-      paths << file.path
+      files << file
     end
-    paths
+    files
   end
 
   # Make sure that the uploaded file exists, as things will crash and burn if it
