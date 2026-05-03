@@ -44,13 +44,27 @@ class ManageCcasController < ApplicationController
       
     when 'cca-members'
       if params[:cca_lookup].present?
-        @searched_cca = Cca.find_by(title: params[:cca_lookup].strip.downcase)
-
-        unless @searched_cca.present?
+        @searched_cca = Cca.where("LOWER(title) = ?", params[:cca_lookup].strip.downcase).first
+        if @searched_cca
+          @active_memberships = @searched_cca.academic_accesses.active.includes(:user, :team_role)
+          @available_roles = TeamRole.active.order(:role_name)
+          @student_role_id = TeamRole.active
+                                     .where(role_type: RoleTypeAcademic::STUDENT)
+                                     .where("role_name ILIKE ?", "%student%")
+                                     .first&.id
+          
+          # For the "Add Member" search
+          if params[:user_search].present?
+            @user_results = User.active
+                                .where.not(id: @active_memberships.pluck(:user_id))
+                                .where(user_type: UserType::ACADEMIC)
+                                .where("username ILIKE ? OR email ILIKE ?", "%#{params[:user_search]}%", "%#{params[:user_search]}%")
+                                .limit(5)
+          end
+        else
           @search_error = "No CCA found for '#{params[:cca_lookup]}'."
         end
       end
-
     end
 
     # when deleting the only item on a page, redirect to the previous page to avoid issues
@@ -75,6 +89,85 @@ class ManageCcasController < ApplicationController
     else
       render :edit, status: :unprocessable_content
     end
+  end
+
+  # POST method
+  def bulk_update
+    authorize! :manage, Cca
+    cca = Cca.find(params[:cca_id])
+
+    ActiveRecord::Base.transaction do
+      # 1. Handle Revocations
+      if params[:remove_access_ids].present?
+        AcademicAccess.where(id: params[:remove_access_ids]).each(&:destroy!)
+      end
+
+      # 2. Handle Existing Member Updates
+      if params[:role_updates].present?
+        params[:role_updates].each do |access_id, data|
+          next if params[:remove_access_ids]&.include?(access_id)
+          
+          access = AcademicAccess.find(access_id)
+          
+          # Use string keys based on your console log
+          role_id     = data["role_id"]
+          custom_name = data["new_role_name"]
+          custom_type = data["new_role_type"]
+
+          if custom_name.present? && custom_type.present?
+            new_role = TeamRole.create!(role_name: custom_name, role_type: custom_type)
+            access.update!(team_role_id: new_role.id)
+          elsif role_id.present? && role_id.to_i != access.team_role_id
+            access.update!(team_role_id: role_id)
+          end
+        end
+      end
+
+      # 3. Handle New Members
+      if params[:add_user_ids].present? && params[:new_members].present?
+        params[:add_user_ids].each do |user_id|
+          data = params[:new_members][user_id]
+          next if data.blank?
+
+          role_id     = data["role_id"]
+          custom_name = data["new_role_name"]
+          custom_type = data["new_role_type"]
+
+          if custom_name.present? && custom_type.present?
+            new_role = TeamRole.create!(role_name: custom_name, role_type: custom_type)
+            role_id = new_role.id
+          end
+
+          if role_id.present?
+            AcademicAccess.create!(
+              cca: cca,
+              user_id: user_id,
+              team_role_id: role_id,
+              assigned_by: current_user
+            )
+          end
+        end
+      end
+    end
+
+    redirect_to manage_ccas_path(cca_lookup: cca.title, tab: 'cca-members'), notice: "Changes saved."
+  end
+
+  def new_role
+    @user = User.find(params[:user_id])
+    @target_id = @user.id
+    @target_type = 'new'
+    @available_roles = TeamRole.active.order(:role_name)
+    render layout: false
+  end
+
+  # GET /manage_ccas/:id/edit_role
+  def edit_role
+    @access = AcademicAccess.find(params[:id])
+    @target_id = @access.id
+    @target_type = 'existing'
+    @available_roles = TeamRole.active.order(:role_name)
+    render layout: false
   end
 
   def destroy

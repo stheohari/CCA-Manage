@@ -25,5 +25,6 @@ import '../scripts/persist_pagy_limit';
 
 // page-specific scripts
 import '../scripts/purchase-form';
+import '../scripts/manage_roles';
 
 Rails.start();

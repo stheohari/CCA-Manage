@@ -159,4 +159,184 @@
           .page-header-container
             = render 'shared/page_header', title: 'Manage CCA Memberships', small_text: "Assign and revoke members of a CCA, and edit the members' roles."
 
+          = turbo_frame_tag 'cca-members' do
+            -# CCA search and info
+            .row.g-4.mb-4
+              .col-lg-6
+                .card.manage-card.search-card
+                  .card-body.pt-0
+
+                    -# moved search error to top just so there's no jumping around on this page specifically
+                    .d-flex.flex-row.gap-2
+                      %h6.text-uppercase.mb-2.mt-3
+                        = bootstrap_icon 'search', class: 'me-1'
+                        Find CCA
+                      - if @search_error
+                        .search-error.mb-2{ style: 'padding: 0.1rem 0.4rem; font-size: 0.8rem;' }
+                          = bootstrap_icon 'exclamation-triangle-fill', style: 'width: 0.9rem; height: 0.9rem;'
+                          = @search_error
+                          
+                    -# usual search form
+                    = form_with url: manage_ccas_path, method: :get, data: { turbo_frame: 'cca-members' } do |f|
+                      = f.hidden_field :tab, value: 'cca-members'
+                      .input-group
+                        = f.text_field :cca_lookup, 
+                          value: params[:cca_lookup], 
+                          class: 'form-control bg-white', 
+                          placeholder: 'Enter CCA title...', 
+                          required: true,
+                          autocomplete: 'off'
+                        = f.submit 'Find', class: 'btn btn-secondary'
+              
+              -# CCA member count
+              .col-lg-2
+                .card.manage-card.search-card.h-100
+                  .card-body.px-3.py-2
+                    %h6.text-uppercase.mb-2
+                      = bootstrap_icon 'people', class: 'me-1'
+                      Members
+                    %span.fs-5.mt-2
+                      - if @searched_cca
+                        = @searched_cca.academic_accesses.active.size
+                      - else
+                        = '-'
+
+              -# CCA created at date
+              .col-lg-2
+                .card.manage-card.search-card.h-100
+                  .card-body.px-3.py-2
+                    %h6.text-uppercase.mb-2
+                      = bootstrap_icon 'emoji-smile', class: 'me-1'
+                      Created
+                    %span.fs-5.mt-2
+                      - if @searched_cca
+                        = get_date_numerical(@searched_cca.created_at)
+                      - else
+                        = '-'
+
+              -# CCA status
+              .col-lg-2
+                .card.manage-card.search-card.h-100
+                  .card-body.px-3.py-2
+                    %h6.text-uppercase.mb-2
+                      = bootstrap_icon 'emoji-smile', class: 'me-1'
+                      Status
+                    %span.fs-5.mt-2
+                      - if @searched_cca
+                        - if @searched_cca.discarded_at.present?
+                          %span.badge.bg-secondary
+                            = bootstrap_icon 'x-lg'
+                            Inactive
+                        - else
+                          %span.badge.bg-success
+                            = bootstrap_icon 'check-circle-fill'
+                            Active
+                      - else
+                        = '-'
+
+            -# management
+            .row.g-4
+              .col-lg-12
+                - if @searched_cca
+                  .card.manage-card.selection-card
+                    .card-header
+                      %h5 Manage Members
+                      %span.badge.bg-purple= @searched_cca.title
+
+                    .card-body
+                      -# ==========================================
+                      -# 1. SEARCH FORM (GET) - Completely isolated
+                      -# ==========================================
+                      .search-section.mb-4
+                        %h6.text-uppercase.fw-bold Search Users to Add
+                        = form_with url: manage_ccas_path, method: :get, data: { turbo_frame: 'new_members_search' } do |s|
+                          = s.hidden_field :tab, value: 'cca-members'
+                          = s.hidden_field :cca_lookup, value: params[:cca_lookup]
+                          .input-group
+                            = s.text_field :user_search, value: params[:user_search], class: 'form-control', placeholder: 'Enter name or username and press Enter...', autofocus: true
+                            = s.submit 'Search', class: 'btn btn-outline-purple'
+
+                      -# ==========================================
+                      -# 2. MAIN POST FORM - Physically wraps BOTH columns
+                      -# ==========================================
+                      = form_with url: bulk_update_manage_ccas_path, method: :post, data: { turbo_frame: '_top' } do |f|
+                        = f.hidden_field :cca_id, value: @searched_cca.id
+                        = f.hidden_field :cca_lookup, value: params[:cca_lookup]
+                        = hidden_field_tag :tab, 'cca-members'
+
+                        .row.g-4
+                          -# --- LEFT COLUMN (Existing) ---
+                          .col-lg-6.border-end
+                            %h6.text-uppercase.mb-3.fw-bold Active Memberships
+                            .role-list.pe-2{ style: 'max-height: 500px; overflow-y: auto;' }
+                              - if @active_memberships.present?
+                                - @active_memberships.each do |access|
+                                  .membership-row.mb-2.p-2.border.rounded.bg-light
+                                    .d-flex.align-items-center.justify-content-between
+                                      .d-flex.align-items-center.gap-2
+                                        = check_box_tag "remove_access_ids[]", access.id, false, id: "remove_#{access.id}", class: 'btn-check'
+                                        = label_tag "remove_#{access.id}", class: 'role-item role-item-remove mb-0' do
+                                          .role-info
+                                            = bootstrap_icon 'person-check-fill'
+                                            .d-flex.flex-column
+                                              %span.role-name= access.user.full_name
+                                              %span.role-text.small{ id: "badge_existing_#{access.id}" }= access.team_role.role_name
+
+                                        -# HIDDEN FIELDS (Safely inside the form!)
+                                        = hidden_field_tag "role_updates[#{access.id}][role_id]", access.team_role_id, id: "input_existing_role_id_#{access.id}"
+                                        = hidden_field_tag "role_updates[#{access.id}][new_role_name]", nil, id: "input_existing_role_name_#{access.id}"
+                                        = hidden_field_tag "role_updates[#{access.id}][new_role_type]", nil, id: "input_existing_role_type_#{access.id}"
+
+                                      = link_to edit_role_manage_cca_path(access), data: { turbo_frame: 'remote_modal' }, class: 'btn btn-sm btn-outline-secondary border-0' do
+                                        = bootstrap_icon 'gear-fill'
+                              - else
+                                .p-4.text-center.text-muted No active members.
+
+                          -# --- RIGHT COLUMN (Search Results) ---
+                          .col-lg-6
+                            %h6.text-uppercase.mb-3.fw-bold Search Results (Queue to Add)
+                            
+                            -# Native Turbo Frame updates ONLY this block when searching
+                            = turbo_frame_tag 'new_members_search' do
+                              .role-list.pe-2{ style: 'max-height: 500px; overflow-y: auto;' }
+                                - if @user_results&.any?
+                                  - @user_results.each do |user|
+                                    .membership-row.mb-2.p-2.border.rounded.bg-white.shadow-sm
+                                      .d-flex.align-items-center.justify-content-between
+                                        .d-flex.align-items-center.gap-2
+                                          = check_box_tag "add_user_ids[]", user.id, false, id: "add_#{user.id}", class: 'btn-check'
+                                          = label_tag "add_#{user.id}", class: 'role-item role-item-add mb-0' do
+                                            .role-info
+                                              = bootstrap_icon 'person-plus-fill'
+                                              .d-flex.flex-column
+                                                %span.role-name= user.full_name
+                                                %span.role-text.small{ id: "badge_new_#{user.id}" } No role selected
+
+                                          -# HIDDEN FIELDS (Safely inside the form!)
+                                          = hidden_field_tag "new_members[#{user.id}][role_id]", nil, id: "input_new_role_id_#{user.id}"
+                                          = hidden_field_tag "new_members[#{user.id}][new_role_name]", nil, id: "input_new_role_name_#{user.id}"
+                                          = hidden_field_tag "new_members[#{user.id}][new_role_type]", nil, id: "input_new_role_type_#{user.id}"
+
+                                        .btn-group.btn-group-sm
+                                          %button.btn.btn-outline-primary{ type: 'button', onclick: "quickSetStudent(#{user.id}, #{@student_role_id || 'null'})" } Student
+                                          = link_to new_role_manage_ccas_path(user_id: user.id), data: { turbo_frame: 'remote_modal' }, class: 'btn btn-outline-secondary' do
+                                            = bootstrap_icon 'gear-fill'
+                                - elsif params[:user_search].present?
+                                  .p-4.text-center.text-danger.small No users found.
+                                - else
+                                  .p-4.text-center.text-muted.border.border-dashed.rounded
+                                    = bootstrap_icon 'search', class: 'fs-3 d-block mb-2'
+                                    %span Use the bar above to find users.
+
+                        -# --- FORM FOOTER ---
+                        .d-flex.justify-content-between.align-items-center.mt-4.pt-3.border-top
+                          = link_to "Reset Form", manage_ccas_path(tab: 'cca-members', cca_lookup: @searched_cca.title), class: 'btn btn-outline-secondary'
+                          = f.submit "Save All Changes", class: 'btn btn-primary px-5 fw-bold shadow-sm'
+
+                - else
+                  .card.manage-card.waiting-card.h-100
+                    .card-body
+                      = bootstrap_icon 'search'
+                      %span Use the search panel to find a CCA.
+
 = turbo_frame_tag 'remote_modal'

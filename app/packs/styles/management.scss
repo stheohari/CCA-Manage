@@ -222,6 +222,11 @@
             font-size: 1.05rem;
             color: var(--UOS-purple-dark);
           }
+
+          .role-text {
+            font-size: 0.9rem;
+            color: var(--UOS-purple);
+          }
         }
 
         .action {
@@ -332,5 +337,80 @@
     justify-content: center;
     gap: 0.75rem;
     color: var(--UOS-purple);
+  }
+}
+
+
+// new shizzle
+
+border-purple {
+  border-color: var(--less-contrast-purple) !important;
+}
+
+.btn-outline-purple {
+  color: var(--UOS-purple);
+  border-color: var(--UOS-purple);
+  &:hover {
+    background-color: var(--UOS-purple);
+    color: white;
+  }
+}
+
+.bg-purple {
+  background-color: var(--UOS-purple) !important;
+  color: white;
+}
+
+.role-selector-wrapper {
+  width: 180px;
+  
+  .form-select-sm {
+    font-size: 0.85rem;
+    padding-top: 0.4rem;
+    padding-bottom: 0.4rem;
+    cursor: pointer;
+    
+    &:focus {
+      border-color: var(--UOS-purple);
+      box-shadow: 0 0 0 0.25rem rgba(var(--UOS-purple-rgb), 0.1);
+    }
+  }
+}
+
+// Ensure the checkbox-label pairing works for the role list
+.role-list {
+  .btn-check:checked + .role-item-remove {
+    // This will use your existing line-through logic
+    border: 1px solid #dc3545;
+  }
+  
+  .btn-check:checked + .role-item-add {
+    border: 1px solid #198754;
+  }
+}
+
+.extra-small {
+  font-size: 0.75rem;
+}
+
+#new-role-form {
+  background-color: rgba(var(--UOS-purple-rgb), 0.02);
+  border-radius: 0.25rem;
+  
+  input, select {
+    border-style: dashed;
+    &:focus {
+      border-style: solid;
+    }
+  }
+}
+
+.btn-link#toggle-new-role {
+  font-size: 0.8rem;
+  color: var(--UOS-purple);
+  font-weight: bold;
+  
+  &:hover {
+    color: var(--UOS-purple-dark);
   }
 }

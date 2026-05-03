@@ -32,7 +32,16 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :manage_ccas
+  resources :manage_ccas do
+    collection do
+      post :bulk_update
+      get :new_role
+    end
+
+    member do
+      get :edit_role
+    end
+  end
 
   # Purchases with approval workflow actions (REQ-14, REQ-17, REQ-21, REQ-24, REQ-25)
   get 'audit_trail', to: 'audit_trail#index'
