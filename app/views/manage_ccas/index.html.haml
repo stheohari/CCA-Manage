@@ -59,14 +59,14 @@
                     %thead
                       %tr
                         %th Title
-                        %th.min-last Member Count
+                        %th.min-last Members
                         %th.min-last
                           .d-flex.gap-2
-                            Total Requests
+                            Requests
                             = render 'shared/tooltip_table_header', text: 'The total number of purchase requests, including approved and bought purchases, made by members of this CCA.'
                         %th.min-last
                           .d-flex.gap-2
-                            Total Purchases
+                            Purchases
                             = render 'shared/tooltip_table_header', text: 'The total number of purchase requests that have been approved and bought for this CCA.'
                         %th.min-last Actions
                     %tbody
@@ -159,38 +159,31 @@
                   .card-body
 
                     .stat-block
+                      %h6.text-uppercase.mb-1 Date Created
+                      %span.stat-text
+                        - if @searched_cca
+                          = get_date_numerical(@searched_cca.created_at)
+                        - else
+                          = '-'
+                    
+                    .divider
+
+                    .stat-block
                       %h6.text-uppercase.mb-1 Members
                       %span.stat-text
                         - if @searched_cca
                           = @searched_cca.academic_accesses.active.size
                         - else
                           = '-'
-                    
-                    .divider
-                    
-                    .stat-block
-                      %h6.text-uppercase.mb-1 Created
-                      %span.stat-text
-                        - if @searched_cca
-                          = get_date_numerical(@searched_cca.created_at)
-                        - else
-                          = '-'
 
                     .divider
                     
                     .stat-block
-                      %h6.text-uppercase.mb-1 Status
-                      - if @searched_cca
-                        - if @searched_cca.discarded_at.present?
-                          %span.badge.bg-secondary.rounded-pill 
-                            = bootstrap_icon 'x-lg'
-                            Inactive
+                      %h6.text-uppercase.mb-1 Date Updated
+                      %span.stat-text
+                        - if @searched_cca
+                          = get_date_numerical(@searched_cca.updated_at)
                         - else
-                          %span.badge.bg-success.rounded-pill 
-                            = bootstrap_icon 'check-circle-fill'
-                            Active
-                      - else
-                        %span.stat-text
                           = '-'
 
             -# CCA management

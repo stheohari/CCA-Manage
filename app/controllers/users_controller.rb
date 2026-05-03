@@ -110,9 +110,6 @@ class UsersController < ApplicationController
     authorize! :edit, User
   end
 
-  # TODO cannot make LDAP student into staff
-  # TODO if student is set to staff, remove academic accesses first
-  # TODO if staff is set to student, remove staff accesses first
   def update
     authorize! :edit, User
     

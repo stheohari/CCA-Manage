@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-# TODO show modal
 # TODO create cca
 
 class ManageCcasController < ApplicationController
@@ -32,7 +31,7 @@ class ManageCcasController < ApplicationController
       
     when 'cca-members'
       if params[:cca_lookup].present?
-        @searched_cca = Cca.where("LOWER(title) = ?", params[:cca_lookup].strip.downcase).first
+        @searched_cca = Cca.active.where("LOWER(title) = ?", params[:cca_lookup].strip.downcase).first
         if @searched_cca
           @active_memberships = @searched_cca.academic_accesses.active.includes(:user, :team_role)
 
@@ -59,7 +58,7 @@ class ManageCcasController < ApplicationController
                                 )
           end
         else
-          @search_error = "No CCA found for '#{params[:cca_lookup]}'."
+          @search_error = "No active CCA found for '#{params[:cca_lookup]}'."
         end
       end
 
