@@ -44,7 +44,7 @@
       %ul.list-group.list-group-flush        
         %li.list-group-item
           %span.list-title
-            Active CCA Memberships
+            CCA Memberships
           - if user.academic_accesses.active.size > 0
             - user.academic_accesses.active.each do |access|
               %span.list-info
@@ -63,22 +63,6 @@
                       = bootstrap_icon 'box-arrow-right', class: 'icon'
           - else
             %span.list-info No active CCA memberships.
-
-        - if user.academic_accesses.discarded.size > 0
-          %li.list-group-item
-            %span.list-title 
-              Inactive CCA Memberships
-            - user.academic_accesses.discarded.each do |access|
-              %span.list-info
-                .access-card.bg-light.border
-                  .access-header
-                    %span.main-text
-                      = access.team_role.role_name
-                    %span.secondary-text
-                      Revoked #{get_date_numerical(access.revoked_at)}
-                  .d-flex.flex-row.justify-content-between
-                    %span.access-info
-                      = access.cca.title
 
         %li.list-group-item
           %span.list-title

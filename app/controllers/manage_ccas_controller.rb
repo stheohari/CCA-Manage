@@ -2,7 +2,6 @@
 
 # TODO show modal
 # TODO create cca
-# TODO cca members
 
 class ManageCcasController < ApplicationController
   include Pagy::Method
@@ -27,17 +26,6 @@ class ManageCcasController < ApplicationController
 
       set_ccas_filters
 
-    when 'ccas-inactive'
-      set_ccas_search
-
-      @q = Cca.discarded
-              .includes(purchases: :current_step)
-              .ransack(global_search_params)
-      @q.sorts = 'title asc' if @q.sorts.empty?
-      @pagy, @ccas = pagy(@q.result, limit: result_limit)
-
-      set_ccas_inactive_filters
-
     when 'ccas-upload'
       
     when 'ccas-create'
@@ -47,28 +35,48 @@ class ManageCcasController < ApplicationController
         @searched_cca = Cca.where("LOWER(title) = ?", params[:cca_lookup].strip.downcase).first
         if @searched_cca
           @active_memberships = @searched_cca.academic_accesses.active.includes(:user, :team_role)
-          @available_roles = TeamRole.active.order(:role_name)
+
+          # if a basic student role doesn't exist, make it
           @student_role_id = TeamRole.active
                                      .where(role_type: RoleTypeAcademic::STUDENT)
-                                     .where("role_name ILIKE ?", "%student%")
+                                     .where(role_name: 'Student')
                                      .first&.id
+          if not @student_role_id.present?
+            student_role = TeamRole.create!(role_name: 'Student', role_type: RoleTypeAcademic::STUDENT)
+            @student_role_id = student_role.id
+          end
+          @available_roles = TeamRole.active.order(:role_name)
           
-          # For the "Add Member" search
+          # for the add member search
           if params[:user_search].present?
+            user_search = params[:user_search].strip.downcase
             @user_results = User.active
                                 .where.not(id: @active_memberships.pluck(:user_id))
                                 .where(user_type: UserType::ACADEMIC)
-                                .where("username ILIKE ? OR email ILIKE ?", "%#{params[:user_search]}%", "%#{params[:user_search]}%")
-                                .limit(5)
+                                .where(
+                                  "username ILIKE :search OR first_name ILIKE :search OR surname ILIKE :search OR first_name || ' ' || surname ILIKE :search", 
+                                  search: "%#{user_search}%"
+                                )
           end
         else
           @search_error = "No CCA found for '#{params[:cca_lookup]}'."
         end
       end
+
+    when 'team-roles'
+      set_roles_search
+
+      @q = TeamRole.active
+                   .ransack(global_search_params)
+      @q.sorts = 'role_name asc' if @q.sorts.empty?
+      @pagy, @team_roles = pagy(@q.result, limit: result_limit)
+
+      set_roles_filters
     end
 
     # when deleting the only item on a page, redirect to the previous page to avoid issues
-    if @pagy && @ccas.empty? && @pagy.count.positive? && @pagy.page > 1
+    paginated_collection = @ccas || @team_roles
+    if @pagy && paginated_collection.empty? && @pagy.count.positive? && @pagy.page > 1
       redirect_to manage_ccas_path(list_params.merge(page: @pagy.last)) and return
     end
   end
@@ -97,19 +105,19 @@ class ManageCcasController < ApplicationController
     cca = Cca.find(params[:cca_id])
 
     ActiveRecord::Base.transaction do
-      # 1. Handle Revocations
+      # revoke memberships
       if params[:remove_access_ids].present?
         AcademicAccess.where(id: params[:remove_access_ids]).each(&:destroy!)
       end
 
-      # 2. Handle Existing Member Updates
+      # update existing member roles
       if params[:role_updates].present?
         params[:role_updates].each do |access_id, data|
           next if params[:remove_access_ids]&.include?(access_id)
           
           access = AcademicAccess.find(access_id)
           
-          # Use string keys based on your console log
+          # grab role data from params
           role_id     = data["role_id"]
           custom_name = data["new_role_name"]
           custom_type = data["new_role_type"]
@@ -123,12 +131,13 @@ class ManageCcasController < ApplicationController
         end
       end
 
-      # 3. Handle New Members
+      # add new users and assign their roles
       if params[:add_user_ids].present? && params[:new_members].present?
         params[:add_user_ids].each do |user_id|
           data = params[:new_members][user_id]
           next if data.blank?
 
+          # grab role data from params
           role_id     = data["role_id"]
           custom_name = data["new_role_name"]
           custom_type = data["new_role_type"]
@@ -150,7 +159,8 @@ class ManageCcasController < ApplicationController
       end
     end
 
-    redirect_to manage_ccas_path(cca_lookup: cca.title, tab: 'cca-members'), notice: "Changes saved."
+    redirect_to manage_ccas_path(cca_lookup: cca.title, tab: 'cca-members'), 
+                notice: I18n.t('manage_ccas.membership.success')
   end
 
   def new_role
@@ -161,7 +171,6 @@ class ManageCcasController < ApplicationController
     render layout: false
   end
 
-  # GET /manage_ccas/:id/edit_role
   def edit_role
     @access = AcademicAccess.find(params[:id])
     @target_id = @access.id
@@ -234,6 +243,12 @@ class ManageCcasController < ApplicationController
     @search_placeholder = 'Search CCA title...'
   end
 
+  # team roles tab
+  def set_roles_search
+    @searches = [:role_name_cont]
+    @search_placeholder = 'Search role name...'
+  end
+
   # ccas tab
   def set_ccas_filters
     @filters = [
@@ -267,24 +282,29 @@ class ManageCcasController < ApplicationController
     ]
   end
 
-  # inactive ccas tab
-  def set_ccas_inactive_filters
+  # roles tab
+  def set_roles_filters
     @filters = [
       {
-        label: 'Date Discarded',
-        type: :date_range,
-        attribute: :cca_discarded_at_date
+        label: 'Role Type',
+        type: :select,
+        attribute: :role_type_in,
+        leave_format: true,
+        collection: RoleTypeAcademic::VALUES.map { |type| [RoleTypeAcademic.humanise(type), type] }
+      },
+      {
+        label: 'Usage Count',
+        type: :range,
+        attribute: :usage_count
       }
     ]
     @sorts = [
-      ['CCA Title (A-Z)', 'title asc'],
-      ['CCA Title (Z-A)', 'title desc'],
-      ['Member Count (Low to High)', 'total_members asc'],
-      ['Member Count (High to Low)', 'total_members desc'],
-      ['Total Requests (Low to High)', 'total_requests asc'],
-      ['Total Requests (High to Low)', 'total_requests desc'],
-      ['Recently Discarded', 'discarded_at desc'],
-      ['Oldest Discarded', 'discarded_at asc'],
+      ['Role Name (A-Z)', 'role_name asc'],
+      ['Role Name (Z-A)', 'role_name desc'],
+      ['Usage Count (Low to High)', 'usage_count asc'],
+      ['Usage Count (High to Low)', 'usage_count desc'],
+      ['Recently Updated', 'updated_at desc'],
+      ['Oldest Updated', 'updated_at asc'],
       ['Recently Created', 'created_at desc'],
       ['Oldest Created', 'created_at asc']
     ]

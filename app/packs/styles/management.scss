@@ -387,11 +387,26 @@
 
   column-gap: 16px;
   min-height: 200px;
+
+  @media (max-width: 991.98px) {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    
+    grid-template-areas: 
+      "three"
+      "one"
+      "two"
+      "four";
+  }
 }
 
 // search for a member to add to a CCA
 .search-new-member-container {
   grid-area: one;
+
+  @media (max-width: 991.98px) {
+    margin-top: 0.75rem;
+  }
 
   .manage-card {
     border-bottom-left-radius: 0;
@@ -416,12 +431,47 @@
     border-top-left-radius: 0;
     border-top-right-radius: 0;
     border-top: 0;
+    max-height: 75vh;
+
+    .card-body {
+      max-height: 50vh;
+      overflow-y: auto;
+
+      &::-webkit-scrollbar {
+        height: 8px;
+        margin-top: 2px;
+      }
+      &::-webkit-scrollbar-thumb {
+        border: 2px solid white;
+        background-color: var(--high-contrast-purple);
+        border-radius: 4px;
+      }
+    }
   }
 }
 
 // manage existing members of a CCA
 .manage-existing-members-container {
   grid-area: three;
+
+  .manage-card {
+    max-height: 75vh;
+
+    .card-body {
+      max-height: 60vh;
+      overflow-y: auto;
+
+      &::-webkit-scrollbar {
+        height: 8px;
+        margin-top: 2px;
+      }
+      &::-webkit-scrollbar-thumb {
+        border: 2px solid white;
+        background-color: var(--high-contrast-purple);
+        border-radius: 4px;
+      }
+    }
+  }
 }
 
 .form-buttons-container {
@@ -430,38 +480,142 @@
 
 // basic user info, user role, role management
 .member-row {
-  .role-footer {
-    width: 100%;
-    background-color: var(--less-contrast-purple);
-    border-bottom-left-radius: 0.375rem;
-    border-bottom-right-radius: 0.375rem;
+  border: 1px solid var(--less-contrast-purple);
+  border-radius: 0.5rem;
+  margin-bottom: 0.4rem;
+  overflow: hidden;
+  background-color: var(--low-contrast-purple);
+
+  .member-info {
     display: flex;
     justify-content: space-between;
-    overflow: hidden;
+    align-items: start;
+    padding: 0.25rem 0.5rem;
+    transition: all 0.2s ease-in-out;
+    border-top-left-radius: 0.5rem;
+    border-top-right-radius: 0.5rem;
+    border: 1px solid transparent;
 
-    .role-button {
-      width: 50%;
-      border: 0;
-      margin: 0.3rem;
-      border-radius: 0.375rem;
-      color: var(--UOS-purple);
+    .member-info-left {
+      display: flex;
+      align-items: start;
+      flex-direction: column;
 
-      &.set-student {
-        background-color: var(--low-contrast-purple);
-        margin-right: 0.15rem;
+      .member-name {
+        font-weight: bold;
+        color: var(--UOS-purple);
+        font-size: 1.05rem;
       }
 
-      &.set-other {
-        background-color: var(--med-contrast-purple);
+      .role-text {
+        color: var(--UOS-purple);
+        font-size: 0.9rem;
+      }
+    }
+
+    .member-role-badge {
+      background-color: var(--high-contrast-purple) !important;
+      color: white;
+      border-radius: 1rem;
+      margin-top: 0.25rem;
+    }
+  }
+
+  .member-footer {
+    display: flex;
+    justify-content: space-between;
+    background-color: rgb(249, 247, 252);
+    border-top: 1px solid var(--less-contrast-purple);
+    padding: 0.4rem;
+
+    .member-button {
+      padding: 0.15rem 0.5rem;
+      font-size: 0.8rem;
+      font-weight: bold;
+      border-radius: 0.375rem;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      border: 1px solid transparent;
+
+      &.set-membership {
+        background-color: rgba(var(--UOS-purple-rgb), 0.75);
+        color: white;
+        
+        &:hover {
+          background-color: rgba(var(--UOS-purple-rgb), 0.95);
+          border-color: var(--UOS-purple-dark);
+        }
+      }
+
+      &.set-role {
+        background-color: var(--less-contrast-purple);
+        color: var(--UOS-purple);
         text-decoration: none;
-        margin-left: 0.15rem;
-        text-align: center;
+
+        &:hover {
+          background-color: var(--low-contrast-purple);
+          border-color: var(--less-contrast-purple);
+          color: rgba(var(--UOS-purple-rgb), 0.7);
+        }
       }
     }
   }
 }
 
-// new shizzle
+.btn-check:checked + .existing-member {
+  background-color: #fde8e8;
+  border-color: #df7781;
+
+  .member-name, .role-text { 
+    text-decoration: line-through; 
+    color: #dc3545; 
+    opacity: 0.7;
+  }
+  .member-role-badge {
+    background-color: #df7781 !important;
+  }
+
+  .action {
+    &::before {
+      content: "Keep Membership";
+    }
+  }
+  .default { 
+    display: none; 
+  }
+
+  .member-footer {
+    background-color: #f7c9c9;
+    border-color: #df7781;
+  }
+}
+
+.btn-check:checked + .new-member {
+  background-color: #f0fdf4;
+  border-color: #4aae4f;
+
+  .member-name, .role-text {
+    color: #198754; 
+    font-weight: bold;
+  }
+  .member-role-badge {
+    background-color: #4aae4f !important;
+  }
+
+  .action {
+    &::before {
+      content: "Dequeue Membership";
+    }
+  }
+  .default { 
+    display: none; 
+  }
+
+  .member-footer {
+    background-color: #d6eedd;
+    border-color: #4aae4f;
+  }
+}
 
 .bg-purple {
   background-color: var(--UOS-purple) !important;
