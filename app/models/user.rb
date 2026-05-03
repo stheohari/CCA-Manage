@@ -57,6 +57,8 @@ class User < ApplicationRecord
 
   # --- Callbacks ---
   before_validation :set_default_user_type, on: :create
+  before_validation :normalise_username
+  before_validation :set_uid_from_username
 
   # --- Validations ---
   validates :username, presence: true, uniqueness: true
@@ -126,6 +128,30 @@ class User < ApplicationRecord
 
     self.user_type = UserType::NONE
   end
+
+  def uid
+    super || username
+  end
+
+  # ---------------------------------------------------------------
+  # Aliases required by epi_cas's get_ldap_info_from_database
+  # (lib/epi_cas/ldap_info.rb:208-215). The gem reads LDAP-named
+  # attributes directly off the User; our schema uses first_name /
+  # surname, so we expose readers under the LDAP names. ou and
+  # account_type are not stored locally; nil is acceptable to the
+  # gem's downstream code.
+  # ---------------------------------------------------------------
+  def givenname
+    first_name
+  end
+
+  def sn
+    surname
+  end
+
+  def ou; end
+
+  def account_type; end
 
   def full_name
     "#{first_name} #{surname}".strip
@@ -220,6 +246,14 @@ class User < ApplicationRecord
   end
 
   private
+
+  def normalise_username
+    self.username = username.downcase if username.present?
+  end
+
+  def set_uid_from_username
+    self.uid ||= username if username.present?
+  end
 
   def set_default_user_type
     self.user_type ||= UserType::ACADEMIC

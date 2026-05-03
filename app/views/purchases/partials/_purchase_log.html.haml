@@ -21,3 +21,8 @@
         %small.text-success.fw-bold.text-uppercase.me-3{ style: "width: 45px;" } To
         %code.text-success
           = item.new_value
+
+    - if item.comment.present?
+      .mt-2.small.text-muted
+        %strong.text-uppercase.me-2{ style: "font-size: 0.7rem;" } Reason:
+        = item.comment
