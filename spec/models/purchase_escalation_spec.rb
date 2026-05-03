@@ -74,5 +74,18 @@ RSpec.describe 'Purchase escalation', type: :model do
       )
       expect(bare_purchase.escalation_recipients(excluding: requestor)).to be_empty
     end
+
+    it 'includes the previous requestor when set' do
+      former = create(:user, user_type: UserType::ACADEMIC)
+      AcademicAccess.create!(user: former, cca: cca, team_role: student_role, assigned_by: former)
+      purchase.update!(previous_requestor_id: former.id)
+
+      expect(purchase.escalation_recipients).to include(former)
+    end
+
+    it 'omits the previous requestor when none is set' do
+      expect(purchase.previous_requestor).to be_nil
+      expect(purchase.escalation_recipients).not_to include(nil)
+    end
   end
 end

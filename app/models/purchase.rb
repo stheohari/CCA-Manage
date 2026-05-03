@@ -367,10 +367,12 @@ class Purchase < ApplicationRecord
   end
 
   # Returns the User records who should receive the REQ-23 escalation email.
-  # Combines the CCA's Academic Leads with the requestor, excluding `excluding`
+  # Combines the CCA's Academic Leads with the requestor and (if a takeover
+  # has happened) the previous requestor, excluding `excluding`.
   def escalation_recipients(excluding: nil)
     candidates = cca.academic_leads.to_a
     candidates << requestor if requestor.present?
+    candidates << previous_requestor if previous_requestor.present?
     candidates.uniq.reject { |u| u.id == excluding&.id }
   end
 end
