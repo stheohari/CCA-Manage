@@ -98,7 +98,7 @@ class PurchasesController < ApplicationController
 
         pdf = PurchaseOrderPdf.new(@purchase)
         send_data pdf.render,
-                  filename: "EpiManage-Purchase-#{@purchase.id}-#{Date.current}.pdf",
+                  filename: "CCAManage-Purchase-#{@purchase.id}-#{Date.current}.pdf",
                   type: 'application/pdf',
                   disposition: 'attachment'
       end
