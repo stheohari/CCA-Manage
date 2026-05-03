@@ -38,6 +38,7 @@ RSpec.describe EscalationMailer, type: :mailer do
 
     it 'is from the configured no-reply address' do
       expect(mail.from).to eq(['no-reply@sheffield.ac.uk'])
+      expect(mail[:from].formatted).to eq(['CCAManage <no-reply@sheffield.ac.uk>'])
     end
 
     it 'includes the escalation reason' do

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
 class ApplicationMailer < ActionMailer::Base
-  default from: 'no-reply@sheffield.ac.uk'
+  default from: 'CCAManage <no-reply@sheffield.ac.uk>'
   layout 'mailer'
 end
