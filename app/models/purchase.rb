@@ -70,10 +70,6 @@ class Purchase < ApplicationRecord
     %w[cca items budget supplier requestor current_step approval_steps]
   end
 
-  def self.active
-    Purchase.all
-  end
-
   include LogChanges
 
   belongs_to :cca
