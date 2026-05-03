@@ -39,7 +39,7 @@
             -# %td
             -#   = format_value_as_gbp(get_total_cost(request.items.active))
             -# %td
-            -#   = request.created_at.strftime("%d/%m/%y")
+            -#   = get_date_numerical(request.created_at)
             %td
               = get_recent_editor(request)
             %td
@@ -57,5 +57,4 @@
       - else
         = 'There are no purchase requests that match the current filters.'
     .info-text
-      -# TODO replace page name here when it exists
-      = 'To see all purchase requests and their review history, please visit the PAGE NAME page.'
+      = 'To see all purchase requests and their review history, please visit the CCA Purchases page.'

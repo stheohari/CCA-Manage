@@ -6,14 +6,22 @@
 
   = keep_filters_on_sort(q)
 
+  -# avoids content missing error on tabbed pages
+  - if params[:tab].present?
+    = hidden_field_tag :tab, params[:tab]
+  - if params[:per_page].present?
+    = hidden_field_tag :per_page, params[:per_page]
+
   .top-container
     .filter-bar-container.bordered
 
       - if searches.any?
         .search.bordered#search
           .search-bar
-            = f.search_field searches.first, 
-              id: 'search-input',
+            = search_field_tag :search_query, 
+              params[:search_query],
+              id: "search-input-#{frame}",
+              data: { turbo_permanent: true },
               class: "form-control filter-bar-search #{if extend_search then 'extend-search' end}",
               placeholder: @search_placeholder,
               autocomplete: 'off'

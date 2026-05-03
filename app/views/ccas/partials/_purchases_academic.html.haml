@@ -29,13 +29,20 @@
           - supplier = purchase.supplier
           - approval_step = purchase.current_step || purchase.approval_steps.order(created_at: :asc).last
           - categories = purchase.items.active.flat_map(&:item_categories).map(&:category).uniq
-          - stage_info = get_stage_info(approval_step)
+          - awaiting_student_response = purchase.awaiting_student_response?
+          - stage_info = get_stage_info(approval_step, awaiting_response: awaiting_student_response)
           %tr
             %td
               = purchase.brief_description
             %td
-              %span.badge{ class: supplier.trusted ? 'supplier-trusted' : 'supplier-non-trusted' }
-                = supplier.supplier_name
+              - if supplier.trusted
+                %span.badge.bg-success
+                  = bootstrap_icon 'check-lg', style: 'width: 1rem; height: 1rem;'
+                  = supplier.supplier_name
+              - else
+                %span.badge.bg-secondary
+                  = bootstrap_icon 'x-circle-fill'
+                  = supplier.supplier_name
             %td
               - categories.each do |category|
                 %span.badge.text-bg-secondary
