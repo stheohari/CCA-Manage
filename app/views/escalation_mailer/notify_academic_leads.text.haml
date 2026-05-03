@@ -1,0 +1,22 @@
+:plain
+  Purchase request escalated
+  ==========================
+  
+  Hello,
+  
+  A purchase request from #{@purchase.cca.title} has been escalated for review.
+  
+  REQUEST DETAILS
+  - Description: #{@purchase.brief_description}
+  - Requestor: #{@purchase.requestor.full_name}
+  - Current stage: #{Stage.humanise(@purchase.current_stage)}
+  
+  ESCALATION DETAILS
+  - Escalated by: #{@escalator.full_name}
+  - Reason: #{@comment}
+  
+  View this request in EpiManage:
+  #{@url}
+  
+  ---
+  This is an automated message from EpiManage. Please do not reply directly.

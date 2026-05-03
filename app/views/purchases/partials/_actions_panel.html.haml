@@ -85,6 +85,15 @@
             dropdown_placeholder: "Send back to...",
             icon: 'arrow-90deg-left'
 
+    -# Escalation is available to reviewers even while waiting on the student.
+    - if can?(:escalate, purchase) && !purchase.escalated?
+      = render "purchases/partials/actions_text_input",
+          background: "neutral",
+          button_text: "Escalate",
+          placeholder: "Reason for escalation",
+          path: escalate_purchase_path(purchase),
+          icon: 'megaphone'
+
     - if can?(:mark_ordered, purchase)
       = render "purchases/partials/actions_button",
         background: "positive",
