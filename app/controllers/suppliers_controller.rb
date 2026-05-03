@@ -78,11 +78,11 @@ class SuppliersController < ApplicationController
 
   def upload_csv
     authorize! :import, Supplier
-    if uploaded_file_exists?(params)
+    if helpers.uploaded_file_exists?(params)
       # We don't care about the ActionDispatch:HTTP's contents, apart from the
       # file contained within it. We also don't care about the file
       # name/metadata, we only want the data contained within it.
-      success, notice = helpers.mass_csv_import_suppliers(get_uploaded_file(params))
+      success, notice = helpers.mass_csv_import_suppliers(helpers.get_uploaded_file(params))
 
       if success
         redirect_to suppliers_path, notice: notice
@@ -145,25 +145,6 @@ class SuppliersController < ApplicationController
   # Only allow a list of trusted parameters through.
   def supplier_params
     params.expect(supplier: %i[supplier_code supplier_name trusted])
-  end
-
-  # Make sure that the uploaded file exists, as things will crash and burn if it
-  # doesn't.
-  # Takes the HTTP request parameters, and looks within them to see if there's
-  # the uploaded file and the information needed from it.
-  def uploaded_file_exists?(params)
-    return false if params.nil?
-    return false unless params.key?(:upload)
-    return false if params[:upload].nil?
-    return false unless params[:upload].key?(:document)
-    return false if params[:upload][:document].nil?
-    return false unless params[:upload][:document].respond_to?(:path)
-
-    true
-  end
-
-  def get_uploaded_file(params)
-    params[:upload][:document].path
   end
 
   def list_params

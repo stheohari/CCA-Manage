@@ -22,6 +22,8 @@ Rails.application.routes.draw do
   resources :suppliers
 
   resources :items, only: %i[index]
+  get 'ccas/import', to: 'ccas#import'
+  post 'ccas/import', to: 'ccas#import_ccas'
   resources :ccas, only: %i[index show] do
     collection do
       get :purchases
