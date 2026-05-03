@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 #
 # Route structure:
 # /                               - Home/dashboard (PagesController)
@@ -73,11 +74,11 @@ Rails.application.routes.draw do
   end
 
   # Marking notifiactions as read
-resources :user_notifications, only: [:index, :update,:create] do
-  collection do
-    patch :clear_all
+  resources :user_notifications, only: %i[index update] do
+    collection do
+      patch :clear_all
+    end
   end
-end
 
   # Accessibility statement (REQ-43)
   get 'accessibility', to: 'pages#accessibility'
