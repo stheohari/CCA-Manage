@@ -123,6 +123,10 @@ class CcasController < ApplicationController
     redirect_to :overview, notice: "#{successes} files will process in the background, #{failures} files failed."
   end
 
+  def import_example
+    send_file 'storage/example.xlsx', type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  end
+
   private
 
   def set_cca
