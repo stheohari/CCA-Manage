@@ -457,8 +457,7 @@
                           .role-list
                             - @available_accesses.each do |role|
                               = check_box_tag "add_roles[]", role, false, 
-                                id: "add_role_#{role}", 
-                                class: 'btn-check'
+                                id: "add_role_#{role}", class: 'btn-check'
 
                               = label_tag "add_role_#{role}", class: 'role-item role-item-add' do
                                 .role-info

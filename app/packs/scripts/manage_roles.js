@@ -5,10 +5,10 @@ window.quickSetStudent = function(userId, roleId) {
   document.getElementById('input_new_role_name_' + userId).value = '';
   document.getElementById('input_new_role_type_' + userId).value = '';
   
-  document.getElementById('badge_new_' + userId).innerText = 'Student';
+  document.getElementById('badge_new_' + userId).innerText = 'Role: Student';
   
   const cb = document.getElementById('add_' + userId);
-  if (!cb.checked) cb.click();
+  // if (!cb.checked) cb.click();
 };
 
 window.applyModalRole = function(id, type) {

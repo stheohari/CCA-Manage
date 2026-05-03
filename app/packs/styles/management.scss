@@ -82,6 +82,10 @@
 // for searching up the user
 .search-card {
 
+  .card-header {
+    background-color: var(--background);
+  }
+
   .card-body {
     
     .input-group {
@@ -187,6 +191,7 @@
         cursor: pointer;
         background-color: rgb(247, 243, 251);
         border-radius: 0.5rem;
+        border: 1px solid transparent;
 
         // svg colouring
         &.role-item-remove {
@@ -340,77 +345,95 @@
   }
 }
 
+// allows for two different forms to look like they're one
+.layout-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas: 
+    "three one"
+    "three two"
+    "four four";
 
-// new shizzle
-
-border-purple {
-  border-color: var(--less-contrast-purple) !important;
+  column-gap: 16px;
+  min-height: 200px;
 }
 
-.btn-outline-purple {
-  color: var(--UOS-purple);
-  border-color: var(--UOS-purple);
-  &:hover {
-    background-color: var(--UOS-purple);
-    color: white;
+// search for a member to add to a CCA
+.search-new-member-container {
+  grid-area: one;
+
+  .manage-card {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom: 0;
+
+    .card-body {
+      background-color: white;
+    }
   }
 }
+
+.form-wrapper {
+  display: contents;
+}
+
+// manage adding new members to a CCA
+.add-new-member-container {
+  grid-area: two;
+
+  .manage-card {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    border-top: 0;
+  }
+}
+
+// manage existing members of a CCA
+.manage-existing-members-container {
+  grid-area: three;
+}
+
+.form-buttons-container {
+  grid-area: four;
+}
+
+// basic user info, user role, role management
+.member-row {
+  .role-footer {
+    width: 100%;
+    background-color: var(--less-contrast-purple);
+    border-bottom-left-radius: 0.375rem;
+    border-bottom-right-radius: 0.375rem;
+    display: flex;
+    justify-content: space-between;
+    overflow: hidden;
+
+    .role-button {
+      width: 50%;
+      border: 0;
+      margin: 0.3rem;
+      border-radius: 0.375rem;
+      color: var(--UOS-purple);
+
+      &.set-student {
+        background-color: var(--low-contrast-purple);
+        margin-right: 0.15rem;
+      }
+
+      &.set-other {
+        background-color: var(--med-contrast-purple);
+        text-decoration: none;
+        margin-left: 0.15rem;
+        text-align: center;
+      }
+    }
+  }
+}
+
+// new shizzle
 
 .bg-purple {
   background-color: var(--UOS-purple) !important;
   color: white;
-}
-
-.role-selector-wrapper {
-  width: 180px;
-  
-  .form-select-sm {
-    font-size: 0.85rem;
-    padding-top: 0.4rem;
-    padding-bottom: 0.4rem;
-    cursor: pointer;
-    
-    &:focus {
-      border-color: var(--UOS-purple);
-      box-shadow: 0 0 0 0.25rem rgba(var(--UOS-purple-rgb), 0.1);
-    }
-  }
-}
-
-// Ensure the checkbox-label pairing works for the role list
-.role-list {
-  .btn-check:checked + .role-item-remove {
-    // This will use your existing line-through logic
-    border: 1px solid #dc3545;
-  }
-  
-  .btn-check:checked + .role-item-add {
-    border: 1px solid #198754;
-  }
-}
-
-.extra-small {
-  font-size: 0.75rem;
-}
-
-#new-role-form {
-  background-color: rgba(var(--UOS-purple-rgb), 0.02);
-  border-radius: 0.25rem;
-  
-  input, select {
-    border-style: dashed;
-    &:focus {
-      border-style: solid;
-    }
-  }
-}
-
-.btn-link#toggle-new-role {
-  font-size: 0.8rem;
-  color: var(--UOS-purple);
-  font-weight: bold;
-  
-  &:hover {
-    color: var(--UOS-purple-dark);
-  }
 }
