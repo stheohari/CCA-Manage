@@ -33,17 +33,14 @@ class ManageCcasController < ApplicationController
       if params[:cca_lookup].present?
         @searched_cca = Cca.active.where("LOWER(title) = ?", params[:cca_lookup].strip.downcase).first
         if @searched_cca
-          @active_memberships = @searched_cca.academic_accesses.active.includes(:user, :team_role)
+          @active_memberships = @searched_cca.academic_accesses
+                                             .active
+                                             .includes(:user, :team_role)
+                                             .joins(:user)
+                                             .order('users.surname ASC')
 
           # if a basic student role doesn't exist, make it
-          @student_role_id = TeamRole.active
-                                     .where(role_type: RoleTypeAcademic::STUDENT)
-                                     .where(role_name: 'Student')
-                                     .first&.id
-          if not @student_role_id.present?
-            student_role = TeamRole.create!(role_name: 'Student', role_type: RoleTypeAcademic::STUDENT)
-            @student_role_id = student_role.id
-          end
+          create_student_role
           @available_roles = TeamRole.active.order(:role_name)
           
           # for the add member search
@@ -64,6 +61,8 @@ class ManageCcasController < ApplicationController
 
     when 'team-roles'
       set_roles_search
+      
+      create_student_role
 
       @q = TeamRole.active
                    .ransack(global_search_params)
@@ -315,6 +314,17 @@ class ManageCcasController < ApplicationController
       page: params[:page],
       tab: params[:tab] || @active_tab
     }.compact_blank
+  end
+
+  def create_student_role
+    student_role_id = TeamRole.active
+                              .where(role_type: RoleTypeAcademic::STUDENT)
+                              .where(role_name: 'Student')
+                              .first&.id
+    if not student_role_id.present?
+      student_role = TeamRole.create!(role_name: 'Student', role_type: RoleTypeAcademic::STUDENT)
+      student_role_id = student_role.id
+    end
   end
 
   helper_method :list_params

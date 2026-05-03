@@ -1,6 +1,6 @@
 -# locals: (user:)
 
-.col-md-6
+.col-lg-6
   .card.modal-card
     .card-header
       %h5.text-uppercase
@@ -33,7 +33,7 @@
           %span.list-info
             = get_datetime_numerical(user.created_at)
 
-.col-md-6
+.col-lg-6
   .card.modal-card
     .card-header
       %h5.text-uppercase
@@ -57,9 +57,11 @@
                   .d-flex.flex-row.justify-content-between
                     %span.access-info
                       = access.cca.title
-                    -# TODO hook up the path
-                    = link_to root_path, target: '_blank', class: 'access-card-link', rel: 'noopener' do
-                      Go To
+                    = link_to manage_ccas_path(cca_lookup: access.cca.title, tab: 'cca-members'), 
+                      target: '_blank', 
+                      class: 'access-card-link', 
+                      rel: 'noopener' do
+                      Manage Access
                       = bootstrap_icon 'box-arrow-right', class: 'icon'
           - else
             %span.list-info No active CCA memberships.

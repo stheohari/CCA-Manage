@@ -122,7 +122,7 @@
       - if @active_tab == 'cca-members'
         .tab-pane.fade#cca-members{ role: 'tabpanel', class: ('active show' if @active_tab == 'cca-members') }
           .page-header-container
-            = render 'shared/page_header', title: 'Manage CCA Memberships', small_text: "Assign and revoke members of a CCA, and edit the members' roles."
+            = render 'shared/page_header', title: 'Manage CCA Memberships', small_text: "Manage an existing CCA's memberships and roles."
 
           = turbo_frame_tag 'cca-members' do
             -# CCA search and info
