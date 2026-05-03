@@ -160,7 +160,7 @@ class ManageCcasController < ApplicationController
     end
 
     redirect_to manage_ccas_path(cca_lookup: cca.title, tab: 'cca-members'), 
-                notice: I18n.t('manage_ccas.membership.success')
+                notice: I18n.t('ccas.membership.success')
   end
 
   def new_role

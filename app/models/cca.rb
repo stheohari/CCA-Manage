@@ -54,11 +54,11 @@ class Cca < ApplicationRecord
   end
 
   ransacker :cca_created_at_date, type: :date do
-    Arel.sql('cca.created_at::date')
+    Arel.sql('ccas.created_at::date')
   end
 
   ransacker :cca_discarded_at_date, type: :date do
-    Arel.sql('cca.discarded_at::date')
+    Arel.sql('ccas.discarded_at::date')
   end
 
   def destroy

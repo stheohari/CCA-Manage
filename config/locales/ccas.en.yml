@@ -1,0 +1,10 @@
+en:
+  ccas:
+    create:
+      success: 'CCA was successfully created.'
+    update:
+      success: 'CCA was successfully updated.'
+    delete:
+      success: 'CCA was successfully deactivated.'
+    membership:
+      success: 'Memberships were successfully changed.'

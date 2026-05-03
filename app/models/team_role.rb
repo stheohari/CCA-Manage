@@ -27,11 +27,11 @@ class TeamRole < ApplicationRecord
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   ransacker :role_created_at_date, type: :date do
-    Arel.sql('role.created_at::date')
+    Arel.sql('team_roles.created_at::date')
   end
 
   ransacker :role_updated_at_date, type: :date do
-    Arel.sql('role.updated_at::date')
+    Arel.sql('team_roles.updated_at::date')
   end
 
   ransacker :usage_count, type: :integer do

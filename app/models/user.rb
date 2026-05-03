@@ -68,18 +68,18 @@ class User < ApplicationRecord
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   # for filtering to work properly
-  has_many :active_staff_accesses, -> { where(discarded_at: nil) }, class_name: 'StaffAccess'
+  has_many :active_staff_accesses, -> { where(revoked_at: nil) }, class_name: 'StaffAccess'
 
   ransacker :user_created_at_date, type: :date do
-    Arel.sql('user.created_at::date')
+    Arel.sql('users.created_at::date')
   end
 
   ransacker :user_updated_at_date, type: :date do
-    Arel.sql('user.updated_at::date')
+    Arel.sql('users.updated_at::date')
   end
 
   ransacker :user_discarded_at_date, type: :date do
-    Arel.sql('user.discarded_at::date')
+    Arel.sql('users.discarded_at::date')
   end
 
   # allows easy search of full name
