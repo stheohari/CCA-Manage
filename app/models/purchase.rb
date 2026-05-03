@@ -311,15 +311,26 @@ class Purchase < ApplicationRecord
   # Once escalated, the purchase cannot be re-escalated.
   # The workflow stage is unchanged; escalation is a side channel that
   # notifies named contacts via email without transitioning the request.
+  # Writes a single PurchaseLog row so the timeline shows the event and
+  # the reason.
   def escalate!(escalator:, comment:)
     raise 'A reason is required to escalate' if comment.blank?
     raise 'This request has already been escalated' if escalated?
 
-    update!(
-      escalated_at:      Time.current,
-      escalated_by_id:   escalator.id,
-      escalation_reason: comment
-    )
+    ActiveRecord::Base.transaction do
+      update!(
+        escalated_at:      Time.current,
+        escalated_by_id:   escalator.id,
+        escalation_reason: comment
+      )
+      purchase_logs.create!(
+        field_changed: FieldChangedPurchase::ESCALATED,
+        old_value:     'no',
+        new_value:     'yes',
+        creator_id:    escalator.id,
+        comment:       comment
+      )
+    end
   end
 
   def escalated?
