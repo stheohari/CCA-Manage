@@ -197,21 +197,49 @@
         .icons-container.d-none.d-md-flex
           = yield :extra_icons
 
+          - unread_count = current_user.user_notifications.active.count
+
           .dropdown
-            = link_to '#', class: 'dropdown-toggle icon-btn', id: 'notification-dropdown', role: 'button', data: { bs_toggle: 'dropdown', bs_display: 'static' }, aria: { expanded: 'false', label: 'Notifications' } do
-              = bootstrap_icon 'bell-fill'
-          
+            = link_to '#',
+              class: 'dropdown-toggle icon-btn notification-trigger',
+              id: 'notification-dropdown',
+              role: 'button',
+              data: { bs_toggle: 'dropdown', bs_display: 'static' },
+              aria: { expanded: 'false', label: 'Notifications' } do
+
+              .notification-icon-wrap
+                = bootstrap_icon 'bell-fill'
+
+                - if unread_count.positive?
+                  %span.button-badge
+                    = unread_count > 99 ? "99+" : unread_count
+
             %ul.dropdown-menu.notifications-dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'notification-dropdown' } }
 
-              -# need to add dynamic notification logic here
+              - if unread_count.positive?
+                - preview_notifications = current_user.user_notifications.active.joins(:notification).order(Arel.sql("CASE WHEN notifications.priority = 'urgent' THEN 0 ELSE 1 END"), created_at: :desc).limit(3)
+                - preview_notifications.each do |un|
+                  - urgency = un.notification.priority
+                  %li{class: urgency}
+                    = link_to user_notifications_path, class: 'dropdown-item notification-preview' do
+                      .notification-summary
+                        %strong= un.notification.title
+                        - if urgency == 'urgent'
+                          %span.badge.bg-danger.ms-1 URGENT
+                        %p.mb-0.text-truncate{ style: 'max-width: 220px;' }= un.notification.message
+                        %small.text-muted= "#{time_ago_in_words(un.created_at)} ago"
 
-              -# when there's no notifications, show this
-              %li.no-new-notif
-                No new notifications to display.
+                  %li
+                    %hr.dropdown-divider
+
+              - else
+                %li
+                  %span.dropdown-item-text.text-muted No new notifications to display.
 
               %li
-                = link_to '/', class: 'dropdown-item dropdown-inner-button' do
-                  Go to Notifications
+                = link_to user_notifications_path,
+                  class: 'dropdown-item dropdown-inner-button text-center fw-semibold' do
+                  View all notifications
         
         .container-fluid.px-3.py-2.py-md-3
           = yield

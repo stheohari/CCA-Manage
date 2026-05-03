@@ -11,3 +11,4 @@ import '../styles/ccas';
 import '../styles/management';
 import '../styles/dashboards';
 import '../styles/errors';
+import '../styles/user_notifications'

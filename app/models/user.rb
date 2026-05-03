@@ -224,4 +224,8 @@ class User < ApplicationRecord
   def set_default_user_type
     self.user_type ||= UserType::ACADEMIC
   end
+
+  def unread_notifications
+    user_notifications.active.includes(:notification)
+  end
 end
