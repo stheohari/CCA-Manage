@@ -5,11 +5,11 @@
 
 class RoleMee
   VALUES = [
-    FINANCE_TEAM = 'finance_team',
-    SAFETY_TEAM = 'safety_team',
     ADMIN_TEAM = 'admin_team',
     CCA_TECHNICIAN = 'cca_technician',
+    FINANCE_TEAM = 'finance_team',
     FINANCE_COORDINATOR = 'finance_coordinator',
+    SAFETY_TEAM = 'safety_team',
     SAFETY_COORDINATOR = 'safety_coordinator',
     READ_ONLY_REVIEWER = 'read_only_reviewer'
   ].freeze

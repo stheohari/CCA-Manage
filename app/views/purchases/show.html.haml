@@ -3,198 +3,183 @@
 .page-header-container
   = render 'shared/page_header', title: 'Purchase Overview', small_text: 'See an overview of your purchase.'
 
--# PDF download button for approved/ordered purchases
-- if [Stage::ORDER_APPROVED, Stage::ORDER_PLACED].include?(@purchase.current_stage)
-  .container.mb-2
-    = link_to purchase_path(@purchase, format: :pdf), class: 'btn btn-outline-secondary btn-sm' do
-      = bootstrap_icon 'file-earmark-pdf'
-      Download PDF
+-# content
 
--# timeline
-%section.container.mb-2
-  .card
-    .card-header
-      .text-muted.small Timeline
-    .card-body.container
-      .row
-        - stage_found = false
-        - @stages.each do |stage_name|
-          - current_stage = false
-          - if @current_step.stage == stage_name then
-            - stage_found = true
-            - current_stage = true
-          = render partial: "purchases/partials/timeline_element", locals: { stage_name: stage_name, current_stage: current_stage, stage_found: stage_found }
+.row
+  .col.p-0
+    -# if the display is too small for the timeline, show a message with your current block
+    -# timeline
+    %section.container.mb-2.hide-lg
+      .card
+        .card-body.rounded-2.d-flex.align-items-center
+          .flex-grow-1
+          - if ((not @current_step.reviewer_action.nil?) and @current_step.reviewer_action.in?(Purchase::TERMINAL_ACTIONS))
+            .rounded-circle.bg-danger{style: "width: 24px; height: 24px; outline: 1px solid #570503;"}
+            .small.ms-3.text-secondary.fw-bold.fs-4= ReviewerAction.humanise_past_tense(@current_step.reviewer_action)
+          - else
+            .rounded-circle.bg-primary{style: "width: 24px; height: 24px; outline: 1px solid #204463;"}
+            .small.ms-3.text-secondary.fw-bold.fs-4= Stage.humanise(@current_step.stage)
+          .flex-grow-1
+    %section.container.mb-2.show-lg
+      .card
+        .card-header
+          .text-muted.small Timeline
+        .card-body.container
+          .row
+            -# I'm genuinely sorry for this logic
+            -# it loops over the stages until the current one is found
+            -# this enables different colours. It also has special logic for early declined/withdrawn purchases
+            -# finally, it handles bolding the current stage
+            -# inevitably this needs refactoring
+            - stage_found = false
+            - @stages.each do |stage_name|
+              - current_stage = false
+              - terminal_element_visible = false
+              - if @current_step.stage == stage_name then
+                - stage_found = true
+                - current_stage = true
+                - terminal_element_visible = ((not @current_step.reviewer_action.nil?) and @current_step.reviewer_action.in?(Purchase::TERMINAL_ACTIONS))
+              = render partial: "purchases/partials/timeline_element", locals: { stage_name: Stage.humanise(stage_name), current_stage: current_stage, stage_found: stage_found, terminal: false, bold: (current_stage and not terminal_element_visible) }
+              - if current_stage then
+                - if terminal_element_visible then
+                  -# we are stopping here as the purchase has withdrawn/declined early
+                  = render partial: "purchases/partials/timeline_element", locals: { stage_name: ReviewerAction.humanise_past_tense(@current_step.reviewer_action), current_stage: false, stage_found: false, terminal: true, bold: true }
+                  - break
 
--# purchase data
-%section.container
-  .card
-    .card-header
-      %h3.m-0.p-0.fw-bold= @purchase.brief_description.titleize
-      %small.text-muted For
-      %small.text-primary.fw-bold= @purchase.cca.title
-      %span.m-0.text-muted
-        = bootstrap_icon 'person'
-        %span.fw-bold= @purchase.requestor.username
-    .card-body.container
+    -# purchase data
+    %section.container
+      .card
+        .card-header.d-flex.justify-content-between
+          %div
+            %h3.m-0.p-0.fw-bold= @purchase.brief_description.titleize
+            %small.text-muted For
+            %small.text-primary.fw-bold= @purchase.cca.title
+            %span.m-0.text-muted
+              = bootstrap_icon 'person'
+              %span.fw-bold= @purchase.requestor.username
+          %div.d-flex.align-items-center
+            -# PDF download button for approved/ordered purchases
+            - if [Stage::ORDER_APPROVED, Stage::ORDER_PLACED].include?(@purchase.current_stage)
+              .container.h-75{style: "max-height: 65px"}
+                = link_to purchase_path(@purchase, format: :pdf), class: 'd-flex align-items-center btn h-100 btn-outline-secondary btn-sm' do
+                  = bootstrap_icon 'file-earmark-pdf'
+                  Download PDF
 
-      -# purpose card
-      .card.mb-3{style: "background-color: #6bbded22; border: 1px solid #6bbded66;"}
+        .card-body.container
+
+          -# purpose card
+          .card.mb-3{style: "background-color: #6bbded22; border: 1px solid #6bbded66;"}
+            .card-body
+              .card-title{style: "color: #253b7d; font-weight: 600;"} Purchase Purpose
+              %p.m-0= @purchase.purpose
+
+          -# supplier card
+          .card.mb-4{style: "border: 1px solid #db781a66;"}
+            .card-body.container
+              .card-title{style: "color: #915013; font-weight: 600;"}
+                = bootstrap_icon 'shop'
+                Supplier Details
+                - if @purchase.supplier.trusted
+                  %span.badge.rounded-pill.ms-1{style: "background-color: #198754; color: #ffffff"} Trusted
+                - else
+                  %span.badge.rounded-pill.ms-1{style: "background-color: #dc3545; color: #ffffff"} Not Trusted
+
+              .row
+                .col
+                  %small.text-muted Supplier Name
+                  %br
+                  %span.fw-bold.text-black= @purchase.supplier.supplier_name
+                .col
+                  %small.text-muted Supplier Code
+                  %br
+                  %span.fw-bold.text-black= @purchase.supplier.supplier_code
+            - unless @purchase.untrusted_supplier_reason.nil?
+              .card-footer{style: "border-top: 1px solid #b358cc66;"}
+                %small.text-muted Alternative Supplier Reason
+                %p.m-0= @purchase.untrusted_supplier_reason
+
+          -# budget card
+          .card.mb-4{style: "border: 1px solid #b358cc66;"}
+            .card-body.container
+              .card-title{style: "color: #632275; font-weight: 600;"}
+                = bootstrap_icon 'currency-pound'
+                Budget Details
+              .row
+                .col
+                  %small.text-muted Cost Code
+                  %br
+                  %span.fw-bold.text-black= @purchase.budget.cost_code
+                .col
+                  %small.text-muted Budget Remaining
+                  %br
+                  %span.fw-bold.text-black= number_to_currency(@budget_data.value, unit: '£')
+            - if !@purchase.budget.purpose.nil?
+              .card-footer{style: "border-top: 1px solid #b358cc66;"}
+                %small.text-muted Budget Description
+                %p.m-0= @purchase.budget.purpose
+
+          .row.mb-5
+            .col.ps-4.rounded-2.ms-4.me-4.pb-4.pt-2{style: "background-color: #f8f8f8"}
+              %small.text-muted Total Items
+              %br
+              %span.fs-3.text-black.fw-bold= @total_number_items.round
+            .col.rounded-2.me-4.pb-4.pt-2{style: "background-color: #f8f8f8"}
+              %small.text-muted Total Value
+              %br
+              %span.fs-3.fw-bold{class: (if @item_total_cost <= @budget_data.value then "text-success" else "text-danger" end)}= number_to_currency(@item_total_cost, unit: '£')
+
+          .fw-bold.small.pb-2 Supporting Documents
+          - if @purchase.risk_assessment_url.nil? and @purchase.technical_file_url.nil?
+            %p.m-0.small.text-secondary No supporting documents attached
+          - if !@purchase.risk_assessment_url.nil? then
+            %a.btn.btn-light.btn-outline-secondary{href: @purchase.risk_assessment_url}
+              = bootstrap_icon 'shield'
+              Risk Assessment
+          - if !@purchase.technical_file_url.nil? then
+            %a.btn.btn-light.btn-outline-secondary{href: @purchase.technical_file_url}
+              = bootstrap_icon 'file-earmark-text'
+              Technical File
+        .card-footer.container
+          .row
+            .col
+              %small.text-muted
+                Created:
+                = get_datetime_long(@purchase.created_at)
+            .col
+              %small.text-muted
+                Last Updated:
+                = get_datetime_long(@purchase.updated_at)
+
+    -# item data
+    %section.container.pt-4
+      %h2.m-4.mb-2.mt-2 Items
+      .card
+        .card-header
+          %ul.card-header-tabs.nav-tabs.nav{role: "tablist"}
+            - @items.each_with_index do |item, i|
+              %li.nav-item{role: "presentation"}
+                %button.nav-link{"data-bs-toggle" => "tab", "data-bs-target" => "##{i}", type: "button", role: "tab", class: if i == 0 then "active" else "" end}= item.description
         .card-body
-          .card-title{style: "color: #253b7d; font-weight: 600;"} Purchase Purpose
-          %p.m-0= @purchase.purpose
+          .tab-content
+            - @items.each_with_index do |item, i|
+              .tab-pane.fade{id: i, role: "tabpanel", class: if i == 0 then %w(active show) else "" end}
+                = render partial: "purchases/partials/item_panel", locals: { item: item }
 
-      -# supplier card
-      .card.mb-4{style: "border: 1px solid #db781a66;"}
-        .card-body.container
-          .card-title{style: "color: #915013; font-weight: 600;"}
-            = bootstrap_icon 'shop'
-            Supplier Details
-            - if @purchase.supplier.trusted
-              %span.badge.rounded-pill.ms-1{style: "background-color: #198754; color: #ffffff"} Trusted
-            - else
-              %span.badge.rounded-pill.ms-1{style: "background-color: #dc3545; color: #ffffff"} Not Trusted
+    -# comments thread
+    %section.container
+      %h2.m-4.mb-2 Activity
+      - if @current_step.present?
+        - awaiting_response = @purchase.awaiting_student_response?
+        = render partial: 'purchases/partials/approval_step', locals: { item: @current_step, is_current: true, awaiting_changes: awaiting_response }
+      - @timeline_data.reverse.each do |item|
+        = render partial: "purchases/partials/#{item.class.name.underscore}", locals: { item: item }
 
-          .row
-            .col
-              %small.text-muted Supplier Name
-              %br
-              %span.fw-bold.text-black= @purchase.supplier.supplier_name
-            .col
-              %small.text-muted Supplier Code
-              %br
-              %span.fw-bold.text-black= @purchase.supplier.supplier_code
-        - unless @purchase.untrusted_supplier_reason.nil?
-          .card-footer{style: "border-top: 1px solid #b358cc66;"}
-            %small.text-muted Alternative Supplier Reason
-            %p.m-0= @purchase.untrusted_supplier_reason
-
-      -# budget card
-      .card.mb-4{style: "border: 1px solid #b358cc66;"}
-        .card-body.container
-          .card-title{style: "color: #632275; font-weight: 600;"}
-            = bootstrap_icon 'currency-pound'
-            Budget Details
-          .row
-            .col
-              %small.text-muted Cost Code
-              %br
-              %span.fw-bold.text-black= @purchase.budget.cost_code
-            .col
-              %small.text-muted Budget Remaining
-              %br
-              %span.fw-bold.text-black= number_to_currency(@budget_data.value, unit: '£')
-        - if !@purchase.budget.purpose.nil?
-          .card-footer{style: "border-top: 1px solid #b358cc66;"}
-            %small.text-muted Budget Description
-            %p.m-0= @purchase.budget.purpose
-      .row.mb-5
-        .col.ps-4.rounded-2.ms-4.me-4.pb-4.pt-2{style: "background-color: #f8f8f8"}
-          %small.text-muted Total Items
-          %br
-          %span.fs-3.text-black.fw-bold= @total_number_items.round
-        .col.rounded-2.me-4.pb-4.pt-2{style: "background-color: #f8f8f8"}
-          %small.text-muted Total Value
-          %br
-          %span.fs-3.fw-bold{class: (if @item_total_cost <= @budget_data.value then "text-success" else "text-danger" end)}= number_to_currency(@item_total_cost, unit: '£')
-      .fw-bold.small.pb-2 Supporting Documents
-      - if !@purchase.risk_assessment_url.nil? then
-        %a.btn.btn-light.btn-outline-secondary{href: @purchase.risk_assessment_url}
-          = bootstrap_icon 'shield'
-          Risk Assessment
-      - if !@purchase.technical_file_url.nil? then
-        %a.btn.btn-light.btn-outline-secondary{href: @purchase.technical_file_url}
-          = bootstrap_icon 'file-earmark-text'
-          Technical File
-    .card-footer.container
-      .row
-        .col
-          %small.text-muted
-            Created:
-            = @purchase.created_at.strftime("%b %-d, %Y")
-        .col
-          %small.text-muted
-            Last Updated:
-            = @purchase.updated_at.strftime("%b %-d, %Y")
-
-
--# item data
-
-%section.container.pt-4
-  %h2.m-4.mb-2.mt-2 Items
-  .card
-    .card-header
-      %ul.card-header-tabs.nav-tabs.nav{role: "tablist"}
-        - @items.each_with_index do |item, i|
-          %li.nav-item{role: "presentation"}
-            %button.nav-link{"data-bs-toggle" => "tab", "data-bs-target" => "##{i}", type: "button", role: "tab", class: if i == 0 then "active" else "" end}= item.description
-    .card-body
-      .tab-content
-        - @items.each_with_index do |item, i|
-          .tab-pane.fade{id: i, role: "tabpanel", class: if i == 0 then %w(active show) else "" end}
-            = render partial: "purchases/partials/item_panel", locals: { item: item }
-
-
-
--# comments thread
-%section.container
-  -# Timeline
-  %h2.m-4.mb-2 Activity
-  - @timeline_data.each do |item|
-    = render partial: "purchases/partials/#{item.class.name.underscore}", locals: { item: item }
-  - if @current_step.present?
-    = render partial: 'purchases/partials/approval_step', locals: { item: @current_step, is_current: true }
-
-
--# Reviewer / Student action panel
-%section.container.mt-4.mb-4
-  - unless @purchase.terminal?
-    .card
-      .card-header
-        .text-muted.small Actions
-      .card-body
-
-        -# Reviewer actions: approve, decline, request more info, send back
-        - if can?(:approve, @purchase)
-          .d-flex.gap-2.mb-3
-            = button_to 'Approve', approve_purchase_path(@purchase), method: :patch,
-              class: 'btn btn-success', data: { turbo_confirm: 'Are you sure you want to approve this request?' }
-
-          = form_with url: decline_purchase_path(@purchase), method: :patch, class: 'mb-3' do |f|
-            .input-group
-              = f.text_field :comment, class: 'form-control', placeholder: 'Reason for declining (required)...'
-              = f.submit 'Decline', class: 'btn btn-danger'
-
-          = form_with url: request_more_info_purchase_path(@purchase), method: :patch, class: 'mb-3' do |f|
-            .input-group
-              = f.text_field :comment, class: 'form-control', placeholder: 'What information is needed? (required)...'
-              = f.submit 'Request More Info', class: 'btn btn-warning'
-
-          = form_with url: send_back_purchase_path(@purchase), method: :patch, class: 'mb-3' do |f|
-            .input-group
-              = f.select :target_stage, Stage.values.map { |s| [Stage.humanise(s), s] },
-                { prompt: 'Send back to...' }, class: 'form-select'
-              = f.text_field :comment, class: 'form-control', placeholder: 'Reason (required)...'
-              = f.submit 'Send Back', class: 'btn btn-secondary'
-
-        -# Technician actions: mark ordered, unable to order
-        - if can?(:mark_ordered, @purchase)
-          .d-flex.gap-2.mb-3
-            = button_to 'Mark as Ordered', mark_ordered_purchase_path(@purchase), method: :patch,
-              class: 'btn btn-success', data: { turbo_confirm: 'Confirm this purchase has been ordered?' }
-
-          = form_with url: mark_unable_to_order_purchase_path(@purchase), method: :patch, class: 'mb-3' do |f|
-            .input-group
-              = f.text_field :comment, class: 'form-control', placeholder: 'Reason unable to order (required)...'
-              = f.submit 'Unable to Order', class: 'btn btn-warning'
-
-        -# Student actions: edit
-        - if can?(:update, @purchase)
-          = link_to 'Edit Request', edit_purchase_path(@purchase), class: 'btn btn-primary mb-3'
-
-        -# Student actions: withdraw
-        - if can?(:withdraw, @purchase)
-          %hr
-          = form_with url: withdraw_purchase_path(@purchase), method: :patch do |f|
-            .input-group
-              = f.text_field :comment, class: 'form-control', placeholder: 'Reason for withdrawal (required)...'
-              = f.submit 'Withdraw Request', class: 'btn btn-outline-danger'
+  -# if the purchase is terminal or you don't have permissions to do actions then don't display the actions panel
+  - if not @purchase.terminal? and (can?(:withdraw, @purchase) or can?(:mark_ordered, @purchase) or can?(:approve, @purchase))
+    .col-3.position-relative.actions-panel-container.mb-2{style: "padding-left: 0.75rem; padding-right: 0.75rem;"}
+      - if @purchase.awaiting_student_response? && can?(:approve, @purchase)
+        .alert.alert-info.mb-3{ role: 'alert' }
+          Awaiting student response. Action buttons return when the student edits this request.
+      - else
+        -# actions panel
+        = render "purchases/partials/actions_panel", purchase: @purchase, completed_stages: @legal_transitions

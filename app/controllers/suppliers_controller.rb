@@ -11,7 +11,9 @@ class SuppliersController < ApplicationController
   def index
     authorize! :read, Supplier
 
-    @q = Supplier.active.ransack(params[:q])
+    set_searches
+
+    @q = Supplier.active.ransack(global_search_params)
 
     # sorts and pagination
     result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 10
@@ -20,7 +22,6 @@ class SuppliersController < ApplicationController
     @suppliers = @q.result
     @pagy, @suppliers = pagy(@suppliers, limit: result_limit)
 
-    set_searches
     set_sorts
     set_filters
   end
@@ -44,7 +45,7 @@ class SuppliersController < ApplicationController
 
     if @supplier.save
       redirect_to suppliers_path(list_params),
-                  notice: I18n.t('create.success'),
+                  notice: I18n.t('suppliers.create.success'),
                   status: :see_other
     else
       render :new, status: :unprocessable_content
@@ -57,7 +58,7 @@ class SuppliersController < ApplicationController
 
     if @supplier.update(supplier_params)
       redirect_to suppliers_path(list_params),
-                  notice: I18n.t('update.success'),
+                  notice: I18n.t('suppliers.update.success'),
                   status: :see_other
     else
       render :edit, status: :unprocessable_content
@@ -68,7 +69,7 @@ class SuppliersController < ApplicationController
     authorize! :import, @supplier
     @supplier.destroy!
     redirect_to suppliers_path(list_params),
-                notice: I18n.t('delete.success'),
+                notice: I18n.t('suppliers.delete.success'),
                 status: :see_other
   end
 
@@ -91,7 +92,7 @@ class SuppliersController < ApplicationController
         render :upload, status: :unprocessable_content
       end
     else
-      flash.now[:alert] = I18n.t('upload.must-select-file')
+      flash.now[:alert] = I18n.t('suppliers.upload.must-select-file')
       render :upload, status: :unprocessable_content
     end
   end
@@ -144,7 +145,7 @@ class SuppliersController < ApplicationController
 
   # Only allow a list of trusted parameters through.
   def supplier_params
-    params.expect(supplier: %i[supplier_code supplier_name trusted])
+    params.expect(supplier: %i[supplier_code supplier_name trusted comment])
   end
 
   def list_params

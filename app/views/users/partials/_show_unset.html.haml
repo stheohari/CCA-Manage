@@ -1,0 +1,33 @@
+-# locals: (user:)
+
+.card.modal-card
+  .card-header
+    %h5.text-uppercase
+      = bootstrap_icon 'person-badge', class: 'me-2'
+      User Overview
+
+  .card-body
+    %ul.list-group.list-group-flush
+      %li.list-group-item
+        %span.list-title 
+          Username
+        %span.list-info
+          = user.username
+
+      %li.list-group-item
+        %span.list-title 
+          Full Name
+        %span.list-info
+          = user.full_name
+
+      %li.list-group-item
+        %span.list-title 
+          Email Address
+        %span.list-info
+          = user.email
+
+      %li.list-group-item
+        %span.list-title 
+          Date Created
+        %span.list-info
+          = get_datetime_numerical(user.created_at)

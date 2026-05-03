@@ -19,6 +19,26 @@ module ApplicationHelper
     end
   end
 
+  # helper methods to standardise the ways that date and datetime are displayed
+
+  def get_date_numerical(date)
+    date.strftime('%d/%m/%Y')
+  end
+
+  def get_datetime_numerical(date)
+    date.strftime('%d/%m/%Y %H:%M')
+  end
+
+  def get_date_long(date)
+    date.strftime('%b %-d, %Y')
+  end
+
+  def get_datetime_long(date)
+    date.strftime('%-d %b %Y at %l:%M %p')
+  end
+
+  # value formatting
+
   def format_value_as_gbp(value)
     "£#{number_with_precision(value, precision: 2)}"
   end
