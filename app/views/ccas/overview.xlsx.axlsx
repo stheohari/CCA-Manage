@@ -27,9 +27,11 @@ wb.add_worksheet(name: 'Purchases') do |sheet|
     sheet.add_row [
       purchase.brief_description, purchase.purpose,
       purchase.risk_assessment_url, purchase.technical_file_url,
-      supplier.supplier_name, supplier.trusted,
+      supplier.nil? ? 'No Supplier Associated' : supplier.name,
+      supplier.nil? ? 'No Supplier Associated' : supplier.trusted,
       purchase.untrusted_supplier_reason, Stage.humanise(purchase.current_stage),
-      purchase.budget.cost_code, purchase.requestor.full_name
+      purchase.budget.nil? ? 'No Budget Associated' : purchase.budget.cost_code,
+      purchase.requestor.full_name
     ]
 
     # Display each item in the purchase underneath, indented by one
