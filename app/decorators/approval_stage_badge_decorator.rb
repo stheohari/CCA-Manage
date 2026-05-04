@@ -15,7 +15,7 @@ class ApprovalStageBadgeDecorator < Draper::Decorator
   def badge
     css_class, text = BADGE_BY_ACTION.fetch(
       object.reviewer_action,
-      ['badge badge-secondary', 'Unknown Status']
+      ['badge bg-secondary', 'Unknown Status']
     )
 
     h.content_tag(:span, text, class: css_class)
