@@ -69,7 +69,7 @@ class User < ApplicationRecord
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   # for filtering to work properly
-  has_many :active_staff_accesses, -> { where(discarded_at: nil) }, class_name: 'StaffAccess'
+  has_many :active_staff_accesses, -> { where(revoked_at: nil) }, class_name: 'StaffAccess'
 
   ransacker :user_created_at_date, type: :date do
     Arel.sql('user.created_at::date')
