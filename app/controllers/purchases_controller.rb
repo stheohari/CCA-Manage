@@ -590,7 +590,9 @@ class PurchasesController < ApplicationController
         new_requestor: current_user,
         comment: comment
       )
+      displaced_user = User.find(displaced_requestor_id)
       notify_displaced_requestor(displaced_requestor_id, comment)
+      TakeoverMailer.takeover_notice(@purchase, current_user, displaced_user, comment).deliver_later
     end
 
     redirect_to @purchase, notice: 'Purchase request taken over. The original requestor has been notified.'
