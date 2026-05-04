@@ -72,6 +72,22 @@
       margin-bottom: 0.75rem;
       color: var(--UOS-purple);
     }
+
+    .search-error {
+      margin-top: 0.5rem;
+      font-weight: bold;
+      color: rgb(235, 51, 51);
+      font-size: 0.9rem;
+      max-width: fit-content;
+      background-color: rgb(255, 214, 214);
+      padding: 0.2rem 0.75rem;
+      border-radius: 0.375rem;
+      border: 1px solid rgb(235, 51, 51);
+
+      svg {
+        margin-right: 0.25rem;
+      }
+    }
   }
 
   .card-footer {
@@ -103,22 +119,6 @@
           border-color: rgba(var(--UOS-purple-rgb), 0.5);
           background-color: rgba(var(--UOS-purple-rgb), 0.65);
         }
-      }
-    }
-
-    .search-error {
-      margin-top: 0.5rem;
-      font-weight: bold;
-      color: rgb(235, 51, 51);
-      font-size: 0.9rem;
-      max-width: fit-content;
-      background-color: rgb(255, 214, 214);
-      padding: 0.2rem 0.75rem;
-      border-radius: 0.375rem;
-      border: 1px solid rgb(235, 51, 51);
-
-      svg {
-        margin-right: 0.25rem;
       }
     }
   }
@@ -624,8 +624,9 @@
 
 .cca-card {
   overflow: hidden;
-  box-shadow: 0 5px 10px rgba(var(--UOS-purple-rgb), 0.05);
+  box-shadow: 0 5px 5px rgba(var(--UOS-purple-rgb), 0.1);
   margin-bottom: 1rem;
+  border-color: var(--less-contrast-purple);
 
   &:last-child {
     margin-bottom: 0;

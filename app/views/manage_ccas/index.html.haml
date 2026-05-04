@@ -10,8 +10,8 @@
           Active CCAs
 
       %li.nav-item{ role: 'presentation' }
-        = link_to url_for(only_path: true, tab: 'ccas-upload'), class: "nav-link #{'active' if @active_tab == 'ccas-upload'}" do
-          CCA Upload
+        = link_to url_for(only_path: true, tab: 'team-roles'), class: "nav-link #{'active' if @active_tab == 'team-roles'}" do
+          Team Roles
 
       %li.nav-item{ role: 'presentation' }
         = link_to url_for(only_path: true, tab: 'ccas-create'), class: "nav-link #{'active' if @active_tab == 'ccas-create'}" do
@@ -22,8 +22,8 @@
           Edit CCA Members
 
       %li.nav-item{ role: 'presentation' }
-        = link_to url_for(only_path: true, tab: 'team-roles'), class: "nav-link #{'active' if @active_tab == 'team-roles'}" do
-          Team Roles
+        = link_to url_for(only_path: true, tab: 'ccas-upload'), class: "nav-link #{'active' if @active_tab == 'ccas-upload'}" do
+          CCA Upload
           
   .card-body.pt-2
     .tab-content
@@ -116,33 +116,52 @@
 
           = turbo_frame_tag 'upload_form' do
             = simple_form_for :upload, url: import_ccas_ccas_path, html: { id: 'upload-form', data: { turbo_frame: 'upload_form' } } do |form|
-              .modal-body
-                - if flash[:alert]
-                  .alert.alert-danger.small.py-2= flash[:alert]
+              .row.g-4
 
-                .p-2
-                  = form.input :document, as: :file, required: true,
-                    label: 'Upload Excel files with a list of suppliers.',
-                    hint: 'Expected CSV headers: supplier_name, supplier_code, trusted',
-                    input_html: { multiple: true, accept: '.xlsx', class: 'form-control mt-2' }
-                  %span.small.text-primary.fw-bold.mb-2
-                    This section will soon contain information about what the file should contain.
-                  = link_to 'ccas/import-example' do
-                    .icon-btn
-                      = bootstrap_icon 'file-earmark-spreadsheet'
-                    .span-container
-                      %span Example/template file
+                .col-lg-6
+                  .card.manage-card.selection-card.h-100
+                    .card-header
+                      %h5.d-flex.align-items-center.gap-2
+                        = bootstrap_icon 'cloud-upload'
+                        File Upload
 
-                #progress-container.d-none.mt-4
-                  %span.small.text-primary.fw-bold.mb-2
-                    Please wait, processing files...
-                  .progress{ style: "height: 10px;" }
-                    .progress-bar.progress-bar-striped.progress-bar-animated{ role: 'progressbar', style: 'width: 100%' }
+                    .card-body
+                      .py-2
+                        = form.input :document, as: :file, required: true,
+                          label: 'Upload Excel files containing CCA information.',
+                          hint: 'Expected CSV headers: TODO?',
+                          input_html: { multiple: true, accept: '.xlsx', class: 'form-control mt-2' }
+                      
+                      - if flash[:alert]
+                        .search-error.mt-0#error-alert
+                          = bootstrap_icon 'exclamation-triangle-fill'
+                          = flash[:alert]
 
-              .modal-footer.d-flex.justify-content-between
-                %button.btn.btn-secondary#upload-cancel-btn{ type: 'button', data: { bs_dismiss: 'modal' } }
-                  Cancel
-                = form.button :submit, 'Upload File', class: 'btn btn-primary', id: 'upload-submit-btn'
+                      #progress-container.d-none.mt-0
+                        %span.small.text-primary.fw-bold.mb-2
+                          Please wait, processing files...
+                        .progress{ style: "height: 10px;" }
+                          .progress-bar.progress-bar-striped.progress-bar-animated{ role: 'progressbar', style: 'width: 100%' }
+
+                    .card-footer.d-flex.justify-content-between
+                      = link_to 'Reset All', manage_ccas_path(tab: 'ccas-upload'), class: 'btn btn-secondary', id: 'upload-cancel-btn'
+                      = form.button :submit, 'Upload File', class: 'btn btn-primary px-5 fw-bold', id: 'upload-submit-btn'
+
+                .col-lg-6
+                  .card.manage-card.selection-card.h-100
+                    .card-header
+                      %h5.d-flex.align-items-center.gap-2
+                        = bootstrap_icon 'question-circle'
+                        Upload Help
+
+                    .card-body
+                      -# TODO
+                      %span.small.text-primary.fw-bold.mb-2
+                        This section will soon contain information about what the file should contain.
+                      = link_to 'ccas/import-example' do
+                        .d-flex.flex-row.gap-2
+                          = bootstrap_icon 'file-earmark-spreadsheet'
+                          %span Example/template file
 
       - if @active_tab == 'ccas-create'
         .tab-pane.fade#ccas-create{ role: 'tabpanel', class: ('active show' if @active_tab == 'ccas-create') }
@@ -157,7 +176,9 @@
 
                 .card.manage-card.selection-card
                   .card-header
-                    %h5 Create New CCA
+                    %h5.d-flex.align-items-center.gap-2
+                      = bootstrap_icon 'plus-circle'
+                      Create New CCA
 
                   .card-body
                     .d-flex.flex-column
@@ -175,7 +196,9 @@
             .col-lg-5.d-lg-flex.flex-column.d-none
               .card.manage-card.selection-card.h-100
                 .card-header
-                  %h5 Recently Created CCAs
+                  %h5.d-flex.align-items-center.gap-2
+                    = bootstrap_icon 'clock-history'
+                    Recently Created CCAs
 
                 .card-body
                   - if @recent_ccas.any?
@@ -273,7 +296,9 @@
                   .search-new-member-container
                     .card.manage-card.search-card
                       .card-header
-                        %h5 Add New Members
+                        %h5.d-flex.align-items-center.gap-2
+                          = bootstrap_icon 'person-add'
+                          Add New Members
                         
                       .card-body
                         = form_with url: manage_ccas_path, method: :get, data: { turbo_frame: 'new_members_search' } do |s|
@@ -336,7 +361,9 @@
                     .manage-existing-members-container
                       .card.manage-card.selection-card.h-100
                         .card-header
-                          %h5 Manage Existing Memberships
+                          %h5.d-flex.align-items-center.gap-2
+                            = bootstrap_icon 'clock-history'
+                            Manage Existing Memberships
 
                         .card-body
                           .role-list
@@ -375,7 +402,7 @@
                         .card-body
                           .d-flex.justify-content-between
                             = link_to "Reset All", manage_ccas_path(tab: 'cca-members', cca_lookup: @searched_cca.title), class: 'btn btn-secondary'
-                            = f.submit "Save All Changes", class: 'btn btn-primary px-5 fw-bold shadow-sm'
+                            = f.submit "Save All Changes", class: 'btn btn-primary px-5 fw-bold'
 
               - else
                 .col-lg-12.d-lg-block.d-none
