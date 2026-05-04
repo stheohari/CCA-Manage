@@ -50,7 +50,7 @@ RSpec.describe 'Manage Users', type: :request do
         allow(User).to receive(:get_basic_ldap_user_info).and_return(nil)
         get users_path(tab: 'create', per_page: 10, user_lookup: 'fake_user')
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include('No UOS user found')
+        expect(response.body).to include('No UoS user found')
       end
 
       it 'shows the create tab with an LDAP hit' do
