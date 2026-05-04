@@ -189,11 +189,7 @@
         = render partial: "purchases/partials/#{item.class.name.underscore}", locals: { item: item }
 
   -# if the purchase is terminal or you don't have permissions to do actions then don't display the actions panel
-<<<<<<< HEAD
-  - if not @purchase.terminal? and (can?(:withdraw, @purchase) or can?(:mark_ordered, @purchase) or can?(:approve, @purchase) or can?(:escalate, @purchase))
-=======
-  - if not @purchase.terminal? and (can?(:withdraw, @purchase) or can?(:mark_ordered, @purchase) or can?(:approve, @purchase) or can?(:takeover, @purchase))
->>>>>>> origin/feature/takeover
+  - if not @purchase.terminal? and (can?(:withdraw, @purchase) or can?(:mark_ordered, @purchase) or can?(:approve, @purchase) or can?(:escalate, @purchase) or can?(:takeover, @purchase))
     .col-3.position-relative.actions-panel-container.mb-2{style: "padding-left: 0.75rem; padding-right: 0.75rem;"}
       - if @purchase.awaiting_student_response? && can?(:approve, @purchase)
         .alert.alert-info.mb-3{ role: 'alert' }

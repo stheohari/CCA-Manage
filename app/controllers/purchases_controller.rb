@@ -536,7 +536,6 @@ class PurchasesController < ApplicationController
     redirect_to @purchase, alert: "Could not mark as unable to order: #{e.message}"
   end
 
-<<<<<<< HEAD
   # Reviewer escalates a stalled request to the CCA's Academic Leads.
   # Reason required. Recipients = Academic Leads + requestor + previous
   # requestor (if any), excluding the escalator. Email is queued via
