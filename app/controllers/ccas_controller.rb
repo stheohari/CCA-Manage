@@ -94,6 +94,39 @@ class CcasController < ApplicationController
     @staff_user = is_staff
   end
 
+  def import
+    # authorize! :import, Cca
+  end
+
+  def import_ccas
+    # puts params.inspect
+    # puts params[:upload][:document]
+    # puts helpers.get_uploaded_files(params)
+    # authorize! :import, Cca
+
+    files = helpers.get_uploaded_files(params)
+    if files.empty?
+      flash.now[:alert] = I18n.t('upload.must-select-file')
+      render :upload, status: :unprocessable_content
+    end
+
+    successes = 0
+    failures = 0
+    files.each do |file|
+      if helpers.uploaded_file_exists?(file.path)
+        successes += 1
+        helpers.process_cca_xlsx_file(file)
+      else
+        failures += 1
+      end
+    end
+    redirect_to :overview, notice: "#{successes} files will process in the background, #{failures} files failed."
+  end
+
+  def import_example
+    send_file 'storage/example.xlsx', type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  end
+
   private
 
   def set_cca

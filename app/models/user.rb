@@ -86,8 +86,8 @@ class User < ApplicationRecord
   # allows easy search of full name
   ransacker :full_name do |parent|
     Arel.sql("CONCAT_WS(
-      '', 
-      #{parent.table_name}.first_name, 
+      '',
+      #{parent.table_name}.first_name,
       #{parent.table_name}.surname)"
     )
   end
@@ -208,7 +208,7 @@ class User < ApplicationRecord
 
     ldap_info = SheffieldLdapLookup::LdapFinder.new(identifier).lookup
     return nil if ldap_info.nil?
-    
+
     new_user = User.create(
       username: ldap_info[:uid].join,
       first_name: ldap_info[:givenname].join,
@@ -216,6 +216,7 @@ class User < ApplicationRecord
       email: ldap_info[:mail].join,
       user_type: user_type,
     )
+    new_user.update_ldap_info(ldap_info)
     new_user
   end
 
