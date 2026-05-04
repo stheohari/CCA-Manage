@@ -1053,19 +1053,14 @@ class PurchasesController < ApplicationController
                        'You can act on it once they have updated their submission.'
   end
 
-  # Notify the displaced requestor that their purchase has been taken over.
-  # TODO replace with NotificationService.send_to(...) once the notifications
-  # branch (origin/notifications) lands on main. Mirrors db/seeds.rb pattern.
   def notify_displaced_requestor(displaced_requestor_id, reason)
-    notification = Notification.create!(
-      title: 'Purchase request taken over',
-      message: "Your purchase request \"#{@purchase.brief_description.truncate(80)}\" " \
-               "has been taken over by #{current_user.full_name}. " \
-               "Reason: #{reason}"
-    )
-    UserNotification.create!(
-      receiver_id:     displaced_requestor_id,
-      notification_id: notification.id
+    NotificationService.send_to(
+      users:    User.find(displaced_requestor_id),
+      title:    'Purchase request taken over',
+      message:  "Your purchase request \"#{@purchase.brief_description.truncate(80)}\" " \
+                "has been taken over by #{current_user.full_name}. " \
+                "Reason: #{reason}",
+      priority: Priority::NOT_URGENT
     )
   end
 end
