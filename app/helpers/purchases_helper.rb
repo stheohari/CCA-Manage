@@ -105,7 +105,7 @@ module PurchasesHelper
     elsif step.reviewer_action == 'withdraw'
       ['declined', 'Withdrawn', 'arrow-return-left']
     else
-      # Safety net — never let the helper return nil and crash the view.
+      # Safety net: never let the helper return nil and crash the view.
       ['pending', 'Status Unknown', 'question-circle']
     end
   end

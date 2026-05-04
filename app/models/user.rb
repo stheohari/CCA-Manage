@@ -44,8 +44,9 @@ class User < ApplicationRecord
   # --- Associations ---
   has_many :staff_accesses, dependent: :restrict_with_error
   has_many :academic_accesses, dependent: :restrict_with_error
+  has_many :active_academic_accesses, -> { where(revoked_at: nil) }, class_name: 'AcademicAccess'
   has_many :assigned_trainings, dependent: :restrict_with_error
-  has_many :ccas, through: :academic_accesses
+  has_many :ccas, through: :active_academic_accesses
   has_many :team_roles, through: :academic_accesses
   has_many :training_modules, through: :assigned_trainings
   has_many :user_notifications, inverse_of: :receiver
@@ -56,6 +57,8 @@ class User < ApplicationRecord
 
   # --- Callbacks ---
   before_validation :set_default_user_type, on: :create
+  before_validation :normalise_username
+  before_validation :set_uid_from_username
 
   # --- Validations ---
   validates :username, presence: true, uniqueness: true
@@ -68,7 +71,7 @@ class User < ApplicationRecord
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   # for filtering to work properly
-  has_many :active_staff_accesses, -> { where(discarded_at: nil) }, class_name: 'StaffAccess'
+  has_many :active_staff_accesses, -> { where(revoked_at: nil) }, class_name: 'StaffAccess'
 
   ransacker :user_created_at_date, type: :date do
     Arel.sql('user.created_at::date')
@@ -125,6 +128,30 @@ class User < ApplicationRecord
 
     self.user_type = UserType::NONE
   end
+
+  def uid
+    super || username
+  end
+
+  # ---------------------------------------------------------------
+  # Aliases required by epi_cas's get_ldap_info_from_database
+  # (lib/epi_cas/ldap_info.rb:208-215). The gem reads LDAP-named
+  # attributes directly off the User; our schema uses first_name /
+  # surname, so we expose readers under the LDAP names. ou and
+  # account_type are not stored locally; nil is acceptable to the
+  # gem's downstream code.
+  # ---------------------------------------------------------------
+  def givenname
+    first_name
+  end
+
+  def sn
+    surname
+  end
+
+  def ou; end
+
+  def account_type; end
 
   def full_name
     "#{first_name} #{surname}".strip
@@ -220,7 +247,19 @@ class User < ApplicationRecord
 
   private
 
+  def normalise_username
+    self.username = username.downcase if username.present?
+  end
+
+  def set_uid_from_username
+    self.uid ||= username if username.present?
+  end
+
   def set_default_user_type
     self.user_type ||= UserType::ACADEMIC
+  end
+
+  def unread_notifications
+    user_notifications.active.includes(:notification)
   end
 end

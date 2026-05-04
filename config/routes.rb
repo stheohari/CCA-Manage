@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 #
 # Route structure:
 # /                               - Home/dashboard (PagesController)
@@ -45,6 +46,7 @@ Rails.application.routes.draw do
       patch :withdraw
       patch :mark_ordered
       patch :mark_unable_to_order
+      patch :takeover
     end
 
     collection do
@@ -89,6 +91,13 @@ Rails.application.routes.draw do
       get :academic
       get :staff
       get :none
+    end
+  end
+
+  # Marking notifiactions as read
+  resources :user_notifications, only: %i[index update] do
+    collection do
+      patch :clear_all
     end
   end
 
