@@ -101,6 +101,7 @@ class CcasController < ApplicationController
   def import_ccas
     # authorize! :manage, Cca
 
+    helpers.uploaded_file_exists_in_params?(params)
     files = helpers.get_uploaded_files(params)
     if files.empty?
       redirect_to manage_ccas_path(tab: 'ccas-upload'),
@@ -112,18 +113,14 @@ class CcasController < ApplicationController
     successes = 0
     failures = 0
     files.each do |file|
-      puts("HIIIIII")
-      puts(file)
-      puts("HIIIIII")
-      puts(file.path)
-      if helpers.uploaded_file_exists?(file.path)
+      if File.exist?(file.path)
         successes += 1
         helpers.process_cca_xlsx_file(file)
       else
         failures += 1
       end
     end
-    redirect_to :overview, notice: "#{successes} files will process in the background, #{failures} files failed."
+    redirect_to manage_ccas_path(tab: 'ccas-upload'), notice: "#{successes} files will process in the background, #{failures} files failed."
   end
 
   def import_example

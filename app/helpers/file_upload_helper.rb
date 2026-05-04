@@ -20,7 +20,7 @@ module FileUploadHelper
   # doesn't.
   # Takes the HTTP request parameters, and looks within them to see if there's
   # the uploaded file and the information needed from it.
-  def uploaded_file_exists?(params)
+  def uploaded_file_exists_in_params?(params)
     return false if params.nil?
     return false unless params.key?(:upload)
     return false if params[:upload].nil?

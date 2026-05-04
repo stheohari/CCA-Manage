@@ -82,7 +82,7 @@ class SuppliersController < ApplicationController
 
   def upload_csv
     authorize! :import, Supplier
-    if helpers.uploaded_file_exists?(params)
+    if helpers.uploaded_file_exists_in_params?(params)
       # We don't care about the ActionDispatch:HTTP's contents, apart from the
       # file contained within it. We also don't care about the file
       # name/metadata, we only want the data contained within it.
