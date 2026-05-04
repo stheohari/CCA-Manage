@@ -558,7 +558,9 @@ class PurchasesController < ApplicationController
     end
 
     redirect_to @purchase, notice: 'Purchase request taken over. The original requestor has been notified.'
-  rescue ActiveRecord::RecordInvalid, RuntimeError => e
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to @purchase, alert: "Could not take over: #{e.record.errors.full_messages.to_sentence}"
+  rescue RuntimeError => e
     redirect_to @purchase, alert: "Could not take over: #{e.message}"
   end
 
