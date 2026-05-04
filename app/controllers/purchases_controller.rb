@@ -6,9 +6,8 @@ class PurchasesController < ApplicationController
   before_action :authenticate_user!
   # load_and_authorize_resource except: %i[pending]
   before_action :load_purchase,
-                only: %i[approve decline request_more_info send_back withdraw mark_ordered mark_unable_to_order]
-  before_action :load_purchase,
-                only: %i[approve decline request_more_info send_back withdraw mark_ordered mark_unable_to_order]
+                only: %i[approve decline request_more_info send_back withdraw mark_ordered mark_unable_to_order
+                         takeover]
   before_action :block_if_awaiting_student_response, only: %i[approve decline request_more_info send_back]
 
   PURCHASE_FIELDS = %i[
@@ -611,6 +610,34 @@ class PurchasesController < ApplicationController
     redirect_to @purchase, alert: "Could not mark as unable to order: #{e.message}"
   end
 
+  # Elevated student (Finance Officer / Safety Officer / Project Lead with
+  # finance training) takes over another student's request (REQ-22).
+  # Reason required. Original requestor is notified and loses edit/withdraw
+  # access; the new requestor inherits the request and its responsibilities.
+  def takeover
+    authorize! :takeover, @purchase
+
+    comment = params[:comment].to_s.strip
+    if comment.blank?
+      redirect_to @purchase, alert: 'A reason is required when taking over a request.'
+      return
+    end
+
+    Purchase.transaction do
+      displaced_requestor_id = @purchase.takeover!(
+        new_requestor: current_user,
+        comment: comment
+      )
+      notify_displaced_requestor(displaced_requestor_id, comment)
+    end
+
+    redirect_to @purchase, notice: 'Purchase request taken over. The original requestor has been notified.'
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to @purchase, alert: "Could not take over: #{e.record.errors.full_messages.to_sentence}"
+  rescue RuntimeError => e
+    redirect_to @purchase, alert: "Could not take over: #{e.message}"
+  end
+
   private
 
   # Determines the next stage when a reviewer approves.
@@ -1102,5 +1129,16 @@ class PurchasesController < ApplicationController
     redirect_to @purchase,
                 alert: "This request is awaiting the student's response. " \
                        'You can act on it once they have updated their submission.'
+  end
+
+  def notify_displaced_requestor(displaced_requestor_id, reason)
+    NotificationService.send_to(
+      users: User.find(displaced_requestor_id),
+      title: 'Purchase request taken over',
+      message: "Your purchase request \"#{@purchase.brief_description.truncate(80)}\" " \
+               "has been taken over by #{current_user.full_name}. " \
+               "Reason: #{reason}",
+      priority: Priority::NOT_URGENT
+    )
   end
 end

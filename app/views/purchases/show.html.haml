@@ -26,25 +26,13 @@
           .text-muted.small Timeline
         .card-body.container
           .row
-            -# I'm genuinely sorry for this logic
-            -# it loops over the stages until the current one is found
-            -# this enables different colours. It also has special logic for early declined/withdrawn purchases
-            -# finally, it handles bolding the current stage
-            -# inevitably this needs refactoring
-            - stage_found = false
-            - @stages.each do |stage_name|
-              - current_stage = false
-              - terminal_element_visible = false
-              - if @current_step.stage == stage_name then
-                - stage_found = true
-                - current_stage = true
-                - terminal_element_visible = ((not @current_step.reviewer_action.nil?) and @current_step.reviewer_action.in?(Purchase::TERMINAL_ACTIONS))
-              = render partial: "purchases/partials/timeline_element", locals: { stage_name: Stage.humanise(stage_name), current_stage: current_stage, stage_found: stage_found, terminal: false, bold: (current_stage and not terminal_element_visible) }
-              - if current_stage then
-                - if terminal_element_visible then
-                  -# we are stopping here as the purchase has withdrawn/declined early
-                  = render partial: "purchases/partials/timeline_element", locals: { stage_name: ReviewerAction.humanise_past_tense(@current_step.reviewer_action), current_stage: false, stage_found: false, terminal: true, bold: true }
-                  - break
+            - terminal_visible = @current_step.reviewer_action.present? && @current_step.reviewer_action.in?(Purchase::TERMINAL_ACTIONS)
+            - timeline_stages_for(@current_step).each do |stage|
+              - is_current = stage[:status] == :current
+              = render partial: "purchases/partials/timeline_element", locals: { stage_name: stage[:name], current_stage: is_current, stage_found: stage[:status] != :completed, terminal: false, bold: is_current && !terminal_visible }
+              - if is_current && terminal_visible
+                = render partial: "purchases/partials/timeline_element", locals: { stage_name: ReviewerAction.humanise_past_tense(@current_step.reviewer_action), current_stage: false, stage_found: false, terminal: true, bold: true }
+                - break
 
     -# purchase data
     %section.container
@@ -57,6 +45,12 @@
             %span.m-0.text-muted
               = bootstrap_icon 'person'
               %span.fw-bold= @purchase.requestor.username
+            - if @purchase.previous_requestor.present?
+              %br
+              %small.text-muted
+                = bootstrap_icon 'arrow-left-right', class: 'me-1'
+                Originally submitted by
+                %span.fw-bold= @purchase.previous_requestor.username
           %div.d-flex.align-items-center
             -# PDF download button for approved/ordered purchases
             - if [Stage::ORDER_APPROVED, Stage::ORDER_PLACED].include?(@purchase.current_stage)
@@ -110,7 +104,7 @@
                   %br
                   %span.fw-bold.text-black= @purchase.budget.cost_code
                 .col
-                  %small.text-muted Budget Remaining
+                  %small.text-muted Total Budget
                   %br
                   %span.fw-bold.text-black= number_to_currency(@budget_data.value, unit: '£')
             - if !@purchase.budget.purpose.nil?
@@ -175,7 +169,7 @@
         = render partial: "purchases/partials/#{item.class.name.underscore}", locals: { item: item }
 
   -# if the purchase is terminal or you don't have permissions to do actions then don't display the actions panel
-  - if not @purchase.terminal? and (can?(:withdraw, @purchase) or can?(:mark_ordered, @purchase) or can?(:approve, @purchase))
+  - if not @purchase.terminal? and (can?(:withdraw, @purchase) or can?(:mark_ordered, @purchase) or can?(:approve, @purchase) or can?(:takeover, @purchase))
     .col-3.position-relative.actions-panel-container.mb-2{style: "padding-left: 0.75rem; padding-right: 0.75rem;"}
       - if @purchase.awaiting_student_response? && can?(:approve, @purchase)
         .alert.alert-info.mb-3{ role: 'alert' }
