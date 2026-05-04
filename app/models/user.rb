@@ -203,20 +203,22 @@ class User < ApplicationRecord
   # returns nil.
   def self.create_new_user_from_ldap(identifier, user_type)
     # If the user is already in the system, just return them.
-    return User.find_by(username: identifier) if User.exists?(username: identifier)
-    return User.find_by(email: identifier) if User.exists?(email: identifier)
+    return User.find_by(username: identifier.downcase) if User.exists?(username: identifier.downcase)
+    return User.find_by(email: identifier.downcase) if User.exists?(email: identifier.downcase)
 
     ldap_info = SheffieldLdapLookup::LdapFinder.new(identifier).lookup
     return nil if ldap_info.nil?
 
+    puts "offending username: #{ldap_info[:uid]}"
     new_user = User.create(
-      username: ldap_info[:uid].join,
+      username: ldap_info[:uid].join.downcase,
       first_name: ldap_info[:givenname].join,
       surname: ldap_info[:sn].join,
-      email: ldap_info[:mail].join,
+      email: ldap_info[:mail].join.downcase,
       user_type: user_type,
     )
-    new_user.update_ldap_info(ldap_info)
+    # new_user.update_ldap_info(ldap_info)
+    new_user.save!
     new_user
   end
 

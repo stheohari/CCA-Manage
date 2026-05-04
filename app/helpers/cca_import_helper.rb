@@ -7,7 +7,10 @@ module CcaImportHelper
     cca = process_cca_info(xlsx.sheet('CCA Overview'))
     if cca.nil?
       NotificationService.send_to(
-        current_user, "Failed to import #{file.original_filename}.", Priority::URGENT
+        users: current_user,
+        title: "Failed to import #{file.original_filename}.",
+        message: 'Failed to create the CCA.',
+        priority: Priority::URGENT
       )
     else
       budget_successes, budget_failures = process_budget_info(xlsx.sheet('Budgets'), cca.id)
@@ -15,35 +18,31 @@ module CcaImportHelper
       user_successes, user_failures = process_members(xlsx.sheet('Members'), cca.id)
 
       NotificationService.send_to(
-        current_user,
-        "Successfully imported #{file.original_filename} - Created CCA #{cca.description},
+        users: current_user,
+        title: "Successfully imported #{file.original_filename}",
+        message: "Created CCA #{cca.description},
 imported #{budget_successes} budgets and skipped #{budget_failures}, imported #{user_successes}
-users and skipped #{user_failures}.", Priority::NOT_URGENT
+users and skipped #{user_failures}.",
+        priority: Priority::NOT_URGENT
       )
     end
   end
-  handle_asynchronously :process_cca_xlsx_file
+  # handle_asynchronously :process_cca_xlsx_file
 
   private
 
   # Returns the CCA after creation
   def process_cca_info(sheet)
-    sheet.each(
-      title: 'CCA Title',
-      description: 'Description',
-      risk_ass_url: 'Risk Assessment URL',
-    ) do |row|
-      Cca.create(
-        title: row[:title],
-        description: row[:description],
-        risk_assessment_url: row[:risk_ass_url]
-      )
-      # Needed because .create doesn't throw an exception if it can't save the
-      # CCA, but it'll still return it. We don't want to use .create! so that we
-      # can handle it gracefully in the method, but also so that it returns the
-      # created item.
-      # Cca.where(title: row[:title])
-    end
+    Cca.create(
+      title: sheet.cell('A', 2),
+      description: sheet.cell('B', 2),
+      risk_assessment_url: sheet.cell('C', 2)
+    )
+    # Needed because .create doesn't throw an exception if it can't save the
+    # CCA, but it'll still return it. We don't want to use .create! so that we
+    # can handle it gracefully in the method, but also so that it returns the
+    # created item.
+    # Cca.where(title: row[:title])
   end
 
   # Returns nil
@@ -52,6 +51,11 @@ users and skipped #{user_failures}.", Priority::NOT_URGENT
       role_title: 'Role Title',
       role_type: 'Role Type'
     ) do |row|
+      # Sometimes it will pick up the header row, requiring a manual skip
+      # Want to ensure that it ONLY does it on the header row, and not if
+      # somebody's silly and puts "purpose" in the purpose field, for example.
+      next if row[:role_title] == 'Role Title' && row[:role_type] == 'Role Type'
+
       case row[:role_type]
       when row[:role_type] == 'Project Lead'
         TeamRole.create!(role_name: row[:role_title], role_type: RoleTypeAcademic::PROJECT_LEAD)
@@ -76,15 +80,24 @@ users and skipped #{user_failures}.", Priority::NOT_URGENT
       purpose: 'Purpose',
       value: 'Value'
     ) do |row|
+      # Sometimes it will pick up the header row, requiring a manual skip
+      # Want to ensure that it ONLY does it on the header row, and not if
+      # somebody's silly and puts "purpose" in the purpose field, for example.
+      if row[:cost_code] == 'Cost Code' && row[:budget_type_str] == 'Budget Type' &&
+         row[:purpose] == 'Purpose' && row[:value] == 'Value'
+        next
+      end
+
       Budget.create_budget(
-        cost_code: row[:cost_code],
-        budget_type: row[:budget_type],
-        cca_id: cca_id,
-        initial_budget_amount: row[:value],
-        created_by_id: current_user.id,
-        purpose: row[:purpose]
+        row[:cost_code],
+        BudgetType.humanise(row[:budget_type_str]),
+        cca_id,
+        row[:value],
+        current_user.id, row[:purpose]
       )
       successes += 1
+    rescue ArgumentError => e
+      failures += 1
     end
     [successes, failures]
   end
@@ -93,16 +106,23 @@ users and skipped #{user_failures}.", Priority::NOT_URGENT
   def process_members(sheet, cca_id)
     successes = 0
     failures = 0
-    sheet.each(email: 'Email', role: 'Role') do |row|
+    sheet.each(email: 'Member Email', role: 'Role') do |row|
+      # Sometimes it will pick up the header row, requiring a manual skip
+      # Want to ensure that it ONLY does it on the header row, and not if
+      # somebody's silly and puts "purpose" in the purpose field, for example.
+      next if row[:email] == 'Member Email' && row[:role] == 'Role'
+
       User.ldap_user_exists?(row[:email])
 
       # CCA importing isn't intended to allow importing MEE staff members, as
       # they shouldn't be assigned to an individual module
-      imported_user = User.create_new_user_from_ldap(identifier, UserType::ACADEMIC)
+      imported_user = User.create_new_user_from_ldap(row[:email], UserType::ACADEMIC)
 
       if imported_user.nil?
         failures += 1
         next
+      else
+        imported_user.save
       end
 
       role = TeamRole.where(role_name: row[:role]).first
@@ -118,8 +138,8 @@ users and skipped #{user_failures}.", Priority::NOT_URGENT
       AcademicAccess.create!(
         user_id: imported_user.id,
         cca_id: cca_id,
-        team_role_id: users_team_role.id,
-        assigned_by_id: current_user.id,
+        team_role_id: users_team_role,
+        assigned_by_id: current_user.id
       )
       successes += 1
     end
