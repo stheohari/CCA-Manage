@@ -237,6 +237,7 @@ class Ability
     can :read, User
     can :read, Supplier
     can :read, :audit_trail
+    can :read, :analytics_dashboard
 
     # Supplier Import
     can :import, Supplier
