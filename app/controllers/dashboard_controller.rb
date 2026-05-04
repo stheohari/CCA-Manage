@@ -221,11 +221,19 @@ class DashboardController < ApplicationController
     }
   end
 
-  # TODO: replace with REQ-29's committed / pending / spent figures
-  # once those are computed on Budget. For now: flag CCAs whose open
-  # purchase value is >= 80% of their total allocated budget.
-  # Open = current step is not Order Placed and not declined/withdrawn
-  # (uses ApprovalStep.open_request scope).
+  # Flags CCAs whose in-flight purchase value is approaching their total allocated budget.
+  #
+  # Two figures are compared per CCA:
+  #   * budget_total - the CCA's total allocated budget (sum of all active budget rows).
+  #   * open_total   - the value of purchases currently in flight: submitted but not yet
+  #                    placed, declined, or withdrawn (uses ApprovalStep.open_request).
+  #                    Computed from items as quantity * unit_cost * VAT factor.
+  #
+  # Returns the top `limit` CCAs whose open_total / budget_total is >= `threshold`,
+  # sorted by ratio descending.
+  #
+  # TODO: replace with REQ-29's committed / pending / spent figures once those are
+  # computed on Budget directly.
   def compute_budget_warnings(threshold: 0.8, limit: 5)
     budget_totals = Budget.active
                           .joins('INNER JOIN budget_data ON budget_data.id = budgets.budget_data_id')
