@@ -15,7 +15,7 @@
 
       %li.nav-item{ role: 'presentation' }
         = link_to url_for(only_path: true, tab: 'ccas-create'), class: "nav-link #{'active' if @active_tab == 'ccas-create'}" do
-          Create CCAs
+          Create CCA
 
       %li.nav-item{ role: 'presentation' }
         = link_to url_for(only_path: true, tab: 'cca-members'), class: "nav-link #{'active' if @active_tab == 'cca-members'}" do
@@ -166,7 +166,7 @@
       - if @active_tab == 'ccas-create'
         .tab-pane.fade#ccas-create{ role: 'tabpanel', class: ('active show' if @active_tab == 'ccas-create') }
           .page-header-container
-            = render 'shared/page_header', title: 'Create CCAs', small_text: 'Manually create CCAs.'
+            = render 'shared/page_header', title: 'Create CCA', small_text: 'Manually create a CCA.'
 
           .row.g-4
             .col-lg-7
