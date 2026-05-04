@@ -439,28 +439,6 @@ ActiveRecord::Base.transaction do
   # ==========================================================================
   puts '[11/13] storyline purchases...'
 
-  # ---- oscilloscope: draft for Alex to submit live ----
-  unless Purchase.exists?(brief_description: 'Tektronix TBS1052B 50 MHz oscilloscope for power-electronics rig')
-    puts '  [oscilloscope] draft for Alex...'
-    osc = Purchase.create!(
-      requestor: alex,
-      cca: sheffield_robotics,
-      supplier: tektronix,
-      budget: srl_x_account,
-      brief_description: 'Tektronix TBS1052B 50 MHz oscilloscope for power-electronics rig',
-      purpose: 'Used by undergrads on the inverter test bench. Replaces a borrowed unit due back to UoS at end of term.',
-      risk_assessment_url: 'https://drive.google.com/file/d/SRL-osc-RA/view'
-    )
-    Item.create!(
-      purchase: osc,
-      description: 'Tektronix TBS1052B 50 MHz 2-channel digital storage oscilloscope',
-      product_code: 'TBS1052B',
-      product_url: 'https://uk.tek.com/oscilloscope/tbs1000-digital-storage-oscilloscope',
-      quantity: 1, unit_cost: 1099.00, vat_included: false
-    )
-    # No submit! — leaves it as a draft Alex submits live during the demo.
-  end
-
   # ---- pcb: bounced back at safety with more-info comment ----
   unless Purchase.exists?(brief_description: 'PCB stack for autonomous platform power distribution board')
     puts '  [pcb] bounced back at safety...'
