@@ -4,8 +4,14 @@
       .modal-content
         .modal-header
           .p-1
-            %h1.modal-title
+            %h1.modal-title.d-flex.flex-row.gap-2
               #{@cca.title}
+              -# TODO CHANGE LINK WHEN THIS LINK CHANGES
+              = link_to "/ccas/overview?cca_id=#{@cca.id}", 
+                target: '_blank', 
+                class: 'access-card-link d-flex align-items-center',
+                rel: 'noopener' do
+                = bootstrap_icon 'link', class: 'icon'
             %p
               Showing information about this CCA.
           %button.btn-close{ type: 'button', data: { bs_dismiss: 'modal' }, aria: { label: 'Close' } }

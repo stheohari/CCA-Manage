@@ -94,12 +94,8 @@ class CcasController < ApplicationController
     @staff_user = is_staff
   end
 
-  def import
-    # authorize! :import, Cca
-  end
-
   def import_ccas
-    # authorize! :manage, Cca
+    authorize! :manage, Cca
 
     helpers.uploaded_file_exists_in_params?(params)
     files = helpers.get_uploaded_files(params)
@@ -120,7 +116,13 @@ class CcasController < ApplicationController
         failures += 1
       end
     end
-    redirect_to manage_ccas_path(tab: 'ccas-upload'), notice: "#{successes} files will process in the background, #{failures} files failed."
+    redirect_to manage_ccas_path(tab: 'ccas-upload'), 
+                notice: "#{successes} files will process in the background, #{failures} files failed."
+
+  rescue StandardError => e
+    redirect_to manage_ccas_path(tab: 'ccas-upload'), 
+                alert: "An unexpected error occurred during import. Some, but not all, of the data within the spreadsheet may have been imported.",
+                status: :see_other
   end
 
   def import_example

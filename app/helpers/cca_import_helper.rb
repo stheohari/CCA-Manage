@@ -47,6 +47,12 @@ users and skipped #{user_failures}.",
 
   # Returns nil
   def process_team_role_info(sheet)
+    role_mapping = {
+      'Project Lead'    => RoleTypeAcademic::PROJECT_LEAD,
+      'Finance Officer' => RoleTypeAcademic::FINANCE_OFFICER,
+      'Safety Officer'  => RoleTypeAcademic::SAFETY_OFFICER
+    }.freeze
+
     sheet.each(
       role_title: 'Role Title',
       role_type: 'Role Type'
@@ -56,16 +62,14 @@ users and skipped #{user_failures}.",
       # somebody's silly and puts "purpose" in the purpose field, for example.
       next if row[:role_title] == 'Role Title' && row[:role_type] == 'Role Type'
 
-      case row[:role_type]
-      when row[:role_type] == 'Project Lead'
-        TeamRole.create!(role_name: row[:role_title], role_type: RoleTypeAcademic::PROJECT_LEAD)
-      when row[:role_type] == 'Finance Officer'
-        TeamRole.create!(role_name: row[:role_title], role_type: RoleTypeAcademic::FINANCE_OFFICER)
-      when row[:role_type] == 'Safety Officer'
-        TeamRole.create!(role_name: row[:role_title], role_type: RoleTypeAcademic::SAFETY_OFFICER)
-      else
-        TeamRole.create!(role_name: row[:role_title], role_type: RoleTypeAcademic::CUSTOM)
-      end
+      # grabs the role type from the mapping seen above, defaults to custom if none of the above fit
+      mapped_role_type = role_mapping.fetch(row[:role_type], RoleTypeAcademic::CUSTOM)
+
+      # doesn't create doubles of the same role
+      TeamRole.find_or_create_by!(
+        role_name: row[:role_title], 
+        role_type: mapped_role_type
+      )
     end
   end
 
@@ -127,6 +131,9 @@ users and skipped #{user_failures}.",
 
       role = TeamRole.where(role_name: row[:role]).first
       # TODO: add a way to say that a user hasn't been added because their role wasn't found
+      # ABOUT THIS TODO - default to using a team role with role_name Student and role_type ::STUDENT if role not found,
+      # saves the uploader some hassle. if the Student ::STUDENT team role doesn't exist yet, create it. 
+      # in terms of the msg, say that the role has defaulted to a student role
       if role.nil?
         failures += 1
         next
