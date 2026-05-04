@@ -32,6 +32,11 @@ class DashboardController < ApplicationController
   def staff
     authorize! :read, :analytics_dashboard
 
+    # Widgets are initialised in approval-workflow order (safety -> finance -> technician),
+    # mirroring Stage::VALUES so reviewers see roles in the same sequence as the purchase
+    # lifecycle. Sysadmin is workflow-independent and sits last. The view renders
+    # sections in the same order. Order has no functional effect (each widget set is
+    # independent), only display order for users with multiple roles.
     @safety_widgets     = init_safety_widgets     if safety_staff?
     @finance_widgets    = init_finance_widgets    if finance_staff?
     @technician_widgets = init_technician_widgets if current_user.cca_technician?
@@ -229,7 +234,7 @@ class DashboardController < ApplicationController
   #                    placed, declined, or withdrawn (uses ApprovalStep.open_request).
   #                    Computed from items as quantity * unit_cost * VAT factor.
   #
-  # Returns the top `limit` CCAs whose open_total / budget_total is >= `threshold`,
+  # Returns the top limit CCAs whose open_total / budget_total is >= `threshold`,
   # sorted by ratio descending.
   #
   # TODO: replace with REQ-29's committed / pending / spent figures once those are
