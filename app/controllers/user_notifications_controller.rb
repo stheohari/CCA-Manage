@@ -6,21 +6,21 @@ class UserNotificationsController < ApplicationController
   before_action :authenticate_user!
 
   def index
-    scoped = current_user.user_notifications
-                         .includes(:notification)
-                         .references(:notification)
-                         .order(Arel.sql("
+    @q = current_user.user_notifications
+                     .includes(:notification)
+                     .references(:notification)
+                     .order(Arel.sql("
   CASE
     WHEN user_notifications.discarded_at IS NULL AND notifications.priority = 'urgent' THEN 1
     WHEN user_notifications.discarded_at IS NULL AND notifications.priority = 'not_urgent' THEN 2
     ELSE 3
   END ASC,
   user_notifications.created_at DESC
-"))
+")).ransack(params[:q])
 
     result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 10
 
-    @pagy, @user_notifications = pagy(scoped, limit: result_limit)
+    @pagy, @user_notifications = pagy(@q.result, limit: result_limit)
   end
 
   def update
