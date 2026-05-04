@@ -1,47 +1,49 @@
 .page-header-container
-  = render 'shared/page_header', title: 'Staff Dashboard',
-      small_text: 'Pending actions, queue counts, and recent activity for your role.'
+  = render 'shared/page_header', title: "Welcome back, #{current_user.first_name}.",
+      small_text: "Your #{@staff_type} dashboard, showing pending actions, queue counts, and recent activity."
 
 .container-fluid
   -# ====================== Welcome + notifications ======================
-  .row.g-3.mb-4
-    .col-12.col-lg-9
-      %h2.h4
-        = "Welcome back, #{current_user.first_name}."
-      %p.text-muted.mb-0
-        Showing items that need your attention across the CCAs and stages you can act on.
+  -# .row.g-3.mb-4
+  -#   .col-12.col-lg-9
+  -#     %h2.h4
+  -#       = "Welcome back, #{current_user.first_name}."
+  -#     %p.text-muted.mb-0
+  -#       Showing items that need your attention across the CCAs and stages you can act on.
 
-    .col-12.col-lg-3
-      = link_to '/', class: 'card text-decoration-none text-reset' do
-        .card-body.d-flex.align-items-center.gap-3.py-2
-          = bootstrap_icon 'bell-fill', class: 'fs-3 flex-shrink-0', style: 'color: var(--UOS-purple);', 'aria-hidden': true
-          .flex-grow-1.min-w-0
-            .h4.fw-bold.m-0{ aria: { label: "#{@unread_notification_count} unread notifications" } }
-              = @unread_notification_count
-            .text-muted.small Unread notifications
-          = bootstrap_icon 'chevron-right', class: 'flex-shrink-0 text-muted', 'aria-hidden': true
+  -#   .col-12.col-lg-3
+  -#     = link_to '/', class: 'card text-decoration-none text-reset' do
+  -#       .card-body.d-flex.align-items-center.gap-3.py-2
+  -#         = bootstrap_icon 'bell-fill', class: 'fs-3 flex-shrink-0', style: 'color: var(--UOS-purple);', 'aria-hidden': true
+  -#         .flex-grow-1.min-w-0
+  -#           .h4.fw-bold.m-0{ aria: { label: "#{@unread_notification_count} unread notifications" } }
+  -#             = @unread_notification_count
+  -#           .text-muted.small Unread notifications
+  -#         = bootstrap_icon 'chevron-right', class: 'flex-shrink-0 text-muted', 'aria-hidden': true
 
   -# ============================== SAFETY ==============================
   - if @safety_widgets
     %section.mb-4{ aria: { labelledby: 'safety-heading' } }
-      %h3#safety-heading.h5.mb-3 Safety Review
+      - if @staff_type == 'staff'
+        %h3#safety-heading.h5.mb-3{ style: 'color: var(--UOS-purple);' } Safety Review
 
       .row.g-3.mb-3
         - @safety_widgets[:stats].each do |stat|
-          .col-6.col-md-3
-            .card.h-100
+          .col-6.col-lg-3
+            .card.custom-card.stat-card.h-100
               .card-body
-                %small.text-muted
-                  = bootstrap_icon stat[:icon], class: 'me-1', style: 'color: var(--UOS-purple);', 'aria-hidden': true
-                  = stat[:label]
+                %small.stat-text.d-flex.flex-row.align-items-center
+                  = bootstrap_icon stat[:icon], class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
+                  .text-uppercase
+                    = stat[:label]
                 %h3.fw-bold.m-0.mt-2{ aria: { label: "#{stat[:value]} #{stat[:label].downcase}" } }
                   = stat[:value]
 
       .row.g-3
-        .col-md-6
-          .card.h-100
+        .col-lg-6
+          .card.custom-card.h-100
             .card-header.d-flex.justify-content-between.align-items-center
-              %span
+              %h5.fs-6.mb-0.d-flex.align-items-center
                 = bootstrap_icon 'shield-check', class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
                 Pending Safety Reviews
               %span.badge.bg-primary.rounded-pill{ aria: { label: "#{@safety_widgets[:pending_count]} pending" } }
@@ -50,7 +52,7 @@
               - if @safety_widgets[:pending_recent].any?
                 %ul.list-group.list-group-flush
                   - @safety_widgets[:pending_recent].each do |purchase|
-                    %li.list-group-item
+                    %li.list-group-item.py-3
                       = link_to purchase, class: 'text-decoration-none' do
                         %strong= purchase.brief_description
                       .small.text-muted
@@ -66,16 +68,18 @@
               .card-footer.text-end
                 = link_to 'View all pending requests', pending_purchases_path, class: 'small'
 
-        .col-md-6
-          .card.h-100
+        .col-lg-6
+          .card.custom-card.h-100
             .card-header
-              = bootstrap_icon 'hourglass-split', class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
-              Awaiting Student Response
+              %h5.fs-6.mb-0.d-flex.align-items-center
+                = bootstrap_icon 'hourglass-split', class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
+                .container.m-0.px-0{ style: 'padding-bottom: 0.075rem;' }
+                  Awaiting Student Response
             .card-body.p-0
               - if @safety_widgets[:awaiting_response].any?
                 %ul.list-group.list-group-flush
                   - @safety_widgets[:awaiting_response].each do |purchase|
-                    %li.list-group-item
+                    %li.list-group-item.py-3
                       = link_to purchase, class: 'text-decoration-none' do
                         %strong= purchase.brief_description
                       .small.text-muted
@@ -86,13 +90,14 @@
                 .p-3.text-muted.mb-0 No safety-stage requests are currently waiting on a student.
 
         .col-12
-          .card
+          .card.custom-card{ style: 'overflow: hidden;' }
             .card-header
-              = bootstrap_icon 'clock-history', class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
-              Your Recent Safety Decisions
+              %h5.fs-6.mb-0.d-flex.align-items-center
+                = bootstrap_icon 'clock-history', class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
+                Your Recent Safety Decisions
             .card-body.p-0
               - if @safety_widgets[:my_recent_decisions].any?
-                .table-container
+                .table-container{ style: 'border-radius: 0; border: none;' }
                   %table.table.mb-0
                     %thead
                       %tr
@@ -117,24 +122,26 @@
   -# ============================= FINANCE ==============================
   - if @finance_widgets
     %section.mb-4{ aria: { labelledby: 'finance-heading' } }
-      %h3#finance-heading.h5.mb-3 Finance Review
+      - if @staff_type == 'staff'
+        %h3#finance-heading.h5.mb-3{ style: 'color: var(--UOS-purple);' } Finance Review
 
       .row.g-3.mb-3
         - @finance_widgets[:stats].each do |stat|
-          .col-6.col-md-3
-            .card.h-100
+          .col-6.col-lg-3
+            .card.custom-card.stat-card.h-100
               .card-body
-                %small.text-muted
-                  = bootstrap_icon stat[:icon], class: 'me-1', style: 'color: var(--UOS-purple);', 'aria-hidden': true
-                  = stat[:label]
+                %small.stat-text.d-flex.flex-row.align-items-center
+                  = bootstrap_icon stat[:icon], class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
+                  .text-uppercase
+                    = stat[:label]
                 %h3.fw-bold.m-0.mt-2{ aria: { label: "#{stat[:value]} #{stat[:label].downcase}" } }
                   = stat[:value]
 
       .row.g-3
-        .col-md-6
-          .card.h-100
+        .col-lg-6
+          .card.custom-card.h-100
             .card-header.d-flex.justify-content-between.align-items-center
-              %span
+              %h5.fs-6.mb-0.d-flex.align-items-end
                 = bootstrap_icon 'cash-coin', class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
                 Pending Finance Reviews
               %span.badge.bg-primary.rounded-pill{ aria: { label: "#{@finance_widgets[:pending_count]} pending" } }
@@ -143,7 +150,7 @@
               - if @finance_widgets[:pending_recent].any?
                 %ul.list-group.list-group-flush
                   - @finance_widgets[:pending_recent].each do |purchase|
-                    %li.list-group-item
+                    %li.list-group-item.py-3
                       = link_to purchase, class: 'text-decoration-none' do
                         %strong= purchase.brief_description
                       .small.text-muted
@@ -159,12 +166,15 @@
               .card-footer.text-end
                 = link_to 'View all pending requests', pending_purchases_path, class: 'small'
 
-        .col-md-6
-          .card.h-100
-            .card-header
-              = bootstrap_icon 'exclamation-triangle', class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
-              Budget Warnings
-              %span.text-muted.small.ms-2 (open value vs total allocation)
+        .col-lg-6
+          .card.custom-card.h-100
+            .card-header.d-flex.justify-content-between
+              %h5.fs-6.mb-0.d-flex.align-items-center
+                = bootstrap_icon 'exclamation-triangle', class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
+                Budget Warnings
+              %button.btn.tooltip-container{ data: { bs_toggle: 'tooltip', bs_placement: 'top', bs_custom_class: 'custom-tooltip', bs_title: 'Open value vs. total allocation.' } }
+                = bootstrap_icon 'question-circle', style: 'color: var(--UOS-purple) !important; height: 1.13rem; width: 1.2rem;'
+              -# %span.text-muted.small (open value vs total allocation)
             .card-body.p-0
               - if @finance_widgets[:budget_warnings].any?
                 %ul.list-group.list-group-flush
@@ -182,13 +192,14 @@
                 .p-3.text-muted.mb-0 No CCAs are near their budget cap.
 
         .col-12
-          .card
+          .card.custom-card{ style: 'overflow: hidden;' }
             .card-header
-              = bootstrap_icon 'clock-history', class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
-              Your Recent Finance Decisions
+              %h5.fs-6.mb-0.d-flex.align-items-center
+                = bootstrap_icon 'clock-history', class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
+                Your Recent Finance Decisions
             .card-body.p-0
               - if @finance_widgets[:my_recent_decisions].any?
-                .table-container
+                .table-container{ style: 'border-radius: 0; border: none;' }
                   %table.table.mb-0
                     %thead
                       %tr
@@ -213,33 +224,36 @@
   -# =========================== TECHNICIAN ==============================
   - if @technician_widgets
     %section.mb-4{ aria: { labelledby: 'technician-heading' } }
-      %h3#technician-heading.h5.mb-3 Order Placement
+      - if @staff_type == 'staff'
+        %h3#technician-heading.h5.mb-3{ style: 'color: var(--UOS-purple);' } 
+          Order Placement
 
       .row.g-3.mb-3
         - @technician_widgets[:stats].each do |stat|
-          .col-6.col-md-3
-            .card.h-100
+          .col-6.col-lg-3
+            .card.custom-card.stat-card.h-100
               .card-body
-                %small.text-muted
-                  = bootstrap_icon stat[:icon], class: 'me-1', style: 'color: var(--UOS-purple);', 'aria-hidden': true
-                  = stat[:label]
+                %small.stat-text.d-flex.flex-row.align-items-center
+                  = bootstrap_icon stat[:icon], class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
+                  .text-uppercase
+                    = stat[:label]
                 %h3.fw-bold.m-0.mt-2{ aria: { label: "#{stat[:value]} #{stat[:label].downcase}" } }
                   = stat[:value]
 
       .row.g-3
-        .col-md-6
-          .card.h-100
+        .col-lg-6
+          .card.custom-card.h-100
             .card-header.d-flex.justify-content-between.align-items-center
-              %span
+              %h5.fs-6.mb-0.d-flex.align-items-end
                 = bootstrap_icon 'box-seam', class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
                 Awaiting Order Placement
-              %span.badge.bg-primary.rounded-pill{ aria: { label: "#{@technician_widgets[:awaiting_order_count]} awaiting" } }
+              %span.badge.bg-primary.rounded-pill.m-0{ aria: { label: "#{@technician_widgets[:awaiting_order_count]} awaiting" } }
                 = @technician_widgets[:awaiting_order_count]
             .card-body.p-0
               - if @technician_widgets[:awaiting_order].any?
                 %ul.list-group.list-group-flush
                   - @technician_widgets[:awaiting_order].each do |purchase|
-                    %li.list-group-item
+                    %li.list-group-item.py-3
                       = link_to purchase, class: 'text-decoration-none' do
                         %strong= purchase.brief_description
                       .small.text-muted
@@ -255,11 +269,13 @@
               .card-footer.text-end
                 = link_to 'View all', pending_purchases_path, class: 'small'
 
-        .col-md-6
-          .card.h-100
+        .col-lg-6
+          .card.custom-card.h-100
             .card-header
-              = bootstrap_icon 'arrow-counterclockwise', class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
-              Unable to Order — Waiting on Student
+              %h5.fs-6.mb-0.d-flex.align-items-end
+                = bootstrap_icon 'arrow-counterclockwise', class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
+                .container.m-0.px-0{ style: 'padding-bottom: 0.075rem;' }
+                  Unable to Order — Waiting on Student
             .card-body.p-0
               - if @technician_widgets[:unable_to_order].any?
                 %ul.list-group.list-group-flush
@@ -275,13 +291,14 @@
                 .p-3.text-muted.mb-0 No purchases are blocked on alternative-supplier replies.
 
         .col-12
-          .card
+          .card.custom-card{ style: 'overflow: hidden;' }
             .card-header
-              = bootstrap_icon 'check2-circle', class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
-              Recently Ordered
+              %h5.fs-6.mb-0.d-flex.align-items-end
+                = bootstrap_icon 'check2-circle', class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
+                Recently Ordered
             .card-body.p-0
               - if @technician_widgets[:recently_ordered].any?
-                .table-container
+                .table-container{ style: 'border-radius: 0; border: none;' }
                   %table.table.mb-0
                     %thead
                       %tr
@@ -306,28 +323,31 @@
   -# ============================= SYSADMIN ==============================
   - if @sysadmin_widgets
     %section.mb-4{ aria: { labelledby: 'sysadmin-heading' } }
-      %h3#sysadmin-heading.h5.mb-3 System Overview
+      - if @staff_type == 'staff'
+        %h3#sysadmin-heading.h5.mb-3{ style: 'color: var(--UOS-purple);' } 
+          System Overview
 
       .row.g-3.mb-3
         - @sysadmin_widgets[:stats].each do |stat|
-          .col-6.col-md-3
-            .card.h-100
+          .col-6.col-lg-3
+            .card.custom-card.stat-card.h-100
               .card-body.text-center
-                = bootstrap_icon stat[:icon], class: 'fs-4 text-muted', 'aria-hidden': true
+                = bootstrap_icon stat[:icon], class: 'fs-4 icon', 'aria-hidden': true
                 .display-6.fw-bold{ aria: { label: "#{stat[:value]} #{stat[:label].downcase}" } }
                   = stat[:value]
-                .text-muted.small= stat[:label]
-                = link_to 'Manage', stat[:path], class: 'btn btn-sm btn-outline-secondary mt-2'
+                .stat-info.fw-bold.small= stat[:label]
+                = link_to 'Manage', stat[:path], class: 'btn btn-sm mt-2'
 
       .row.g-3
         .col-12
-          .card
+          .card.custom-card{ style: 'overflow: hidden;' }
             .card-header
-              = bootstrap_icon 'activity', class: 'me-2', 'aria-hidden': true
-              Recent Approval Activity
+              %h5.mb-1.mt-1
+                = bootstrap_icon 'activity', class: 'me-2', 'aria-hidden': true
+                Recent Approval Activity
             .card-body.p-0
               - if @sysadmin_widgets[:recent_activity].any?
-                .table-container
+                .table-container{ style: 'border-radius: 0; border: none;' }
                   %table.table.mb-0
                     %thead
                       %tr
@@ -340,7 +360,7 @@
                     %tbody
                       - @sysadmin_widgets[:recent_activity].each do |step|
                         %tr
-                          %td= get_date_numerical(step.created_at)
+                          %td= get_datetime_numerical(step.created_at)
                           %td= step.reviewer&.full_name || '—'
                           %td= step.purchase.cca.title
                           %td= step.purchase.brief_description

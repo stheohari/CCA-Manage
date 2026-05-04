@@ -38,6 +38,8 @@ class DashboardController < ApplicationController
     @sysadmin_widgets   = init_sysadmin_widgets   if current_user.system_admin?
 
     @unread_notification_count = current_user.user_notifications.active.count
+
+    @staff_type = get_staff_type
   end
 
   def none
@@ -127,7 +129,7 @@ class DashboardController < ApplicationController
                                        .order(created_at: :desc)
                                        .limit(10),
       stats: build_stat_tiles(
-        pending_label: 'Pending you',
+        pending_label: 'Pending Reviews',
         pending_icon:  'clipboard-check-fill',
         pending_count: pending_count,
         pending_scope: pending_scope
@@ -156,7 +158,7 @@ class DashboardController < ApplicationController
                                        .order(created_at: :desc)
                                        .limit(10),
       stats: build_stat_tiles(
-        pending_label: 'Pending you',
+        pending_label: "Pending Reviews",
         pending_icon:  'clipboard-check-fill',
         pending_count: pending_count,
         pending_scope: pending_scope
@@ -187,7 +189,7 @@ class DashboardController < ApplicationController
                                .order('approval_steps.updated_at DESC')
                                .limit(10),
       stats: build_stat_tiles(
-        pending_label: 'Awaiting your order',
+        pending_label: 'Awaiting order',
         pending_icon:  'cart-check-fill',
         pending_count: awaiting_count,
         pending_scope: awaiting_scope
@@ -277,5 +279,21 @@ class DashboardController < ApplicationController
 
   def open_across_system_count
     Purchase.joins(:current_step).merge(ApprovalStep.pending).count
+  end
+
+  def get_staff_type
+    if current_user.staff_accesses.active.count > 1
+      'staff'
+    elsif safety_staff?
+      'safety'
+    elsif finance_staff?
+      'finance'
+    elsif current_user.cca_technician?
+      'technician'
+    elsif current_user.system_admin?
+      'admin'
+    else
+      'staff'
+    end
   end
 end
