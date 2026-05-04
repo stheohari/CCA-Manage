@@ -90,6 +90,8 @@ development:
     - charlie456
     - david789
     - oscar888
+    - frank654
+    - jordan284
 
 test:
   <<: *defaults
