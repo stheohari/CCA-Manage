@@ -45,6 +45,25 @@ module PurchasesHelper
     "#{editor.name_with_initial} (#{user_msg})"
   end
 
+  # Returns metadata for rendering the purchase timeline. Filters out stages
+  # that don't apply to this purchase, then tags each remaining stage with
+  # its status (:completed, :current, or :future) relative to current_step.
+  def timeline_stages_for(current_step)
+    visible = Stage.values.reject do |stage|
+      (stage == Stage::UNABLE_TO_ORDER && current_step.stage != Stage::UNABLE_TO_ORDER) ||
+        (stage == Stage::ORDER_PLACED && current_step.stage == Stage::UNABLE_TO_ORDER)
+    end
+    current_idx = visible.index(current_step.stage)
+
+    visible.each_with_index.map do |stage, i|
+      status = if i < current_idx then :completed
+               elsif i == current_idx then :current
+               else :future
+               end
+      { name: Stage.humanise(stage), status: status }
+    end
+  end
+
   # get the message shown on the student 'your request' page
   def get_pending_request_info(step, date_created, awaiting_response: false)
     date_str = get_date_long(date_created)
