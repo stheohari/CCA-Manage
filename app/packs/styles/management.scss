@@ -484,7 +484,7 @@
   border-radius: 0.5rem;
   margin-bottom: 0.4rem;
   overflow: hidden;
-  background-color: var(--low-contrast-purple);
+  background-color: var(--background);
 
   .member-info {
     display: flex;
@@ -620,4 +620,41 @@
 .bg-purple {
   background-color: var(--UOS-purple) !important;
   color: white;
+}
+
+.cca-card {
+  overflow: hidden;
+  box-shadow: 0 5px 10px rgba(var(--UOS-purple-rgb), 0.05);
+  margin-bottom: 1rem;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  .title {
+    font-weight: bold;
+    font-size: 1.1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cca-link {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    text-wrap: nowrap;
+    margin-left: 0.2rem;
+  }
+
+  .members {
+    max-width: fit-content;
+    font-size: 0.8rem;
+    margin-bottom: 0.15rem;
+    margin-top: 0.15rem;
+  }
+
+  .date {
+    font-size: 0.8rem;
+  }
 }

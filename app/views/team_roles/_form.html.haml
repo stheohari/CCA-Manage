@@ -11,8 +11,8 @@
   = hidden_field_tag :tab, params[:tab] if params[:tab].present?
 
   .modal-body
-    = f.input :role_name, wrapper_html: { class: 'mb-3' }
-    = f.input :role_type, as: :select, 
+    = f.input :role_name, label: 'Role Name', wrapper_html: { class: 'mb-3' }
+    = f.input :role_type, label: 'Role Type', as: :select, 
       collection: RoleTypeAcademic::VALUES.map { |type| [RoleTypeAcademic.humanise(type), type] }, 
       include_blank: 'Select a Role Type...',
       wrapper_html: { class: 'mb-3' }

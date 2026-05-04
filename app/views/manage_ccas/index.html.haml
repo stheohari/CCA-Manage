@@ -119,6 +119,54 @@
           .page-header-container
             = render 'shared/page_header', title: 'Create CCAs', small_text: 'Manually create CCAs.'
 
+          .row.g-4
+            .col-lg-7
+              = simple_form_for @cca, url: manage_ccas_path, method: :post, html: { data: { turbo_frame: '_top' } } do |f|
+                = hidden_field_tag :per_page, params[:per_page] if params[:per_page].present?
+                = hidden_field_tag :tab, params[:tab] if params[:tab].present?
+
+                .card.manage-card.selection-card
+                  .card-header
+                    %h5 Create New CCA
+
+                  .card-body
+                    .d-flex.flex-column
+                      = f.input :title, required: true, wrapper_html: { class: 'mb-3' }
+                      = f.input :description, as: :text, required: true, input_html: { rows: 4 }, wrapper_html: { class: 'mb-3' }
+                      = f.input :risk_assessment_url, label: 'Risk Assessment URL', required: true, wrapper_html: { class: 'mb-3' }
+
+                  .card-footer
+                    .d-flex.justify-content-between
+                      %button.btn.btn-outline-primary{ type: 'submit', name: 'commit_action', value: 'create' }
+                        Create CCA
+                      %button.btn.btn-primary{ type: 'submit', name: 'commit_action', value: 'assign-members' }
+                        Create and Assign Members
+            
+            .col-lg-5.d-lg-flex.flex-column.d-none
+              .card.manage-card.selection-card.h-100
+                .card-header
+                  %h5 Recently Created CCAs
+
+                .card-body
+                  - if @recent_ccas.any?
+                    - @recent_ccas.each do |cca|
+                      .card.cca-card
+                        .card-body
+                          .d-flex.flex-row.justify-content-between
+                            %span.title
+                              = cca.title
+                            .d-flex.flex-row.align-items-center
+                              = link_to manage_ccas_path(search_query: cca.title, id: cca.id, tab: 'ccas'), 
+                                target: '_blank', 
+                                class: 'access-card-link cca-link', 
+                                rel: 'noopener' do
+                                Go To
+                                = bootstrap_icon 'box-arrow-right', class: 'icon ms-1'
+                          %span.badge.bg-light.text-dark.border.members
+                            = "#{cca.academic_accesses.active.count} members"
+                          %span.date.text-secondary
+                            = "Created #{get_datetime_long(cca.created_at)}"         
+              
       - if @active_tab == 'cca-members'
         .tab-pane.fade#cca-members{ role: 'tabpanel', class: ('active show' if @active_tab == 'cca-members') }
           .page-header-container
@@ -368,4 +416,9 @@
                   - else
                     There are no team roles that match the current filters.
 
-= turbo_frame_tag 'remote_modal'
+- if params[:id].present?
+  -# if arriving from a 'go to' link on another page
+  = turbo_frame_tag 'remote_modal', src: manage_cca_path(params[:id])
+- else
+  -# standard opening via clicking on view icon
+  = turbo_frame_tag 'remote_modal'

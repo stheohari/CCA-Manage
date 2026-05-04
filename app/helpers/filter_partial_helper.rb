@@ -76,8 +76,6 @@ module FilterPartialHelper
   def attr_to_label(attribute)
     case attribute
 
-    when 'active_item_categories_category_in', 'active_items_item_categories_category_in'
-      'Category = '
     when 'unit_cost_gteq'
       'Unit Cost >= £'
     when 'unit_cost_lteq'
@@ -102,19 +100,14 @@ module FilterPartialHelper
       'Usage Count >= '
     when 'usage_count_lteq'
       'Usage Count <= '
-    when 'purchase_supplier_trusted_eq', 'trusted_eq', 'supplier_trusted_eq'
-      'Trusted Supplier = '
-    when 'purchase_cca_title_in', 'cca_title_in'
-      'Purchased By = '
-    when 'current_step_computed_status_in'
-      'Status = '
+
     when 'created_at_date_gteq'
       'Submit After '
     when 'created_at_date_lteq'
       'Submit Before '
-    when 'user_created_at_date_gteq', 'cca_created_at_date_gteq', 'created_date_gteq'
+    when 'user_created_at_date_gteq', 'cca_created_at_date_gteq', 'created_date_gteq', 'role_created_at_date_gteq', 'supplier_created_at_date_gteq'
       'Created After '
-    when 'user_created_at_date_lteq', 'cca_created_at_date_lteq', 'created_date_lteq'
+    when 'user_created_at_date_lteq', 'cca_created_at_date_lteq', 'created_date_lteq', 'role_created_at_date_lteq', 'supplier_created_at_date_lteq'
       'Created Before '
     when 'user_updated_at_date_gteq'
       'Updated After '
@@ -132,6 +125,7 @@ module FilterPartialHelper
       'Allocated After '
     when 'allocated_at_date_lteq'
       'Allocated Before '
+
     when 'purchase_current_step_stage_eq', 'current_step_stage_eq'
       'Approval Stage = '
     when 'training_module_title_in'
@@ -144,6 +138,14 @@ module FilterPartialHelper
       'User Type = '
     when 'role_type_in'
       'Role Type = '
+    when 'active_item_categories_category_in', 'active_items_item_categories_category_in'
+      'Category = '
+    when 'purchase_supplier_trusted_eq', 'trusted_eq', 'supplier_trusted_eq'
+      'Trusted Supplier = '
+    when 'purchase_cca_title_in', 'cca_title_in'
+      'Purchased By = '
+    when 'current_step_computed_status_in'
+      'Status = '
 
     else
       "label unset for #{attribute}, update helper"

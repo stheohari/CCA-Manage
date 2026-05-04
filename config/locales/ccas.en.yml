@@ -2,6 +2,7 @@ en:
   ccas:
     create:
       success: 'CCA was successfully created.'
+      failed: 'CCA could not be created.'
     update:
       success: 'CCA was successfully updated.'
     delete:

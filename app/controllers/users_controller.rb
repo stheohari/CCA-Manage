@@ -248,11 +248,6 @@ class UsersController < ApplicationController
           label: 'Date Created',
           type: :date_range,
           attribute: :user_created_at_date
-        },
-        {
-          label: 'Date Updated',
-          type: :date_range,
-          attribute: :user_updated_at_date
         }
       ]
     when 'staff'
@@ -268,11 +263,6 @@ class UsersController < ApplicationController
           label: 'Date Created',
           type: :date_range,
           attribute: :user_created_at_date
-        },
-        {
-          label: 'Date Updated',
-          type: :date_range,
-          attribute: :user_updated_at_date
         }
       ]
     when 'unset'
@@ -281,11 +271,6 @@ class UsersController < ApplicationController
           label: 'Date Created',
           type: :date_range,
           attribute: :user_created_at_date
-        },
-        {
-          label: 'Date Updated',
-          type: :date_range,
-          attribute: :user_updated_at_date
         }
       ]
     when 'deactivated'

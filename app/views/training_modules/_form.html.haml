@@ -12,7 +12,7 @@
 
   .modal-body
     = f.input :title, wrapper_html: { class: 'mb-3' }
-    = f.input :training_type, as: :select, 
+    = f.input :training_type, label: 'Training Type', as: :select, 
       collection: TrainingType::VALUES.map { |type| [TrainingType.humanise(type), type] }, 
       include_blank: 'Select a Training Type...',
       wrapper_html: { class: 'mb-3' }

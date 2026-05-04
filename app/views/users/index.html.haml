@@ -350,9 +350,11 @@
                                   %span.small.text-muted.d-block.text-wrap
                                     = get_user_type_desc(b.value)
                 
-                        .card-footer.d-flex.justify-content-between
-                          = button_tag type: 'submit', class: 'btn btn-outline-primary fw-bold' do
-                            Create User
+                        .card-footer
+                          .d-flex.justify-content-between
+                            = link_to "Reset All", users_path(tab: 'create', user_lookup: params[:user_lookup]), class: 'btn btn-secondary'
+                            = button_tag type: 'submit', class: 'btn btn-primary px-5 fw-bold' do
+                              Create User
                             
                   - else
                     .card.manage-card.waiting-card.h-100
@@ -419,6 +421,14 @@
                           %span.list-title Username
                           %span.list-info= @staff_user.username
 
+                        %li.list-group-item
+                          %span.list-title Date Created
+                          %span.list-info= get_datetime_numerical(@staff_user.created_at)
+
+                        %li.list-group-item
+                          %span.list-title Date Updated
+                          %span.list-info= get_datetime_numerical(@staff_user.updated_at)
+
               -# role allocation
               .col-lg-7
                 - if @staff_user
@@ -465,10 +475,12 @@
                                   %span.default Click to add
                         - else
                           %span.text-muted.small All available roles are already assigned.
-              
-                      .card-footer.d-flex.justify-content-center
-                        = button_tag type: 'submit', class: 'btn btn-primary px-3 py-2 fw-bold' do
-                          Save All Changes
+
+                      .card-footer
+                        .d-flex.justify-content-between
+                          = link_to "Reset All", users_path(tab: 'staff-roles', user_lookup: params[:user_lookup]), class: 'btn btn-secondary'
+                          = button_tag type: 'submit', class: 'btn btn-primary px-5 fw-bold' do
+                            Save All Changes
 
                 - else
                   .card.manage-card.waiting-card.h-100

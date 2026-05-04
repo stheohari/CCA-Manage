@@ -66,9 +66,13 @@ class Supplier < ApplicationRecord
     purchases.order(:updated_at).first
   end
 
+  ransacker :supplier_created_at_date, type: :date do
+    Arel.sql('suppliers.created_at::date')
+  end
+
   # Searchable attributes of the suppliers table
   def self.ransackable_attributes(_auth_object = nil)
-    %w[supplier_code supplier_name trusted]
+    %w[supplier_code supplier_name trusted supplier_created_at_date]
   end
 
   # Allow searching through associated tables

@@ -128,6 +128,11 @@ class SuppliersController < ApplicationController
         type: :boolean,
         attribute: :trusted_eq,
         collection: [['Trusted', 'true'], ['Not Trusted', 'false']]
+      },
+      {
+        label: 'Date Created',
+        type: :date_range,
+        attribute: :supplier_created_at_date
       }
     ]
   end
@@ -135,14 +140,16 @@ class SuppliersController < ApplicationController
   def set_sorts
     # sort options - supplier code, supplier name, trusted?, updated_at
     @sorts = [
-      ['Code (A-Z)', 'supplier_code asc'],
-      ['Code (Z-A)', 'supplier_code desc'],
-      ['Name (A-Z)', 'supplier_name asc'],
-      ['Name (Z-A)', 'supplier_name desc'],
+      ['Supplier Code (A-Z)', 'supplier_code asc'],
+      ['Supplier Code (Z-A)', 'supplier_code desc'],
+      ['Supplier Name (A-Z)', 'supplier_name asc'],
+      ['Supplier Name (Z-A)', 'supplier_name desc'],
       ['Trusted First', 'trusted desc'],
       ['Non-Trusted First', 'trusted asc'],
-      ['Newest', 'updated_at desc'],
-      ['Oldest', 'updated_at asc']
+      ['Recently Updated', 'updated_at desc'],
+      ['Oldest Updated', 'updated_at asc'],
+      ['Recently Created', 'created_at desc'],
+      ['Oldest Created', 'created_at asc']
     ]
   end
 

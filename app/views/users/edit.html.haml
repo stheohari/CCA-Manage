@@ -22,7 +22,7 @@
           = hidden_field_tag :tab, params[:tab] if params[:tab].present?
 
           .modal-body
-            = f.input :user_type, as: :select, 
+            = f.input :user_type, label: 'User Type', as: :select, 
               collection: UserType::VALUES.map { |type| [UserType.humanise(type), type] }, 
               include_blank: 'Select a User Type...',
               wrapper_html: { class: 'mb-3' }

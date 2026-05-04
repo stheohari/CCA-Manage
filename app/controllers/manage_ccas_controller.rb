@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# TODO create cca
+# TODO upload CCA
 
 class ManageCcasController < ApplicationController
   include Pagy::Method
@@ -28,6 +28,8 @@ class ManageCcasController < ApplicationController
     when 'ccas-upload'
       
     when 'ccas-create'
+      @cca = Cca.new
+      @recent_ccas = Cca.active.order('created_at DESC').limit(3)
       
     when 'cca-members'
       if params[:cca_lookup].present?
@@ -177,6 +179,28 @@ class ManageCcasController < ApplicationController
     render layout: false
   end
 
+  def create
+    authorize! :create, Cca
+
+    @cca = Cca.new(cca_params)
+    
+    if @cca.save
+      if params[:commit_action] == 'assign-members'
+        redirect_to manage_ccas_path(tab: 'cca-members', cca_lookup: @cca.title),
+                    notice: I18n.t('ccas.create.success'),
+                    status: :see_other
+      else
+        redirect_to manage_ccas_path(tab: 'ccas-create'),
+                    notice: I18n.t('ccas.create.success'),
+                    status: :see_other
+      end
+    else
+      redirect_to manage_ccas_path(tab: 'ccas-create'),
+                  alert: I18n.t('ccas.create.failed'),
+                  status: :see_other
+    end
+  end
+
   def destroy
     authorize! :destroy, Cca
 
@@ -294,6 +318,11 @@ class ManageCcasController < ApplicationController
         label: 'Usage Count',
         type: :range,
         attribute: :usage_count
+      },
+      {
+        label: 'Date Created',
+        type: :date_range,
+        attribute: :role_created_at_date
       }
     ]
     @sorts = [
