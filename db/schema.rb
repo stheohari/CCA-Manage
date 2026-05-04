@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_04_23_160000) do
+ActiveRecord::Schema[8.0].define(version: 2026_05_02_120001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -162,6 +162,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_23_160000) do
     t.datetime "updated_at", null: false
     t.bigint "purchase_id", null: false
     t.bigint "creator_id", null: false
+    t.string "comment"
     t.index ["creator_id"], name: "index_purchase_logs_on_creator_id"
     t.index ["purchase_id"], name: "index_purchase_logs_on_purchase_id"
   end
@@ -179,10 +180,12 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_23_160000) do
     t.bigint "supplier_id", null: false
     t.bigint "budget_id", null: false
     t.string "untrusted_supplier_reason"
+    t.bigint "previous_requestor_id"
     t.index ["approval_step_id"], name: "index_purchases_on_approval_step_id"
     t.index ["brief_description"], name: "index_purchases_on_brief_description_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["budget_id"], name: "index_purchases_on_budget_id"
     t.index ["cca_id"], name: "index_purchases_on_cca_id"
+    t.index ["previous_requestor_id"], name: "index_purchases_on_previous_requestor_id"
     t.index ["requestor_id"], name: "index_purchases_on_requestor_id"
     t.index ["supplier_id"], name: "index_purchases_on_supplier_id"
   end
@@ -308,6 +311,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_23_160000) do
   add_foreign_key "purchases", "budgets"
   add_foreign_key "purchases", "ccas"
   add_foreign_key "purchases", "suppliers"
+  add_foreign_key "purchases", "users", column: "previous_requestor_id"
   add_foreign_key "purchases", "users", column: "requestor_id"
   add_foreign_key "staff_accesses", "users"
   add_foreign_key "staff_accesses", "users", column: "assigned_by_id"
