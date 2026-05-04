@@ -51,7 +51,7 @@ module LogChanges
         creator_id: log_creator_id
       }
       # Only set comment if the log class accepts it (PurchaseLog does after
-      # migration 2; ItemLog / SupplierLog do not keep them untouched).
+      # migration 2; ItemLog / SupplierLog do not, keep them untouched).
       log_attrs[:comment] = log_comment if log_class.column_names.include?('comment')
 
       log_class.create!(log_attrs)
