@@ -95,7 +95,7 @@ class SuppliersController < ApplicationController
         render :upload, status: :unprocessable_content
       end
     else
-      flash.now[:alert] = I18n.t('suppliers.upload.must-select-file')
+      flash.now[:alert] = I18n.t('upload.must-select-file')
       render :upload, status: :unprocessable_content
     end
   end
