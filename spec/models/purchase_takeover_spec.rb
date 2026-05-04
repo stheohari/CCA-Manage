@@ -32,7 +32,7 @@ RSpec.describe 'Purchase#takeover!', type: :model do
     p
   end
 
-  describe 'happy path' do
+  describe 'successful takeover' do
     it 'updates requestor_id to the new requestor' do
       purchase.takeover!(new_requestor: elevated_student, comment: 'Original on holiday')
       expect(purchase.reload.requestor_id).to eq(elevated_student.id)
