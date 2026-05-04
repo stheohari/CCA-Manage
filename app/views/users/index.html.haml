@@ -279,7 +279,7 @@
                   .card-body
                     %h6.text-uppercase
                       = bootstrap_icon 'search', class: 'me-1'
-                      Find UOS Account
+                      Find UoS Account
 
                     = form_with url: users_path, method: :get, data: { turbo_frame: 'create' } do |f|
                       = f.hidden_field :tab, value: 'create'
@@ -303,7 +303,7 @@
                     .card-body
                       %h6.text-uppercase
                         = bootstrap_icon 'file-person', class: 'me-1'
-                        UOS Information
+                        UoS Information
                       %ul.list-group.list-group-flush
                         %li.list-group-item
                           %span.list-title Full Name
@@ -318,7 +318,7 @@
                           %span.list-info= @ldap_user[:email].join("")
 
                         %li.list-group-item
-                          %span.list-title UOS User Type
+                          %span.list-title UoS User Type
                           %span.list-info= @ldap_user_type.titleize
                 
               -# editing any details
