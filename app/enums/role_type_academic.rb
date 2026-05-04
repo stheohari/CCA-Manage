@@ -7,10 +7,10 @@
 
 class RoleTypeAcademic
   VALUES = [
-    CUSTOM = 'custom',
-    PROJECT_LEAD = 'project_lead',
-    FINANCE_OFFICER = 'finance_officer',
     ACADEMIC_LEAD = 'academic_lead',
+    CUSTOM = 'custom',
+    FINANCE_OFFICER = 'finance_officer',
+    PROJECT_LEAD = 'project_lead',
     SAFETY_OFFICER = 'safety_officer',
     STUDENT = 'student'
   ].freeze

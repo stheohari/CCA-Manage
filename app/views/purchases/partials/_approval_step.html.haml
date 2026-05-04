@@ -1,4 +1,4 @@
--# locals: (item:, is_current: false)
+-# locals: (item:, is_current: false, awaiting_changes: false)
 
 .card.mb-0.shadow-sm
   .card-body
@@ -11,17 +11,20 @@
             = ReviewerAction.humanise(item.reviewer_action)
       - if not is_current
         %small.text-muted
-          = item.updated_at.strftime("%b %-d, %Y")
+          = get_datetime_long(item.updated_at)
 
     %h5{ class: (item.reviewer.present? ? 'mb-2' : 'text-muted mb-2') }
-      - if item.reviewer.present?
-        = item.reviewer.username 
-      - elsif is_current && item.stage == Stage::ORDER_APPROVED
-        Purchase Pending
-      - elsif is_current && item.stage == Stage::ORDER_PLACED
-        Order Placed
+      - if awaiting_changes
+        Awaiting Changes
       - else
-        Review Pending
+        - if item.reviewer.present?
+          = item.reviewer.username
+        - elsif is_current && item.stage == Stage::ORDER_APPROVED
+          Purchase Pending
+        - elsif is_current && item.stage == Stage::ORDER_PLACED
+          Order Placed
+        - else
+          Review Pending
     - if not item.comment.nil?
       %p.mb-0
         = item.comment

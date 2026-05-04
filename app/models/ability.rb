@@ -148,7 +148,10 @@ class Ability
     can :escalate,          Purchase, current_step: { stage: Stage::MEE_SAFETY_REVIEW }
 
     # Mark safety training complete (REQ-33)
-    can :mark_complete, AssignedTraining
+    can :read,          TrainingModule
+    can :read,          AssignedTraining
+    can :manage,        AssignedTraining, training_module: { training_type: TrainingType::SAFETY }
+    can :mark_complete, AssignedTraining, training_module: { training_type: TrainingType::SAFETY }
   end
 
   # =================================================================
@@ -177,6 +180,10 @@ class Ability
 
     # Import trusted supplier list via CSV (REQ-10)
     can :import, Supplier
+
+    # Finance Staff should still have access to all information
+    can :read, TrainingModule
+    can :read, AssignedTraining
   end
 
   # =================================================================
@@ -202,6 +209,8 @@ class Ability
     # can :manage, AcademicAccess
 
     # Mark training completion (REQ-33)
+    can :read,          TrainingModule
+    can :manage,        AssignedTraining
     can :mark_complete, AssignedTraining
   end
 
@@ -209,12 +218,17 @@ class Ability
   # System Administrator (Section 3.3)
   # =================================================================
   def system_admin_permissions
+    # Admin management
+    can :manage, User
+    can :manage, Cca
     can :manage, AcademicAccess
+    can :manage, StaffAccess
     can :assign_role, User
 
     # Training management (REQ-32, REQ-33, REQ-34)
-    can :mark_complete, AssignedTraining
     can :manage,        TrainingModule
+    can :manage,        AssignedTraining
+    can :mark_complete, AssignedTraining
 
     # View all data for admin purposes
     can :read, Cca
@@ -223,6 +237,10 @@ class Ability
     can :read, User
     can :read, Supplier
     can :read, :audit_trail
+    can :read, :analytics_dashboard
+
+    # Supplier Import
+    can :import, Supplier
   end
 
   # =================================================================

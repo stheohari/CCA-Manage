@@ -49,12 +49,16 @@ class Purchase < ApplicationRecord
 
   # Actions that end the request (no new step created)
   TERMINAL_ACTIONS = %w[decline withdraw].freeze
-
   # Actions that keep the request at the same stage
   SAME_STAGE_ACTIONS = %w[request_more_info].freeze
 
   # Stages where a student can edit their request (REQ-20)
   def self.editable_statuses
+    [Stage::REQUESTED, Stage::MEE_SAFETY_REVIEW, Stage::MEE_FINANCE_REVIEW]
+  end
+
+  # Stages where an elevated student can take over another student's request (REQ-22)
+  def self.takeoverable_statuses
     [Stage::REQUESTED, Stage::MEE_SAFETY_REVIEW, Stage::MEE_FINANCE_REVIEW]
   end
 
@@ -68,7 +72,7 @@ class Purchase < ApplicationRecord
   end
 
   def self.ransackable_associations(_auth_object = nil)
-    %w[cca items budget supplier requestor current_step approval_steps]
+    %w[cca active_items items budget supplier requestor current_step approval_steps]
   end
 
   include LogChanges
@@ -77,6 +81,7 @@ class Purchase < ApplicationRecord
   belongs_to :budget, optional: true
   belongs_to :supplier, optional: true
   belongs_to :requestor, class_name: 'User'
+  belongs_to :previous_requestor, class_name: 'User', optional: true
   belongs_to :current_step, class_name: 'ApprovalStep', foreign_key: :approval_step_id, optional: true
 
   has_many :approval_steps, dependent: :destroy
@@ -89,6 +94,47 @@ class Purchase < ApplicationRecord
 
   scope :open_or_recently_closed, -> {
     joins(:current_step).merge(ApprovalStep.open_or_recently_closed)
+  }
+
+  # for filtering to work properly
+  has_many :active_items, -> { where(discarded_at: nil) }, class_name: 'Item'
+
+  scope :open_or_recently_closed_without_withdraw, -> {
+    joins(:current_step).merge(ApprovalStep.open_or_recently_closed_without_withdraw)
+  }
+
+  # a ridiculous translation of the method awaiting_student_response
+  # The logic looks like this ---
+  # get the approval step's purchase ID if the returned collection includes
+  # the purchase ID we are working with.
+  # this collection is defined as such:
+  #   the most recent approval step on each purchase where the action is not nil and is equal to request_more_info
+  # After comparing this to our purchase ID we have a approval step
+  # if no purchase logs or item logs for our purchase were made after the step was, we are waiting for an edit
+  # sorry yappa yappa I tried my best to make this maintainable
+  scope :awaiting_student_response, -> {
+    latest_actioned_step_ids = ApprovalStep
+                              .select('DISTINCT ON (purchase_id) id')
+                              .where.not(reviewer_action: nil)
+                              .order('purchase_id, created_at DESC')
+
+    where(id: ApprovalStep.select(:purchase_id)
+                          .where(id: latest_actioned_step_ids)
+                          .where(reviewer_action: ReviewerAction::REQUEST_MORE_INFO)
+                          .where(<<-SQL.squish)
+      NOT EXISTS (
+        SELECT 1 FROM purchase_logs
+        WHERE purchase_logs.purchase_id = approval_steps.purchase_id
+          AND purchase_logs.created_at > approval_steps.updated_at
+      )
+      AND NOT EXISTS (
+        SELECT 1 FROM item_logs
+        INNER JOIN items ON items.id = item_logs.item_id
+        WHERE items.purchase_id = approval_steps.purchase_id
+          AND item_logs.created_at > approval_steps.updated_at
+      )
+    SQL
+    )
   }
 
   # converts datetime to date for filtering
@@ -124,7 +170,6 @@ class Purchase < ApplicationRecord
   # Reviewers are blocked from acting until the student edits the request.
   def awaiting_student_response?
     return false unless current_step&.pending?
-
     last_completed = approval_steps
                      .completed
                      .where(stage: current_step.stage)
@@ -232,6 +277,29 @@ class Purchase < ApplicationRecord
         )
       end
     end
+  end
+
+  # Elevated student takes over another student's request (REQ-22).
+  # Updates requestor_id, preserves the previous requestor for the audit
+  # trail, writes a PurchaseLog row with the reason via LogChanges, and
+  # returns the displaced requestor's id so the caller can notify them.
+  def takeover!(new_requestor:, comment:)
+    raise 'Cannot take over your own request' if requestor_id == new_requestor.id
+    raise 'Cannot take over a closed or completed request' unless current_stage.in?(self.class.takeoverable_statuses)
+    raise 'A reason is required for takeover' if comment.blank?
+
+    displaced_requestor_id = requestor_id
+
+    ActiveRecord::Base.transaction do
+      self.log_comment    = comment
+      self.log_creator_id = new_requestor.id
+      update!(
+        requestor_id:          new_requestor.id,
+        previous_requestor_id: previous_requestor_id || displaced_requestor_id
+      )
+    end
+
+    displaced_requestor_id
   end
 
   # CCA Technician marks purchase as ordered (REQ-24).

@@ -4,7 +4,7 @@ class PurchasesController < ApplicationController
   include Pagy::Method
   before_action :authenticate_user!
   # load_and_authorize_resource except: %i[pending]
-  before_action :load_purchase, only: %i[approve decline request_more_info send_back withdraw mark_ordered mark_unable_to_order]
+  before_action :load_purchase, only: %i[approve decline request_more_info send_back withdraw mark_ordered mark_unable_to_order takeover]
   before_action :block_if_awaiting_student_response, only: %i[approve decline request_more_info send_back]
 
   PURCHASE_FIELDS = %i[
@@ -67,11 +67,24 @@ class PurchasesController < ApplicationController
 
       # @steps = @steps[...-1]
     end
-    @items = @purchase.items::active
+
+    @items = @purchase.items.active
     @item_logs = @purchase.item_logs
     @purchase_logs = @purchase.purchase_logs
     @timeline_data = (@item_logs + @purchase_logs + @steps).sort_by(&:updated_at)
     @stages = Stage.values
+
+    # the legal transitions we can send back to are the ones before our current stage
+    # & the total set of legal transitions
+    @legal_transitions = []
+    @stages.each { |stage|
+      if stage == @current_step.stage
+        break
+      end
+      @legal_transitions.push stage
+    }
+    @legal_transitions = @legal_transitions & Purchase::TRANSITIONS[@current_step.stage]
+
     @item_total_cost = @items.reduce(0) { |sum, item| sum + item.total_cost }
     @total_number_items = @items.reduce(0) {|sum, item| sum + item.quantity}
 
@@ -94,12 +107,14 @@ class PurchasesController < ApplicationController
 
   # GET /purchases/pending
   def pending
+    set_searches
+      
     # students viewing their own requests
     if can?(:create, Purchase)
       @q = Purchase.joins(:current_step)
                    .where(requestor: current_user.id)
-                   .open_or_recently_closed
-                   .ransack(params[:q])
+                   .open_or_recently_closed_without_withdraw
+                   .ransack(global_search_params)
       @q.sorts = 'updated_at desc' if @q.sorts.empty?
 
     # request reviewers
@@ -107,7 +122,8 @@ class PurchasesController < ApplicationController
       @q = Purchase.accessible_by(current_ability, :approve)
                    .joins(:current_step)
                    .merge(ApprovalStep.pending)
-                   .ransack(params[:q])
+                   .where.not(id: Purchase.awaiting_student_response)
+                   .ransack(global_search_params)
       @q.sorts = 'updated_at asc' if @q.sorts.empty?
 
     # cca technicians
@@ -115,7 +131,7 @@ class PurchasesController < ApplicationController
       @q = Purchase.accessible_by(current_ability, :mark_ordered)
                    .joins(:current_step)
                    .merge(ApprovalStep.pending)
-                   .ransack(params[:q])
+                   .ransack(global_search_params)
       @q.sorts = 'updated_at asc' if @q.sorts.empty?
 
     # deny access - unauthorised
@@ -131,7 +147,6 @@ class PurchasesController < ApplicationController
 
     # set up page
     set_page_header_text(can?(:create, Purchase), can?(:approve, Purchase))
-    set_searches(can?(:create, Purchase))
     set_filters(can?(:create, Purchase))
     set_sorts(can?(:create, Purchase))
   end
@@ -450,7 +465,7 @@ class PurchasesController < ApplicationController
     authorize! :send_back, @purchase
 
     comment = params[:comment].to_s.strip
-    target_stage = params[:target_stage].to_s.strip
+    target_stage = params[:dropdown_selection].to_s.strip
 
     if comment.blank?
       redirect_to @purchase, alert: 'A comment is required when sending a request back.'
@@ -519,6 +534,34 @@ class PurchasesController < ApplicationController
     redirect_to @purchase, notice: 'Purchase marked as unable to order. Student will be asked to provide an alternative supplier.'
   rescue ActiveRecord::RecordInvalid, RuntimeError => e
     redirect_to @purchase, alert: "Could not mark as unable to order: #{e.message}"
+  end
+
+  # Elevated student (Finance Officer / Safety Officer / Project Lead with
+  # finance training) takes over another student's request (REQ-22).
+  # Reason required. Original requestor is notified and loses edit/withdraw
+  # access; the new requestor inherits the request and its responsibilities.
+  def takeover
+    authorize! :takeover, @purchase
+
+    comment = params[:comment].to_s.strip
+    if comment.blank?
+      redirect_to @purchase, alert: 'A reason is required when taking over a request.'
+      return
+    end
+
+    Purchase.transaction do
+      displaced_requestor_id = @purchase.takeover!(
+        new_requestor: current_user,
+        comment: comment
+      )
+      notify_displaced_requestor(displaced_requestor_id, comment)
+    end
+
+    redirect_to @purchase, notice: 'Purchase request taken over. The original requestor has been notified.'
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to @purchase, alert: "Could not take over: #{e.record.errors.full_messages.to_sentence}"
+  rescue RuntimeError => e
+    redirect_to @purchase, alert: "Could not take over: #{e.message}"
   end
 
   private
@@ -944,14 +987,9 @@ class PurchasesController < ApplicationController
     end
   end
   
-  def set_searches(is_student)
-    if is_student
-      @searches = [:brief_description_cont]
-      @search_placeholder = 'Search purchase desc...'
-    else
-      @searches = [:brief_description_cont]
-      @search_placeholder = 'Search purchase desc...'
-    end
+  def set_searches
+    @searches = [:brief_description_cont]
+    @search_placeholder = 'Search purchase desc...'
   end
 
   def set_filters(is_student)
@@ -979,7 +1017,7 @@ class PurchasesController < ApplicationController
           collection: Cca.active.distinct.order(:title).pluck(:title)
         },
         {
-          label: 'Date Created',
+          label: 'Date Submit',
           type: :date_range,
           attribute: :created_at_date
         }
@@ -1015,5 +1053,16 @@ class PurchasesController < ApplicationController
     redirect_to @purchase,
                 alert: "This request is awaiting the student's response. " \
                        'You can act on it once they have updated their submission.'
+  end
+
+  def notify_displaced_requestor(displaced_requestor_id, reason)
+    NotificationService.send_to(
+      users:    User.find(displaced_requestor_id),
+      title:    'Purchase request taken over',
+      message:  "Your purchase request \"#{@purchase.brief_description.truncate(80)}\" " \
+                "has been taken over by #{current_user.full_name}. " \
+                "Reason: #{reason}",
+      priority: Priority::NOT_URGENT
+    )
   end
 end

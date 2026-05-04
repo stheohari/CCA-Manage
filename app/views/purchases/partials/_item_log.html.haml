@@ -12,7 +12,7 @@
         %span.text-muted for
         %span.text-primary= item.item.description
         %span.text-muted on
-        %a.text-muted{ href: "#" }= item.updated_at.strftime("%b %-d, %Y")
+        %a.text-muted{ href: "#" }= get_datetime_long(item.updated_at)
 
       .border.border-secondary-subtle.rounded.mt-2.overflow-hidden
         .d-flex.p-2.bg-danger.bg-opacity-10.border-bottom.border-secondary-subtle
@@ -30,7 +30,7 @@
         %span.text-muted removed the item
         %span.text-primary= item.item.description
         %span.text-muted on
-        %a.text-muted{ href: "#" }= item.updated_at.strftime("%b %-d, %Y")
+        %a.text-muted{ href: "#" }= get_datetime_long(item.updated_at)
       .border.border-secondary-subtle.rounded.mt-2.overflow-hidden
         .d-flex.align-items-center.p-2.bg-danger.bg-opacity-10.border-bottom.border-secondary-subtle
           %strong.text-danger.fw-bold.text-uppercase.me-3{ style: "width: 45px;" } DEL

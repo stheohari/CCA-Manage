@@ -45,11 +45,33 @@ module PurchasesHelper
     "#{editor.name_with_initial} (#{user_msg})"
   end
 
-  # get the message shown on the student 'your request' page
-  def get_pending_request_info(step, date_created)    
-    date_str = date_created.strftime("%d/%m/%y")
-    reviewer = "<strong>#{get_name_of_stage(step.stage)}</strong>"
+  # Returns metadata for rendering the purchase timeline. Filters out stages
+  # that don't apply to this purchase, then tags each remaining stage with
+  # its status (:completed, :current, or :future) relative to current_step.
+  def timeline_stages_for(current_step)
+    visible = Stage.values.reject do |stage|
+      (stage == Stage::UNABLE_TO_ORDER && current_step.stage != Stage::UNABLE_TO_ORDER) ||
+        (stage == Stage::ORDER_PLACED && current_step.stage == Stage::UNABLE_TO_ORDER)
+    end
+    current_idx = visible.index(current_step.stage)
 
+    visible.each_with_index.map do |stage, i|
+      status = if i < current_idx then :completed
+               elsif i == current_idx then :current
+               else :future
+               end
+      { name: Stage.humanise(stage), status: status }
+    end
+  end
+
+  # get the message shown on the student 'your request' page
+  def get_pending_request_info(step, date_created, awaiting_response: false)
+    date_str = get_date_long(date_created)
+    reviewer = "<strong>#{get_name_of_stage(step.stage)}</strong>"
+    if awaiting_response
+      return "Purchase request made on #{date_str} has been marked as <strong>needing changes</strong> by #{reviewer}.
+              Please edit the request soon in order to progress the purchase.".html_safe
+    end
     status_message = if step.pending?
       case step.stage
       when 'order_approved'
@@ -61,18 +83,18 @@ module PurchasesHelper
       end
     elsif step.reviewer_action == 'decline'
       "has been <strong>declined</strong> and closed by #{reviewer}. For more information, please go to the request."
-    else
-      "has been marked as <strong>needing changes</strong> by #{reviewer}. Please edit the request soon in order to progress the purchasing process."
     end
 
     "Purchase request made on #{date_str} #{status_message}".html_safe
   end
 
   # get the background, subtext, and icon for the student 'your requests' page
-  def get_stage_info(step)
-    if step.stage == 'order_placed'
-      ['ordered', 'Order Placed', 'bag-check-fill']
-    elsif step.pending?
+  # awaiting response relies on the previous step so have to pass in separate param
+  def get_stage_info(step, awaiting_response: false)
+    return ['warning', 'Changes Required', 'exclamation-triangle-fill'] if awaiting_response
+    return ['ordered', 'Order Placed', 'bag-check-fill'] if step.stage == 'order_placed'
+
+    if step.pending?
       if step.stage == 'order_approved'
         ['approved', 'Purchase Pending', 'cart-fill']
       else
@@ -80,8 +102,11 @@ module PurchasesHelper
       end
     elsif step.reviewer_action == 'decline'
       ['declined', 'Request Declined', 'x-lg']
+    elsif step.reviewer_action == 'withdraw'
+      ['declined', 'Withdrawn', 'arrow-return-left']
     else
-      ['warning', 'Changes Required', 'exclamation-triangle-fill']
+      # Safety net: never let the helper return nil and crash the view.
+      ['pending', 'Status Unknown', 'question-circle']
     end
   end
 

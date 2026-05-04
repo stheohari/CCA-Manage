@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 #
 # Route structure:
 # /                               - Home/dashboard (PagesController)
@@ -10,7 +11,7 @@
 # /cca/:id                        - CCA team info page
 # /audit_trail                    - Cross-purchase searchable history (staff only)
 # /training_modules               - Training type management (admin only)
-# /users/:id/assigned_trainigs    - Training assignment and completion
+# /assigned_trainings             - Training assignment and completion
 
 Rails.application.routes.draw do
   mount EpiCas::Engine, at: '/'
@@ -21,13 +22,18 @@ Rails.application.routes.draw do
   post 'suppliers/upload', to: 'suppliers#upload_csv'
   resources :suppliers
 
+  # global purchases page
   resources :items, only: %i[index]
+
+  # cca management page (admins), show (academic), overview (staff), purchases
   resources :ccas, only: %i[index show] do
     collection do
       get :purchases
       get :overview
     end
   end
+
+  resources :manage_ccas, path: 'manage_ccas', as: :manage_ccas, only: %i[index]
 
   # Purchases with approval workflow actions (REQ-14, REQ-17, REQ-21, REQ-24, REQ-25)
   get 'audit_trail', to: 'audit_trail#index'
@@ -40,6 +46,7 @@ Rails.application.routes.draw do
       patch :withdraw
       patch :mark_ordered
       patch :mark_unable_to_order
+      patch :takeover
     end
 
     collection do
@@ -51,15 +58,30 @@ Rails.application.routes.draw do
     get 'suppliers(/:search_string)(/:num_rows)', to: 'suppliers#complete'
   end
 
+  # member management (admins)
+  resources :users, path: 'manage_users', except: %i[create] do
+    collection do
+      post :manual_create
+    end
+
+    member do
+      patch :reactivate
+    end
+  end
+
+  resources :staff_accesses, only: [] do
+    collection do
+      post :bulk_update
+    end
+  end
+
   # Training type management (REQ-34)
-  resources :training_modules, except: [:show]
+  resources :training_modules, only: %i[show new create edit update destroy]
 
   # Training assignment and completion (REQ-32, REQ-33)
-  resources :users, only: [] do
-    resources :assigned_trainings, only: %i[index new create destroy] do
-      member do
-        patch :mark_complete
-      end
+  resources :assigned_trainings, path: 'manage_trainings', only: %i[index show new create destroy] do
+    member do
+      patch :mark_complete
     end
   end
   
@@ -69,6 +91,13 @@ Rails.application.routes.draw do
       get :academic
       get :staff
       get :none
+    end
+  end
+
+  # Marking notifiactions as read
+  resources :user_notifications, only: %i[index update] do
+    collection do
+      patch :clear_all
     end
   end
 

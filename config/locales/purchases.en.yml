@@ -1,7 +1,8 @@
 en:
-  create:
-    success: 'Purchase was successfully added.'
-  update:
-    success: 'Purchase was successfully updated.'
-  delete:
-    success: 'Purchase was successfully removed.'
+  purchases:
+    create:
+      success: 'Purchase was successfully added.'
+    update:
+      success: 'Purchase was successfully updated.'
+    delete:
+      success: 'Purchase was successfully removed.'
