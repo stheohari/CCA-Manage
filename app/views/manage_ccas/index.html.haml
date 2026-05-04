@@ -114,6 +114,36 @@
           .page-header-container
             = render 'shared/page_header', title: 'Upload CCAs', small_text: 'Upload CCAs to streamline the process of adding them to the system.'
 
+          = turbo_frame_tag 'upload_form' do
+            = simple_form_for :upload, url: import_ccas_ccas_path, html: { id: 'upload-form', data: { turbo_frame: 'upload_form' } } do |form|
+              .modal-body
+                - if flash[:alert]
+                  .alert.alert-danger.small.py-2= flash[:alert]
+
+                .p-2
+                  = form.input :document, as: :file, required: true,
+                    label: 'Upload Excel files with a list of suppliers.',
+                    hint: 'Expected CSV headers: supplier_name, supplier_code, trusted',
+                    input_html: { multiple: true, accept: '.xlsx', class: 'form-control mt-2' }
+                  %span.small.text-primary.fw-bold.mb-2
+                    This section will soon contain information about what the file should contain.
+                  = link_to 'ccas/import-example' do
+                    .icon-btn
+                      = bootstrap_icon 'file-earmark-spreadsheet'
+                    .span-container
+                      %span Example/template file
+
+                #progress-container.d-none.mt-4
+                  %span.small.text-primary.fw-bold.mb-2
+                    Please wait, processing files...
+                  .progress{ style: "height: 10px;" }
+                    .progress-bar.progress-bar-striped.progress-bar-animated{ role: 'progressbar', style: 'width: 100%' }
+
+              .modal-footer.d-flex.justify-content-between
+                %button.btn.btn-secondary#upload-cancel-btn{ type: 'button', data: { bs_dismiss: 'modal' } }
+                  Cancel
+                = form.button :submit, 'Upload File', class: 'btn btn-primary', id: 'upload-submit-btn'
+
       - if @active_tab == 'ccas-create'
         .tab-pane.fade#ccas-create{ role: 'tabpanel', class: ('active show' if @active_tab == 'ccas-create') }
           .page-header-container

@@ -25,14 +25,15 @@ Rails.application.routes.draw do
   # global purchases page
   resources :items, only: %i[index]
 
-  # cca management page (admins), show (academic), overview (staff), purchases
-  get 'ccas/import', to: 'ccas#import'
-  post 'ccas/import', to: 'ccas#import_ccas'
-  get 'ccas/import-example', to: 'ccas#import_example'
+  # show (academic), overview (staff), purchases
+  # get 'ccas/import', to: 'ccas#import'
+  # post 'ccas/import', to: 'ccas#import_ccas'
+  # get 'ccas/import-example', to: 'ccas#import_example'
   resources :ccas, only: %i[index show] do
     collection do
       get :purchases
       get :overview
+      post :import_ccas
     end
   end
 

@@ -1,11 +1,3 @@
--# - if can?(:import, Cca)
-- content_for :extra_icons do
-  = link_to '/ccas/import', data: { turbo_frame: 'remote_modal' }, class: 'sliding-container' do
-    .icon-btn
-      = bootstrap_icon 'upload'
-    .span-container
-      %span Import CCA
-
 .page-header-container
   = render 'shared/page_header', title: 'CCA Overview', small_text: 'An overview of the selected CCA.'
 
