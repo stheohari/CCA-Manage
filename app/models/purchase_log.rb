@@ -5,6 +5,7 @@
 # Table name: purchase_logs
 #
 #  id            :bigint           not null, primary key
+#  comment       :string
 #  field_changed :string           not null
 #  new_value     :string           not null
 #  old_value     :string           not null

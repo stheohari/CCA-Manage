@@ -116,9 +116,34 @@ RSpec.describe User do
       expect(assoc.options[:dependent]).to eq(:restrict_with_error)
     end
 
-    it 'has many ccas through academic_accesses' do
+    it 'has many ccas through active_academic_accesses' do
       assoc = described_class.reflect_on_association(:ccas)
-      expect(assoc.options[:through]).to eq(:academic_accesses)
+      expect(assoc.macro).to eq(:has_many)
+      expect(assoc.options[:through]).to eq(:active_academic_accesses)
+    end
+
+    it 'excludes ccas from revoked academic_accesses' do
+      user = create(:user)
+      active_cca   = create(:cca)
+      revoked_cca  = create(:cca)
+      team_role    = TeamRole.find_or_create_by!(role_type: RoleTypeAcademic::STUDENT, role_name: 'Member')
+
+      AcademicAccess.create!(user: user, cca: active_cca,  team_role: team_role, assigned_by: user)
+      AcademicAccess.create!(user: user, cca: revoked_cca, team_role: team_role, assigned_by: user, revoked_at: Time.current)
+
+      expect(user.ccas).to contain_exactly(active_cca)
+    end
+
+    it 'excludes revoked rows from active_staff_accesses' do
+      user = create(:user)
+      active_role = StaffAccess.create!(
+        user: user, role: RoleMee::SAFETY_TEAM, assigned_by: user
+      )
+      revoked_role = StaffAccess.create!(
+        user: user, role: RoleMee::FINANCE_TEAM, assigned_by: user, revoked_at: 1.day.ago
+      )
+
+      expect(user.active_staff_accesses).to contain_exactly(active_role)
     end
 
     it 'has many team_roles through academic_accesses' do
