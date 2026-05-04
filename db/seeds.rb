@@ -37,7 +37,7 @@ User.delete_all
 
 james = User.create!(
   username: 'el1jss', first_name: 'James', surname: 'Screaton',
-  email: 'j.screaton@sheffield.ac.uk', user_type: UserType::STAFF,
+  email: 'j.screaton@sheffield.ac.uk', user_type: UserType::STAFF
 )
 
 # Team 29 Users ---------
@@ -61,6 +61,11 @@ anna = User.create!(
 owen = User.create!(
   username: 'acb23ob', first_name: 'Owen', surname: 'Brooks',
   email: 'obrooks1@sheffield.ac.uk', user_type: UserType::NONE
+)
+
+harry = User.create!(
+  username: 'aca24hej', first_name: 'Harry', surname: 'James',
+  email: 'hejames2006@sheffield.ac.uk', user_type: UserType::STAFF
 )
 
 # ------------------------------------------------------------------------------
@@ -92,10 +97,7 @@ george = User.create!(
   username: 'George987', first_name: 'George', surname: 'Garcia',
   email: 'george@example.com', user_type: UserType::STAFF
 )
-harry = User.create!(
-  username: 'Harry111', first_name: 'Harry', surname: 'Martinez',
-  email: 'harry@example.com', user_type: UserType::STAFF
-)
+
 isobel = User.create!(
   username: 'Isobel222', first_name: 'Isobel', surname: 'Philpott',
   email: 'isobel@example.com', user_type: UserType::STAFF
@@ -576,7 +578,8 @@ ItemCategory.insert_all!(item_categories_data)
 
 # Base Approval Steps ---------
 
-[engine_purchase, pcb_purchase, energy_purchase, peripherals_purchase, coffee_purchase, phone_purchase, filament_purchase].each do |purchase|
+[engine_purchase, pcb_purchase, energy_purchase, peripherals_purchase, coffee_purchase, phone_purchase,
+ filament_purchase].each do |purchase|
   ApprovalStep.create!(reviewer: purchase.requestor, purchase: purchase, stage: Stage::REQUESTED)
   current_step = ApprovalStep.create!(purchase: purchase, stage: Stage::MEE_SAFETY_REVIEW, updated_at: Time.now)
   purchase.update_columns(approval_step_id: current_step.id)
@@ -686,8 +689,11 @@ phone_purchase.update_columns(approval_step_id: phone_recent_step.id)
 
 # Add ApprovalSteps for hollow purchases for cca purchases page testing
 ApprovalStep.create(purchase_id: hollow_purchase_one.id, stage: Stage::ORDER_PLACED)
-ApprovalStep.create(purchase_id: hollow_purchase_two.id, stage: Stage::ORDER_APPROVED, reviewer_action: ReviewerAction::APPROVE, reviewer_id: david.id)
-ApprovalStep.create(purchase_id: hollow_purchase_three.id, stage: Stage::ORDER_APPROVED, reviewer_action: ReviewerAction::DECLINE, reviewer_id: david.id, comment: 'This purchase is not approved due to safety concerns.')
+ApprovalStep.create(purchase_id: hollow_purchase_two.id, stage: Stage::ORDER_APPROVED,
+                    reviewer_action: ReviewerAction::APPROVE, reviewer_id: david.id)
+ApprovalStep.create(purchase_id: hollow_purchase_three.id, stage: Stage::ORDER_APPROVED,
+                    reviewer_action: ReviewerAction::DECLINE, reviewer_id: david.id,
+                    comment: 'This purchase is not approved due to safety concerns.')
 
 hollow_purchase_one.log_creator_id = david.id
 hollow_purchase_two.log_creator_id = david.id
@@ -717,18 +723,50 @@ filament_purchase.update_columns(approval_step_id: fil_recent_step.id)
 # ------------------------------------------------------------------------------
 
 purchase_request_approved = Notification.create!(
-  title: 'Purchase Request Approved', message: 'Your purchase request has been approved.'
+  title: 'Purchase Request Approved', message: 'Your purchase request has been approved.', priority: Priority::NOT_URGENT
 )
 purchase_request_rejected = Notification.create!(
-  title: 'Purchase Request Rejected', message: 'Your purchase request has been rejected.'
+  title: 'Purchase Request Rejected', message: 'Your purchase request has been rejected.', priority: Priority::URGENT
 )
 budget_update = Notification.create!(
-  title: 'Budget Update', message: 'Your budget has been updated.'
+  title: 'Budget Update', message: 'Your budget has been updated.', priority: Priority::URGENT
+)
+purchase_request_new = Notification.create!(
+  title: 'New Purchase Request', message: 'A new purchase request has been made by this cca.', priority: Priority::NOT_URGENT
+)
+purchase_request_reached_reviewer = Notification.create!(
+  title: 'Purchase Request Under Review', message: 'Your purchase request is currently being reviewed.', priority: Priority::URGENT
+)
+purchase_unable_to_review = Notification.create!(
+  title: 'Unable To Order', message: 'Unable to order your requested items due to shipping laws.', priority: Priority::URGENT
+)
+budget_warning = Notification.create!(
+  title: 'Budget Warning', message: 'This would tip you over your allocated budget.', priority: Priority::NOT_URGENT
+)
+purchase_request_more_info = Notification.create!(
+  title: 'More Info Needed', message: 'We require more information for this purchase request.', priority: Priority::URGENT
+)
+budget_too_low = Notification.create!(
+  title: 'Budget Too Low', message: 'WARNING : this request will send your budget to below 0.', priority: Priority::URGENT
+)
+budgets_exhausted = Notification.create!(
+  title: 'Budgets Exhausted', message: 'WARNING : this request will exhaust all your budgets.', priority: Priority::URGENT
+)
+purchase_incompatible = Notification.create!(
+  title: 'Incompatible Items', message: 'Some of the items in this purchase request are incompatible with each other.', priority: Priority::URGENT
 )
 
 user_notifications_data = [
-  { receiver_id: alice.id, notification_id: purchase_request_approved.id },
-  { receiver_id: bob.id, notification_id: purchase_request_rejected.id },
-  { receiver_id: charlie.id, notification_id: budget_update.id }
+  { receiver_id: harry.id, notification_id: purchase_request_approved.id },
+  { receiver_id: harry.id, notification_id: purchase_request_rejected.id },
+  { receiver_id: harry.id, notification_id: budget_update.id },
+  { receiver_id: harry.id, notification_id: purchase_request_new.id },
+  { receiver_id: harry.id, notification_id: budget_warning.id },
+  { receiver_id: harry.id, notification_id: purchase_request_reached_reviewer.id },
+  { receiver_id: harry.id, notification_id: purchase_unable_to_review.id },
+  { receiver_id: harry.id, notification_id: purchase_request_more_info.id },
+  { receiver_id: harry.id, notification_id: budgets_exhausted.id },
+  { receiver_id: harry.id, notification_id: budget_too_low.id },
+  { receiver_id: harry.id, notification_id: purchase_incompatible.id }
 ]
 UserNotification.insert_all!(user_notifications_data)

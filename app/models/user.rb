@@ -44,8 +44,9 @@ class User < ApplicationRecord
   # --- Associations ---
   has_many :staff_accesses, dependent: :restrict_with_error
   has_many :academic_accesses, dependent: :restrict_with_error
+  has_many :active_academic_accesses, -> { where(revoked_at: nil) }, class_name: 'AcademicAccess'
   has_many :assigned_trainings, dependent: :restrict_with_error
-  has_many :ccas, through: :academic_accesses
+  has_many :ccas, through: :active_academic_accesses
   has_many :team_roles, through: :academic_accesses
   has_many :training_modules, through: :assigned_trainings
   has_many :user_notifications, inverse_of: :receiver
@@ -256,5 +257,9 @@ class User < ApplicationRecord
 
   def set_default_user_type
     self.user_type ||= UserType::ACADEMIC
+  end
+
+  def unread_notifications
+    user_notifications.active.includes(:notification)
   end
 end

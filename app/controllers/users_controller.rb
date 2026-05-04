@@ -77,7 +77,7 @@ class UsersController < ApplicationController
           @searched_user = User.find_by(username: @ldap_user[:username])
           @ldap_user_type = User.get_ldap_user_account_type(params[:user_lookup])
         else
-          @search_error = "No UOS user found for '#{params[:user_lookup]}'."
+          @search_error = "No UoS user found for '#{params[:user_lookup]}'."
         end
       end
 
