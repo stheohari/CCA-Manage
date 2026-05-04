@@ -2,8 +2,10 @@
 
 # Getting the first user account
 Rails.application.config.after_initialize do
-  # Ensuring there's not something set up already
-  if User.none?
+  if Rails.env.test?
+    Rails.logger.info('In test environment, skipping initial user creation.')
+  elsif User.none?
+    # Ensuring there's not something set up already
     Rails.logger.info('User table is empty, creating first account.')
 
     env_file_path = "#{Rails.env}.env"
