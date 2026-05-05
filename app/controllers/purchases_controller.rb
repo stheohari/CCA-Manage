@@ -243,17 +243,18 @@ class PurchasesController < ApplicationController
       safety_reviewers = User.joins(:staff_accesses)
                              .where(staff_accesses: { role: [RoleMee::SAFETY_TEAM, RoleMee::SAFETY_COORDINATOR],
                                                       revoked_at: nil })
+                             .distinct
       NotificationService.send_to(
         users: safety_reviewers,
         title: 'New Purchase Request',
         message: 'A new purchase request has been submitted and requires your review.',
-        priority: 'urgent'
+        priority: Priority::URGENT
       )
       NotificationService.send_to(
         users: @purchase.requestor,
         title: 'Purchase Request Submitted',
         message: 'Your purchase request has been submitted and is awaiting safety review.',
-        priority: 'not_urgent'
+        priority: Priority::NOT_URGENT
       )
 
       items_payload.each do |item_payload|
@@ -432,17 +433,18 @@ class PurchasesController < ApplicationController
       finance_reviewers = User.joins(:staff_accesses)
                               .where(staff_accesses: { role: [RoleMee::FINANCE_TEAM, RoleMee::FINANCE_COORDINATOR],
                                                        revoked_at: nil })
+                              .distinct
       NotificationService.send_to(
         users: finance_reviewers,
         title: 'Purchase Request Awaiting Finance Review',
         message: 'A purchase request has passed safety review and requires your review.',
-        priority: 'urgent'
+        priority: Priority::URGENT
       )
       NotificationService.send_to(
         users: @purchase.requestor,
         title: 'Purchase Request Update',
         message: 'Your purchase request has passed safety review and is now awaiting finance review.',
-        priority: 'not_urgent'
+        priority: Priority::NOT_URGENT
       )
     when Stage::ORDER_APPROVED
       technicians = User.joins(:staff_accesses)
@@ -451,13 +453,13 @@ class PurchasesController < ApplicationController
         users: technicians,
         title: 'Purchase Request Approved',
         message: 'A purchase request has been approved and is ready to be ordered.',
-        priority: 'urgent'
+        priority: Priority::URGENT
       )
       NotificationService.send_to(
         users: @purchase.requestor,
         title: 'Purchase Request Approved',
         message: 'Your purchase request has been approved and will be ordered shortly.',
-        priority: 'not_urgent'
+        priority: Priority::NOT_URGENT
       )
     end
 
@@ -487,7 +489,7 @@ class PurchasesController < ApplicationController
       users: @purchase.requestor,
       title: 'Purchase Request Declined',
       message: 'Your purchase request has been declined. Please review the comments for more information.',
-      priority: 'not_urgent'
+      priority: Priority::NOT_URGENT
     )
 
     redirect_to @purchase, notice: 'Purchase request declined.'
@@ -517,7 +519,7 @@ class PurchasesController < ApplicationController
       users: @purchase.requestor,
       title: 'More Information Required',
       message: 'A reviewer has requested more information on your purchase request. Please review their comments and update your request.',
-      priority: 'not_urgent'
+      priority: Priority::NOT_URGENT
     )
 
     redirect_to @purchase, notice: 'More information requested from the student.'
@@ -550,6 +552,8 @@ class PurchasesController < ApplicationController
       comment: comment
     )
 
+    notify_stage_reviewers(target_stage)
+
     redirect_to @purchase, notice: "Request sent back to #{Stage.humanise(target_stage)}."
   rescue ActiveRecord::RecordInvalid, RuntimeError => e
     redirect_to @purchase, alert: "Could not send back: #{e.message}"
@@ -579,6 +583,13 @@ class PurchasesController < ApplicationController
 
     @purchase.mark_ordered!(user: current_user)
 
+    NotificationService.send_to(
+      users: @purchase.requestor,
+      title: 'Purchase Request Ordered',
+      message: 'Your purchase request has been ordered.',
+      priority: Priority::NOT_URGENT
+    )
+
     redirect_to @purchase, notice: 'Purchase marked as ordered.'
   rescue ActiveRecord::RecordInvalid, RuntimeError => e
     redirect_to @purchase, alert: "Could not mark as ordered: #{e.message}"
@@ -601,7 +612,7 @@ class PurchasesController < ApplicationController
       users: @purchase.requestor,
       title: 'Purchase Unable to be Ordered',
       message: 'Your purchase request could not be ordered. Please review the comments and provide an alternative supplier.',
-      priority: 'urgent'
+      priority: Priority::URGENT
     )
 
     redirect_to @purchase,
@@ -781,9 +792,8 @@ class PurchasesController < ApplicationController
     end
 
     submitted_total_cost = decimal_param(purchase_field(:total_cost))
-    if items.any? && !submitted_total_cost.nil? && items.sum do |item|
-      item[:quantity] * item[:unit_cost]
-    end != submitted_total_cost
+    if items.any? && !submitted_total_cost.nil? &&
+      items.sum { |item| item[:quantity] * item[:unit_cost] } != submitted_total_cost
       errors << 'Total cost must equal the sum of item costs.'
     end
 
@@ -1141,4 +1151,24 @@ class PurchasesController < ApplicationController
       priority: Priority::NOT_URGENT
     )
   end
+
+  def notify_stage_reviewers(stage)
+    roles = case stage
+            when Stage::MEE_SAFETY_REVIEW then [RoleMee::SAFETY_TEAM, RoleMee::SAFETY_COORDINATOR]
+            when Stage::MEE_FINANCE_REVIEW then [RoleMee::FINANCE_TEAM, RoleMee::FINANCE_COORDINATOR]
+            else return
+            end
+
+    reviewers = User.joins(:staff_accesses)
+                    .where(staff_accesses: { role: roles, revoked_at: nil })
+                    .distinct
+
+    NotificationService.send_to(
+      users: reviewers,
+      title: 'Purchase Request Returned to Your Stage',
+      message: "A purchase request has been sent back to #{Stage.humanise(stage)} and requires your attention.",
+      priority: Priority::URGENT
+    )
+  end
+
 end
