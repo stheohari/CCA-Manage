@@ -470,3 +470,32 @@
   color: hsl(36, 100%, 30%);
   border-color: hsl(42 100% 50%);
 }
+
+
+.cool-stripes {
+  tr:nth-child(even) {
+    td {
+      background-color: var(--low-contrast-purple);
+    }
+  }
+}
+.hoverable-row:hover > * {
+  background-color: rgba(var(--UOS-purple-rgb), 0.2) !important;
+  /*background-color: var(--less-contrast-purple);*/
+}
+
+.hoverable-row > td {
+  vertical-align: middle;
+  padding-bottom: 1rem !important;
+  padding-top: 1rem !important;
+}
+.hoverable-row:hover .hover-mix-background {
+  background-color: #00000000;
+}
+.clickable-row {
+  cursor: pointer;
+}
+.hoverable-row:hover .request-title {
+  text-decoration: underline;
+  color: rgb(var(--bs-primary-rgb));
+}

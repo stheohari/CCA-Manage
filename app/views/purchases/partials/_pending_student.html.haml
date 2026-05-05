@@ -24,36 +24,11 @@
   });
   });
 
-:css
-  .hoverable-row:hover > * {
-    background-color: rgba(var(--UOS-purple-rgb), 0.2);
-  }
-  .hoverable-row:hover > td {
-    padding-bottom: 1.3rem !important;
-    padding-top: 1.3rem !important;
-    transition: padding-top 0.05s ease-in, padding-bottom 0.05s ease-in;
-  }
-  .hoverable-row > td {
-    vertical-align: middle;
-    padding-bottom: 1rem !important;
-    padding-top: 1rem !important;
-    transition: padding-top 0.05s ease-out, padding-bottom 0.05s ease-out;
-  }
-  .hoverable-row:hover .hover-mix-background {
-    background-color: #00000000;
-  }
-  .clickable-row {
-    cursor: pointer;
-  }
-  .hoverable-row:hover .request-title {
-    text-decoration: underline;
-    color: rgb(var(--bs-primary-rgb));
-  }
 
 .card.overflow-hidden
-  .card-body.p-0
+  .card-body.p-0{style: "overflow-x: scroll;"}
     - if requests.any?
-      %table.table.table-striped.table-hover.m-0
+      %table.table.m-0.cool-stripes{style: "min-width: 1090px;"}
         %thead
           %tr
             %th.text-white{style: "background-color: var(--UOS-purple);"}(scope="col") Status
@@ -61,6 +36,7 @@
             %th.text-white{style: "background-color: var(--UOS-purple);"}(scope="col") Stage
             %th.text-white{style: "background-color: var(--UOS-purple);"}(scope="col") Supplier
             %th.text-white.pe-4{style: "background-color: var(--UOS-purple); width: 1%; white-space: nowrap;"}(scope="col") Last Updated
+            %th{style: "background-color: var(--UOS-purple);"}(scope="col")
         %tbody
           - requests.each do |request|
             - awaiting_response = request.awaiting_student_response?
@@ -120,6 +96,7 @@
                 .small= request.updated_at.strftime("%d/%m/%y")
                 .small= request.updated_at.strftime("%l:%M%P")
 
+              %td.small.ps-4.pe-4.text-secondary{style: "min-width: 0px; width: 1%; white-space: nowrap;"} Click for more info
 
     -# - unless requests.any?
     -#   .no-pending-requests
