@@ -1,0 +1,40 @@
+.page-header-container
+  = render 'shared/page_header', title: "#{@cca.title} Budgets", small_text: "An overview of all budgets for the #{@cca.title} CCA."
+
+%div.budgets-views#index-budgets
+  .row.centered
+    = link_to 'New Budget', new_cca_budget_path(@cca), class: "badge btn"
+    = link_to "Back to CCA", cca_path(@cca), class: "badge btn"
+
+  %h3 Total Budget: #{@total_budget}
+  = pie_chart(@budgets_values, colors: @pie_colours, library: { title: { display: true, text: 'Budget Distribution' } })
+
+  .table-container
+    %table.table
+      %thead
+        %tr
+          %th Cost Code
+          %th Type
+          %th Purpose
+          %th Value (£)
+          %th Actions
+      %tbody
+        - @budgets.each do |budget|
+          %tr
+            %td= budget.cost_code
+            %td= budget.budget_type
+            %td= budget.purpose
+            %td= budget.budget_data.last&.value || 0.0
+            %td
+              .badge.badge-info
+                = link_to cca_budget_path(@cca, budget) do
+                  = bootstrap_icon 'eye'
+                  %span Show
+              .badge.badge-warning
+                = link_to edit_cca_budget_path(@cca, budget) do
+                  = bootstrap_icon 'pencil'
+                  %span Edit
+              .badge.badge-danger
+                = link_to cca_budget_path(@cca, budget),  data: {turbo_method: :delete, turbo_confirm: 'Are you sure you want to delete this budget?' } do
+                  = bootstrap_icon 'trash'
+                  %span Delete
