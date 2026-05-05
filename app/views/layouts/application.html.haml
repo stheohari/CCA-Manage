@@ -73,7 +73,8 @@
 
             -# DASHBOARD
             %li.nav-item
-              = link_to root_path, class: get_nav_link_active("/dashboard/#{current_user.user_type}") do
+              - user_dashboard_path = @user_cca.present? && current_user.academic_accesses.any? ? "/dashboard/#{current_user.user_type}" : "/dashboard/none"
+              = link_to root_path, class: get_nav_link_active(user_dashboard_path) do
                 = bootstrap_icon 'house'
                 Dashboard
 

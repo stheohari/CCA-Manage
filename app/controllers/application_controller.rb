@@ -50,6 +50,14 @@ class ApplicationController < ActionController::Base
 
     session[:user_cca_id] = @user_cca&.id
   end
+  def set_user_cca
+    @user_cca = if current_user&.user_type == UserType::ACADEMIC
+                  current_user.academic_accesses.first&.cca
+                elsif current_user&.user_type == UserType::STAFF
+                  Cca.active.first
+                end
+    session[:user_cca_id] = @user_cca&.id
+  end
 
   def not_found
     redirect_back_or_to("/404")
