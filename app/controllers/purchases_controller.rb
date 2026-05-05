@@ -7,7 +7,7 @@ class PurchasesController < ApplicationController
   # load_and_authorize_resource except: %i[pending]
   before_action :load_purchase,
                 only: %i[approve decline request_more_info send_back withdraw mark_ordered mark_unable_to_order
-                         takeover]
+                         takeover escalate]
   before_action :block_if_awaiting_student_response, only: %i[approve decline request_more_info send_back]
 
   PURCHASE_FIELDS = %i[
@@ -100,7 +100,7 @@ class PurchasesController < ApplicationController
 
         pdf = PurchaseOrderPdf.new(@purchase)
         send_data pdf.render,
-                  filename: "EpiManage-Purchase-#{@purchase.id}-#{Date.current}.pdf",
+                  filename: "CCAManage-Purchase-#{@purchase.id}-#{Date.current}.pdf",
                   type: 'application/pdf',
                   disposition: 'attachment'
       end
@@ -624,6 +624,41 @@ class PurchasesController < ApplicationController
     redirect_to @purchase, alert: "Could not mark as unable to order: #{e.message}"
   end
 
+  # Reviewer escalates a stalled request to the CCA's Academic Leads.
+  # Reason required. Recipients = Academic Leads + requestor + previous
+  # requestor (if any), excluding the escalator. Email is queued via
+  # delayed_job so the controller returns immediately.
+  def escalate
+    authorize! :escalate, @purchase
+
+    comment = params[:comment].to_s.strip
+    if comment.blank?
+      redirect_to @purchase, alert: 'A reason is required when escalating a request.'
+      return
+    end
+
+    if @purchase.escalated?
+      redirect_to @purchase, alert: 'This request has already been escalated.'
+      return
+    end
+
+    if @purchase.cca.academic_leads.empty?
+      redirect_to @purchase,
+                  alert: 'Cannot escalate: this CCA has no Academic Lead assigned. Please contact a system administrator.'
+      return
+    end
+
+    recipients = @purchase.escalation_recipients(excluding: current_user)
+
+    @purchase.escalate!(escalator: current_user, comment: comment)
+    EscalationMailer.notify_academic_leads(@purchase, recipients).deliver_later
+
+    redirect_to @purchase,
+                notice: "Request escalated. #{recipients.size} #{'recipient'.pluralize(recipients.size)} will be notified by email."
+  rescue ActiveRecord::RecordInvalid, RuntimeError => e
+    redirect_to @purchase, alert: "Could not escalate: #{e.message}"
+  end
+
   # Elevated student (Finance Officer / Safety Officer / Project Lead with
   # finance training) takes over another student's request (REQ-22).
   # Reason required. Original requestor is notified and loses edit/withdraw
@@ -642,7 +677,9 @@ class PurchasesController < ApplicationController
         new_requestor: current_user,
         comment: comment
       )
+      displaced_user = User.find(displaced_requestor_id)
       notify_displaced_requestor(displaced_requestor_id, comment)
+      TakeoverMailer.takeover_notice(@purchase, current_user, displaced_user, comment).deliver_later
     end
 
     redirect_to @purchase, notice: 'Purchase request taken over. The original requestor has been notified.'

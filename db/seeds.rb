@@ -55,7 +55,7 @@ ActiveRecord::Base.transaction do
   end
   saul = User.find_or_create_by!(username: 'ace23st') do |u|
     u.first_name = 'Saul'; u.surname = 'Theohari'
-    u.email = 'sigmaballs@eg.com'; u.user_type = UserType::ACADEMIC
+    u.email = 's.theohari@sheffield.ac.uk'; u.user_type = UserType::ACADEMIC
   end
   estella = User.find_or_create_by!(username: 'acb23ep') do |u|
     u.first_name = 'Estella'; u.surname = 'Perkons'
@@ -115,7 +115,7 @@ ActiveRecord::Base.transaction do
 
   alice = User.find_or_create_by!(username: 'alice128') do |u|
     u.first_name = 'Alice'; u.surname = 'Smith'
-    u.email = 'alicesmith1@Sheffield.com'; u.user_type = UserType::ACADEMIC
+    u.email = 'alice@example.com'; u.user_type = UserType::ACADEMIC
   end
   charlie = User.find_or_create_by!(username: 'charlie456') do |u|
     u.first_name = 'Charlie'; u.surname = 'Brown'
@@ -147,7 +147,7 @@ ActiveRecord::Base.transaction do
   end
   alex = User.find_or_create_by!(username: 'oscar888') do |u|
     u.first_name = 'Alex'; u.surname = 'White'
-    u.email = 'oscar@example.com'; u.user_type = UserType::ACADEMIC
+    u.email = 'alex@example.com'; u.user_type = UserType::ACADEMIC
   end
   paul = User.find_or_create_by!(username: 'paul999') do |u|
     u.first_name = 'Paul'; u.surname = 'Harris'
@@ -185,7 +185,6 @@ ActiveRecord::Base.transaction do
     [david.id,   RoleMee::ADMIN_TEAM],
     [isobel.id,  RoleMee::READ_ONLY_REVIEWER],
     [jordan.id,  RoleMee::CCA_TECHNICIAN],
-    [anna.id,    RoleMee::SAFETY_COORDINATOR],
     [estella.id, RoleMee::ADMIN_TEAM],
     [james.id,   RoleMee::FINANCE_TEAM],
     [conrad.id,  RoleMee::FINANCE_TEAM]
@@ -220,21 +219,21 @@ ActiveRecord::Base.transaction do
   # ==========================================================================
   puts '[5/13] assigned trainings...'
 
-  finance_completed = [alex, saul, conrad, anna, eve, tom]
+  finance_completed = [alex, conrad, anna, eve, tom]
   finance_completed.each do |user|
     AssignedTraining.find_or_create_by!(user_id: user.id, training_id: finance.id) do |at|
       at.creator_id = david.id
       at.marker_id = david.id
-      at.completed_at = Time.zone.now
+      at.completed_at = Time.current
     end
   end
 
   # other completions
   AssignedTraining.find_or_create_by!(user_id: alice.id, training_id: health_safety.id) do |at|
-    at.creator_id = david.id; at.marker_id = david.id; at.completed_at = Time.zone.now
+    at.creator_id = david.id; at.marker_id = david.id; at.completed_at = Time.current
   end
   AssignedTraining.find_or_create_by!(user_id: paul.id, training_id: driving.id) do |at|
-    at.creator_id = david.id; at.marker_id = david.id; at.completed_at = Time.zone.now
+    at.creator_id = david.id; at.marker_id = david.id; at.completed_at = Time.current
   end
 
   # pending (not yet completed)
@@ -249,6 +248,8 @@ ActiveRecord::Base.transaction do
   # ==========================================================================
   puts '[6/13] CCAs...'
 
+  # One-shot migrations: rename old CCAs if they exist. Safe to remove after
+  # all environments have been migrated and the old names are no longer present.
   if (legacy = Cca.find_by(title: 'Computer Science'))
     legacy.update!(
       title: 'Sheffield Robotics Lab',
@@ -295,10 +296,6 @@ ActiveRecord::Base.transaction do
   physics_budget  = Budget.find_by(cost_code: 'C003') ||
                     Budget.create_budget('C003', BudgetType::COST_CENTRE, physics.id, 1000.0, david.id, 'Physics budget')
 
-  # legacy budget aliases used by older filler purchases
-  comp_sci_budget     = Budget.find_by(cost_code: 'C001') || srl_cost_centre
-  comp_sci_more_money = Budget.find_by(cost_code: 'X123') || srl_x_account
-
   # ==========================================================================
   # Section 8: Team roles
   # ==========================================================================
@@ -330,10 +327,10 @@ ActiveRecord::Base.transaction do
 
   cca_memberships = [
     # Sheffield Robotics Lab
-    [alice,   sheffield_robotics, project_lead],
+    [alice,   sheffield_robotics, safety_officer],
     [charlie, sheffield_robotics, academic_lead],
     [alex,    sheffield_robotics, finance_officer],
-    [lisa,    sheffield_robotics, project_lead],
+    [lisa,    sheffield_robotics, student_role],
     [saul,    sheffield_robotics, project_lead],
     [anna,    sheffield_robotics, project_lead],
     [mia,     sheffield_robotics, student_role],
@@ -451,9 +448,20 @@ ActiveRecord::Base.transaction do
       purpose: 'Two-layer power-distribution PCB plus matching ribbon cable and lead-free solder paste for the autonomous platform mainboard.',
       risk_assessment_url: 'https://drive.google.com/file/d/SRL-pcb-RA/view'
     )
-    Item.create!(purchase: pcb, description: 'JLCPCB 2-layer FR-4 PCB, 100x80mm', product_code: 'JLC-PCB-2L', product_url: 'https://jlcpcb.com', quantity: 5, unit_cost: 14.50, vat_included: false, is_original_purchase: true)
-    Item.create!(purchase: pcb, description: '20-way ribbon cable, 1m, 28AWG', product_code: 'RIB-20-1M', product_url: 'https://jlcpcb.com/ribbon', quantity: 2, unit_cost: 6.20, vat_included: false, is_original_purchase: true)
-    Item.create!(purchase: pcb, description: 'Sn99.3/Cu0.7 lead-free solder paste, 250g jar', product_code: 'PASTE-250', product_url: 'https://jlcpcb.com/solder-paste', quantity: 1, unit_cost: 38.00, vat_included: false, is_original_purchase: true)
+    Item.create!(purchase: pcb, description: 'JLCPCB 2-layer FR-4 PCB, 100x80mm', product_code: 'JLC-PCB-2L', product_url: 'https://jlcpcb.com', quantity: 5, unit_cost: 14.50, vat_included: false, is_original_purchase: true
+    ).tap do |item|
+      item.item_categories.create!(category: Category::ELECTRICAL, log_creator_id: alex.id)
+      item.item_categories.create!(category: Category::CIRCUITS,   log_creator_id: alex.id)
+    end
+    Item.create!(purchase: pcb, description: '20-way ribbon cable, 1m, 28AWG', product_code: 'RIB-20-1M', product_url: 'https://jlcpcb.com/ribbon', quantity: 2, unit_cost: 6.20, vat_included: false, is_original_purchase: true
+    ).tap do |item|
+      item.item_categories.create!(category: Category::WIRING, log_creator_id: alex.id)
+    end
+    Item.create!(purchase: pcb, description: 'Sn99.3/Cu0.7 lead-free solder paste, 250g jar', product_code: 'PASTE-250', product_url: 'https://jlcpcb.com/solder-paste', quantity: 1, unit_cost: 38.00, vat_included: false, is_original_purchase: true
+    ).tap do |item|
+      item.item_categories.create!(category: Category::MATERIAL, log_creator_id: alex.id)
+      item.item_categories.create!(category: Category::CHEMICAL, log_creator_id: alex.id)
+    end
     pcb.submit!(user: alex)
     pcb.transition_to!(
       next_stage: Stage::MEE_SAFETY_REVIEW,
@@ -475,8 +483,14 @@ ActiveRecord::Base.transaction do
       purpose: 'Used for academic demonstrations and undergraduate teaching aids printed at the Hicks 3D printer bay.',
       risk_assessment_url: 'https://drive.google.com/file/d/PHY-fil-RA/view'
     )
-    Item.create!(purchase: fil, description: 'PLA filament, 1.75mm, red, 1kg spool', product_code: '3DP-RED-175', product_url: 'https://3dprintfilamentuk.com/red', quantity: 5, unit_cost: 18.50, vat_included: false, is_original_purchase: true)
-    Item.create!(purchase: fil, description: 'PLA filament, 1.75mm, grey, 1kg spool', product_code: '3DP-GRY-175', product_url: 'https://3dprintfilamentuk.com/grey', quantity: 5, unit_cost: 18.50, vat_included: false, is_original_purchase: true)
+    Item.create!(purchase: fil, description: 'PLA filament, 1.75mm, red, 1kg spool', product_code: '3DP-RED-175', product_url: 'https://3dprintfilamentuk.com/red', quantity: 5, unit_cost: 18.50, vat_included: false, is_original_purchase: true
+    ).tap do |item|
+      item.item_categories.create!(category: Category::MATERIAL, log_creator_id: eve.id)
+    end
+    Item.create!(purchase: fil, description: 'PLA filament, 1.75mm, grey, 1kg spool', product_code: '3DP-GRY-175', product_url: 'https://3dprintfilamentuk.com/grey', quantity: 5, unit_cost: 18.50, vat_included: false, is_original_purchase: true
+    ).tap do |item|
+      item.item_categories.create!(category: Category::MATERIAL, log_creator_id: eve.id)
+    end
     fil.submit!(user: eve)
     fil.transition_to!(next_stage: Stage::MEE_FINANCE_REVIEW, reviewer: frank, action: ReviewerAction::APPROVE, comment: 'Standard PLA, low risk. Approving.')
     fil.transition_to!(next_stage: Stage::ORDER_APPROVED, reviewer: bob, action: ReviewerAction::APPROVE, comment: 'Within budget, supplier on the trusted list. Approving.')
@@ -494,9 +508,19 @@ ActiveRecord::Base.transaction do
       purpose: 'Make car go vroom',  # initially bad, gets corrected
       risk_assessment_url: 'https://drive.google.com/file/d/SRL-engine-RA/view'
     )
-    Item.create!(purchase: eng, description: 'Exhaust manifold, mild steel, 4-2-1 layout', product_code: 'RS-EXH-4221', product_url: 'https://uk.rs-online.com/exh', quantity: 1, unit_cost: 800.00, vat_included: false, is_original_purchase: true)
-    Item.create!(purchase: eng, description: '12V starter battery, 60Ah AGM', product_code: 'RS-BAT-60AH', product_url: 'https://uk.rs-online.com/battery', quantity: 1, unit_cost: 150.00, vat_included: false, is_original_purchase: true)
-    Item.create!(purchase: eng, description: 'Stainless steel intake valve', product_code: 'RS-VAL-SS', product_url: 'https://uk.rs-online.com/valve', quantity: 4, unit_cost: 50.00, vat_included: false, is_original_purchase: true)
+    Item.create!(purchase: eng, description: 'Exhaust manifold, mild steel, 4-2-1 layout', product_code: 'RS-EXH-4221', product_url: 'https://uk.rs-online.com/exh', quantity: 1, unit_cost: 800.00, vat_included: false, is_original_purchase: true
+    ).tap do |item|
+      item.item_categories.create!(category: Category::MECHANICAL, log_creator_id: alex.id)
+    end
+    Item.create!(purchase: eng, description: '12V starter battery, 60Ah AGM', product_code: 'RS-BAT-60AH', product_url: 'https://uk.rs-online.com/battery', quantity: 1, unit_cost: 150.00, vat_included: false, is_original_purchase: true
+    ).tap do |item|
+      item.item_categories.create!(category: Category::ELECTRICAL, log_creator_id: alex.id)
+      item.item_categories.create!(category: Category::CHEMICAL,   log_creator_id: alex.id)
+    end
+    Item.create!(purchase: eng, description: 'Stainless steel intake valve', product_code: 'RS-VAL-SS', product_url: 'https://uk.rs-online.com/valve', quantity: 4, unit_cost: 50.00, vat_included: false, is_original_purchase: true
+    ).tap do |item|
+      item.item_categories.create!(category: Category::MECHANICAL, log_creator_id: alex.id)
+    end
 
     submitted_at = Time.zone.local(2026, 3, 5, 10, 12)
     eng.submit!(user: alex)
@@ -583,8 +607,15 @@ ActiveRecord::Base.transaction do
       purpose: 'Replaces the lead-acid pack in the autonomous platform with a 48V lithium pack — 30% lighter, doubles run time on the test loop.',
       risk_assessment_url: 'https://drive.google.com/file/d/SRL-bat-RA/view'
     )
-    Item.create!(purchase: bat, description: '48V 30Ah lithium battery pack with BMS', product_code: 'RS-LI-4830', product_url: 'https://uk.rs-online.com/li-pack', quantity: 1, unit_cost: 3800.00, vat_included: false, is_original_purchase: true)
-    Item.create!(purchase: bat, description: 'Lithium charger, 48V 10A, programmable', product_code: 'RS-CHG-4810', product_url: 'https://uk.rs-online.com/li-charger', quantity: 1, unit_cost: 380.00, vat_included: false, is_original_purchase: true)
+    Item.create!(purchase: bat, description: '48V 30Ah lithium battery pack with BMS', product_code: 'RS-LI-4830', product_url: 'https://uk.rs-online.com/li-pack', quantity: 1, unit_cost: 3800.00, vat_included: false, is_original_purchase: true
+    ).tap do |item|
+      item.item_categories.create!(category: Category::ELECTRICAL, log_creator_id: mia.id)
+      item.item_categories.create!(category: Category::CHEMICAL,   log_creator_id: mia.id)
+    end
+    Item.create!(purchase: bat, description: 'Lithium charger, 48V 10A, programmable', product_code: 'RS-CHG-4810', product_url: 'https://uk.rs-online.com/li-charger', quantity: 1, unit_cost: 380.00, vat_included: false, is_original_purchase: true
+    ).tap do |item|
+      item.item_categories.create!(category: Category::ELECTRICAL, log_creator_id: mia.id)
+    end
     bat.submit!(user: mia)
     bat.transition_to!(next_stage: Stage::MEE_FINANCE_REVIEW, reviewer: frank, action: ReviewerAction::APPROVE, comment: 'RA covers the lithium handling and the BMS spec. Approving for finance review.')
   end
@@ -615,9 +646,9 @@ ActiveRecord::Base.transaction do
       requestor_id: eve.id, cca: physics, supplier: lab_equipment, budget: physics_budget,
       brief_description: 'Nuclear Reactor', purpose: 'Purely work purposes, promise'
     )
-    hollow_one = Purchase.create!(requestor_id: alice.id, cca: sheffield_robotics, supplier: tech_supplier, budget: srl_cost_centre, brief_description: 'Hollow Purchase 1', purpose: 'Testing purposes')
-    hollow_two = Purchase.create!(requestor_id: alice.id, cca: sheffield_robotics, supplier: office_essentials, budget: srl_cost_centre, brief_description: 'Hollow Purchase 2', purpose: 'Testing purposes', technical_file_url: 'https://example.com/technical_file.pdf')
-    hollow_three = Purchase.create!(requestor_id: alice.id, cca: sheffield_robotics, supplier: lab_equipment, budget: srl_cost_centre, brief_description: 'Hollow Purchase 3', purpose: 'Testing purposes', risk_assessment_url: 'https://example.com/risk_assessment.pdf')
+    hollow_one = Purchase.create!(requestor_id: alice.id, cca: sheffield_robotics, supplier: tech_supplier, budget: srl_cost_centre, brief_description: 'USB cables and connectors', purpose: 'Replacement USB-C and micro-USB cables for the autonomous platform testing setup')
+    hollow_two = Purchase.create!(requestor_id: alice.id, cca: sheffield_robotics, supplier: office_essentials, budget: srl_cost_centre, brief_description: 'Soldering iron tips and solder', purpose: 'Consumables for ongoing PCB assembly and rework', technical_file_url: 'https://example.com/technical_file.pdf')
+    hollow_three = Purchase.create!(requestor_id: alice.id, cca: sheffield_robotics, supplier: lab_equipment, budget: srl_cost_centre, brief_description: 'Calibration kit for test equipment', purpose: 'Annual calibration kit for dyno rig sensors', risk_assessment_url: 'https://example.com/risk_assessment.pdf')
 
     Item.insert_all!([
       { purchase_id: energy_purchase.id, description: 'Redbull', product_code: '1111', product_url: 'http://example.com/redbull', quantity: 10, unit_cost: 1.99, vat_included: true },
@@ -628,12 +659,12 @@ ActiveRecord::Base.transaction do
       { purchase_id: coffee_purchase.id, description: 'Coffee', product_code: '2308933', product_url: 'http://example.com/coffee', quantity: 2, unit_cost: 10.00, vat_included: true },
       { purchase_id: coffee_purchase.id, description: 'Decaffeinated Coffee', product_code: '2308532', product_url: 'http://example.com/coffee-decaf', quantity: 1, unit_cost: 10.00, vat_included: true },
       { purchase_id: phone_purchase.id, description: 'Phone', product_code: '2308934', product_url: 'http://example.com/phone', quantity: 1, unit_cost: 200.00, vat_included: true },
-      { purchase_id: hollow_one.id, description: 'Hollow Item 1', product_code: '0000001', product_url: 'https://example.com/hollow_item', quantity: 1, unit_cost: 10.00, vat_included: true },
-      { purchase_id: hollow_one.id, description: 'Hollow Item 2', product_code: '0000002', product_url: 'https://example.com/hollow_item', quantity: 2, unit_cost: 10.00, vat_included: false },
-      { purchase_id: hollow_two.id, description: 'Hollow Item 3', product_code: '0000003', product_url: 'https://example.com/hollow_item', quantity: 3, unit_cost: 10.00, vat_included: false },
-      { purchase_id: hollow_three.id, description: 'Hollow Item 4', product_code: '0000004', product_url: 'https://example.com/hollow_item', quantity: 2, unit_cost: 10.00, vat_included: true },
-      { purchase_id: hollow_three.id, description: 'Hollow Item 5', product_code: '0000005', product_url: 'https://example.com/hollow_item', quantity: 1, unit_cost: 10.00, vat_included: true },
-      { purchase_id: hollow_three.id, description: 'Hollow Item 6', product_code: '0000006', product_url: 'https://example.com/hollow_item', quantity: 1, unit_cost: 10.00, vat_included: true }
+      { purchase_id: hollow_one.id, description: 'USB-C cable, 2m, 3A rated', product_code: '0000001', product_url: 'https://example.com/hollow_item', quantity: 1, unit_cost: 10.00, vat_included: true },
+      { purchase_id: hollow_one.id, description: 'Micro-USB B cable, 1m', product_code: '0000002', product_url: 'https://example.com/hollow_item', quantity: 2, unit_cost: 10.00, vat_included: false },
+      { purchase_id: hollow_two.id, description: 'Soldering iron tips pack (5 pcs)', product_code: '0000003', product_url: 'https://example.com/hollow_item', quantity: 3, unit_cost: 10.00, vat_included: false },
+      { purchase_id: hollow_three.id, description: 'RTD temperature sensor calibration block', product_code: '0000004', product_url: 'https://example.com/hollow_item', quantity: 2, unit_cost: 10.00, vat_included: true },
+      { purchase_id: hollow_three.id, description: 'Pressure transducer test kit', product_code: '0000005', product_url: 'https://example.com/hollow_item', quantity: 1, unit_cost: 10.00, vat_included: true },
+      { purchase_id: hollow_three.id, description: 'Certified calibration reference standard', product_code: '0000006', product_url: 'https://example.com/hollow_item', quantity: 1, unit_cost: 10.00, vat_included: true }
     ])
 
     # initial REQUESTED + MEE_SAFETY_REVIEW pending steps for the four submitted ones
@@ -644,13 +675,13 @@ ActiveRecord::Base.transaction do
     end
 
     # ENERGY: declined at safety
-    energy_purchase.current_step.update!(reviewer: frank, reviewer_action: ReviewerAction::DECLINE, comment: 'This much caffeine and sugar is unsafe, and cannot be paid for or approved in any way by the university.', updated_at: 2.weeks.ago)
+    energy_purchase.current_step.update!(reviewer: frank, reviewer_action: ReviewerAction::DECLINE, comment: 'This much caffeine and sugar is unsafe, and cannot be paid for or approved in any way by the university.')
 
     # PHONE: through to ordered
-    phone_purchase.current_step.update!(reviewer: frank, reviewer_action: ReviewerAction::APPROVE, updated_at: 3.weeks.ago)
-    ApprovalStep.create!(reviewer: bob, stage: Stage::MEE_FINANCE_REVIEW, reviewer_action: ReviewerAction::APPROVE, purchase: phone_purchase, updated_at: 3.weeks.ago)
-    ApprovalStep.create!(stage: Stage::ORDER_APPROVED, purchase: phone_purchase, updated_at: 2.weeks.ago, reviewer: jordan, reviewer_action: ReviewerAction::APPROVE)
-    phone_recent = ApprovalStep.create!(stage: Stage::ORDER_PLACED, purchase: phone_purchase, updated_at: 1.week.ago)
+    phone_purchase.current_step.update!(reviewer: frank, reviewer_action: ReviewerAction::APPROVE)
+    ApprovalStep.create!(reviewer: bob, stage: Stage::MEE_FINANCE_REVIEW, reviewer_action: ReviewerAction::APPROVE, purchase: phone_purchase)
+    ApprovalStep.create!(stage: Stage::ORDER_APPROVED, purchase: phone_purchase, reviewer: jordan, reviewer_action: ReviewerAction::APPROVE)
+    phone_recent = ApprovalStep.create!(stage: Stage::ORDER_PLACED, purchase: phone_purchase)
     phone_purchase.update_columns(approval_step_id: phone_recent.id)
 
     # PERIPHERALS, COFFEE: still sitting at safety review (no further action)
@@ -677,11 +708,11 @@ ActiveRecord::Base.transaction do
     ['Budget Update',                 'Your budget has been updated.', Priority::URGENT],
     ['New Purchase Request',          'A new purchase request has been made by this CCA.', Priority::NOT_URGENT],
     ['Purchase Request Under Review', 'Your purchase request is currently being reviewed.', Priority::URGENT],
-    ['Unable To Order',               'Unable to order your requested items due to shipping laws.', Priority::URGENT],
+    ['Unable To Order',               'Unable to order at this time. Please check the comments for the reason and provide an alternative if needed.', Priority::URGENT],
     ['Budget Warning',                'This would tip you over your allocated budget.', Priority::NOT_URGENT],
     ['More Info Needed',              'We require more information for this purchase request.', Priority::URGENT],
-    ['Budget Too Low',                'WARNING : this request will send your budget to below 0.', Priority::URGENT],
-    ['Budgets Exhausted',             'WARNING : this request will exhaust all your budgets.', Priority::URGENT],
+    ['Budget Too Low',                'WARNING: this request will send your budget below your allocated limit.', Priority::URGENT],
+    ['Budgets Exhausted',             'WARNING: this request will exhaust all your budgets.', Priority::URGENT],
     ['Incompatible Items',            'Some of the items in this purchase request are incompatible with each other.', Priority::URGENT]
   ]
   notifications_data.each do |title, message, priority|

@@ -86,6 +86,7 @@ class Purchase < ApplicationRecord
   belongs_to :requestor, class_name: 'User'
   belongs_to :previous_requestor, class_name: 'User', optional: true
   belongs_to :current_step, class_name: 'ApprovalStep', foreign_key: :approval_step_id, optional: true
+  belongs_to :escalated_by, class_name: 'User', optional: true
 
   has_many :approval_steps, dependent: :destroy
   has_many :purchase_logs, dependent: :destroy
@@ -340,5 +341,45 @@ class Purchase < ApplicationRecord
       self.log_creator_id = user.id
       update!(approval_step_id: new_step.id)
     end
+  end
+
+  # Reviewer escalates the purchase to the CCA's Academic Leads (REQ-23).
+  # Once escalated, the purchase cannot be re-escalated.
+  # The workflow stage is unchanged; escalation is a side channel that
+  # notifies named contacts via email without transitioning the request.
+  # Writes a single PurchaseLog row so the timeline shows the event and
+  # the reason.
+  def escalate!(escalator:, comment:)
+    raise 'A reason is required to escalate' if comment.blank?
+    raise 'This request has already been escalated' if escalated?
+
+    ActiveRecord::Base.transaction do
+      update!(
+        escalated_at:      Time.current,
+        escalated_by_id:   escalator.id,
+        escalation_reason: comment
+      )
+      purchase_logs.create!(
+        field_changed: FieldChangedPurchase::ESCALATED,
+        old_value:     'no',
+        new_value:     'yes',
+        creator_id:    escalator.id,
+        comment:       comment
+      )
+    end
+  end
+
+  def escalated?
+    escalated_at.present?
+  end
+
+  # Returns the User records who should receive the REQ-23 escalation email.
+  # Combines the CCA's Academic Leads with the requestor and (if a takeover
+  # has happened) the previous requestor, excluding excluding.
+  def escalation_recipients(excluding: nil)
+    candidates = cca.academic_leads.to_a
+    candidates << requestor if requestor.present?
+    candidates << previous_requestor if previous_requestor.present?
+    candidates.uniq.reject { |u| u.id == excluding&.id }
   end
 end
