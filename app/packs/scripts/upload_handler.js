@@ -17,10 +17,12 @@ document.addEventListener("turbo:submit-start", e => {
     const submitBtn = document.getElementById('upload-submit-btn');
     const cancelBtn = document.getElementById('upload-cancel-btn');
     const progressContainer = document.getElementById('progress-container');
+    const errorAlert = document.getElementById('error-alert');
 
     // disable buttons and show progress bar
     if (submitBtn) submitBtn.disabled = true;
     if (cancelBtn) cancelBtn.disabled = true;
     if (progressContainer) progressContainer.classList.remove('d-none');
+    if (errorAlert) errorAlert.classList.add('d-none');
   }
 })

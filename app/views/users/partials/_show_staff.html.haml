@@ -1,6 +1,6 @@
 -# locals: (user:)
 
-.col-md-6
+.col-lg-6
   .card.modal-card
     .card-header
       %h5.text-uppercase
@@ -33,7 +33,7 @@
           %span.list-info
             = get_datetime_numerical(user.created_at)
 
-.col-md-6
+.col-lg-6
   .card.modal-card
     .card-header
       %h5.text-uppercase
@@ -43,7 +43,7 @@
     .card-body
       %ul.list-group.list-group-flush
         %li.list-group-item
-          = link_to users_path(search_query: @user.username, user_lookup: @user.username, tab: 'staff-roles'), 
+          = link_to users_path(user_lookup: @user.username, tab: 'staff-roles'), 
             target: '_blank', 
             class: 'access-card-link',
             rel: 'noopener' do

@@ -224,6 +224,7 @@ class Ability
     can :manage, AcademicAccess
     can :manage, StaffAccess
     can :assign_role, User
+    can :manage, TeamRole
 
     # Training management (REQ-32, REQ-33, REQ-34)
     can :manage,        TrainingModule
@@ -237,6 +238,7 @@ class Ability
     can :read, User
     can :read, Supplier
     can :read, :audit_trail
+    can :read, :analytics_dashboard
 
     # Supplier Import
     can :import, Supplier

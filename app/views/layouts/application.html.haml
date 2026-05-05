@@ -137,19 +137,19 @@
               %li.nav-subheading
                 %span MANAGE
 
-            -# MANAGE USERS - admins
-            - if can?(:manage, User)
-              %li.nav-item
-                = link_to users_path, class: get_nav_link_active(users_path) do
-                  = bootstrap_icon 'person-gear'
-                  Manage Users
-
             -# MANAGE CCAS - admins
             - if can?(:manage, AcademicAccess) && can?(:manage, Cca)
               %li.nav-item
                 = link_to manage_ccas_path, class: get_nav_link_active(manage_ccas_path) do
                   = bootstrap_icon 'diagram-3'
                   Manage CCAs
+
+            -# MANAGE USERS - admins
+            - if can?(:manage, User)
+              %li.nav-item
+                = link_to users_path, class: get_nav_link_active(users_path) do
+                  = bootstrap_icon 'person-gear'
+                  Manage Users
 
             -# MANAGE TRAINING - staff
             - if can?(:mark_complete, AssignedTraining)

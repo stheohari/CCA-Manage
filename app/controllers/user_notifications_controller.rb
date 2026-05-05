@@ -1,26 +1,22 @@
 # frozen_string_literal: true
 
 class UserNotificationsController < ApplicationController
-  include Pagy::Method
-
-  before_action :authenticate_user!
-
   def index
-    scoped = current_user.user_notifications
-                         .includes(:notification)
-                         .references(:notification)
-                         .order(Arel.sql("
-  CASE
-    WHEN user_notifications.discarded_at IS NULL AND notifications.priority = 'urgent' THEN 1
-    WHEN user_notifications.discarded_at IS NULL AND notifications.priority = 'not_urgent' THEN 2
-    ELSE 3
-  END ASC,
-  user_notifications.created_at DESC
-"))
+    @q = current_user.user_notifications
+                     .includes(:notification)
+                     .references(:notification)
+                     .order(Arel.sql("
+                                    CASE
+                                      WHEN user_notifications.discarded_at IS NULL AND notifications.priority = 'urgent' THEN 1
+                                      WHEN user_notifications.discarded_at IS NULL AND notifications.priority = 'not_urgent' THEN 2
+                                      ELSE 3
+                                    END ASC,
+                                    user_notifications.created_at DESC
+                                  ")).ransack(global_search_params)
 
     result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 10
 
-    @pagy, @user_notifications = pagy(scoped, limit: result_limit)
+    @pagy, @user_notifications = pagy(@q.result, limit: result_limit)
   end
 
   def update
@@ -33,7 +29,7 @@ class UserNotificationsController < ApplicationController
       @user_notification.update(discarded_at: Time.current)
       notice_msg = 'Notification marked as read.'
     end
-    redirect_to user_notifications_path(@user_notification), notice: notice_msg
+    redirect_to user_notifications_path, notice: notice_msg
   end
 
   def clear_all
