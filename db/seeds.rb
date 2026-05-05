@@ -443,7 +443,7 @@ ActiveRecord::Base.transaction do
   unless Purchase.exists?(brief_description: 'PCB stack for autonomous platform power distribution board')
     puts '  [pcb] bounced back at safety...'
     pcb = Purchase.create!(
-      requestor: tom,
+      requestor: alex,
       cca: sheffield_robotics,
       supplier: jlcpcb,
       budget: srl_cost_centre,
@@ -454,7 +454,7 @@ ActiveRecord::Base.transaction do
     Item.create!(purchase: pcb, description: 'JLCPCB 2-layer FR-4 PCB, 100x80mm', product_code: 'JLC-PCB-2L', product_url: 'https://jlcpcb.com', quantity: 5, unit_cost: 14.50, vat_included: false)
     Item.create!(purchase: pcb, description: '20-way ribbon cable, 1m, 28AWG', product_code: 'RIB-20-1M', product_url: 'https://jlcpcb.com/ribbon', quantity: 2, unit_cost: 6.20, vat_included: false)
     Item.create!(purchase: pcb, description: 'Sn99.3/Cu0.7 lead-free solder paste, 250g jar', product_code: 'PASTE-250', product_url: 'https://jlcpcb.com/solder-paste', quantity: 1, unit_cost: 38.00, vat_included: false)
-    pcb.submit!(user: tom)
+    pcb.submit!(user: alex)
     pcb.transition_to!(
       next_stage: Stage::MEE_SAFETY_REVIEW,
       reviewer: frank,
