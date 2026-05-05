@@ -48,12 +48,10 @@ RSpec.describe 'Purchase takeover', type: :request do
   end
 
   let(:purchase) do
-    p = Purchase.create!(
+    Purchase.create!(
       requestor: original_requestor, cca: cca, supplier: supplier, budget: budget,
       brief_description: 'Drone parts', purpose: 'Project build'
-    )
-    p.submit!(user: original_requestor)
-    p
+    ).tap { |purchase| purchase.submit!(user: original_requestor) }
   end
 
   describe 'PATCH /purchases/:id/takeover' do

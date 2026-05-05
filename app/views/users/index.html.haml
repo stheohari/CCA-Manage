@@ -1,5 +1,4 @@
--# TODO what happens when deleted user tries to log in
--# TODO make edit/create modals not flash on error, if i have the time
+= hidden_field_tag :tab, params[:tab]
 
 .page-header-container
   = render 'shared/page_header', title: 'Manage Users', small_text: 'Manage users and user information.'
@@ -70,13 +69,13 @@
                                 = bootstrap_icon('eye-fill')
 
                               - if can?(:edit, User)
-                                = link_to edit_user_path(user, list_params), 
+                                = link_to edit_user_path(user, **list_params), 
                                 class: 'table-link table-icon', 
                                 data: { turbo_frame: 'remote_modal' } do
                                   = bootstrap_icon('pencil-square')
 
                               - if can?(:destroy, User)
-                                = link_to user_path(user, list_params), 
+                                = link_to user_path(user, **list_params), 
                                 class: 'table-link table-icon', 
                                 data: { turbo_confirm: "Are you sure you want to deactivate this user? They will no longer be able to access the site.", turbo_method: :delete, turbo_frame: '_top' } do
                                   = bootstrap_icon('trash-fill')
@@ -130,13 +129,13 @@
                                 = bootstrap_icon('eye-fill')
 
                               - if can?(:edit, User)
-                                = link_to edit_user_path(user, list_params), 
+                                = link_to edit_user_path(user, **list_params), 
                                 class: 'table-link table-icon', 
                                 data: { turbo_frame: 'remote_modal' } do
                                   = bootstrap_icon('pencil-square')
 
                               - if can?(:destroy, User)
-                                = link_to user_path(user, list_params), 
+                                = link_to user_path(user, **list_params), 
                                 class: 'table-link table-icon', 
                                 data: { turbo_confirm: "Are you sure you want to deactivate this user? They will no longer be able to access the site.", turbo_method: :delete, turbo_frame: '_top' } do
                                   = bootstrap_icon('trash-fill')
@@ -186,13 +185,13 @@
                                 = bootstrap_icon('eye-fill')
 
                               - if can?(:edit, User)
-                                = link_to edit_user_path(user, list_params), 
+                                = link_to edit_user_path(user, **list_params), 
                                 class: 'table-link table-icon', 
                                 data: { turbo_frame: 'remote_modal' } do
                                   = bootstrap_icon('pencil-square')
 
                               - if can?(:destroy, User)
-                                = link_to user_path(user, list_params), 
+                                = link_to user_path(user, **list_params), 
                                 class: 'table-link table-icon', 
                                 data: { turbo_confirm: "Are you sure you want to deactivate this user? They will no longer be able to access the site.", turbo_method: :delete, turbo_frame: '_top' } do
                                   = bootstrap_icon('trash-fill')
@@ -250,7 +249,7 @@
                                 = bootstrap_icon('eye-fill')
 
                               - if can?(:destroy, User)
-                                = link_to reactivate_user_path(user, list_params), 
+                                = link_to reactivate_user_path(user, **list_params), 
                                 class: 'table-link table-icon', 
                                 data: { turbo_confirm: "Are you sure you want to reactivate this user? They will be able to access the site.", turbo_method: :patch, turbo_frame: '_top' } do
                                   = bootstrap_icon('person-fill-check')
@@ -280,7 +279,7 @@
                   .card-body
                     %h6.text-uppercase
                       = bootstrap_icon 'search', class: 'me-1'
-                      Find UOS Account
+                      Find UoS Account
 
                     = form_with url: users_path, method: :get, data: { turbo_frame: 'create' } do |f|
                       = f.hidden_field :tab, value: 'create'
@@ -304,7 +303,7 @@
                     .card-body
                       %h6.text-uppercase
                         = bootstrap_icon 'file-person', class: 'me-1'
-                        UOS Information
+                        UoS Information
                       %ul.list-group.list-group-flush
                         %li.list-group-item
                           %span.list-title Full Name
@@ -319,7 +318,7 @@
                           %span.list-info= @ldap_user[:email].join("")
 
                         %li.list-group-item
-                          %span.list-title UOS User Type
+                          %span.list-title UoS User Type
                           %span.list-info= @ldap_user_type.titleize
                 
               -# editing any details
@@ -351,9 +350,11 @@
                                   %span.small.text-muted.d-block.text-wrap
                                     = get_user_type_desc(b.value)
                 
-                        .card-footer.d-flex.justify-content-between
-                          = button_tag type: 'submit', class: 'btn btn-outline-primary fw-bold' do
-                            Create User
+                        .card-footer
+                          .d-flex.justify-content-between
+                            = link_to "Reset All", users_path(tab: 'create', user_lookup: params[:user_lookup]), class: 'btn btn-secondary'
+                            = button_tag type: 'submit', class: 'btn btn-primary px-5 fw-bold' do
+                              Create User
                             
                   - else
                     .card.manage-card.waiting-card.h-100
@@ -420,6 +421,14 @@
                           %span.list-title Username
                           %span.list-info= @staff_user.username
 
+                        %li.list-group-item
+                          %span.list-title Date Created
+                          %span.list-info= get_datetime_numerical(@staff_user.created_at)
+
+                        %li.list-group-item
+                          %span.list-title Date Updated
+                          %span.list-info= get_datetime_numerical(@staff_user.updated_at)
+
               -# role allocation
               .col-lg-7
                 - if @staff_user
@@ -455,8 +464,7 @@
                           .role-list
                             - @available_accesses.each do |role|
                               = check_box_tag "add_roles[]", role, false, 
-                                id: "add_role_#{role}", 
-                                class: 'btn-check'
+                                id: "add_role_#{role}", class: 'btn-check'
 
                               = label_tag "add_role_#{role}", class: 'role-item role-item-add' do
                                 .role-info
@@ -467,10 +475,12 @@
                                   %span.default Click to add
                         - else
                           %span.text-muted.small All available roles are already assigned.
-              
-                      .card-footer.d-flex.justify-content-center
-                        = button_tag type: 'submit', class: 'btn btn-primary px-3 py-2 fw-bold' do
-                          Save All Changes
+
+                      .card-footer
+                        .d-flex.justify-content-between
+                          = link_to "Reset All", users_path(tab: 'staff-roles', user_lookup: params[:user_lookup]), class: 'btn btn-secondary'
+                          = button_tag type: 'submit', class: 'btn btn-primary px-5 fw-bold' do
+                            Save All Changes
 
                 - else
                   .card.manage-card.waiting-card.h-100

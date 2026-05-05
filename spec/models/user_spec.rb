@@ -134,6 +134,18 @@ RSpec.describe User do
       expect(user.ccas).to contain_exactly(active_cca)
     end
 
+    it 'excludes revoked rows from active_staff_accesses' do
+      user = create(:user)
+      active_role = StaffAccess.create!(
+        user: user, role: RoleMee::SAFETY_TEAM, assigned_by: user
+      )
+      revoked_role = StaffAccess.create!(
+        user: user, role: RoleMee::FINANCE_TEAM, assigned_by: user, revoked_at: 1.day.ago
+      )
+
+      expect(user.active_staff_accesses).to contain_exactly(active_role)
+    end
+
     it 'has many team_roles through academic_accesses' do
       assoc = described_class.reflect_on_association(:team_roles)
       expect(assoc.options[:through]).to eq(:academic_accesses)

@@ -1,0 +1,11 @@
+en:
+  upload:
+      success: 'File uploaded successfully.'
+      doesnt-exist: "Failed to upload: file doesn't exist."
+      not-file: "Failed to upload: upload isn't a file."
+      not-readable: 'Failed to upload: file not readable.'
+      empty-file: 'Failed to upload: file is empty.'
+      unknown-error: 'Failed to upload: unknown error.'
+      blank-upload: 'Failed to upload: blank/empty upload.'
+      must-select-file: 'You must select a file to upload.'
+      invalid-extension: 'Failed to upload: must be CSV file.'

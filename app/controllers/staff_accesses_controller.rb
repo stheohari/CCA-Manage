@@ -37,15 +37,4 @@ class StaffAccessesController < ApplicationController
                 alert: I18n.t('staff_accesses.update.failed'),
                 status: :see_other
   end
-
-  private
-
-  def list_params
-    {
-      q: params[:q]&.to_unsafe_h,
-      page: params[:page]
-    }.compact_blank
-  end
-
-  helper_method :list_params
 end
