@@ -193,9 +193,9 @@
                   %td.centered
                     - case training.completed_at
                     - when nil
-                      %span.badge.badge-danger Not Completed
+                      %span.badge.text-bg-danger Not Completed
                     - else
-                      %span.badge.badge-success Completed
+                      %span.badge.text-bg-success Completed
                   %td.centered
                     = training.completed_at ? get_date_numerical(training.completed_at) : 'N/A'
       - else
