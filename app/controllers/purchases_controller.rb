@@ -986,6 +986,7 @@ class PurchasesController < ApplicationController
       other_supplier_code: nil,
       supplier_reason: purchase.untrusted_supplier_reason,
       items: purchase.items.active.each_with_index.map do |item, i|
+        puts item.item_categories.active.inspect
         {
           id: item.id,
           index: i + 1,

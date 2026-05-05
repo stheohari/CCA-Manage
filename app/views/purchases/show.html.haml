@@ -166,9 +166,9 @@
       %h2.m-4.mb-2 Activity
       - if @current_step.present?
         - awaiting_response = @purchase.awaiting_student_response?
-        = render partial: 'purchases/partials/approval_step', locals: { item: @current_step, is_current: true, awaiting_changes: awaiting_response }
+        = render partial: 'purchases/partials/comments_thread/approval_step', locals: { item: @current_step, is_current: true, awaiting_changes: awaiting_response }
       - @timeline_data.reverse.each do |item|
-        = render partial: "purchases/partials/#{item.class.name.underscore}", locals: { item: item }
+        = render partial: "purchases/partials/comments_thread/#{item.class.name.underscore}", locals: { item: item }
 
   -# if the purchase is terminal or you don't have permissions to do actions then don't display the actions panel
   - if not @purchase.terminal? and (can?(:withdraw, @purchase) or can?(:mark_ordered, @purchase) or can?(:approve, @purchase) or (can?(:takeover, @purchase) && @purchase.current_stage.in?(Purchase.takeoverable_statuses)))
@@ -178,4 +178,4 @@
           Awaiting student response. Action buttons return when the student edits this request.
       - else
         -# actions panel
-        = render "purchases/partials/actions_panel", purchase: @purchase, completed_stages: @legal_transitions
+        = render "purchases/partials/actions_panel/actions_panel", purchase: @purchase, completed_stages: @legal_transitions
