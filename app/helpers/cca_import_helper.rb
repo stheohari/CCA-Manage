@@ -67,7 +67,7 @@ users and skipped #{user_failures}.",
 
       # doesn't create doubles of the same role
       TeamRole.find_or_create_by!(
-        role_name: row[:role_title], 
+        role_name: row[:role_title],
         role_type: mapped_role_type
       )
     end
@@ -100,7 +100,7 @@ users and skipped #{user_failures}.",
         current_user.id, row[:purpose]
       )
       successes += 1
-    rescue ArgumentError => e
+    rescue ArgumentError
       failures += 1
     end
     [successes, failures]
@@ -116,7 +116,11 @@ users and skipped #{user_failures}.",
       # somebody's silly and puts "purpose" in the purpose field, for example.
       next if row[:email] == 'Member Email' && row[:role] == 'Role'
 
-      User.ldap_user_exists?(row[:email])
+      # Skip any users' accounts that don't exist in MUSE
+      unless User.ldap_user_exists?(row[:email])
+        failures += 1
+        next
+      end
 
       # CCA importing isn't intended to allow importing MEE staff members, as
       # they shouldn't be assigned to an individual module
@@ -129,27 +133,33 @@ users and skipped #{user_failures}.",
         imported_user.save
       end
 
-      role = TeamRole.where(role_name: row[:role]).first
-      # TODO: add a way to say that a user hasn't been added because their role wasn't found
-      # ABOUT THIS TODO - default to using a team role with role_name Student and role_type ::STUDENT if role not found,
-      # saves the uploader some hassle. if the Student ::STUDENT team role doesn't exist yet, create it. 
-      # in terms of the msg, say that the role has defaulted to a student role
-      if role.nil?
-        failures += 1
-        next
-      end
-
-      users_team_role = role.id
-
       # Assigning user to the CCA
-      AcademicAccess.create!(
-        user_id: imported_user.id,
-        cca_id: cca_id,
-        team_role_id: users_team_role,
-        assigned_by_id: current_user.id
-      )
-      successes += 1
+      role = TeamRole.where(role_name: row[:role]).first
+      if role.nil?
+        AcademicAccess.create!(
+          user_id: imported_user.id,
+          cca_id: cca_id,
+          team_role_id: student_team_role.id,
+          assigned_user: current_user.id,
+          )
+      else
+        users_team_role = role.id
+
+        AcademicAccess.create!(
+          user_id: imported_user.id,
+          cca_id: cca_id,
+          team_role_id: users_team_role,
+          assigned_by_id: current_user.id
+        )
+        successes += 1
+      end
     end
     [successes, failures]
+  end
+
+  def student_team_role
+    TeamRole.find_or_create_by!(
+      role_name: 'Student', role_type: RoleTypeAcademic::STUDENT
+    )
   end
 end
