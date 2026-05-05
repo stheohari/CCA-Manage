@@ -52,7 +52,7 @@ class ManageCcasController < ApplicationController
                                 .where.not(id: @active_memberships.pluck(:user_id))
                                 .where(user_type: UserType::ACADEMIC)
                                 .where(
-                                  "username ILIKE :search OR first_name ILIKE :search OR surname ILIKE :search OR first_name || ' ' || surname ILIKE :search", 
+                                  "username ILIKE :search OR email ILIKE :search OR first_name ILIKE :search OR surname ILIKE :search OR first_name || ' ' || surname ILIKE :search", 
                                   search: "%#{user_search}%"
                                 )
           end
