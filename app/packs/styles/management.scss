@@ -659,3 +659,43 @@
     font-size: 0.8rem;
   }
 }
+
+.download-buttons {
+  display: flex;
+  flex-direction: row;
+  gap: 1.5rem;
+  width: 100%;
+
+  .dl-button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    width: 50%;
+    padding: 1rem 0;
+    border-radius: 0.375rem;
+
+    text-align: center;
+    text-decoration: none;
+    font-size: 1.25rem;
+    text-wrap: nowrap;
+    
+    background-color: var(--low-contrast-purple);
+    transition: background-color 0.2s ease-in-out;
+    border: 2px solid var(--UOS-purple);
+    color: var(--UOS-purple);
+
+    .row {
+      width: 100%;
+    }
+
+    svg {
+      width: 1.35rem;
+      height: 1.35rem;
+    }
+
+    &:hover {
+      background-color: var(--less-contrast-purple);
+    }
+  }
+}

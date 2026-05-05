@@ -223,6 +223,16 @@ class ManageCcasController < ApplicationController
                 status: :see_other
   end
 
+  def import_example
+    send_file 'public/cca-import-sheets/example.xlsx',
+              type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  end
+
+  def import_template
+    send_file 'public/cca-import-sheets/template.xlsx',
+              type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  end
+
   private
 
   def set_cca
