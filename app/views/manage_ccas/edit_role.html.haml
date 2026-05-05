@@ -26,7 +26,7 @@
                 id: 'custom_name'
             .col-5
               = select_tag :custom_type, 
-                options_for_select(RoleTypeAcademic::VALUES), 
+                options_for_select(RoleTypeAcademic::VALUES.map { |type| [RoleTypeAcademic.humanise(type), type] }), 
                 include_blank: 'Select type...', 
                 class: 'form-select', 
                 id: 'custom_type'
