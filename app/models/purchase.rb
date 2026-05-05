@@ -99,6 +99,10 @@ class Purchase < ApplicationRecord
     joins(:current_step).merge(ApprovalStep.open_or_recently_closed)
   }
 
+  scope :completed, -> { 
+    joins(:current_step).where(approval_steps: { stage: Stage::ORDER_PLACED }) 
+  }
+
   # for filtering to work properly
   has_many :active_items, -> { where(discarded_at: nil) }, class_name: 'Item'
 

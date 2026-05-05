@@ -95,8 +95,8 @@ RSpec.describe Cca do
   end
 
   describe '.ransackable_attributes' do
-    it 'whitelists only title' do
-      expect(described_class.ransackable_attributes).to eq(%w[title])
+    it 'whitelists relevant attributes' do
+      expect(described_class.ransackable_attributes).to eq(%w[title total_members total_requests cca_created_at_date cca_discarded_at_date])
     end
   end
 end

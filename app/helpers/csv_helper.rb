@@ -13,7 +13,7 @@ module CsvHelper
       msg = if failures.nonzero?
               "File uploaded successfully, #{successes} added, #{failures} skipped."
             else
-              I18n.t('suppliers.upload.success')
+              I18n.t('upload.success')
             end
       [true, msg]
     else
@@ -32,17 +32,17 @@ module CsvHelper
   def get_error_message(csv_file)
     fp = Pathname.new(csv_file)
     if !fp.exist?
-      I18n.t('suppliers.upload.doesnt-exist')
+      I18n.t('upload.doesnt-exist')
     elsif !fp.file?
-      I18n.t('suppliers.upload.not-file')
+      I18n.t('upload.not-file')
     elsif !fp.readable?
-      I18n.t('suppliers.upload.not-readable')
+      I18n.t('upload.not-readable')
     elsif !File.extname(fp).eql?('.csv')
-      I18n.t('suppliers.upload.invalid-extension')
+      I18n.t('upload.invalid-extension')
     elsif fp.empty?
-      I18n.t('suppliers.upload.empty-file')
+      I18n.t('upload.empty-file')
     else
-      I18n.t('suppliers.upload.unknown-error')
+      I18n.t('upload.unknown-error')
     end
   end
 

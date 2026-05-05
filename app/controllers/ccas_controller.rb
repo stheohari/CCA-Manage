@@ -99,6 +99,37 @@ class CcasController < ApplicationController
     @staff_user = is_staff
   end
 
+  def import_ccas
+    authorize! :manage, Cca
+
+    helpers.uploaded_file_exists_in_params?(params)
+    files = helpers.get_uploaded_files(params)
+    if files.empty?
+      redirect_to manage_ccas_path(tab: 'ccas-upload'),
+                  alert: I18n.t('upload.must-select-file'),
+                  status: :see_other
+      return
+    end
+
+    successes = 0
+    failures = 0
+    files.each do |file|
+      if File.exist?(file.path)
+        successes += 1
+        helpers.process_cca_xlsx_file(file)
+      else
+        failures += 1
+      end
+    end
+    redirect_to manage_ccas_path(tab: 'ccas-upload'),
+                notice: "#{successes} files will process in the background, #{failures} files failed."
+
+  rescue StandardError
+    redirect_to manage_ccas_path(tab: 'ccas-upload'),
+                alert: I18n.t('ccas.import.unexpected-error'),
+                status: :see_other
+  end
+
   private
 
   def set_cca

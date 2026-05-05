@@ -5,7 +5,6 @@ and stops dropdown menu from animating when resizing the window
 
 document.addEventListener('click', (e) => {
   const toggleBtn = e.target.closest('#nav-toggle');
-
   if (toggleBtn) {
     const navMenu = document.getElementById('nav-menu');
 
