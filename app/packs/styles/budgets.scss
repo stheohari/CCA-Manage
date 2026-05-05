@@ -266,7 +266,7 @@ input[type='submit']:hover {
   gap: 15px;
 }
 
-.btn {
+.actions .btn, .budget-actions .btn {
   font-family: var(--font-base);
   font-size: 1rem;
   transition: opacity var(--transition-fast);
