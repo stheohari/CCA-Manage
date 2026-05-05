@@ -33,6 +33,8 @@
             -# inevitably this needs refactoring
             - stage_found = false
             - @stages.each do |stage_name|
+              - if stage_name == Stage::UNABLE_TO_ORDER
+                - next
               - current_stage = false
               - terminal_element_visible = false
               - if @current_step.stage == stage_name then
