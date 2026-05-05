@@ -18,7 +18,7 @@
 
       .form-column{ style: "padding: 0.5rem; overflow: hidden; height: fit-content;" }
         %h2 Purchase Info
-        %p{ style: "width: 100%" } Please fill out all fields. To add an item type, press the button at the bottom of the items panel. To remove one, select that item, and press the button at the bottom of that tab. Once done, press submit.
+        %p{ style: "width: 100%" } Please fill out all fields. To add an item type, press the button at the bottom of this panel. To remove one, select that item, and press the button at the bottom of that tab. Once done, press submit.
 
       .form-row
         .form-column
@@ -97,7 +97,7 @@
             - items.each do |item|
               - index = item[:index].to_i
               %li.nav-item{ role: 'presentation', id: "header-#{index}" }
-                %button.nav-link{ type: 'button', role: 'tab', class: index == 1 ? 'active' : '', data: { bs_toggle: 'tab', bs_target: "#id#{index}" } }
+                %button.nav-link{ id: "activer-#{index}", type: 'button', role: 'tab', class: index == 1 ? 'active' : '', data: { bs_toggle: 'tab', bs_target: "#id#{index}" } }
                   Item #{index}
         .card-body
           .tab-content#item-panels-container
@@ -151,6 +151,7 @@
                     .form-row
                       .form-column
                         %button.rm-item-btn{ type: 'button', id: "rm-panel-btn-#{index}" } Remove this item
+
 
       .form-column{ id: 'add-item-btn' }
         %button.add-item-btn{ type: 'button' } Add another item
