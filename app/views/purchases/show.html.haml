@@ -53,6 +53,14 @@
                 = bootstrap_icon 'arrow-left-right', class: 'me-1'
                 Originally submitted by
                 %span.fw-bold= @purchase.previous_requestor.username
+            - if @purchase.escalated?
+              %br
+              %small.text-muted
+                = bootstrap_icon 'megaphone', class: 'me-1'
+                Escalated by
+                %span.fw-bold= @purchase.escalated_by.username
+                on
+                = get_date_numerical(@purchase.escalated_at)
           %div.d-flex.align-items-center
             -# PDF download button for approved/ordered purchases
             - if [Stage::ORDER_APPROVED, Stage::ORDER_PLACED].include?(@purchase.current_stage)
@@ -171,7 +179,7 @@
         = render partial: "purchases/partials/#{item.class.name.underscore}", locals: { item: item }
 
   -# if the purchase is terminal or you don't have permissions to do actions then don't display the actions panel
-  - if not @purchase.terminal? and (can?(:withdraw, @purchase) or can?(:mark_ordered, @purchase) or can?(:approve, @purchase) or (can?(:takeover, @purchase) && @purchase.current_stage.in?(Purchase.takeoverable_statuses)))
+  - if not @purchase.terminal? and (can?(:withdraw, @purchase) or can?(:mark_ordered, @purchase) or can?(:approve, @purchase) or can?(:escalate, @purchase) or (can?(:takeover, @purchase) && @purchase.current_stage.in?(Purchase.takeoverable_statuses)))
     .col-3.position-relative.actions-panel-container.mb-2{style: "padding-left: 0.75rem; padding-right: 0.75rem;"}
       - if @purchase.awaiting_student_response? && can?(:approve, @purchase)
         .alert.alert-info.mb-3{ role: 'alert' }
