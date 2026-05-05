@@ -1,17 +1,17 @@
 :plain
-  Purchase request escalated
+  Purchase Request Escalated
   ==========================
   
   Hello,
   
   A purchase request from #{@purchase.cca.title} has been escalated for review.
   
-  REQUEST DETAILS
+  Request Details
   - Description: #{@purchase.brief_description}
   - Requestor: #{@purchase.requestor.full_name}
   - Current stage: #{Stage.humanise(@purchase.current_stage)}
   
-  ESCALATION DETAILS
+  Escalation Details
   - Escalated by: #{@escalator.full_name}
   - Reason: #{@comment}
   
