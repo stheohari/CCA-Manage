@@ -90,6 +90,13 @@ development:
     - charlie456
     - david789
     - oscar888
+    - frank654
+    - jordan284
+    - eve321
+    - mia222
+    - tom333
+    - acb23ep
+    - acd24ap
 
 test:
   <<: *defaults
