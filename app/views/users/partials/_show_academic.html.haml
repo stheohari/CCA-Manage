@@ -1,6 +1,6 @@
 -# locals: (user:)
 
-.col-md-6
+.col-lg-6
   .card.modal-card
     .card-header
       %h5.text-uppercase
@@ -33,7 +33,7 @@
           %span.list-info
             = get_datetime_numerical(user.created_at)
 
-.col-md-6
+.col-lg-6
   .card.modal-card
     .card-header
       %h5.text-uppercase
@@ -44,7 +44,7 @@
       %ul.list-group.list-group-flush        
         %li.list-group-item
           %span.list-title
-            Active CCA Memberships
+            CCA Memberships
           - if user.academic_accesses.active.size > 0
             - user.academic_accesses.active.each do |access|
               %span.list-info
@@ -57,28 +57,14 @@
                   .d-flex.flex-row.justify-content-between
                     %span.access-info
                       = access.cca.title
-                    -# TODO hook up the path
-                    = link_to root_path, target: '_blank', class: 'access-card-link', rel: 'noopener' do
-                      Go To
+                    = link_to manage_ccas_path(cca_lookup: access.cca.title, tab: 'cca-members'), 
+                      target: '_blank', 
+                      class: 'access-card-link', 
+                      rel: 'noopener' do
+                      Manage Access
                       = bootstrap_icon 'box-arrow-right', class: 'icon'
           - else
             %span.list-info No active CCA memberships.
-
-        - if user.academic_accesses.discarded.size > 0
-          %li.list-group-item
-            %span.list-title 
-              Inactive CCA Memberships
-            - user.academic_accesses.discarded.each do |access|
-              %span.list-info
-                .access-card.bg-light.border
-                  .access-header
-                    %span.main-text
-                      = access.team_role.role_name
-                    %span.secondary-text
-                      Revoked #{get_date_numerical(access.revoked_at)}
-                  .d-flex.flex-row.justify-content-between
-                    %span.access-info
-                      = access.cca.title
 
         %li.list-group-item
           %span.list-title

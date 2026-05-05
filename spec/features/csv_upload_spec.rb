@@ -18,7 +18,7 @@ describe 'Uploading CSV files' do
       visible: false
     )
     click_on 'Upload File'
-    expect(page).to have_content I18n.t('suppliers.upload.success')
+    expect(page).to have_content I18n.t('upload.success')
   end
 
   # === WEIRD BUT VALID VARIATIONS ===
@@ -31,7 +31,7 @@ describe 'Uploading CSV files' do
       visible: false
     )
     click_on 'Upload File'
-    expect(page).to have_content I18n.t('suppliers.upload.success')
+    expect(page).to have_content I18n.t('upload.success')
   end
 
   specify 'I can upload a CSV file with duplicates' do
@@ -43,7 +43,7 @@ describe 'Uploading CSV files' do
       visible: false
     )
     click_on 'Upload File'
-    expect(page).to have_content I18n.t('suppliers.upload.success')
+    expect(page).to have_content I18n.t('upload.success')
   end
 
   # === MISSING DATA IN COLUMNS ===
@@ -80,7 +80,7 @@ describe 'Uploading CSV files' do
       visible: false
     )
     click_on 'Upload File'
-    expect(page).to have_content I18n.t('suppliers.upload.success')
+    expect(page).to have_content I18n.t('upload.success')
   end
 
   # === MISSING COLUMNS ===
@@ -117,7 +117,7 @@ describe 'Uploading CSV files' do
       visible: false
     )
     click_on 'Upload File'
-    expect(page).to have_content I18n.t('suppliers.upload.success')
+    expect(page).to have_content I18n.t('upload.success')
   end
 
   # === BROKEN FILES ===
@@ -142,7 +142,7 @@ describe 'Uploading CSV files' do
       visible: false
     )
     click_on 'Upload File'
-    expect(page).to have_content I18n.t('suppliers.upload.success')
+    expect(page).to have_content I18n.t('upload.success')
   end
 
   specify 'I can upload a CSV file with blank lines without it breaking' do
@@ -154,7 +154,7 @@ describe 'Uploading CSV files' do
       visible: false
     )
     click_on 'Upload File'
-    expect(page).to have_content I18n.t('suppliers.upload.success')
+    expect(page).to have_content I18n.t('upload.success')
   end
 
   specify 'I can upload an empty CSV file without it breaking' do
@@ -166,7 +166,7 @@ describe 'Uploading CSV files' do
       visible: false
     )
     click_on 'Upload File'
-    expect(page).to have_content I18n.t('suppliers.upload.empty-file')
+    expect(page).to have_content I18n.t('upload.empty-file')
   end
 
   specify 'I can upload a non-CSV file without it breaking' do
@@ -178,7 +178,7 @@ describe 'Uploading CSV files' do
       visible: false
     )
     click_on 'Upload File'
-    expect(page).to have_content I18n.t('suppliers.upload.invalid-extension')
+    expect(page).to have_content I18n.t('upload.invalid-extension')
   end
 
   # === NO FILE ATTACHED ===
@@ -186,6 +186,6 @@ describe 'Uploading CSV files' do
     visit '/suppliers'
     click_on 'Upload'
     click_on 'Upload File'
-    expect(page).to have_content I18n.t('suppliers.upload.must-select-file')
+    expect(page).to have_content I18n.t('upload.must-select-file')
   end
 end

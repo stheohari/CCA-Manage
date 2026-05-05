@@ -135,6 +135,22 @@
 
     ul {
 
+      &.modal-scroll {
+        margin: 0.5rem 0;
+        max-height: 45vh;
+        overflow-y: auto;
+
+        &::-webkit-scrollbar {
+          height: 8px;
+          margin-top: 2px;
+        }
+        &::-webkit-scrollbar-thumb {
+          border: 2px solid white;
+          background-color: var(--less-contrast-purple);
+          border-radius: 4px;
+        }
+      }
+
       li {
         padding: 0.75rem 0;
 

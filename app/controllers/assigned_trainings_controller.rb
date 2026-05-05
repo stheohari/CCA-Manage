@@ -5,7 +5,6 @@
 class AssignedTrainingsController < ApplicationController
   include Pagy::Method
   before_action :authenticate_user!
-
   before_action :set_assigned_training, only: %i[show edit mark_complete destroy]
 
   # GET assigned_trainings
@@ -24,8 +23,7 @@ class AssignedTrainingsController < ApplicationController
                            .includes(:training_module, :user, :creator, :marker)
                            .ransack(global_search_params)
       @q.sorts = 'completed_at desc' if @q.sorts.empty?
-      @trainings = @q.result
-      @pagy, @trainings = pagy(@trainings, limit: result_limit)
+      @pagy, @trainings = pagy(@q.result, limit: result_limit)
 
       set_complete_training_filters
 
@@ -37,8 +35,7 @@ class AssignedTrainingsController < ApplicationController
                            .includes(:training_module, :user, :creator, :marker)
                            .ransack(global_search_params)
       @q.sorts = 'created_at desc' if @q.sorts.empty?
-      @trainings = @q.result
-      @pagy, @trainings = pagy(@trainings, limit: result_limit)
+      @pagy, @trainings = pagy(@q.result, limit: result_limit)
 
       set_incomplete_training_filters
     
@@ -66,10 +63,15 @@ class AssignedTrainingsController < ApplicationController
       @q = TrainingModule.active
                          .ransack(global_search_params)
       @q.sorts = 'title asc' if @q.sorts.empty?
-      @modules = @q.result
-      @pagy, @modules = pagy(@modules, limit: result_limit)
+      @pagy, @modules = pagy(@q.result, limit: result_limit)
 
       set_module_filters
+    end
+
+    # when deleting the only item on a page, redirect to the previous page to avoid issues
+    paginated_collection = @trainings || @modules
+    if @pagy && paginated_collection&.empty? && @pagy.count.positive? && @pagy.page > 1
+      redirect_to assigned_trainings_path(list_params.merge(page: @pagy.last)) and return
     end
   end
 
@@ -103,11 +105,15 @@ class AssignedTrainingsController < ApplicationController
       end
 
       if existing_training.save
-        redirect_to assigned_trainings_path(tab: 'assign'), 
-                    notice: notice
+        redirect_to assigned_trainings_path(
+          tab: 'assign', 
+          user_lookup: existing_training.user.username
+        ), notice: notice
       else
-        redirect_to assigned_trainings_path(tab: 'assign', user_lookup: existing_training.user.username), 
-                    alert: I18n.t('trainings.allocate.failed')
+        redirect_to assigned_trainings_path(
+          tab: 'assign', 
+          user_lookup: existing_training.user.username
+        ), alert: I18n.t('trainings.allocate.failed')
       end
 
     else
@@ -124,13 +130,11 @@ class AssignedTrainingsController < ApplicationController
         end
         
         redirect_to assigned_trainings_path(
-          list_params: list_params, 
           tab: 'assign', 
           user_lookup: @assigned_training.user.username
         ), notice: notice
       else
         redirect_to assigned_trainings_path(
-          list_params: list_params, 
           tab: 'assign', 
           user_lookup: @assigned_training.user.username
         ), alert: I18n.t('trainings.allocate.failed')
@@ -310,8 +314,8 @@ class AssignedTrainingsController < ApplicationController
       ['Module Title (Z-A)', 'title desc'],
       ['Training Type (A-Z)', 'training_type asc'],
       ['Training Type (Z-A)', 'training_type desc'],
-      ['Trained Users (Low to High)', 'created_at asc'],
-      ['Trained Users (High to Low)', 'created_at desc'],
+      ['Trained Users (Low to High)', 'total_trained asc'],
+      ['Trained Users (High to Low)', 'total_trained desc'],
       ['Recently Created', 'created_at desc'],
       ['Oldest Created', 'created_at asc'],
       ['Recently Updated', 'updated_at desc'],
@@ -322,7 +326,8 @@ class AssignedTrainingsController < ApplicationController
   def list_params
     {
       q: params[:q]&.to_unsafe_h,
-      page: params[:page]
+      page: params[:page],
+      tab: params[:tab] || @active_tab
     }.compact_blank
   end
 

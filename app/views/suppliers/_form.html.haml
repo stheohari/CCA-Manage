@@ -1,6 +1,6 @@
 -# frozen_string_literal: true
 
-- form_url = supplier.persisted? ? supplier_path(supplier, list_params) : suppliers_path(list_params)
+- form_url = supplier.persisted? ? supplier_path(supplier, **list_params) : suppliers_path(list_params)
 
 = simple_form_for(supplier, url: form_url) do |f|
 
@@ -11,8 +11,8 @@
   = hidden_field_tag :page, params[:page] if params[:page].present?
 
   .modal-body
-    = f.input :supplier_code, wrapper_html: { class: 'mb-3' }
-    = f.input :supplier_name, wrapper_html: { class: 'mb-3' }
+    = f.input :supplier_code, label: 'Supplier Code', wrapper_html: { class: 'mb-3' }
+    = f.input :supplier_name, label: 'Supplier Name', wrapper_html: { class: 'mb-3' }
     = f.input :trusted,
       as: :boolean,
       label: 'Is the supplier trusted?',

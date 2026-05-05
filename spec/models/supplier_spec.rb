@@ -135,7 +135,7 @@ RSpec.describe Supplier do
 
   describe '.ransackable_attributes' do
     it 'whitelists name, code and trusted' do
-      expect(described_class.ransackable_attributes).to match_array(%w[supplier_code supplier_name trusted])
+      expect(described_class.ransackable_attributes).to match_array(%w[supplier_code supplier_name trusted supplier_created_at_date])
     end
   end
 end
