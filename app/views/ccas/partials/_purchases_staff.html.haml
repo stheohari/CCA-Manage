@@ -42,7 +42,7 @@
                 = purchase.cca.title
             %td
               = purchase.requestor.name_with_initial
-            %td
+            %td.min-last
               - if supplier.trusted
                 %span.badge.bg-success
                   = bootstrap_icon 'check-lg', style: 'width: 1rem; height: 1rem;'

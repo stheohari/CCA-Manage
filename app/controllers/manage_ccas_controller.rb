@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-# TODO upload CCA
-
 class ManageCcasController < ApplicationController
   include Pagy::Method
   before_action :authenticate_user!
