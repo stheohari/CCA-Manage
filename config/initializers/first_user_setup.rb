@@ -18,12 +18,14 @@ Rails.application.config.after_initialize do
 
     uids = File.readlines(env_file_path, chomp: true)
 
-    raise(OptionParser::InvalidArgument, "#{Rails.env} Invalid user ID provided!") if array_is_empty?(uids)
+    raise(OptionParser::InvalidArgument, 'No user IDs found in ENV file!') if array_is_empty?(uids)
 
     uids.each do |uid|
       next if uid.blank?
       # Checking that there's at least one valid user account given
-      raise(OptionParser::InvalidArgument, "#{Rails.env} Invalid user ID provided!") unless User.ldap_user_exists?(uid)
+      unless User.ldap_user_exists?(uid)
+        raise(OptionParser::InvalidArgument, 'User ID could not be found on MUSE!')
+      end
 
       # Create the account, and check it's been created properly
       user = User.create_new_user_from_ldap(uid, UserType::STAFF)
@@ -34,9 +36,7 @@ Rails.application.config.after_initialize do
         )
       end
 
-      # I don't know if this is the right role for supermax admin, but it's
-      # inconsistently named everywhere in our documentation, so I'm not
-      # really sure any more.
+      # This sets a user to have the max levels of permissions
       StaffAccess.create!(
         user_id: user.id, role: RoleMee::ADMIN_TEAM, assigned_by_id: user.id
       )
@@ -48,6 +48,7 @@ Rails.application.config.after_initialize do
   end
 end
 
+# A helper method to show when an array is full of empty items
 def array_is_empty?(array)
   count = 0
   array.each do |item|
