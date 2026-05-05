@@ -67,22 +67,22 @@ module PurchasesHelper
   # get the message shown on the student 'your request' page
   def get_pending_request_info(step, date_created, awaiting_response: false)
     date_str = get_date_long(date_created)
-    reviewer = "<strong>#{get_name_of_stage(step.stage)}</strong>"
+    reviewer = "#{get_name_of_stage(step.stage)}"
     if awaiting_response
-      return "Purchase request made on #{date_str} has been marked as <strong>needing changes</strong> by #{reviewer}.
+      return "Purchase request made on #{date_str} has been marked as needing changes by #{reviewer}.
               Please edit the request soon in order to progress the purchase.".html_safe
     end
     status_message = if step.pending?
       case step.stage
       when 'order_approved'
-        "has been <strong>approved</strong> at all stages and is <strong>waiting to be ordered</strong> by #{reviewer}."
+        "is waiting to be ordered by #{reviewer}."
       when 'order_placed'
-        "has been ordered by #{reviewer}, and does not require any further action from you."
+        "has been ordered by #{reviewer}."
       else
-        "is currently <strong>awaiting review</strong> by #{reviewer}. Go to the request to view it in full or edit it."
+        "is currently awaiting review by #{reviewer}."
       end
     elsif step.reviewer_action == 'decline'
-      "has been <strong>declined</strong> and closed by #{reviewer}. For more information, please go to the request."
+      "has been declined and closed by #{reviewer}. For more information, please go to the request."
     end
 
     "Purchase request made on #{date_str} #{status_message}".html_safe
@@ -92,9 +92,9 @@ module PurchasesHelper
   # awaiting response relies on the previous step so have to pass in separate param
   def get_stage_info(step, awaiting_response: false)
     return ['warning', 'Changes Required', 'exclamation-triangle-fill'] if awaiting_response
-    return ['ordered', 'Order Placed', 'bag-check-fill'] if step.stage == 'order_placed'
-
-    if step.pending?
+    if step.stage == 'order_placed'
+      ['ordered', 'Order Placed', 'bag-check-fill']
+    elsif step.pending?
       if step.stage == 'order_approved'
         ['approved', 'Purchase Pending', 'cart-fill']
       else
@@ -107,6 +107,21 @@ module PurchasesHelper
     else
       # Safety net: never let the helper return nil and crash the view.
       ['pending', 'Status Unknown', 'question-circle']
+    end
+  end
+
+  def get_stage_info_for_pending(step, awaiting_response: false)
+    return ['neutral', 'Changes Required', 'exclamation-circle'] if awaiting_response
+    if step.stage == 'order_placed'
+      ['positive', 'Order Placed', 'bag-check-fill']
+    elsif step.pending?
+      if step.stage == 'order_approved'
+        ['informative', 'Purchase Pending', 'cart']
+      else
+        ['informative', 'Review Pending', 'clock-fill']
+      end
+    elsif step.reviewer_action == 'decline'
+      ['negative', 'Request Declined', 'x-circle']
     end
   end
 
