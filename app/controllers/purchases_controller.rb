@@ -113,6 +113,7 @@ class PurchasesController < ApplicationController
 
     # students viewing their own requests
     if can?(:create, Purchase)
+      set_searches_student
       @q = Purchase.joins(:current_step)
                    .where(requestor: current_user.id)
                    .open_or_recently_closed_without_withdraw
@@ -1115,6 +1116,10 @@ class PurchasesController < ApplicationController
     @search_placeholder = 'Search purchase desc...'
   end
 
+  def set_searches_student
+    @searches = [:brief_description_or_supplier_supplier_name_cont]
+    @search_placeholder = 'Search purchases/supplier...'
+  end
   def set_filters(is_student)
     @filters = if is_student
                  [
