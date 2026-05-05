@@ -98,12 +98,14 @@
 
               %td.small.ps-4.pe-4.text-secondary{style: "min-width: 0px; width: 1%; white-space: nowrap;"} Click for more info
 
-    -# - unless requests.any?
-    -#   .no-pending-requests
-    -#     .active-purchase-text
-    -#       - if get_active_filters(@q).blank?
-    -#         = 'You have no active purchase requests.'
-    -#       - else
-    -#         = 'There are no active purchase requests matching the current filters.'
-    -#     .info-text
-    -#       = 'All closed purchase requests (ordered, declined, and withdrawn) can be found on the Team Purchases page. Ordered and declined requests will remain on this page for 7 days after being closed.'
+    - unless requests.any?
+      .no-pending-requests.mb-4
+        .active-purchase-text
+          - if get_active_filters(@q).blank?
+            = 'You have no active purchase requests.'
+          - else
+            = 'There are no active purchase requests matching the current filters.'
+        .info-text
+          All closed purchase requests (ordered, declined, and withdrawn) can be found on the Team Purchases page.
+          %br
+          Ordered and declined requests will remain on this page for 7 days after being closed.

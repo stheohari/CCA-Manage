@@ -267,6 +267,7 @@ class PurchasesController < ApplicationController
           unit_cost: item_payload[:unit_cost],
           vat_included: item_payload[:vat_included]
         )
+        item.is_original_purchase_item = true
 
         item_payload[:categories].each do |category|
           item.item_categories.create!(

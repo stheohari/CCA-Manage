@@ -5,11 +5,29 @@ module ItemLogChanges
 
   included do
     attr_accessor :log_creator_id
-
+    attr_accessor :is_original_purchase_item
+    after_create :log_create
     after_destroy :log_destroy
+
+    after_initialize :set_is_original_purchase_item_default
+  end
+
+  def set_is_original_purchase_item_default
+    @is_original_purchase_item = false
   end
 
   private
+
+  def log_create
+    return if is_original_purchase_item
+    ItemLog.create!(
+      item_id: id,
+      creator_id: log_creator_id,
+      field_changed: 'item_added',
+      old_value: '',
+      new_value: ''
+    )
+  end
 
   def log_destroy
     ItemLog.create!(
