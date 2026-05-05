@@ -116,17 +116,23 @@ class CcasController < ApplicationController
         failures += 1
       end
     end
-    redirect_to manage_ccas_path(tab: 'ccas-upload'), 
+    redirect_to manage_ccas_path(tab: 'ccas-upload'),
                 notice: "#{successes} files will process in the background, #{failures} files failed."
 
-  rescue StandardError => e
-    redirect_to manage_ccas_path(tab: 'ccas-upload'), 
-                alert: "An unexpected error occurred during import. Some, but not all, of the data within the spreadsheet may have been imported.",
+  rescue StandardError
+    redirect_to manage_ccas_path(tab: 'ccas-upload'),
+                alert: I18n.t('ccas.import.unexpected-error'),
                 status: :see_other
   end
 
   def import_example
-    send_file 'storage/example.xlsx', type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    send_file 'public/cca-imoprt-sheets/example.xlsx',
+              type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  end
+
+  def import_template
+    send_file 'public/cca-imoprt-sheets/template.xlsx',
+              type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
   end
 
   private

@@ -155,13 +155,20 @@
                         Upload Help
 
                     .card-body
-                      -# TODO
                       %span.small.text-primary.fw-bold.mb-2
-                        This section will soon contain information about what the file should contain.
-                      = link_to 'ccas/import-example' do
-                        .d-flex.flex-row.gap-2
+                        The file linked below contains an example of how your file should be
+                        formatted, with a template underneath to work with. We recommend both
+                        files be distributed together, to make it easier for people to understand how to format their sheet.
+                      = button_to 'ccas/import-example' do
+                        .icon-btn
                           = bootstrap_icon 'file-earmark-spreadsheet'
-                          %span Example/template file
+                        .span-container
+                          %span Example file
+                      = button_to 'ccas/import-template' do
+                        .icon-btn
+                          = bootstrap_icon 'file-earmark-spreadsheet'
+                        .span-container
+                          %span Template file
 
       - if @active_tab == 'ccas-create'
         .tab-pane.fade#ccas-create{ role: 'tabpanel', class: ('active show' if @active_tab == 'ccas-create') }

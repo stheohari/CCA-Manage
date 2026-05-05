@@ -9,3 +9,7 @@ en:
       success: 'CCA was successfully deactivated.'
     membership:
       success: 'Memberships were successfully changed.'
+    import:
+      success:
+      unexpected-error:
+        "An unexpected error occurred during import. Some, but not all, of the data within the spreadsheet may have been imported."
