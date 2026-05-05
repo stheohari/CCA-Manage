@@ -8,11 +8,11 @@
   
   Request Details
   - Description: #{@purchase.brief_description}
-  - Requestor: #{@purchase.requestor.full_name}
+  - Requestor: #{@purchase.requestor.full_name} (@#{@purchase.requestor.username})
   - Current stage: #{Stage.humanise(@purchase.current_stage)}
   
   Escalation Details
-  - Escalated by: #{@escalator.full_name}
+  - Escalated by: #{@escalator.full_name} (@#{@escalator.username})
   - Reason: #{@comment}
   
   View this request in CCAManage:

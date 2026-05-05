@@ -14,6 +14,7 @@
   %li
     %strong Requestor:
     = @purchase.requestor.full_name
+    %em (@#{@purchase.requestor.username})
   %li
     %strong Current stage:
     = Stage.humanise(@purchase.current_stage)
@@ -23,6 +24,7 @@
   %li
     %strong Escalated by:
     = @escalator.full_name
+    %em (@#{@escalator.username})
   %li
     %strong Reason:
     = @comment
