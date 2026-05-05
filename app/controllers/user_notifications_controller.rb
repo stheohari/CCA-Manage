@@ -28,7 +28,7 @@ class UserNotificationsController < ApplicationController
       @user_notification.update(discarded_at: Time.current)
       notice_msg = 'Notification marked as read.'
     end
-    redirect_to user_notifications_path(@user_notification), notice: notice_msg
+    redirect_to user_notifications_path, notice: notice_msg
   end
 
   def clear_all
