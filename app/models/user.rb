@@ -183,11 +183,11 @@ class User < ApplicationRecord
     return if user_info.nil?
 
     {
-      username: user_info[:uid],
-      first_name: user_info[:givenname],
-      surname: user_info[:sn],
-      display_name: user_info[:displayname],
-      email: user_info[:mail],
+      username: user_info[:uid].join.downcase,
+      first_name: user_info[:givenname].join,
+      surname: user_info[:sn].join,
+      display_name: user_info[:displayname].join,
+      email: user_info[:mail].join.downcase,
     }
   end
 
@@ -209,7 +209,6 @@ class User < ApplicationRecord
     ldap_info = SheffieldLdapLookup::LdapFinder.new(identifier).lookup
     return nil if ldap_info.nil?
 
-    puts "offending username: #{ldap_info[:uid]}"
     new_user = User.create(
       username: ldap_info[:uid].join.downcase,
       first_name: ldap_info[:givenname].join,
@@ -217,7 +216,6 @@ class User < ApplicationRecord
       email: ldap_info[:mail].join.downcase,
       user_type: user_type,
     )
-    # new_user.update_ldap_info(ldap_info)
     new_user.save!
     new_user
   end
