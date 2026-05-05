@@ -43,7 +43,8 @@
           %div
             %h3.m-0.p-0.fw-bold= @purchase.brief_description.titleize
             %small.text-muted For
-            %small.text-primary.fw-bold= @purchase.cca.title
+            = link_to @purchase.cca, class: "text-decoration-none" do
+              %small.text-primary.fw-bold>= @purchase.cca.title
             %span.m-0.text-muted
               = bootstrap_icon 'person'
               %span.fw-bold= @purchase.requestor.username
