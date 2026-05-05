@@ -1,13 +1,11 @@
--# locals: (options: [5, 10, 25, 50], default: 10)
-
 .pagy-nav-container
   .page-limit-container
     %span
       Showing:
     .limit-options
-      - options.each do |result_limit|
+      - [5, 10, 25, 50].each do |result_limit|
         = link_to result_limit, request.parameters.merge(per_page: result_limit, page: 1),
-                  class: "limit-button #{'active' if get_active_limit(result_limit, default)}",
+                  class: "limit-button #{'active' if get_active_limit(result_limit)}",
                   data: { turbo_action: 'advance' }
     %span.result-size
       of #{defined?(@q) ? @q.result.size : @pagy.count}

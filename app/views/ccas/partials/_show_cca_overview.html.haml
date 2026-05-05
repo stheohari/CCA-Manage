@@ -1,83 +1,63 @@
 -# locals: (cca:, budgets:, members:, recent_activity:)
 
-.content-container#cca
-  .cca-row.cca-header-row
-    .cca-column{ style: "gap: 0; justify-content: flex-start; height: fit-content;" }
+.team-overview-container
+  .cca-row
+    .cca-column{style: "gap: 0; justify-content: flex-start; height: fit-content;"}
       %h4
         = cca.title
       %p
         = cca.description
-    .cca-column{ style: "gap: 0; justify-content: flex-start; height: fit-content;" }
-      %p.cca-link
+      %p{style: "display: flex; gap: 1rem;"}
         - if cca.risk_assessment_url.present?
+          Risk assessment link for this CCA:
           = link_to cca.risk_assessment_url, target: '_blank', class: 'table-link', rel: 'noopener' do
-            Risk assessment link for this CCA
             = bootstrap_icon 'file-earmark-text'
         - else
           No risk assessment uploaded for this CCA.
-      %p.cca-link
-        - if @show_budgets
-          = link_to root_path, target: '_blank', class: 'table-link', rel: 'noopener' do
-            Budgets allocated to this CCA
-            = bootstrap_icon 'piggy-bank'
-        - elsif can?(:read, Budget)
-          No budgets allocated to this CCA.
 
-  -# tabs
-  .cca-row{ style: "" }
-    .card.custom-card
-      .card-header
-        %ul.card-header-tabs.nav-tabs.nav{ role: 'tablist' }
-          - if @show_budgets
-            %li.nav-item{ role: 'presentation' }
-              %button.nav-link{ type: 'button', role: 'tab', class: 'active', data: { bs_toggle: 'tab', bs_target: '#id1' } }
-                Budgets
-          %li.nav-item{ role: 'presentation' }
-            %button.nav-link{ type: 'button', role: 'tab', class: @show_budgets ? '' : 'active', data: { bs_toggle: 'tab', bs_target: '#id2' } }
-              Members
-          %li.nav-item{ role: 'presentation' }
-            %button.nav-link{ type: 'button', role: 'tab', class: '', data: { bs_toggle: 'tab', bs_target: '#id3' } }
-              Recent Activity
-      .card-body
-        .tab-content
-          - if @show_budgets
-            .tab-pane.fade#id1{ role: 'tabpanel', class: 'active show' }
-              .table-container.cca-table
-                %table.table
-                  %thead
-                    %tr
-                      %th
-                        Budget Type
-                      %th
-                        Cost Code
-                      %th
-                        Value
-                  %tbody
-                    - @budgets.each do |budget|
-                      %tr
-                        %td
-                          = BudgetType.humanise(budget.budget_type)
-                        %td
-                          = budget.cost_code
-                        %td
-                          = number_to_currency(budget.budget_data.last.value, unit: '£')
+    - if can?(:read, Budget)
+      .cca-column
+        %h4
+          Budgets
+        .table-container
+          %table.table
+            %thead
+              %tr
+                %th
+                  Budget Type
+                %th
+                  Cost Code
+                %th
+                  Value
+            %tbody
+              - budgets.each do |budget|
+                %tr
+                  %td
+                    = BudgetType.humanise(budget.budget_type)
+                  %td
+                    = budget.cost_code
+                  %td
+                    = number_to_currency(budget.budget_data.last.value, unit: '£')
 
-          .tab-pane.fade#id2{ role: 'tabpanel', class: @show_budgets ? '' : 'active show' }
-            .table-container.cca-table
-              %table.table
-                %thead
-                  %tr
-                    %th
-                      Name
-                    %th
-                      Role
-                %tbody
-                  - members.each do |member|
-                    %tr
-                      %td
-                        = member.first_name + " " + member.surname
-                      %td
-                        = member.academic_accesses.first.team_role.role_name
+  .cca-row
+    .cca-column
+      %h4
+        Members
+      .table-container.cca-members-table
+        %table.table
+          %thead
+            %tr
+              %th
+                Name
+              %th
+                Role
+          %tbody
+            - members.each do |member|
+              %tr
+                %td
+                  = member.first_name + " " + member.surname
+                %td
+                  = member.academic_accesses.first.team_role.role_name
 
   .cca-row
     .cca-column
