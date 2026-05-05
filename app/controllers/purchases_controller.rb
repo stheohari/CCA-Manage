@@ -2,9 +2,12 @@
 
 class PurchasesController < ApplicationController
   include Pagy::Method
+
   before_action :authenticate_user!
   # load_and_authorize_resource except: %i[pending]
-  before_action :load_purchase, only: %i[approve decline request_more_info send_back withdraw mark_ordered mark_unable_to_order]
+  before_action :load_purchase,
+                only: %i[approve decline request_more_info send_back withdraw mark_ordered mark_unable_to_order
+                         takeover]
   before_action :block_if_awaiting_student_response, only: %i[approve decline request_more_info send_back]
 
   PURCHASE_FIELDS = %i[
@@ -60,7 +63,7 @@ class PurchasesController < ApplicationController
       @current_step = @steps[-1]
       @steps = @steps[...-1]
 
-      #for every situation except this one case, all steps should be shown
+      # for every situation except this one case, all steps should be shown
       if @steps.length > 0 && @current_step.pending? && @steps[-1].reviewer_action == ReviewerAction::REQUEST_MORE_INFO
         @asked_for_changes = true
       end
@@ -77,16 +80,15 @@ class PurchasesController < ApplicationController
     # the legal transitions we can send back to are the ones before our current stage
     # & the total set of legal transitions
     @legal_transitions = []
-    @stages.each { |stage|
-      if stage == @current_step.stage
-        break
-      end
+    @stages.each do |stage|
+      break if stage == @current_step.stage
+
       @legal_transitions.push stage
-    }
-    @legal_transitions = @legal_transitions & Purchase::TRANSITIONS[@current_step.stage]
+    end
+    @legal_transitions &= Purchase::TRANSITIONS[@current_step.stage]
 
     @item_total_cost = @items.reduce(0) { |sum, item| sum + item.total_cost }
-    @total_number_items = @items.reduce(0) {|sum, item| sum + item.quantity}
+    @total_number_items = @items.reduce(0) { |sum, item| sum + item.quantity }
 
     respond_to do |format|
       format.html
@@ -108,7 +110,7 @@ class PurchasesController < ApplicationController
   # GET /purchases/pending
   def pending
     set_searches
-      
+
     # students viewing their own requests
     if can?(:create, Purchase)
       set_searches_student
@@ -138,7 +140,8 @@ class PurchasesController < ApplicationController
     # deny access - unauthorised
     else
       raise CanCan::AccessDenied.new(
-        'You are not authorized to access this page.', :pending, Purchase)
+        'You are not authorized to access this page.', :pending, Purchase
+      )
     end
 
     # set results on page
@@ -165,6 +168,19 @@ class PurchasesController < ApplicationController
     @purchase = Purchase.new
     load_categories
     @form_state = default_form_state
+  end
+
+  def edit
+    @purchase = Purchase.find(params[:id])
+    authorize! :update, @purchase
+
+    if @purchase.terminal? || !Purchase.editable_statuses.include?(@purchase.current_stage)
+      redirect_to @purchase, alert: 'This purchase request can no longer be edited.'
+      return
+    end
+
+    load_categories
+    @form_state = build_form_state_from_purchase(@purchase)
   end
 
   def create
@@ -221,9 +237,26 @@ class PurchasesController < ApplicationController
         brief_description: brief_description,
         risk_assessment_url: risk_assessment_url,
         technical_file_url: technical_file_url,
-        untrusted_supplier_reason: untrusted_supplier_reason,
+        untrusted_supplier_reason: untrusted_supplier_reason
       )
       @purchase.submit!(user: current_user)
+
+      safety_reviewers = User.joins(:staff_accesses)
+                             .where(staff_accesses: { role: [RoleMee::SAFETY_TEAM, RoleMee::SAFETY_COORDINATOR],
+                                                      revoked_at: nil })
+                             .distinct
+      NotificationService.send_to(
+        users: safety_reviewers,
+        title: 'New Purchase Request',
+        message: 'A new purchase request has been submitted and requires your review.',
+        priority: Priority::URGENT
+      )
+      NotificationService.send_to(
+        users: @purchase.requestor,
+        title: 'Purchase Request Submitted',
+        message: 'Your purchase request has been submitted and is awaiting safety review.',
+        priority: Priority::NOT_URGENT
+      )
 
       items_payload.each do |item_payload|
         item = @purchase.items.create!(
@@ -249,19 +282,6 @@ class PurchasesController < ApplicationController
     @form_state = build_form_state_from_params(params)
     flash.now[:alert] = e.record.errors.full_messages.to_sentence
     render :new, status: :unprocessable_content
-  end
-
-  def edit
-    @purchase = Purchase.find(params[:id])
-    authorize! :update, @purchase
-
-    if @purchase.terminal? || !Purchase.editable_statuses.include?(@purchase.current_stage)
-      redirect_to @purchase, alert: 'This purchase request can no longer be edited.'
-      return
-    end
-
-    load_categories
-    @form_state = build_form_state_from_purchase(@purchase)
   end
 
   def update
@@ -324,7 +344,7 @@ class PurchasesController < ApplicationController
         brief_description: brief_description,
         risk_assessment_url: risk_assessment_url,
         technical_file_url: technical_file_url,
-        untrusted_supplier_reason: untrusted_supplier_reason,
+        untrusted_supplier_reason: untrusted_supplier_reason
       )
 
       # Match submitted items to existing rows by database id. Update in
@@ -354,6 +374,7 @@ class PurchasesController < ApplicationController
           (current_cats - new_cats).each do |cat|
             ic = item.item_categories.active.find_by(category: cat)
             next unless ic
+
             ic.log_creator_id = current_user.id
             ic.destroy
           end
@@ -408,6 +429,40 @@ class PurchasesController < ApplicationController
       action: ReviewerAction::APPROVE,
       comment: params[:comment].presence
     )
+    case next_stage
+    when Stage::MEE_FINANCE_REVIEW
+      finance_reviewers = User.joins(:staff_accesses)
+                              .where(staff_accesses: { role: [RoleMee::FINANCE_TEAM, RoleMee::FINANCE_COORDINATOR],
+                                                       revoked_at: nil })
+                              .distinct
+      NotificationService.send_to(
+        users: finance_reviewers,
+        title: 'Purchase Request Awaiting Finance Review',
+        message: 'A purchase request has passed safety review and requires your review.',
+        priority: Priority::URGENT
+      )
+      NotificationService.send_to(
+        users: @purchase.requestor,
+        title: 'Purchase Request Update',
+        message: 'Your purchase request has passed safety review and is now awaiting finance review.',
+        priority: Priority::NOT_URGENT
+      )
+    when Stage::ORDER_APPROVED
+      technicians = User.joins(:staff_accesses)
+                        .where(staff_accesses: { role: RoleMee::CCA_TECHNICIAN, revoked_at: nil })
+      NotificationService.send_to(
+        users: technicians,
+        title: 'Purchase Request Approved',
+        message: 'A purchase request has been approved and is ready to be ordered.',
+        priority: Priority::URGENT
+      )
+      NotificationService.send_to(
+        users: @purchase.requestor,
+        title: 'Purchase Request Approved',
+        message: 'Your purchase request has been approved and will be ordered shortly.',
+        priority: Priority::NOT_URGENT
+      )
+    end
 
     redirect_to @purchase, notice: 'Purchase request approved.'
   rescue ActiveRecord::RecordInvalid, RuntimeError => e
@@ -431,6 +486,12 @@ class PurchasesController < ApplicationController
       action: ReviewerAction::DECLINE,
       comment: comment
     )
+    NotificationService.send_to(
+      users: @purchase.requestor,
+      title: 'Purchase Request Declined',
+      message: 'Your purchase request has been declined. Please review the comments for more information.',
+      priority: Priority::NOT_URGENT
+    )
 
     redirect_to @purchase, notice: 'Purchase request declined.'
   rescue ActiveRecord::RecordInvalid, RuntimeError => e
@@ -453,6 +514,13 @@ class PurchasesController < ApplicationController
       reviewer: current_user,
       action: ReviewerAction::REQUEST_MORE_INFO,
       comment: comment
+    )
+
+    NotificationService.send_to(
+      users: @purchase.requestor,
+      title: 'More Information Required',
+      message: 'A reviewer has requested more information on your purchase request. Please review their comments and update your request.',
+      priority: Priority::NOT_URGENT
     )
 
     redirect_to @purchase, notice: 'More information requested from the student.'
@@ -485,6 +553,8 @@ class PurchasesController < ApplicationController
       comment: comment
     )
 
+    notify_stage_reviewers(target_stage)
+
     redirect_to @purchase, notice: "Request sent back to #{Stage.humanise(target_stage)}."
   rescue ActiveRecord::RecordInvalid, RuntimeError => e
     redirect_to @purchase, alert: "Could not send back: #{e.message}"
@@ -514,6 +584,13 @@ class PurchasesController < ApplicationController
 
     @purchase.mark_ordered!(user: current_user)
 
+    NotificationService.send_to(
+      users: @purchase.requestor,
+      title: 'Purchase Request Ordered',
+      message: 'Your purchase request has been ordered.',
+      priority: Priority::NOT_URGENT
+    )
+
     redirect_to @purchase, notice: 'Purchase marked as ordered.'
   rescue ActiveRecord::RecordInvalid, RuntimeError => e
     redirect_to @purchase, alert: "Could not mark as ordered: #{e.message}"
@@ -532,9 +609,45 @@ class PurchasesController < ApplicationController
 
     @purchase.mark_unable_to_order!(user: current_user, comment: comment)
 
-    redirect_to @purchase, notice: 'Purchase marked as unable to order. Student will be asked to provide an alternative supplier.'
+    NotificationService.send_to(
+      users: @purchase.requestor,
+      title: 'Purchase Unable to be Ordered',
+      message: 'Your purchase request could not be ordered. Please review the comments and provide an alternative supplier.',
+      priority: Priority::URGENT
+    )
+
+    redirect_to @purchase,
+                notice: 'Purchase marked as unable to order. Student will be asked to provide an alternative supplier.'
   rescue ActiveRecord::RecordInvalid, RuntimeError => e
     redirect_to @purchase, alert: "Could not mark as unable to order: #{e.message}"
+  end
+
+  # Elevated student (Finance Officer / Safety Officer / Project Lead with
+  # finance training) takes over another student's request (REQ-22).
+  # Reason required. Original requestor is notified and loses edit/withdraw
+  # access; the new requestor inherits the request and its responsibilities.
+  def takeover
+    authorize! :takeover, @purchase
+
+    comment = params[:comment].to_s.strip
+    if comment.blank?
+      redirect_to @purchase, alert: 'A reason is required when taking over a request.'
+      return
+    end
+
+    Purchase.transaction do
+      displaced_requestor_id = @purchase.takeover!(
+        new_requestor: current_user,
+        comment: comment
+      )
+      notify_displaced_requestor(displaced_requestor_id, comment)
+    end
+
+    redirect_to @purchase, notice: 'Purchase request taken over. The original requestor has been notified.'
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to @purchase, alert: "Could not take over: #{e.record.errors.full_messages.to_sentence}"
+  rescue RuntimeError => e
+    redirect_to @purchase, alert: "Could not take over: #{e.message}"
   end
 
   private
@@ -680,7 +793,8 @@ class PurchasesController < ApplicationController
     end
 
     submitted_total_cost = decimal_param(purchase_field(:total_cost))
-    if items.any? && !submitted_total_cost.nil? && items.sum { |item| item[:quantity] * item[:unit_cost] } != submitted_total_cost
+    if items.any? && !submitted_total_cost.nil? &&
+      items.sum { |item| item[:quantity] * item[:unit_cost] } != submitted_total_cost
       errors << 'Total cost must equal the sum of item costs.'
     end
 
@@ -959,7 +1073,7 @@ class PurchasesController < ApplicationController
       @small_text = "Showing #{@requests.size} purchase requests that need ordering."
     end
   end
-  
+
   def set_searches
     @searches = [:brief_description_cont]
     @search_placeholder = 'Search purchase desc...'
@@ -970,54 +1084,54 @@ class PurchasesController < ApplicationController
     @search_placeholder = 'Search purchases/supplier...'
   end
   def set_filters(is_student)
-    if is_student
-      @filters = [
-        {
-          label: 'Status',
-          type: :select,
-          attribute: :current_step_computed_status_in,
-          collection: [
-            ['Review Pending', 'pending_review'],
-            ['Changes Required', ReviewerAction::REQUEST_MORE_INFO], 
-            ['Request Declined', ReviewerAction::DECLINE], 
-            ['Order Approved', 'approved_status'], 
-            ['Order Placed', 'placed_status']
-          ]
-        }
-      ]
-    else
-      @filters = [
-        {
-          label: 'CCA',
-          type: :select,
-          attribute: :cca_title_in,
-          collection: Cca.active.distinct.order(:title).pluck(:title)
-        },
-        {
-          label: 'Date Submit',
-          type: :date_range,
-          attribute: :created_at_date
-        }
-      ]
-    end
+    @filters = if is_student
+                 [
+                   {
+                     label: 'Status',
+                     type: :select,
+                     attribute: :current_step_computed_status_in,
+                     collection: [
+                       ['Review Pending', 'pending_review'],
+                       ['Changes Required', ReviewerAction::REQUEST_MORE_INFO],
+                       ['Request Declined', ReviewerAction::DECLINE],
+                       ['Order Approved', 'approved_status'],
+                       ['Order Placed', 'placed_status']
+                     ]
+                   }
+                 ]
+               else
+                 [
+                   {
+                     label: 'CCA',
+                     type: :select,
+                     attribute: :cca_title_in,
+                     collection: Cca.active.distinct.order(:title).pluck(:title)
+                   },
+                   {
+                     label: 'Date Submit',
+                     type: :date_range,
+                     attribute: :created_at_date
+                   }
+                 ]
+               end
   end
 
   def set_sorts(is_student)
-    if is_student
-      @sorts = [
-        ['Recently Updated', 'updated_at desc'],
-        ['Oldest Updated', 'updated_at asc'],
-        ['Recently Submitted', 'created_at desc'],
-        ['Oldest Submitted', 'created_at asc']
-      ]
-    else
-      @sorts = [
-        ['Waiting Longest', 'updated_at asc'],
-        ['Waiting Shortest', 'updated_at desc'],
-        ['Recently Submitted', 'created_at desc'],
-        ['Oldest Submitted', 'created_at asc']
-      ]
-    end
+    @sorts = if is_student
+               [
+                 ['Recently Updated', 'updated_at desc'],
+                 ['Oldest Updated', 'updated_at asc'],
+                 ['Recently Submitted', 'created_at desc'],
+                 ['Oldest Submitted', 'created_at asc']
+               ]
+             else
+               [
+                 ['Waiting Longest', 'updated_at asc'],
+                 ['Waiting Shortest', 'updated_at desc'],
+                 ['Recently Submitted', 'created_at desc'],
+                 ['Oldest Submitted', 'created_at asc']
+               ]
+             end
   end
 
   def load_purchase
@@ -1031,4 +1145,35 @@ class PurchasesController < ApplicationController
                 alert: "This request is awaiting the student's response. " \
                        'You can act on it once they have updated their submission.'
   end
+
+  def notify_displaced_requestor(displaced_requestor_id, reason)
+    NotificationService.send_to(
+      users: User.find(displaced_requestor_id),
+      title: 'Purchase request taken over',
+      message: "Your purchase request \"#{@purchase.brief_description.truncate(80)}\" " \
+               "has been taken over by #{current_user.full_name}. " \
+               "Reason: #{reason}",
+      priority: Priority::NOT_URGENT
+    )
+  end
+
+  def notify_stage_reviewers(stage)
+    roles = case stage
+            when Stage::MEE_SAFETY_REVIEW then [RoleMee::SAFETY_TEAM, RoleMee::SAFETY_COORDINATOR]
+            when Stage::MEE_FINANCE_REVIEW then [RoleMee::FINANCE_TEAM, RoleMee::FINANCE_COORDINATOR]
+            else return
+            end
+
+    reviewers = User.joins(:staff_accesses)
+                    .where(staff_accesses: { role: roles, revoked_at: nil })
+                    .distinct
+
+    NotificationService.send_to(
+      users: reviewers,
+      title: 'Purchase Request Returned to Your Stage',
+      message: "A purchase request has been sent back to #{Stage.humanise(stage)} and requires your attention.",
+      priority: Priority::URGENT
+    )
+  end
+
 end

@@ -29,4 +29,27 @@ module CcaActivityHelper
       .reverse
       .take(num_rows)
   end
+
+  def get_recent_staff_activity(num_rows = 10)
+    window = num_rows * 3
+
+    purchase_logs = PurchaseLog
+                    .includes(:creator, purchase: %i[requestor supplier cca])
+                    .order(created_at: :desc).limit(window)
+
+    approval_steps = ApprovalStep.reviewer_present.completed
+                                 .includes(:reviewer, purchase: %i[requestor supplier cca])
+                                 .order(created_at: :desc).limit(window)
+
+    item_logs = ItemLog
+                .includes(:creator, item: [{ purchase: %i[cca supplier] }])
+                .order(created_at: :desc).limit(window)
+
+    budget_data = BudgetDatum.accessible_by(current_ability)
+                             .includes(:changer, budget: [:cca])
+                             .order(created_at: :desc).limit(window)
+
+    (purchase_logs + approval_steps + (budget_data.presence || []) + item_logs)
+      .sort_by(&:created_at).reverse.take(num_rows)
+  end
 end

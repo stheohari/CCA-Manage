@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 #
 # Route structure:
 # /                               - Home/dashboard (PagesController)
@@ -24,15 +25,33 @@ Rails.application.routes.draw do
   # global purchases page
   resources :items, only: %i[index]
 
-  # cca management page (admins), show (academic), overview (staff), purchases
+  # show (academic), overview (staff), purchases
+  # get 'ccas/import', to: 'ccas#import'
+  # post 'ccas/import', to: 'ccas#import_ccas'
+  # get 'ccas/import-example', to: 'ccas#import_example'
+  # get 'ccas/import-template', to: 'ccas#import_template'
   resources :ccas, only: %i[index show] do
     collection do
       get :purchases
       get :overview
+      post :import_ccas
     end
   end
 
-  resources :manage_ccas, path: 'manage_ccas', as: :manage_ccas, only: %i[index]
+  resources :manage_ccas do
+    collection do
+      post :bulk_update
+      get :new_role
+      get :import_example
+      get :import_template
+    end
+
+    member do
+      get :edit_role
+    end
+  end
+
+  resources :team_roles
 
   # Purchases with approval workflow actions (REQ-14, REQ-17, REQ-21, REQ-24, REQ-25)
   get 'audit_trail', to: 'audit_trail#index'
@@ -45,6 +64,7 @@ Rails.application.routes.draw do
       patch :withdraw
       patch :mark_ordered
       patch :mark_unable_to_order
+      patch :takeover
     end
 
     collection do
@@ -89,6 +109,13 @@ Rails.application.routes.draw do
       get :academic
       get :staff
       get :none
+    end
+  end
+
+  # Marking notifiactions as read
+  resources :user_notifications, only: %i[index update] do
+    collection do
+      patch :clear_all
     end
   end
 
