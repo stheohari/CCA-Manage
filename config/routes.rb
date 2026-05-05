@@ -36,6 +36,7 @@ Rails.application.routes.draw do
       get :overview
       post :import_ccas
     end
+    resources :budgets
   end
 
   resources :manage_ccas do
@@ -102,7 +103,7 @@ Rails.application.routes.draw do
       patch :mark_complete
     end
   end
-  
+
   # Role-based dashboards (routed from pages#home)
   resources :dashboard, only: [] do
     collection do
@@ -124,10 +125,6 @@ Rails.application.routes.draw do
 
   # switching CCAs
   patch 'current_cca', to: 'current_cca#update'
-
-  resources :ccas do
-    resources :budgets
-  end
 
   root 'pages#home'
 

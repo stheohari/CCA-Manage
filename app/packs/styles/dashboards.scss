@@ -1,246 +1,123 @@
-@keyframes slide-down-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
+.dashboard-container {
+  margin: 3vw;
+  padding: 1vw;
 
-// ── Page Header ────────────────────────────────────────────────────────────────
-
-.page-header-container {
-  background-color: var(--background);
-  padding: 20px;
-  border-bottom: 2px solid rgba(115, 80, 158, 0.2);
-  animation: slide-down-fade-in 0.4s ease;
-
-  h1 {
-    font-size: 2rem;
-    color: var(--UOS-purple);
-    margin-bottom: 0.5rem;
-  }
-
-  h3 {
-    font-size: 1.5rem;
-    margin-top: 30px;
-    color: var(--UOS-purple);
-  }
-
-  small {
-    font-size: 0.9rem;
-    color: var(--color-muted, #6c757d);
-  }
-
-  .page-actions {
-    margin-top: 10px;
-    display: flex;
-    gap: 10px;
-  }
-
-  .badge {
-    font-weight: 600;
-  }
-}
-
-// ── Budgets Index ──────────────────────────────────────────────────────────────
-
-.budgets-views {
   display: flex;
   flex-direction: column;
+  flex-wrap: wrap;
   gap: 2vh;
-  width: 100%;
-  overflow: hidden;
 
-  .row.centered {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-self: center;
-  }
+  border: 2px solid var(--UOS-purple);
+  border-radius: 25px;
 
-  h3 {
-    font-size: 1.2rem;
-    color: var(--UOS-purple);
-    margin: 0;
-  }
-
-  // ── Table ──────────────────────────────────────────────────────────────────
+  background: ghostwhite;
 
   .table-container {
     max-width: 100%;
-    max-height: 35vh;
+    max-height: 25vh;
     overflow-y: scroll;
-    border-radius: 12px;
-    border: 3px solid var(--UOS-purple);
-    background: white;
-
-    .table {
-      width: 100%;
-      border-collapse: collapse;
-
-      th {
-        position: sticky;
-        top: 0;
-        background-color: rgba(115, 80, 158, 0.1);
-        padding: 15px;
-        font-weight: 600;
-        font-size: 0.95rem;
-        color: var(--UOS-purple);
-      }
-
-      td {
-        padding: 12px 15px;
-        border-top: 1px solid rgba(115, 80, 158, 0.1);
-      }
-    }
   }
 
-  // ── Action Badges ──────────────────────────────────────────────────────────
-
-  .actions {
-    display: flex;
-    gap: 8px;
-
-    .badge {
-      padding: 8px 12px;
-      font-size: 0.9rem;
-      border-radius: 4px;
-      color: #fff;
-      cursor: pointer;
-
-      &.badge-info    { background-color: dodgerblue; }
-      &.badge-warning { background-color: orange; }
-      &.badge-danger  { background-color: red; }
-    }
+  th {
+    position: sticky;
+    top: 0;
   }
-}
 
-// ── Shared Card (form + details) ───────────────────────────────────────────────
+  .table-link {
+    max-width: 100%;
+    height: 100%;
 
-.budget-form,
-.budget-details {
-  max-width: 700px;
-  margin: 30px auto;
-  padding: 1vw;
-  background: white;
-  border: 3px solid var(--UOS-purple);
-  border-radius: 12px;
-  animation: slide-down-fade-in 0.4s ease;
+    text-decoration: none;
+  }
 
-  h2 {
+  .centered {
     text-align: center;
-    color: var(--UOS-purple);
-    margin-bottom: 20px;
-  }
-}
-
-.budget-form h2   { font-size: 1.75rem; }
-.budget-details h2 { font-size: 2rem; }
-
-// ── Budget Form ────────────────────────────────────────────────────────────────
-
-.budget-form {
-  .field {
-    margin-bottom: 15px;
+    align-self: center;
+    justify-self: center;
   }
 
-  .label {
-    display: block;
-    margin-bottom: 6px;
-    font-weight: 600;
-    color: var(--high-contrast-purple, #495057);
+  .dashboard-row {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+
+    @media (max-width: 1100px) {
+      flex-direction: column;
+      align-items: center;
+    }
+
+    gap: 5%;
+    max-width: 100%;
+    padding: 0.5vw;
+    margin: 0;
   }
 
-  input[type='text'],
-  input[type='number'],
-  textarea,
-  select {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid rgba(115, 80, 158, 0.3);
-    border-radius: 4px;
-    font-size: 1rem;
-    transition: border-color 0.2s ease;
+  .dashboard-column {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    flex-wrap: wrap;
 
-    &:focus {
-      border-color: var(--UOS-purple);
-      outline: none;
+    gap: 1vh;
+    margin: 0;
+
+    max-width: 100%;
+
+    @media(min-width: 1100px) {
+      max-width: 45%;
+      flex-grow: 1;
+      flex-shrink: 0;
+      flex-basis: auto;
     }
   }
 
-  input[type='submit'] {
-    background-color: var(--UOS-purple);
-    color: #fff;
-    padding: 10px 25px;
-    border: none;
-    border-radius: 4px;
-    font-size: 1rem;
-    cursor: pointer;
-    transition: background-color 0.2s ease;
+  .dashboard-header-row {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+
+    max-height: fit-content;
+  }
+
+  .badge-warning {
+    background-color: orange;
+    color: ghostwhite;
+  }
+
+  .badge-success {
+    background-color: green;
+    color: ghostwhite;
+  }
+
+  .badge-danger {
+    background-color: red;
+    color: ghostwhite;
+  }
+
+  .badge-info {
+    background-color: dodgerblue;
+    color: ghostwhite;
+  }
+}
+
+.stat-card {
+  .display-6, .icon, .stat-text {
+    color: var(--UOS-purple);
+  }
+  .stat-info {
+    color: var(--high-contrast-purple);
+  }
+  .btn {
+    border: 1px solid var(--high-contrast-purple);
+    color: var(--UOS-purple);
 
     &:hover {
-      background-color: var(--high-contrast-purple, #5a2d8f);
+      background-color: var(--low-contrast-purple);
     }
-  }
-}
 
-// ── Budget Details ─────────────────────────────────────────────────────────────
-
-.budget-details {
-  p {
-    font-size: 1.1rem;
-    margin-bottom: 10px;
-    display: flex;
-    align-items: center;
-  }
-
-  strong {
-    width: 150px;
-    display: inline-block;
-    font-weight: 600;
-    color: var(--high-contrast-purple, #495057);
-  }
-}
-
-// ── Buttons ────────────────────────────────────────────────────────────────────
-
-.budget-actions {
-  margin-top: 20px;
-  display: flex;
-  justify-content: center;
-  gap: 1vh;
-}
-
-.btn {
-  padding: 10px 20px;
-  border-radius: 4px;
-  font-size: 1rem;
-  text-decoration: none;
-  transition: opacity 0.2s ease;
-  color: var(--UOS-purple);
-  border: 1px solid var(--high-contrast-purple, #5a2d8f);
-
-  &:hover {
-    background-color: var(--low-contrast-purple, rgba(115, 80, 158, 0.1));
-    opacity: 1;
-  }
-
-  &:focus {
-    background-color: var(--low-contrast-purple, rgba(115, 80, 158, 0.1));
-    color: var(--UOS-purple);
-  }
-
-  &.btn-edit    { background-color: dodgerblue; color: #fff; border-color: dodgerblue; }
-  &.btn-back    { background-color: #6c757d;    color: #fff; border-color: #6c757d; }
-  &.btn-discard { background-color: red;         color: #fff; border-color: red; }
-
-  &.btn-edit:hover,
-  &.btn-back:hover,
-  &.btn-discard:hover {
-    opacity: 0.85;
-    background-color: inherit;
+    &:focus {
+      background-color: var(--low-contrast-purple);
+      color: var(--UOS-purple);
+    }
   }
 }

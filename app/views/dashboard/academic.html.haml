@@ -1,17 +1,24 @@
-- if can?(:create, Purchase) && @user_cca
-  - content_for :extra_icons do
-    = link_to new_purchase_path, data: { turbo_frame: 'remote_modal' }, class: 'sliding-container' do
-      .icon-btn
-        = bootstrap_icon 'cart-plus'
-      .span-container
-        %span New Request
-
 .page-header-container
   = render 'shared/page_header', title: 'Your Dashboard',
-      small_text: "Welcome back, #{current_user.first_name}! Your recent activity, pending tasks, and important notifications.",
-      extra_icons_count: (can?(:create, Purchase) && @user_cca) ? 1 : 0
+      small_text: 'Personalised dashboard showing recent activity and pending actions.'
 
-.content-container
+.dashboard-container
+  .dashboard-row
+    .dashboard-column
+      %h2 Dashboard
+      %p
+        = "Welcome back, #{current_user.first_name}! Here you can find an overview of your recent activity, pending tasks, and important notifications."
+
+    - if can?(:create, Purchase) && @user_cca
+      .dashboard-column{style: 'justify-content: center;'}
+        %button.purchase-submit-btn{
+          type: 'button',
+          onclick: "window.open('#{new_purchase_path}', '_blank')",
+          style: 'height: 50%;'
+        }
+          = bootstrap_icon 'cart-plus'
+          New Purchase Request
+
   .dashboard-row
     .dashboard-column
       .dashboard-header-row
@@ -176,7 +183,7 @@
     .dashboard-column
       .dashboard-header-row
         %h3 Your Training
-      - if @user_trainings&.any?
+      - if @user_training&.any?
         .table-container
           %table.table
             %thead
@@ -186,7 +193,7 @@
                 %th Completed
 
             %tbody
-              - @user_trainings.each do |training|
+              - @user_training.each do |training|
                 %tr
                   %td
                     = training.training_module.title

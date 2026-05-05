@@ -68,8 +68,8 @@ module FilterPartialHelper
   end
 
   # for highlighting the active pagy result limit
-  def get_active_limit(value, default=10)
-    params[:per_page].to_i == value || (params[:per_page].blank? && value == default)
+  def get_active_limit(value)
+    params[:per_page].to_i == value || (params[:per_page].blank? && value == 10)
   end
 
   # maps filter attributes to their category names (used for filter badges)

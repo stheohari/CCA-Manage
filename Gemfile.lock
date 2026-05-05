@@ -201,8 +201,6 @@ GEM
       devise (>= 3.4.1)
       net-ldap (>= 0.16.0)
     diff-lcs (1.6.2)
-    discard (1.4.0)
-      activerecord (>= 4.2, < 9.0)
     docile (1.4.1)
     draper (4.0.6)
       actionpack (>= 5.0)
@@ -568,7 +566,6 @@ DEPENDENCIES
   delayed_job
   delayed_job_active_record
   devise
-  discard (~> 1.4)
   draper
   drb
   ed25519 (>= 1.2, < 2.0)
