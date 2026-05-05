@@ -69,8 +69,18 @@ class Cca < ApplicationRecord
     update_columns(discarded_at: Time.current)
   end
 
+  def total_budget
+    total = 0
+    budgets.active.each do |b|
+      latest_data = b.budget_data.last
+      total += latest_data.value if latest_data
+    end
+    total
+  end
+
   # Searchable attributes of the items table
   def self.ransackable_attributes(_auth_object = nil)
     %w[title total_members total_requests cca_created_at_date cca_discarded_at_date]
   end
+
 end
