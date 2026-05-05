@@ -23,49 +23,60 @@
   -# badges displaying any active filters
   = render 'shared/filter_badges', q: @q
 
-  -# suppliers table
-  .table-container
-    %table.table
-      %thead
-        %tr
-          %th
-            Supplier Code
-          %th
-            Supplier Name
-          %th
-            Trusted?
-          %th.min-last
-            - if can?(:import, Supplier)
-              Actions
-            - else
-              View
-      %tbody
-        - @suppliers.each do |supplier|
+  - if @suppliers.any?
+    -# suppliers table
+    .table-container
+      %table.table
+        %thead
           %tr
-            %td
-              = supplier.supplier_code
-            %td
-              = supplier.supplier_name
-            %td
-              = bootstrap_icon (supplier.trusted ? 'check' : 'x'), class: 'table-icon'
-            %td
-              .btn-toolbar.flex-nowrap.gap-3.justify-content-center
-                = link_to supplier, 
-                class: 'table-link table-icon', 
-                data: { turbo_frame: 'remote_modal' } do
-                  = bootstrap_icon('eye-fill')
-                - if can?(:import, Supplier)
-                  = link_to edit_supplier_path(supplier, list_params), 
+            %th
+              Supplier Code
+            %th
+              Supplier Name
+            %th
+              Trusted?
+            %th.min-last
+              - if can?(:import, Supplier)
+                Actions
+              - else
+                View
+        %tbody
+          - @suppliers.each do |supplier|
+            %tr
+              %td
+                = supplier.supplier_code
+              %td
+                = supplier.supplier_name
+              %td
+                = bootstrap_icon (supplier.trusted ? 'check' : 'x'), class: 'table-icon'
+              %td
+                .btn-toolbar.flex-nowrap.gap-3.justify-content-center
+                  = link_to supplier, 
                   class: 'table-link table-icon', 
                   data: { turbo_frame: 'remote_modal' } do
-                    = bootstrap_icon('pencil-square')
-                  = link_to supplier_path(supplier, list_params), 
-                  class: 'table-link table-icon', 
-                  data: { confirm: 'Are you sure?', turbo: false },
-                  method: :delete do
-                    = bootstrap_icon('trash-fill')
+                    = bootstrap_icon('eye-fill')
+                  - if can?(:import, Supplier)
+                    = link_to edit_supplier_path(supplier, **list_params), 
+                    class: 'table-link table-icon', 
+                    data: { turbo_frame: 'remote_modal' } do
+                      = bootstrap_icon('pencil-square')
+                    = link_to supplier_path(supplier, **list_params), 
+                    class: 'table-link table-icon', 
+                    data: { confirm: 'Are you sure you want to delete this supplier?', turbo_method: :delete, turbo_frame: '_top' },
+                    method: :delete do
+                      = bootstrap_icon('trash-fill')
 
-  - if @suppliers.any?
     = render 'shared/pagy_nav'
+
+  - unless @suppliers.any?
+    .no-pending-requests
+      - if get_active_filters(@q).blank? && params[:search_query].blank?
+        .active-purchase-text
+          No suppliers exist in the CCAmanage system.
+        .info-text
+          Import a suppliers CSV, or create them manually.
+      - else
+        .active-purchase-text
+          There are no suppliers that match the current filters.
 
 = turbo_frame_tag 'remote_modal'

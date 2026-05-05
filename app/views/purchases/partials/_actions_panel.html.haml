@@ -39,7 +39,7 @@
       box-shadow: none !important;
   }
   :root:has(.interactive:focus-within) .interactive:not(:focus-within):hover .expands {
-    max-height: 0px;
+    max-height: 0;
   }
 
 .card.w-100
@@ -111,3 +111,10 @@
           placeholder: "Reason for withdrawal",
           path: withdraw_purchase_path(purchase),
           icon: 'cart-x'
+    - if can?(:takeover, purchase) && purchase.requestor_id != current_user.id
+      = render "purchases/partials/actions_text_input",
+          background: "neutral",
+          button_text: "Take Over Request",
+          placeholder: "Reason for taking over",
+          path: takeover_purchase_path(purchase),
+          icon: 'arrow-left-right'

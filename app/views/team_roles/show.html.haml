@@ -1,0 +1,54 @@
+= turbo_frame_tag 'remote_modal' do
+
+  .modal.custom-modal.fade#turbo-modal{ tabindex: -1 }
+    .modal-dialog.modal-dialog-centered
+      .modal-content
+        .modal-header
+          .p-1
+            %h1.modal-title
+              = @team_role.role_name
+            %p
+              Showing team role details.
+          %button.btn-close{ type: 'button', data: { bs_dismiss: 'modal' }, aria: { label: 'Close' } }
+  
+        .modal-body
+          .row.g-4
+
+            .col-md-12
+              .card.modal-card
+                .card-header
+                  %h5.text-uppercase
+                    = bootstrap_icon 'emoji-smile', class: 'me-2'
+                    Team Role Overview
+
+                .card-body
+                  %ul.list-group.list-group-flush
+                    %li.list-group-item
+                      %span.list-title 
+                        Role Name
+                      %span.list-info
+                        = @team_role.role_name
+
+                    %li.list-group-item
+                      %span.list-title 
+                        Role Type
+                      %span.list-info
+                        = RoleTypeAcademic.humanise(@team_role.role_type)
+
+                    %li.list-group-item
+                      %span.list-title 
+                        Usage Count
+                      %span.list-info
+                        = "Used by #{@team_role.academic_accesses.count} CCA members"
+
+                    %li.list-group-item
+                      %span.list-title 
+                        Date Created
+                      %span.list-info
+                        = get_datetime_numerical(@team_role.created_at)
+                    
+                    %li.list-group-item
+                      %span.list-title 
+                        Date Updated
+                      %span.list-info
+                        = get_datetime_numerical(@team_role.created_at)

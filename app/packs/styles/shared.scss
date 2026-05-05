@@ -47,6 +47,10 @@ input[type=number]::-webkit-outer-spin-button {
       @media (max-width: 991.9px) {
         font-size: 32px;
       }
+
+      @media (max-width: 420px) {
+        font-size: clamp(1.5rem, 7.5vw, 2rem);
+      }
     }
 
     span {
@@ -102,6 +106,10 @@ input[type=number]::-webkit-outer-spin-button {
 
           &.extend-search {
             min-width: 280px;
+          }
+
+          @media (max-width: 380px) {
+            min-width: 0;
           }
         }
       }
@@ -213,8 +221,9 @@ input[type=number]::-webkit-outer-spin-button {
         border: 1px solid lightgray;
         display: flex;
         flex-direction: column;
-        max-height: 106px;
+        max-height: 155px;
         overflow-y: auto;
+        min-width: 200px;
 
         // scrollbar styling
         &::-webkit-scrollbar {
@@ -295,6 +304,10 @@ input[type=number]::-webkit-outer-spin-button {
       margin-left: auto;
       min-width: 0;
 
+      @media (max-width: 380px) {
+        margin-left: 0;
+      }
+
       #sort-dropdown-toggle {
         text-decoration: none;
         color: var(--UOS-purple);
@@ -318,9 +331,9 @@ input[type=number]::-webkit-outer-spin-button {
       }
 
       ul {
-        border: none;
+        border: 2px solid var(--high-contrast-purple);
         border-radius: 5px;
-        padding: 10px;
+        padding: 0.5rem;
 
         li {
           margin-bottom: 3px;
@@ -390,10 +403,17 @@ input[type=number]::-webkit-outer-spin-button {
     align-items: center;
     max-width: fit-content;
     gap: 0.25rem;
+    overflow: hidden;
 
     span {
       color: var(--UOS-purple);
       font-weight: bold;
+
+      &.result-size {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
     }
 
     .limit-options {
@@ -401,6 +421,7 @@ input[type=number]::-webkit-outer-spin-button {
       display: grid;
       grid-auto-flow: column;
       grid-auto-columns: 1fr;
+      min-width: fit-content;
       
       border: 1px solid var(--low-contrast-purple);
       border-radius: 0.5rem;

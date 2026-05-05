@@ -1,0 +1,5 @@
+en:
+  staff_accesses:
+    update:
+      success: 'Staff access was successfully updated.'
+      failed: 'Staff access update failed.'

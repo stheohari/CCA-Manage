@@ -15,10 +15,10 @@
           .flex-grow-1
           - if ((not @current_step.reviewer_action.nil?) and @current_step.reviewer_action.in?(Purchase::TERMINAL_ACTIONS))
             .rounded-circle.bg-danger{style: "width: 24px; height: 24px; outline: 1px solid #570503;"}
-            .small.ms-3.text-secondary.fw-bold.fs-4=ReviewerAction.humanise_past_tense(@current_step.reviewer_action)
+            .small.ms-3.text-secondary.fw-bold.fs-4= ReviewerAction.humanise_past_tense(@current_step.reviewer_action)
           - else
             .rounded-circle.bg-primary{style: "width: 24px; height: 24px; outline: 1px solid #204463;"}
-            .small.ms-3.text-secondary.fw-bold.fs-4=Stage.humanise(@current_step.stage)
+            .small.ms-3.text-secondary.fw-bold.fs-4= Stage.humanise(@current_step.stage)
           .flex-grow-1
     %section.container.mb-2.show-lg
       .card
@@ -26,25 +26,16 @@
           .text-muted.small Timeline
         .card-body.container
           .row
-            -# I'm genuinely sorry for this logic
-            -# it loops over the stages until the current one is found
-            -# this enables different colours. It also has special logic for early declined/withdrawn purchases
-            -# finally, it handles bolding the current stage
-            -# inevitably this needs refactoring
-            - stage_found = false
-            - @stages.each do |stage_name|
-              - current_stage = false
-              - terminal_element_visible = false
-              - if @current_step.stage == stage_name then
-                - stage_found = true
-                - current_stage = true
-                - terminal_element_visible = ((not @current_step.reviewer_action.nil?) and @current_step.reviewer_action.in?(Purchase::TERMINAL_ACTIONS))
-              = render partial: "purchases/partials/timeline_element", locals: { stage_name: Stage.humanise(stage_name), current_stage: current_stage, stage_found: stage_found, terminal: false, bold: (current_stage and not terminal_element_visible) }
-              - if current_stage then
-                - if terminal_element_visible then
-                  -# we are stopping here as the purchase has withdrawn/declined early
-                  = render partial: "purchases/partials/timeline_element", locals: { stage_name: ReviewerAction.humanise_past_tense(@current_step.reviewer_action), current_stage: false, stage_found: false, terminal: true, bold: true }
-                  - break
+            - terminal_visible = @current_step.reviewer_action.present? && @current_step.reviewer_action.in?(Purchase::TERMINAL_ACTIONS)
+            - timeline_stages_for(@current_step).each do |stage|
+              - if stage == Stage::UNABLE_TO_ORDER
+                - next
+              - is_current = stage[:status] == :current
+              = render partial: "purchases/partials/timeline_element", locals: { stage_name: stage[:name], current_stage: is_current, stage_found: stage[:status] != :completed, terminal: false, bold: is_current && !terminal_visible }
+              - if is_current && terminal_visible
+                = render partial: "purchases/partials/timeline_element", locals: { stage_name: ReviewerAction.humanise_past_tense(@current_step.reviewer_action), current_stage: false, stage_found: false, terminal: true, bold: true }
+                - break
+
     -# purchase data
     %section.container
       .card
@@ -56,6 +47,12 @@
             %span.m-0.text-muted
               = bootstrap_icon 'person'
               %span.fw-bold= @purchase.requestor.username
+            - if @purchase.previous_requestor.present?
+              %br
+              %small.text-muted
+                = bootstrap_icon 'arrow-left-right', class: 'me-1'
+                Originally submitted by
+                %span.fw-bold= @purchase.previous_requestor.username
           %div.d-flex.align-items-center
             -# PDF download button for approved/ordered purchases
             - if [Stage::ORDER_APPROVED, Stage::ORDER_PLACED].include?(@purchase.current_stage)
@@ -96,6 +93,7 @@
               .card-footer{style: "border-top: 1px solid #b358cc66;"}
                 %small.text-muted Alternative Supplier Reason
                 %p.m-0= @purchase.untrusted_supplier_reason
+
           -# budget card
           .card.mb-4{style: "border: 1px solid #b358cc66;"}
             .card-body.container
@@ -108,13 +106,14 @@
                   %br
                   %span.fw-bold.text-black= @purchase.budget.cost_code
                 .col
-                  %small.text-muted Budget Remaining
+                  %small.text-muted Total Budget
                   %br
                   %span.fw-bold.text-black= number_to_currency(@budget_data.value, unit: '£')
             - if !@purchase.budget.purpose.nil?
               .card-footer{style: "border-top: 1px solid #b358cc66;"}
                 %small.text-muted Budget Description
                 %p.m-0= @purchase.budget.purpose
+
           .row.mb-5
             .col.ps-4.rounded-2.ms-4.me-4.pb-4.pt-2{style: "background-color: #f8f8f8"}
               %small.text-muted Total Items
@@ -124,6 +123,7 @@
               %small.text-muted Total Value
               %br
               %span.fs-3.fw-bold{class: (if @item_total_cost <= @budget_data.value then "text-success" else "text-danger" end)}= number_to_currency(@item_total_cost, unit: '£')
+
           .fw-bold.small.pb-2 Supporting Documents
           - if @purchase.risk_assessment_url.nil? and @purchase.technical_file_url.nil?
             %p.m-0.small.text-secondary No supporting documents attached
@@ -140,11 +140,11 @@
             .col
               %small.text-muted
                 Created:
-                = @purchase.created_at.strftime("%b %-d, %Y")
+                = get_datetime_long(@purchase.created_at)
             .col
               %small.text-muted
                 Last Updated:
-                = @purchase.updated_at.strftime("%b %-d, %Y")
+                = get_datetime_long(@purchase.updated_at)
 
     -# item data
     %section.container.pt-4
@@ -170,11 +170,12 @@
       - @timeline_data.reverse.each do |item|
         = render partial: "purchases/partials/#{item.class.name.underscore}", locals: { item: item }
 
-
-
-
   -# if the purchase is terminal or you don't have permissions to do actions then don't display the actions panel
-  - if not @purchase.terminal? and (can?(:withdraw, @purchase) or can?(:mark_ordered, @purchase) or can?(:approve, @purchase))
+  - if not @purchase.terminal? and (can?(:withdraw, @purchase) or can?(:mark_ordered, @purchase) or can?(:approve, @purchase) or (can?(:takeover, @purchase) && @purchase.current_stage.in?(Purchase.takeoverable_statuses)))
     .col-3.position-relative.actions-panel-container.mb-2{style: "padding-left: 0.75rem; padding-right: 0.75rem;"}
-      -# actions panel
-      = render "purchases/partials/actions_panel", purchase: @purchase, completed_stages: @legal_transitions
+      - if @purchase.awaiting_student_response? && can?(:approve, @purchase)
+        .alert.alert-info.mb-3{ role: 'alert' }
+          Awaiting student response. Action buttons return when the student edits this request.
+      - else
+        -# actions panel
+        = render "purchases/partials/actions_panel", purchase: @purchase, completed_stages: @legal_transitions

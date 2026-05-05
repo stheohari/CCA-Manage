@@ -32,6 +32,35 @@ class Cca < ApplicationRecord
   scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
+  ransacker :total_members, type: :integer do
+    Arel.sql(<<-SQL.squish)
+      (
+        SELECT COUNT(*)
+        FROM academic_accesses
+        WHERE academic_accesses.cca_id = ccas.id
+        AND academic_accesses.revoked_at IS NULL
+      )
+    SQL
+  end
+
+  ransacker :total_requests, type: :integer do
+    Arel.sql(<<-SQL.squish)
+      (
+        SELECT COUNT(*)
+        FROM purchases
+        WHERE purchases.cca_id = ccas.id
+      )
+    SQL
+  end
+
+  ransacker :cca_created_at_date, type: :date do
+    Arel.sql('ccas.created_at::date')
+  end
+
+  ransacker :cca_discarded_at_date, type: :date do
+    Arel.sql('ccas.discarded_at::date')
+  end
+
   def destroy
     update_columns(discarded_at: Time.current)
   end
@@ -42,7 +71,8 @@ class Cca < ApplicationRecord
 
   # Searchable attributes of the items table
   def self.ransackable_attributes(_auth_object = nil)
-    %w[title description risk_assessment_url created_at updated_at]
+    %w[title description risk_assessment_url created_at updated_at total_members total_requests cca_created_at_date cca_discarded_at_date]
+
   end
 
   def self.ransackable_associations(_auth_object = nil)

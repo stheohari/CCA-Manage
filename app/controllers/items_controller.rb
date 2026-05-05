@@ -11,25 +11,19 @@ class ItemsController < ApplicationController
 
   # GET items/ (global purchases page)
   def index
+    set_searches
+
     @q = Item.active
              .joins(purchase: :approval_steps)
              .where(approval_steps: { stage: Stage::ORDER_PLACED })
              .includes(:item_categories, purchase: [:supplier, :cca])
-             .ransack(params[:q])
-    
-    # old data that doesn't exclude incomplete orders like it should
-    # @q = Item.active.includes(:item_categories, 
-    #                           purchase: :supplier, 
-    #                           purchase: :cca).ransack(params[:q])
+             .ransack(global_search_params)
 
     # sorts and pagination
     result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 10
     @q.sorts = 'updated_at desc' if @q.sorts.empty?
+    @pagy, @items = pagy(@q.result, limit: result_limit)
 
-    @items = @q.result
-    @pagy, @items = pagy(@items, limit: result_limit)
-
-    set_searches
     set_filters
     set_sorts
   end
@@ -48,8 +42,8 @@ class ItemsController < ApplicationController
       {
         label: 'Categories',
         type: :select,
-        attribute: :item_categories_category_in,
-        collection: ItemCategory.active.distinct.order(:category).pluck(:category)
+        attribute: :active_item_categories_category_in,
+        collection: Category::VALUES.map { |cat| [Category.humanise(cat), cat] }
       },
       {
         label: 'Unit Cost',

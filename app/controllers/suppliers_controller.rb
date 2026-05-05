@@ -11,18 +11,22 @@ class SuppliersController < ApplicationController
   def index
     authorize! :read, Supplier
 
-    @q = Supplier.active.ransack(params[:q])
+    set_searches
+
+    @q = Supplier.active.ransack(global_search_params)
 
     # sorts and pagination
     result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 10
     @q.sorts = 'supplier_code asc' if @q.sorts.empty?
-    
-    @suppliers = @q.result
-    @pagy, @suppliers = pagy(@suppliers, limit: result_limit)
+    @pagy, @suppliers = pagy(@q.result, limit: result_limit)
 
-    set_searches
     set_sorts
     set_filters
+
+    # when deleting the only supplier on a page, redirect to the previous page to avoid issues
+    if @pagy && @suppliers.empty? && @pagy.count.positive? && @pagy.page > 1
+      redirect_to suppliers_path(list_params.merge(page: @pagy.last)) and return
+    end
   end
 
   def show
@@ -44,7 +48,7 @@ class SuppliersController < ApplicationController
 
     if @supplier.save
       redirect_to suppliers_path(list_params),
-                  notice: I18n.t('create.success'),
+                  notice: I18n.t('suppliers.create.success'),
                   status: :see_other
     else
       render :new, status: :unprocessable_content
@@ -57,7 +61,7 @@ class SuppliersController < ApplicationController
 
     if @supplier.update(supplier_params)
       redirect_to suppliers_path(list_params),
-                  notice: I18n.t('update.success'),
+                  notice: I18n.t('suppliers.update.success'),
                   status: :see_other
     else
       render :edit, status: :unprocessable_content
@@ -68,7 +72,7 @@ class SuppliersController < ApplicationController
     authorize! :import, @supplier
     @supplier.destroy!
     redirect_to suppliers_path(list_params),
-                notice: I18n.t('delete.success'),
+                notice: I18n.t('suppliers.delete.success'),
                 status: :see_other
   end
 
@@ -78,11 +82,11 @@ class SuppliersController < ApplicationController
 
   def upload_csv
     authorize! :import, Supplier
-    if uploaded_file_exists?(params)
+    if helpers.uploaded_file_exists_in_params?(params)
       # We don't care about the ActionDispatch:HTTP's contents, apart from the
       # file contained within it. We also don't care about the file
       # name/metadata, we only want the data contained within it.
-      success, notice = helpers.mass_csv_import_suppliers(get_uploaded_file(params))
+      success, notice = helpers.mass_csv_import_suppliers(helpers.get_uploaded_file(params))
 
       if success
         redirect_to suppliers_path, notice: notice
@@ -124,6 +128,11 @@ class SuppliersController < ApplicationController
         type: :boolean,
         attribute: :trusted_eq,
         collection: [['Trusted', 'true'], ['Not Trusted', 'false']]
+      },
+      {
+        label: 'Date Created',
+        type: :date_range,
+        attribute: :supplier_created_at_date
       }
     ]
   end
@@ -131,39 +140,22 @@ class SuppliersController < ApplicationController
   def set_sorts
     # sort options - supplier code, supplier name, trusted?, updated_at
     @sorts = [
-      ['Code (A-Z)', 'supplier_code asc'],
-      ['Code (Z-A)', 'supplier_code desc'],
-      ['Name (A-Z)', 'supplier_name asc'],
-      ['Name (Z-A)', 'supplier_name desc'],
+      ['Supplier Code (A-Z)', 'supplier_code asc'],
+      ['Supplier Code (Z-A)', 'supplier_code desc'],
+      ['Supplier Name (A-Z)', 'supplier_name asc'],
+      ['Supplier Name (Z-A)', 'supplier_name desc'],
       ['Trusted First', 'trusted desc'],
       ['Non-Trusted First', 'trusted asc'],
-      ['Newest', 'updated_at desc'],
-      ['Oldest', 'updated_at asc']
+      ['Recently Updated', 'updated_at desc'],
+      ['Oldest Updated', 'updated_at asc'],
+      ['Recently Created', 'created_at desc'],
+      ['Oldest Created', 'created_at asc']
     ]
   end
 
   # Only allow a list of trusted parameters through.
   def supplier_params
-    params.expect(supplier: %i[supplier_code supplier_name trusted])
-  end
-
-  # Make sure that the uploaded file exists, as things will crash and burn if it
-  # doesn't.
-  # Takes the HTTP request parameters, and looks within them to see if there's
-  # the uploaded file and the information needed from it.
-  def uploaded_file_exists?(params)
-    return false if params.nil?
-    return false unless params.key?(:upload)
-    return false if params[:upload].nil?
-    return false unless params[:upload].key?(:document)
-    return false if params[:upload][:document].nil?
-    return false unless params[:upload][:document].respond_to?(:path)
-
-    true
-  end
-
-  def get_uploaded_file(params)
-    params[:upload][:document].path
+    params.expect(supplier: %i[supplier_code supplier_name trusted comment])
   end
 
   def list_params

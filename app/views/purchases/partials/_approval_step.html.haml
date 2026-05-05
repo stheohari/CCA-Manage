@@ -11,7 +11,7 @@
             = ReviewerAction.humanise(item.reviewer_action)
       - if not is_current
         %small.text-muted
-          = item.updated_at.strftime("%b %-d, %Y")
+          = get_datetime_long(item.updated_at)
 
     %h5{ class: (item.reviewer.present? ? 'mb-2' : 'text-muted mb-2') }
       - if awaiting_changes

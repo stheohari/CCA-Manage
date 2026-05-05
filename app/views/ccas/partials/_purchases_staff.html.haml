@@ -42,9 +42,15 @@
                 = purchase.cca.title
             %td
               = purchase.requestor.name_with_initial
-            %td
-              %span.badge{ class: supplier.trusted ? 'supplier-trusted' : 'supplier-non-trusted' }
-                = supplier.supplier_name
+            %td.min-last
+              - if supplier.trusted
+                %span.badge.bg-success
+                  = bootstrap_icon 'check-lg', style: 'width: 1rem; height: 1rem;'
+                  = supplier.supplier_name
+              - else
+                %span.badge.bg-secondary
+                  = bootstrap_icon 'x-circle-fill'
+                  = supplier.supplier_name
             %td
               - categories.each do |category|
                 %span.badge.text-bg-secondary
@@ -64,7 +70,7 @@
 - unless purchases.any?
   .no-pending-requests
     .active-purchase-text
-      - if get_active_filters(@q).blank?
+      - if get_active_filters(@q).blank? && params[:search_query].blank?
         = 'No purchase requests have been made by any CCAs.' 
       - else
         = 'There are no purchase requests that match the current filters.'

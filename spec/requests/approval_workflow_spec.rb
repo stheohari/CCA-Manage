@@ -9,7 +9,7 @@ RSpec.describe 'Approval Workflow', type: :request do
   let(:supplier) { create(:supplier) }
   let(:student) { create(:user, user_type: UserType::ACADEMIC) }
   let(:finance_module) do
-    TrainingModule.find_or_create_by!(title: 'Finance', description: 'Finance training')
+    TrainingModule.find_or_create_by!(title: 'Finance', description: 'Finance training', training_type: TrainingType::FINANCE)
   end
 
   let(:safety_reviewer) { create(:user, :safety_coordinator, user_type: UserType::STAFF) }

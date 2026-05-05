@@ -8,38 +8,46 @@ RSpec.describe 'Assigned Trainings', type: :request do
   let(:student) { create(:user, user_type: UserType::ACADEMIC) }
   let(:team_role) { create(:team_role) }
   let(:cca) { create(:cca) }
-  let(:training_module) { TrainingModule.create!(title: 'Finance', description: 'Finance training') }
+  let(:finance_module) { TrainingModule.create!(title: 'Finance', description: 'Finance training', training_type: TrainingType::FINANCE) }
+  let(:safety_module) { TrainingModule.create!(title: 'Safety', description: 'Safety training', training_type: TrainingType::SAFETY) }
 
   before do
     AcademicAccess.create!(user: student, cca: cca, team_role: team_role, assigned_by: technician)
   end
 
-  describe 'PATCH /users/:user_id/assigned_trainings/:id/mark_complete' do
-    let!(:assignment) do
+  describe 'PATCH assigned_trainings/:id/mark_complete' do
+    let!(:assignment_finance) do
       AssignedTraining.create!(
-        user: student, training_module: training_module,
+        user: student, training_module: finance_module,
+        creator: technician
+      )
+    end
+    let!(:assignment_safety) do
+      AssignedTraining.create!(
+        user: student, training_module: safety_module,
         creator: technician
       )
     end
 
     it 'technician can mark training as complete' do
       login_as(technician, scope: :user)
-      patch mark_complete_user_assigned_training_path(student, training_module.id)
-      assignment.reload
-      expect(assignment.completed_at).not_to be_nil
-      expect(response).to redirect_to(user_assigned_trainings_path(student))
+      patch mark_complete_assigned_training_path(id: finance_module.id, user_id: student.id)
+      assignment_finance.reload
+      expect(assignment_finance.completed_at).not_to be_nil
+      expect(response).to redirect_to(assigned_trainings_path)
     end
 
     it 'safety staff can mark training as complete' do
       login_as(safety_staff, scope: :user)
-      patch mark_complete_user_assigned_training_path(student, training_module.id)
-      assignment.reload
-      expect(assignment.completed_at).not_to be_nil
+      patch mark_complete_assigned_training_path(id: safety_module.id, user_id: student.id)
+      assignment_safety.reload
+      expect(assignment_safety.completed_at).not_to be_nil
+      expect(response).to redirect_to(assigned_trainings_path)
     end
 
     it 'student cannot mark training as complete' do
       login_as(student, scope: :user)
-      patch mark_complete_user_assigned_training_path(student, training_module.id)
+      patch mark_complete_assigned_training_path(id: finance_module.id, user_id: student.id)
       expect(response).to have_http_status(:forbidden).or redirect_to(root_path)
     end
   end
@@ -47,7 +55,7 @@ RSpec.describe 'Assigned Trainings', type: :request do
   describe 'access control' do
     it 'denies student access to training index' do
       login_as(student, scope: :user)
-      get user_assigned_trainings_path(student)
+      get assigned_trainings_path
       expect(response).to have_http_status(:forbidden).or redirect_to(root_path)
     end
   end
