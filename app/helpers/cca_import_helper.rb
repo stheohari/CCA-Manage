@@ -67,7 +67,7 @@ users and skipped #{user_failures}.",
 
       # doesn't create doubles of the same role
       TeamRole.find_or_create_by!(
-        role_name: row[:role_title],
+        role_name: row[:role_title].titleize,
         role_type: mapped_role_type
       )
     end
@@ -134,7 +134,7 @@ users and skipped #{user_failures}.",
       end
 
       # Assigning user to the CCA
-      role = TeamRole.where(role_name: row[:role]).first
+      role = TeamRole.where(role_name: row[:role].titleize).first
       if role.nil?
         AcademicAccess.create!(
           user_id: imported_user.id,
