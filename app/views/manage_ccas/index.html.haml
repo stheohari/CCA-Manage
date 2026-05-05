@@ -155,11 +155,12 @@
                         Upload Help
 
                     .card-body.d-flex.flex-col.justify-content-between
-                      %span.small.mb-2
-                        The download buttons below feature an example of how the import file should be populated,
-                        and a template to use to ensure proper formatting. We recommend both files be distributed 
-                        together for ease of understanding. Users who are filling out the sheet should be aware that
-                        if a CCA member does not have an explicit role, they should just be labelled as a Student.
+                      %span.small.mb-3
+                        Below are an example of how the import file should be populated, and a 
+                        template to be used to ensure correct formatting. 
+                        %strong We recommend both files be distributed together. 
+                        Users filling out the sheet should be aware that 
+                        a CCA member with no explicit role should be labelled as a Student.
                       
                       .download-buttons
                         = link_to import_example_manage_ccas_path, class: 'dl-button dl-example', data: { turbo: false } do
