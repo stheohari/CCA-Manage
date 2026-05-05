@@ -55,7 +55,7 @@ ActiveRecord::Base.transaction do
   end
   saul = User.find_or_create_by!(username: 'ace23st') do |u|
     u.first_name = 'Saul'; u.surname = 'Theohari'
-    u.email = 'sigmaballs@eg.com'; u.user_type = UserType::ACADEMIC
+    u.email = 's.theohari@sheffield.ac.uk'; u.user_type = UserType::ACADEMIC
   end
   estella = User.find_or_create_by!(username: 'acb23ep') do |u|
     u.first_name = 'Estella'; u.surname = 'Perkons'
@@ -115,7 +115,7 @@ ActiveRecord::Base.transaction do
 
   alice = User.find_or_create_by!(username: 'alice128') do |u|
     u.first_name = 'Alice'; u.surname = 'Smith'
-    u.email = 'alicesmith1@Sheffield.com'; u.user_type = UserType::ACADEMIC
+    u.email = 'alice@example.com'; u.user_type = UserType::ACADEMIC
   end
   charlie = User.find_or_create_by!(username: 'charlie456') do |u|
     u.first_name = 'Charlie'; u.surname = 'Brown'
@@ -147,7 +147,7 @@ ActiveRecord::Base.transaction do
   end
   alex = User.find_or_create_by!(username: 'oscar888') do |u|
     u.first_name = 'Alex'; u.surname = 'White'
-    u.email = 'oscar@example.com'; u.user_type = UserType::ACADEMIC
+    u.email = 'alex@example.com'; u.user_type = UserType::ACADEMIC
   end
   paul = User.find_or_create_by!(username: 'paul999') do |u|
     u.first_name = 'Paul'; u.surname = 'Harris'
@@ -185,7 +185,6 @@ ActiveRecord::Base.transaction do
     [david.id,   RoleMee::ADMIN_TEAM],
     [isobel.id,  RoleMee::READ_ONLY_REVIEWER],
     [jordan.id,  RoleMee::CCA_TECHNICIAN],
-    [anna.id,    RoleMee::SAFETY_COORDINATOR],
     [estella.id, RoleMee::ADMIN_TEAM],
     [james.id,   RoleMee::FINANCE_TEAM],
     [conrad.id,  RoleMee::FINANCE_TEAM]
@@ -220,21 +219,21 @@ ActiveRecord::Base.transaction do
   # ==========================================================================
   puts '[5/13] assigned trainings...'
 
-  finance_completed = [alex, saul, conrad, anna, eve, tom]
+  finance_completed = [alex, conrad, anna, eve, tom]
   finance_completed.each do |user|
     AssignedTraining.find_or_create_by!(user_id: user.id, training_id: finance.id) do |at|
       at.creator_id = david.id
       at.marker_id = david.id
-      at.completed_at = Time.zone.now
+      at.completed_at = Time.current
     end
   end
 
   # other completions
   AssignedTraining.find_or_create_by!(user_id: alice.id, training_id: health_safety.id) do |at|
-    at.creator_id = david.id; at.marker_id = david.id; at.completed_at = Time.zone.now
+    at.creator_id = david.id; at.marker_id = david.id; at.completed_at = Time.current
   end
   AssignedTraining.find_or_create_by!(user_id: paul.id, training_id: driving.id) do |at|
-    at.creator_id = david.id; at.marker_id = david.id; at.completed_at = Time.zone.now
+    at.creator_id = david.id; at.marker_id = david.id; at.completed_at = Time.current
   end
 
   # pending (not yet completed)
@@ -249,6 +248,8 @@ ActiveRecord::Base.transaction do
   # ==========================================================================
   puts '[6/13] CCAs...'
 
+  # One-shot migrations: rename old CCAs if they exist. Safe to remove after
+  # all environments have been migrated and the old names are no longer present.
   if (legacy = Cca.find_by(title: 'Computer Science'))
     legacy.update!(
       title: 'Sheffield Robotics Lab',
@@ -294,10 +295,6 @@ ActiveRecord::Base.transaction do
 
   physics_budget  = Budget.find_by(cost_code: 'C003') ||
                     Budget.create_budget('C003', BudgetType::COST_CENTRE, physics.id, 1000.0, david.id, 'Physics budget')
-
-  # legacy budget aliases used by older filler purchases
-  comp_sci_budget     = Budget.find_by(cost_code: 'C001') || srl_cost_centre
-  comp_sci_more_money = Budget.find_by(cost_code: 'X123') || srl_x_account
 
   # ==========================================================================
   # Section 8: Team roles
@@ -649,9 +646,9 @@ ActiveRecord::Base.transaction do
       requestor_id: eve.id, cca: physics, supplier: lab_equipment, budget: physics_budget,
       brief_description: 'Nuclear Reactor', purpose: 'Purely work purposes, promise'
     )
-    hollow_one = Purchase.create!(requestor_id: alice.id, cca: sheffield_robotics, supplier: tech_supplier, budget: srl_cost_centre, brief_description: 'Hollow Purchase 1', purpose: 'Testing purposes')
-    hollow_two = Purchase.create!(requestor_id: alice.id, cca: sheffield_robotics, supplier: office_essentials, budget: srl_cost_centre, brief_description: 'Hollow Purchase 2', purpose: 'Testing purposes', technical_file_url: 'https://example.com/technical_file.pdf')
-    hollow_three = Purchase.create!(requestor_id: alice.id, cca: sheffield_robotics, supplier: lab_equipment, budget: srl_cost_centre, brief_description: 'Hollow Purchase 3', purpose: 'Testing purposes', risk_assessment_url: 'https://example.com/risk_assessment.pdf')
+    hollow_one = Purchase.create!(requestor_id: alice.id, cca: sheffield_robotics, supplier: tech_supplier, budget: srl_cost_centre, brief_description: 'USB cables and connectors', purpose: 'Replacement USB-C and micro-USB cables for the autonomous platform testing setup')
+    hollow_two = Purchase.create!(requestor_id: alice.id, cca: sheffield_robotics, supplier: office_essentials, budget: srl_cost_centre, brief_description: 'Soldering iron tips and solder', purpose: 'Consumables for ongoing PCB assembly and rework', technical_file_url: 'https://example.com/technical_file.pdf')
+    hollow_three = Purchase.create!(requestor_id: alice.id, cca: sheffield_robotics, supplier: lab_equipment, budget: srl_cost_centre, brief_description: 'Calibration kit for test equipment', purpose: 'Annual calibration kit for dyno rig sensors', risk_assessment_url: 'https://example.com/risk_assessment.pdf')
 
     Item.insert_all!([
       { purchase_id: energy_purchase.id, description: 'Redbull', product_code: '1111', product_url: 'http://example.com/redbull', quantity: 10, unit_cost: 1.99, vat_included: true },
@@ -662,12 +659,12 @@ ActiveRecord::Base.transaction do
       { purchase_id: coffee_purchase.id, description: 'Coffee', product_code: '2308933', product_url: 'http://example.com/coffee', quantity: 2, unit_cost: 10.00, vat_included: true },
       { purchase_id: coffee_purchase.id, description: 'Decaffeinated Coffee', product_code: '2308532', product_url: 'http://example.com/coffee-decaf', quantity: 1, unit_cost: 10.00, vat_included: true },
       { purchase_id: phone_purchase.id, description: 'Phone', product_code: '2308934', product_url: 'http://example.com/phone', quantity: 1, unit_cost: 200.00, vat_included: true },
-      { purchase_id: hollow_one.id, description: 'Hollow Item 1', product_code: '0000001', product_url: 'https://example.com/hollow_item', quantity: 1, unit_cost: 10.00, vat_included: true },
-      { purchase_id: hollow_one.id, description: 'Hollow Item 2', product_code: '0000002', product_url: 'https://example.com/hollow_item', quantity: 2, unit_cost: 10.00, vat_included: false },
-      { purchase_id: hollow_two.id, description: 'Hollow Item 3', product_code: '0000003', product_url: 'https://example.com/hollow_item', quantity: 3, unit_cost: 10.00, vat_included: false },
-      { purchase_id: hollow_three.id, description: 'Hollow Item 4', product_code: '0000004', product_url: 'https://example.com/hollow_item', quantity: 2, unit_cost: 10.00, vat_included: true },
-      { purchase_id: hollow_three.id, description: 'Hollow Item 5', product_code: '0000005', product_url: 'https://example.com/hollow_item', quantity: 1, unit_cost: 10.00, vat_included: true },
-      { purchase_id: hollow_three.id, description: 'Hollow Item 6', product_code: '0000006', product_url: 'https://example.com/hollow_item', quantity: 1, unit_cost: 10.00, vat_included: true }
+      { purchase_id: hollow_one.id, description: 'USB-C cable, 2m, 3A rated', product_code: '0000001', product_url: 'https://example.com/hollow_item', quantity: 1, unit_cost: 10.00, vat_included: true },
+      { purchase_id: hollow_one.id, description: 'Micro-USB B cable, 1m', product_code: '0000002', product_url: 'https://example.com/hollow_item', quantity: 2, unit_cost: 10.00, vat_included: false },
+      { purchase_id: hollow_two.id, description: 'Soldering iron tips pack (5 pcs)', product_code: '0000003', product_url: 'https://example.com/hollow_item', quantity: 3, unit_cost: 10.00, vat_included: false },
+      { purchase_id: hollow_three.id, description: 'RTD temperature sensor calibration block', product_code: '0000004', product_url: 'https://example.com/hollow_item', quantity: 2, unit_cost: 10.00, vat_included: true },
+      { purchase_id: hollow_three.id, description: 'Pressure transducer test kit', product_code: '0000005', product_url: 'https://example.com/hollow_item', quantity: 1, unit_cost: 10.00, vat_included: true },
+      { purchase_id: hollow_three.id, description: 'Certified calibration reference standard', product_code: '0000006', product_url: 'https://example.com/hollow_item', quantity: 1, unit_cost: 10.00, vat_included: true }
     ])
 
     # initial REQUESTED + MEE_SAFETY_REVIEW pending steps for the four submitted ones
@@ -678,13 +675,13 @@ ActiveRecord::Base.transaction do
     end
 
     # ENERGY: declined at safety
-    energy_purchase.current_step.update!(reviewer: frank, reviewer_action: ReviewerAction::DECLINE, comment: 'This much caffeine and sugar is unsafe, and cannot be paid for or approved in any way by the university.', updated_at: 2.weeks.ago)
+    energy_purchase.current_step.update!(reviewer: frank, reviewer_action: ReviewerAction::DECLINE, comment: 'This much caffeine and sugar is unsafe, and cannot be paid for or approved in any way by the university.')
 
     # PHONE: through to ordered
-    phone_purchase.current_step.update!(reviewer: frank, reviewer_action: ReviewerAction::APPROVE, updated_at: 3.weeks.ago)
-    ApprovalStep.create!(reviewer: bob, stage: Stage::MEE_FINANCE_REVIEW, reviewer_action: ReviewerAction::APPROVE, purchase: phone_purchase, updated_at: 3.weeks.ago)
-    ApprovalStep.create!(stage: Stage::ORDER_APPROVED, purchase: phone_purchase, updated_at: 2.weeks.ago, reviewer: jordan, reviewer_action: ReviewerAction::APPROVE)
-    phone_recent = ApprovalStep.create!(stage: Stage::ORDER_PLACED, purchase: phone_purchase, updated_at: 1.week.ago)
+    phone_purchase.current_step.update!(reviewer: frank, reviewer_action: ReviewerAction::APPROVE)
+    ApprovalStep.create!(reviewer: bob, stage: Stage::MEE_FINANCE_REVIEW, reviewer_action: ReviewerAction::APPROVE, purchase: phone_purchase)
+    ApprovalStep.create!(stage: Stage::ORDER_APPROVED, purchase: phone_purchase, reviewer: jordan, reviewer_action: ReviewerAction::APPROVE)
+    phone_recent = ApprovalStep.create!(stage: Stage::ORDER_PLACED, purchase: phone_purchase)
     phone_purchase.update_columns(approval_step_id: phone_recent.id)
 
     # PERIPHERALS, COFFEE: still sitting at safety review (no further action)
@@ -711,11 +708,11 @@ ActiveRecord::Base.transaction do
     ['Budget Update',                 'Your budget has been updated.', Priority::URGENT],
     ['New Purchase Request',          'A new purchase request has been made by this CCA.', Priority::NOT_URGENT],
     ['Purchase Request Under Review', 'Your purchase request is currently being reviewed.', Priority::URGENT],
-    ['Unable To Order',               'Unable to order your requested items due to shipping laws.', Priority::URGENT],
+    ['Unable To Order',               'Unable to order at this time. Please check the comments for the reason and provide an alternative if needed.', Priority::URGENT],
     ['Budget Warning',                'This would tip you over your allocated budget.', Priority::NOT_URGENT],
     ['More Info Needed',              'We require more information for this purchase request.', Priority::URGENT],
-    ['Budget Too Low',                'WARNING : this request will send your budget to below 0.', Priority::URGENT],
-    ['Budgets Exhausted',             'WARNING : this request will exhaust all your budgets.', Priority::URGENT],
+    ['Budget Too Low',                'WARNING: this request will send your budget below your allocated limit.', Priority::URGENT],
+    ['Budgets Exhausted',             'WARNING: this request will exhaust all your budgets.', Priority::URGENT],
     ['Incompatible Items',            'Some of the items in this purchase request are incompatible with each other.', Priority::URGENT]
   ]
   notifications_data.each do |title, message, priority|
