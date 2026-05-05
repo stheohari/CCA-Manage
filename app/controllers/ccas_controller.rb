@@ -84,7 +84,7 @@ class CcasController < ApplicationController
     # decide purchase data to display to user based on user type
     is_staff = current_user.user_type == UserType::STAFF
 
-    set_searches(is_staff)
+    set_searches_purchases(is_staff)
 
     if is_staff
       # staff see all cca purchases
