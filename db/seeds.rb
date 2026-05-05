@@ -334,7 +334,7 @@ ActiveRecord::Base.transaction do
     [charlie, sheffield_robotics, academic_lead],
     [alex,    sheffield_robotics, finance_officer],
     [lisa,    sheffield_robotics, project_lead],
-    [saul,    sheffield_robotics, custom_role],
+    [saul,    sheffield_robotics, project_lead],
     [anna,    sheffield_robotics, project_lead],
     [mia,     sheffield_robotics, student_role],
     [tom,     sheffield_robotics, student_role],
@@ -451,9 +451,9 @@ ActiveRecord::Base.transaction do
       purpose: 'Two-layer power-distribution PCB plus matching ribbon cable and lead-free solder paste for the autonomous platform mainboard.',
       risk_assessment_url: 'https://drive.google.com/file/d/SRL-pcb-RA/view'
     )
-    Item.create!(purchase: pcb, description: 'JLCPCB 2-layer FR-4 PCB, 100x80mm', product_code: 'JLC-PCB-2L', product_url: 'https://jlcpcb.com', quantity: 5, unit_cost: 14.50, vat_included: false)
-    Item.create!(purchase: pcb, description: '20-way ribbon cable, 1m, 28AWG', product_code: 'RIB-20-1M', product_url: 'https://jlcpcb.com/ribbon', quantity: 2, unit_cost: 6.20, vat_included: false)
-    Item.create!(purchase: pcb, description: 'Sn99.3/Cu0.7 lead-free solder paste, 250g jar', product_code: 'PASTE-250', product_url: 'https://jlcpcb.com/solder-paste', quantity: 1, unit_cost: 38.00, vat_included: false)
+    Item.create!(purchase: pcb, description: 'JLCPCB 2-layer FR-4 PCB, 100x80mm', product_code: 'JLC-PCB-2L', product_url: 'https://jlcpcb.com', quantity: 5, unit_cost: 14.50, vat_included: false, is_original_purchase: true)
+    Item.create!(purchase: pcb, description: '20-way ribbon cable, 1m, 28AWG', product_code: 'RIB-20-1M', product_url: 'https://jlcpcb.com/ribbon', quantity: 2, unit_cost: 6.20, vat_included: false, is_original_purchase: true)
+    Item.create!(purchase: pcb, description: 'Sn99.3/Cu0.7 lead-free solder paste, 250g jar', product_code: 'PASTE-250', product_url: 'https://jlcpcb.com/solder-paste', quantity: 1, unit_cost: 38.00, vat_included: false, is_original_purchase: true)
     pcb.submit!(user: alex)
     pcb.transition_to!(
       next_stage: Stage::MEE_SAFETY_REVIEW,
@@ -475,8 +475,8 @@ ActiveRecord::Base.transaction do
       purpose: 'Used for academic demonstrations and undergraduate teaching aids printed at the Hicks 3D printer bay.',
       risk_assessment_url: 'https://drive.google.com/file/d/PHY-fil-RA/view'
     )
-    Item.create!(purchase: fil, description: 'PLA filament, 1.75mm, red, 1kg spool', product_code: '3DP-RED-175', product_url: 'https://3dprintfilamentuk.com/red', quantity: 5, unit_cost: 18.50, vat_included: false)
-    Item.create!(purchase: fil, description: 'PLA filament, 1.75mm, grey, 1kg spool', product_code: '3DP-GRY-175', product_url: 'https://3dprintfilamentuk.com/grey', quantity: 5, unit_cost: 18.50, vat_included: false)
+    Item.create!(purchase: fil, description: 'PLA filament, 1.75mm, red, 1kg spool', product_code: '3DP-RED-175', product_url: 'https://3dprintfilamentuk.com/red', quantity: 5, unit_cost: 18.50, vat_included: false, is_original_purchase: true)
+    Item.create!(purchase: fil, description: 'PLA filament, 1.75mm, grey, 1kg spool', product_code: '3DP-GRY-175', product_url: 'https://3dprintfilamentuk.com/grey', quantity: 5, unit_cost: 18.50, vat_included: false, is_original_purchase: true)
     fil.submit!(user: eve)
     fil.transition_to!(next_stage: Stage::MEE_FINANCE_REVIEW, reviewer: frank, action: ReviewerAction::APPROVE, comment: 'Standard PLA, low risk. Approving.')
     fil.transition_to!(next_stage: Stage::ORDER_APPROVED, reviewer: bob, action: ReviewerAction::APPROVE, comment: 'Within budget, supplier on the trusted list. Approving.')
@@ -494,9 +494,9 @@ ActiveRecord::Base.transaction do
       purpose: 'Make car go vroom',  # initially bad, gets corrected
       risk_assessment_url: 'https://drive.google.com/file/d/SRL-engine-RA/view'
     )
-    Item.create!(purchase: eng, description: 'Exhaust manifold, mild steel, 4-2-1 layout', product_code: 'RS-EXH-4221', product_url: 'https://uk.rs-online.com/exh', quantity: 1, unit_cost: 800.00, vat_included: false)
-    Item.create!(purchase: eng, description: '12V starter battery, 60Ah AGM', product_code: 'RS-BAT-60AH', product_url: 'https://uk.rs-online.com/battery', quantity: 1, unit_cost: 150.00, vat_included: false)
-    Item.create!(purchase: eng, description: 'Stainless steel intake valve', product_code: 'RS-VAL-SS', product_url: 'https://uk.rs-online.com/valve', quantity: 4, unit_cost: 50.00, vat_included: false)
+    Item.create!(purchase: eng, description: 'Exhaust manifold, mild steel, 4-2-1 layout', product_code: 'RS-EXH-4221', product_url: 'https://uk.rs-online.com/exh', quantity: 1, unit_cost: 800.00, vat_included: false, is_original_purchase: true)
+    Item.create!(purchase: eng, description: '12V starter battery, 60Ah AGM', product_code: 'RS-BAT-60AH', product_url: 'https://uk.rs-online.com/battery', quantity: 1, unit_cost: 150.00, vat_included: false, is_original_purchase: true)
+    Item.create!(purchase: eng, description: 'Stainless steel intake valve', product_code: 'RS-VAL-SS', product_url: 'https://uk.rs-online.com/valve', quantity: 4, unit_cost: 50.00, vat_included: false, is_original_purchase: true)
 
     submitted_at = Time.zone.local(2026, 3, 5, 10, 12)
     eng.submit!(user: alex)
@@ -583,8 +583,8 @@ ActiveRecord::Base.transaction do
       purpose: 'Replaces the lead-acid pack in the autonomous platform with a 48V lithium pack — 30% lighter, doubles run time on the test loop.',
       risk_assessment_url: 'https://drive.google.com/file/d/SRL-bat-RA/view'
     )
-    Item.create!(purchase: bat, description: '48V 30Ah lithium battery pack with BMS', product_code: 'RS-LI-4830', product_url: 'https://uk.rs-online.com/li-pack', quantity: 1, unit_cost: 3800.00, vat_included: false)
-    Item.create!(purchase: bat, description: 'Lithium charger, 48V 10A, programmable', product_code: 'RS-CHG-4810', product_url: 'https://uk.rs-online.com/li-charger', quantity: 1, unit_cost: 380.00, vat_included: false)
+    Item.create!(purchase: bat, description: '48V 30Ah lithium battery pack with BMS', product_code: 'RS-LI-4830', product_url: 'https://uk.rs-online.com/li-pack', quantity: 1, unit_cost: 3800.00, vat_included: false, is_original_purchase: true)
+    Item.create!(purchase: bat, description: 'Lithium charger, 48V 10A, programmable', product_code: 'RS-CHG-4810', product_url: 'https://uk.rs-online.com/li-charger', quantity: 1, unit_cost: 380.00, vat_included: false, is_original_purchase: true)
     bat.submit!(user: mia)
     bat.transition_to!(next_stage: Stage::MEE_FINANCE_REVIEW, reviewer: frank, action: ReviewerAction::APPROVE, comment: 'RA covers the lithium handling and the BMS spec. Approving for finance review.')
   end

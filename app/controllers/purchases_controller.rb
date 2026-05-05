@@ -390,7 +390,8 @@ class PurchasesController < ApplicationController
             product_url: item_payload[:product_url],
             quantity: item_payload[:quantity],
             unit_cost: item_payload[:unit_cost],
-            vat_included: item_payload[:vat_included]
+            vat_included: item_payload[:vat_included],
+            log_creator_id: current_user.id
           )
 
           item_payload[:categories].each do |category|
