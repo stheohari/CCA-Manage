@@ -15,6 +15,7 @@
 #  approval_step_id          :bigint
 #  budget_id                 :bigint           not null
 #  cca_id                    :bigint           not null
+#  previous_requestor_id     :bigint
 #  requestor_id              :bigint           not null
 #  supplier_id               :bigint           not null
 #
@@ -24,6 +25,7 @@
 #  index_purchases_on_brief_description_trgm  (brief_description) USING gin
 #  index_purchases_on_budget_id               (budget_id)
 #  index_purchases_on_cca_id                  (cca_id)
+#  index_purchases_on_previous_requestor_id   (previous_requestor_id)
 #  index_purchases_on_requestor_id            (requestor_id)
 #  index_purchases_on_supplier_id             (supplier_id)
 #
@@ -32,6 +34,7 @@
 #  fk_rails_...  (approval_step_id => approval_steps.id)
 #  fk_rails_...  (budget_id => budgets.id)
 #  fk_rails_...  (cca_id => ccas.id)
+#  fk_rails_...  (previous_requestor_id => users.id)
 #  fk_rails_...  (requestor_id => users.id)
 #  fk_rails_...  (supplier_id => suppliers.id)
 #
@@ -57,6 +60,11 @@ class Purchase < ApplicationRecord
     [Stage::REQUESTED, Stage::MEE_SAFETY_REVIEW, Stage::MEE_FINANCE_REVIEW]
   end
 
+  # Stages where an elevated student can take over another student's request (REQ-22)
+  def self.takeoverable_statuses
+    [Stage::REQUESTED, Stage::MEE_SAFETY_REVIEW, Stage::MEE_FINANCE_REVIEW]
+  end
+
   # Stages where a student can withdraw their request (REQ-21)
   def self.withdrawable_statuses
     [Stage::REQUESTED, Stage::MEE_SAFETY_REVIEW, Stage::MEE_FINANCE_REVIEW, Stage::ORDER_APPROVED]
@@ -76,6 +84,7 @@ class Purchase < ApplicationRecord
   belongs_to :budget, optional: true
   belongs_to :supplier, optional: true
   belongs_to :requestor, class_name: 'User'
+  belongs_to :previous_requestor, class_name: 'User', optional: true
   belongs_to :current_step, class_name: 'ApprovalStep', foreign_key: :approval_step_id, optional: true
 
   has_many :approval_steps, dependent: :destroy
@@ -275,6 +284,29 @@ class Purchase < ApplicationRecord
         )
       end
     end
+  end
+
+  # Elevated student takes over another student's request (REQ-22).
+  # Updates requestor_id, preserves the previous requestor for the audit
+  # trail, writes a PurchaseLog row with the reason via LogChanges, and
+  # returns the displaced requestor's id so the caller can notify them.
+  def takeover!(new_requestor:, comment:)
+    raise 'Cannot take over your own request' if requestor_id == new_requestor.id
+    raise 'Cannot take over a closed or completed request' unless current_stage.in?(self.class.takeoverable_statuses)
+    raise 'A reason is required for takeover' if comment.blank?
+
+    displaced_requestor_id = requestor_id
+
+    ActiveRecord::Base.transaction do
+      self.log_comment    = comment
+      self.log_creator_id = new_requestor.id
+      update!(
+        requestor_id:          new_requestor.id,
+        previous_requestor_id: previous_requestor_id || displaced_requestor_id
+      )
+    end
+
+    displaced_requestor_id
   end
 
   # CCA Technician marks purchase as ordered (REQ-24).

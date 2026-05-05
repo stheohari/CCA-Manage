@@ -8,6 +8,6 @@
                   class: "limit-button #{'active' if get_active_limit(result_limit)}",
                   data: { turbo_action: 'advance' }
     %span.result-size
-      of #{@q.result.size}
+      of #{defined?(@q) ? @q.result.size : @pagy.count}
                   
   != @pagy.series_nav(:bootstrap)

@@ -1,10 +1,6 @@
 # frozen_string_literal: true
 
 class UserNotificationsController < ApplicationController
-  include Pagy::Method
-
-  before_action :authenticate_user!
-
   def index
     @q = current_user.user_notifications
                      .includes(:notification)
@@ -33,7 +29,7 @@ class UserNotificationsController < ApplicationController
       @user_notification.update(discarded_at: Time.current)
       notice_msg = 'Notification marked as read.'
     end
-    redirect_to user_notifications_path(@user_notification), notice: notice_msg
+    redirect_to user_notifications_path, notice: notice_msg
   end
 
   def clear_all
