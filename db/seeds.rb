@@ -219,7 +219,7 @@ ActiveRecord::Base.transaction do
   # ==========================================================================
   puts '[5/13] assigned trainings...'
 
-  finance_completed = [alex, conrad, anna, eve, tom]
+  finance_completed = [alex, conrad, anna, eve, tom, saul]
   finance_completed.each do |user|
     AssignedTraining.find_or_create_by!(user_id: user.id, training_id: finance.id) do |at|
       at.creator_id = david.id
@@ -450,17 +450,17 @@ ActiveRecord::Base.transaction do
     )
     Item.create!(purchase: pcb, description: 'JLCPCB 2-layer FR-4 PCB, 100x80mm', product_code: 'JLC-PCB-2L', product_url: 'https://jlcpcb.com', quantity: 5, unit_cost: 14.50, vat_included: false, is_original_purchase: true
     ).tap do |item|
-      item.item_categories.create!(category: Category::ELECTRICAL, log_creator_id: alex.id)
-      item.item_categories.create!(category: Category::CIRCUITS,   log_creator_id: alex.id)
+      item.item_categories.create!(category: Category::ELECTRICAL, log_creator_id: alex.id, is_original_purchase: true)
+      item.item_categories.create!(category: Category::CIRCUITS,   log_creator_id: alex.id, is_original_purchase: true)
     end
     Item.create!(purchase: pcb, description: '20-way ribbon cable, 1m, 28AWG', product_code: 'RIB-20-1M', product_url: 'https://jlcpcb.com/ribbon', quantity: 2, unit_cost: 6.20, vat_included: false, is_original_purchase: true
     ).tap do |item|
-      item.item_categories.create!(category: Category::WIRING, log_creator_id: alex.id)
+      item.item_categories.create!(category: Category::WIRING, log_creator_id: alex.id, is_original_purchase: true)
     end
     Item.create!(purchase: pcb, description: 'Sn99.3/Cu0.7 lead-free solder paste, 250g jar', product_code: 'PASTE-250', product_url: 'https://jlcpcb.com/solder-paste', quantity: 1, unit_cost: 38.00, vat_included: false, is_original_purchase: true
     ).tap do |item|
-      item.item_categories.create!(category: Category::MATERIAL, log_creator_id: alex.id)
-      item.item_categories.create!(category: Category::CHEMICAL, log_creator_id: alex.id)
+      item.item_categories.create!(category: Category::MATERIAL, log_creator_id: alex.id, is_original_purchase: true)
+      item.item_categories.create!(category: Category::CHEMICAL, log_creator_id: alex.id, is_original_purchase: true)
     end
     pcb.submit!(user: alex)
     pcb.transition_to!(
@@ -485,11 +485,11 @@ ActiveRecord::Base.transaction do
     )
     Item.create!(purchase: fil, description: 'PLA filament, 1.75mm, red, 1kg spool', product_code: '3DP-RED-175', product_url: 'https://3dprintfilamentuk.com/red', quantity: 5, unit_cost: 18.50, vat_included: false, is_original_purchase: true
     ).tap do |item|
-      item.item_categories.create!(category: Category::MATERIAL, log_creator_id: eve.id)
+      item.item_categories.create!(category: Category::MATERIAL, log_creator_id: eve.id, is_original_purchase: true)
     end
     Item.create!(purchase: fil, description: 'PLA filament, 1.75mm, grey, 1kg spool', product_code: '3DP-GRY-175', product_url: 'https://3dprintfilamentuk.com/grey', quantity: 5, unit_cost: 18.50, vat_included: false, is_original_purchase: true
     ).tap do |item|
-      item.item_categories.create!(category: Category::MATERIAL, log_creator_id: eve.id)
+      item.item_categories.create!(category: Category::MATERIAL, log_creator_id: eve.id, is_original_purchase: true)
     end
     fil.submit!(user: eve)
     fil.transition_to!(next_stage: Stage::MEE_FINANCE_REVIEW, reviewer: frank, action: ReviewerAction::APPROVE, comment: 'Standard PLA, low risk. Approving.')
@@ -510,16 +510,16 @@ ActiveRecord::Base.transaction do
     )
     Item.create!(purchase: eng, description: 'Exhaust manifold, mild steel, 4-2-1 layout', product_code: 'RS-EXH-4221', product_url: 'https://uk.rs-online.com/exh', quantity: 1, unit_cost: 800.00, vat_included: false, is_original_purchase: true
     ).tap do |item|
-      item.item_categories.create!(category: Category::MECHANICAL, log_creator_id: alex.id)
+      item.item_categories.create!(category: Category::MECHANICAL, log_creator_id: alex.id, is_original_purchase: true)
     end
     Item.create!(purchase: eng, description: '12V starter battery, 60Ah AGM', product_code: 'RS-BAT-60AH', product_url: 'https://uk.rs-online.com/battery', quantity: 1, unit_cost: 150.00, vat_included: false, is_original_purchase: true
     ).tap do |item|
-      item.item_categories.create!(category: Category::ELECTRICAL, log_creator_id: alex.id)
-      item.item_categories.create!(category: Category::CHEMICAL,   log_creator_id: alex.id)
+      item.item_categories.create!(category: Category::ELECTRICAL, log_creator_id: alex.id, is_original_purchase: true)
+      item.item_categories.create!(category: Category::CHEMICAL,   log_creator_id: alex.id, is_original_purchase: true)
     end
     Item.create!(purchase: eng, description: 'Stainless steel intake valve', product_code: 'RS-VAL-SS', product_url: 'https://uk.rs-online.com/valve', quantity: 4, unit_cost: 50.00, vat_included: false, is_original_purchase: true
     ).tap do |item|
-      item.item_categories.create!(category: Category::MECHANICAL, log_creator_id: alex.id)
+      item.item_categories.create!(category: Category::MECHANICAL, log_creator_id: alex.id, is_original_purchase: true)
     end
 
     submitted_at = Time.zone.local(2026, 3, 5, 10, 12)

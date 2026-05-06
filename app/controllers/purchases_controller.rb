@@ -272,7 +272,8 @@ class PurchasesController < ApplicationController
         item_payload[:categories].each do |category|
           item.item_categories.create!(
             category: category,
-            log_creator_id: current_user.id
+            log_creator_id: current_user.id,
+            is_original_purchase: true,
           )
         end
       end
@@ -395,7 +396,7 @@ class PurchasesController < ApplicationController
           )
 
           item_payload[:categories].each do |category|
-            item.item_categories.create!(category: category, log_creator_id: current_user.id)
+            item.item_categories.create!(category: category, log_creator_id: current_user.id, is_original_purchase: true)
           end
         end
       end
@@ -1023,7 +1024,6 @@ class PurchasesController < ApplicationController
       other_supplier_code: nil,
       supplier_reason: purchase.untrusted_supplier_reason,
       items: purchase.items.active.each_with_index.map do |item, i|
-        puts item.item_categories.active.inspect
         {
           id: item.id,
           index: i + 1,
