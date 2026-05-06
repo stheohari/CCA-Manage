@@ -11,6 +11,7 @@ class FieldChangedItem
     VAT_INCLUDED = 'vat_included',
     CATEGORIES = 'categories',
     ITEM_REMOVED = 'item_removed',
+    ITEM_ADDED = 'item_added',
   ].freeze
 
   def self.values
@@ -50,6 +51,8 @@ class FieldChangedItem
       'Categories'
     when 'item_removed'
       'Removed'
+    when 'item_added'
+      'Added'
     else
       raise(ArgumentError, "Invalid value for humanisation: #{value}")
     end

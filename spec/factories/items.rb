@@ -34,6 +34,7 @@ FactoryBot.define do
     quantity     { 1 }
     unit_cost    { 9.99 }
     vat_included { true }
+    is_original_purchase { true }
 
     purchase
 
