@@ -35,7 +35,7 @@ RSpec.describe 'Purchase PDF export', type: :request do
     p.items.create!(
       description: 'Oscilloscope', product_code: 'OSC-100',
       product_url: 'https://example.com/osc', quantity: 2,
-      unit_cost: 350.0, vat_included: true
+      unit_cost: 350.0, vat_included: true, is_original_purchase: true
     )
     p.submit!(user: student)
     p.transition_to!(next_stage: Stage::MEE_FINANCE_REVIEW, reviewer: safety_reviewer, action: ReviewerAction::APPROVE)
@@ -51,7 +51,7 @@ RSpec.describe 'Purchase PDF export', type: :request do
     p.items.create!(
       description: 'Resistors', product_code: 'RES-01',
       product_url: 'https://example.com/res', quantity: 100,
-      unit_cost: 0.05, vat_included: true
+      unit_cost: 0.05, vat_included: true, is_original_purchase: true
     )
     p.submit!(user: student)
     p
