@@ -55,27 +55,27 @@
             = purchase.requestor.username
           's&nbsp;response
       - else
-        = render "purchases/partials/actions_button",
+        = render "purchases/partials/actions_panel/actions_button",
           background: "positive",
           button_text: "Approve",
           confirmation_message: "Are you sure you want to approve this request?",
           path: approve_purchase_path(purchase),
           icon: 'check-lg'
 
-        = render "purchases/partials/actions_text_input",
+        = render "purchases/partials/actions_panel/actions_text_input",
           background: "negative",
           button_text: "Decline",
           placeholder: "Reason for declining",
           path: decline_purchase_path(purchase),
           icon: 'x-lg'
-        = render "purchases/partials/actions_text_input",
+        = render "purchases/partials/actions_panel/actions_text_input",
           background: "neutral",
           button_text: "Request More Info",
           placeholder: "What information is needed?",
           path: request_more_info_purchase_path(purchase),
           icon: 'chat-left'
         - unless completed_stages.empty?
-          = render "purchases/partials/actions_text_input_with_dropdown",
+          = render "purchases/partials/actions_panel/actions_text_input_with_dropdown",
             background: "neutral",
             button_text: "Send Back",
             placeholder: "Reason to send back",
@@ -87,7 +87,7 @@
 
     -# Escalation is available to reviewers even while waiting on the student.
     - if can?(:escalate, purchase) && !purchase.escalated?
-      = render "purchases/partials/actions_text_input",
+      = render "purchases/partials/actions_panel/actions_text_input",
           background: "neutral",
           button_text: "Escalate",
           placeholder: "Reason for escalation",
@@ -95,33 +95,33 @@
           icon: 'megaphone'
 
     - if can?(:mark_ordered, purchase)
-      = render "purchases/partials/actions_button",
+      = render "purchases/partials/actions_panel/actions_button",
         background: "positive",
         button_text: "Purchase Ordered",
         confirmation_message: "Confirm this purchase has been ordered?",
         path: mark_ordered_purchase_path(purchase),
         icon: 'cart-check'
-      = render "purchases/partials/actions_text_input",
+      = render "purchases/partials/actions_panel/actions_text_input",
         background: "negative",
         button_text: "Unable to Order",
         placeholder: "Reason...",
         path: mark_unable_to_order_purchase_path(purchase),
         icon: 'ban'
     - if can?(:update, purchase)
-      = render "purchases/partials/actions_link",
+      = render "purchases/partials/actions_panel/actions_link",
           background: "neutral",
           button_text: "Edit Request",
           icon: "pencil",
           path: edit_purchase_path(purchase)
     - if can?(:withdraw, purchase)
-      = render "purchases/partials/actions_text_input",
+      = render "purchases/partials/actions_panel/actions_text_input",
           background: "negative",
           button_text: "Withdraw",
           placeholder: "Reason for withdrawal",
           path: withdraw_purchase_path(purchase),
           icon: 'cart-x'
     - if can?(:takeover, purchase) && purchase.requestor_id != current_user.id
-      = render "purchases/partials/actions_text_input",
+      = render "purchases/partials/actions_panel/actions_text_input",
           background: "neutral",
           button_text: "Take Over Request",
           placeholder: "Reason for taking over",

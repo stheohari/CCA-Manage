@@ -265,13 +265,15 @@ class PurchasesController < ApplicationController
           product_url: item_payload[:product_url],
           quantity: item_payload[:quantity],
           unit_cost: item_payload[:unit_cost],
-          vat_included: item_payload[:vat_included]
+          vat_included: item_payload[:vat_included],
+          is_original_purchase: true
         )
 
         item_payload[:categories].each do |category|
           item.item_categories.create!(
             category: category,
-            log_creator_id: current_user.id
+            log_creator_id: current_user.id,
+            is_original_purchase: true,
           )
         end
       end
@@ -389,11 +391,12 @@ class PurchasesController < ApplicationController
             product_url: item_payload[:product_url],
             quantity: item_payload[:quantity],
             unit_cost: item_payload[:unit_cost],
-            vat_included: item_payload[:vat_included]
+            vat_included: item_payload[:vat_included],
+            log_creator_id: current_user.id
           )
 
           item_payload[:categories].each do |category|
-            item.item_categories.create!(category: category, log_creator_id: current_user.id)
+            item.item_categories.create!(category: category, log_creator_id: current_user.id, is_original_purchase: true)
           end
         end
       end

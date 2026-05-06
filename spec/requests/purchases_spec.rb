@@ -97,7 +97,7 @@ RSpec.describe 'Purchases' do
             quantity: '1',
             unit_cost: '120.00',
             vat_included: 'no',
-            category: nested_category_params(Category::MECHANICAL)
+            category: nested_category_params(Category::MECHANICAL),
           }
         )
       end.to change(Supplier, :count).by(1)

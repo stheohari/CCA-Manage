@@ -18,7 +18,7 @@ RSpec.describe ItemsHelper, type: :helper do
       Item.create!(
         purchase: purchase, description: 'Part',
         product_code: 'P1', product_url: 'https://example.com',
-        quantity: 1, unit_cost: 10.0, vat_included: true
+        quantity: 1, unit_cost: 10.0, vat_included: true, is_original_purchase: true,
       )
     end
 
