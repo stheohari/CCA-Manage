@@ -240,7 +240,7 @@
           = bootstrap_icon 'basket'
           View all CCA purchases
     .cca-column#bottom-right
-      - if can?(:edit, @cca)
+      - if can?(:update, @cca)
         = link_to cca_path(@cca), class: 'table-link', rel: 'noopener' do
           Edit CCA Details
           = bootstrap_icon 'pencil'

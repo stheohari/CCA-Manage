@@ -39,7 +39,6 @@ function addItemPanel() {
         .map((panel) => panel.id.match(/item-panel-(\d+)/))
         .filter((match) => match)
         .map((match) => Number.parseInt(match[1], 10));
-    console.log("existing indices: " + existingIndexes);
     const index = (Math.max(0, ...existingIndexes) || 0) + 1;
 
     // add header tab to row

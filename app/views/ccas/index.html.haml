@@ -28,13 +28,12 @@
 
       %tbody
         - @ccas.each do |cca|
-          - academic_lead_role = TeamRole.find_by(role_type: RoleTypeAcademic::ACADEMIC_LEAD)
-          - academic_leads = academic_lead_role ? cca.academic_accesses.where(team_role_id: academic_lead_role.id).map(&:user) : []
+          - academic_leads = @academic_lead_role ? cca.academic_accesses.select { |aa| aa.team_role_id == @academic_lead_role.id }.map(&:user) : []
           %tr
             %td
               = cca.title
             %td
-              = truncate(cca.description, length: 100) + "..."
+              = truncate(cca.description, length: 100)
             %td
               - academic_leads.each do |al|
                 %span.badge.text-bg-secondary
@@ -54,11 +53,12 @@
                   = bootstrap_icon 'eye', class: 'table-icon'
                   View
               - if can?(:update, cca)
-                = link_to edit_cca_path(cca), target: '_blank', rel: 'noopener', class: 'table-link' do
+                -# TODO SWITCH TO EDIT PATH IF ADDED
+                = link_to ccas_path(cca), target: '_blank', rel: 'noopener', class: 'table-link' do
                   = bootstrap_icon 'pencil', class: 'table-icon'
                   Edit
-              - if can?(:destroy, cca)
-                = link_to cca_path(cca), method: :delete, data: { confirm: 'Are you sure?' }, class: 'table-link text-danger' do
+              - if can?(:manage, cca)
+                = link_to ccas_path(cca), method: :delete, data: { confirm: 'Are you sure?' }, class: 'table-link text-danger' do
                   = bootstrap_icon 'trash', class: 'table-icon'
                   Delete
 

@@ -21,7 +21,10 @@ class CcasController < ApplicationController
     end
 
     @q = Cca.active
+            .includes(academic_accesses: :user)
             .ransack(params[:q])
+
+    @academic_lead_role = TeamRole.find_by(role_type: RoleTypeAcademic::ACADEMIC_LEAD)
 
     # sorts and pagination
     result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 10
@@ -155,7 +158,7 @@ class CcasController < ApplicationController
     # Check if user can access this CCA
     unless can?(:read, @cca)
       redirect_to root_path, status: :forbidden
-      nil
+      return
     end
   end
 
@@ -163,12 +166,12 @@ class CcasController < ApplicationController
     # Check if user can access the given CCA
     unless can?(:read, cca)
       redirect_to root_path, status: :forbidden
-      nil
+      return
     end
   end
 
   def parse_decimal(value)
-    nil if value.blank?
+    return if value.blank?
 
     BigDecimal(value.to_s)
     rescue ArgumentError
