@@ -265,9 +265,9 @@ class PurchasesController < ApplicationController
           product_url: item_payload[:product_url],
           quantity: item_payload[:quantity],
           unit_cost: item_payload[:unit_cost],
-          vat_included: item_payload[:vat_included]
+          vat_included: item_payload[:vat_included],
+          is_original_purchase: true
         )
-        item.is_original_purchase_item = true
 
         item_payload[:categories].each do |category|
           item.item_categories.create!(
