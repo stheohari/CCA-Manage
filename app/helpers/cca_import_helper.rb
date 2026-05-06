@@ -94,14 +94,13 @@ users and skipped #{user_failures}.",
 
       Budget.create_budget(
         row[:cost_code],
-        BudgetType.from_humanised(row[:budget_type_str]),
+        BudgetType.humanise(row[:budget_type_str]),
         cca_id,
         row[:value],
         current_user.id, row[:purpose]
       )
       successes += 1
     rescue ArgumentError
-
       failures += 1
     end
     [successes, failures]

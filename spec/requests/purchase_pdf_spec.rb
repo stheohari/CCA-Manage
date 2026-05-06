@@ -35,7 +35,7 @@ RSpec.describe 'Purchase PDF export', type: :request do
     p.items.create!(
       description: 'Oscilloscope', product_code: 'OSC-100',
       product_url: 'https://example.com/osc', quantity: 2,
-      unit_cost: 350.0, vat_included: true, is_original_purchase: true
+      unit_cost: 350.0, vat_included: true
     )
     p.submit!(user: student)
     p.transition_to!(next_stage: Stage::MEE_FINANCE_REVIEW, reviewer: safety_reviewer, action: ReviewerAction::APPROVE)
@@ -51,7 +51,7 @@ RSpec.describe 'Purchase PDF export', type: :request do
     p.items.create!(
       description: 'Resistors', product_code: 'RES-01',
       product_url: 'https://example.com/res', quantity: 100,
-      unit_cost: 0.05, vat_included: true, is_original_purchase: true
+      unit_cost: 0.05, vat_included: true
     )
     p.submit!(user: student)
     p
@@ -63,7 +63,7 @@ RSpec.describe 'Purchase PDF export', type: :request do
     get purchase_path(approved_purchase, format: :pdf)
     expect(response).to have_http_status(:ok)
     expect(response.content_type).to include('application/pdf')
-    expect(response.headers['Content-Disposition']).to include('CCAManage-Purchase-')
+    expect(response.headers['Content-Disposition']).to include('EpiManage-Purchase-')
     expect(response.headers['Content-Disposition']).to include('.pdf')
   end
 
@@ -82,7 +82,7 @@ RSpec.describe 'Purchase PDF export', type: :request do
   it 'includes correct filename in PDF response' do
     get purchase_path(approved_purchase, format: :pdf)
     filename = response.headers['Content-Disposition']
-    expect(filename).to include("CCAManage-Purchase-#{approved_purchase.id}-")
+    expect(filename).to include("EpiManage-Purchase-#{approved_purchase.id}-")
     expect(filename).to include(Date.current.to_s)
   end
 end

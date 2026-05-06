@@ -44,7 +44,7 @@ RSpec.describe CcaActivityHelper, type: :helper do
         item = purchase.items.create!(
           description: 'Item', product_code: 'IC-1',
           product_url: 'https://example.com/i',
-          quantity: 1, unit_cost: 5, vat_included: true, is_original_purchase: true
+          quantity: 1, unit_cost: 5, vat_included: true
         )
         ItemLog.create!(
           item: item, creator: user,

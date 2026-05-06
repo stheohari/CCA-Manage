@@ -154,42 +154,6 @@
   }
 }
 
-.team-overview-container {
-  margin: 3vw;
-  padding: 1vw;
-
-  display: flex;
-  flex-direction: column;
-  flex-wrap: wrap;
-  gap: 2vh;
-
-  border: 2px solid var(--UOS-purple);
-  border-radius: 25px;
-
-  background: ghostwhite;
-  width: 90%;
-
-  .badge-warning {
-    background-color: orange;
-    color: ghostwhite;
-  }
-
-  .badge-success {
-    background-color: green;
-    color: ghostwhite;
-  }
-
-  .badge-danger {
-    background-color: red;
-    color: ghostwhite;
-  }
-
-  .badge-info {
-    background-color: dodgerblue;
-    color: ghostwhite;
-  }
-}
-
 .cca-row {
   display: flex;
   flex-direction: column;
@@ -243,18 +207,5 @@
   @media (min-width: 769px) {
     justify-content: flex-start;
     align-items: flex-start;
-  }
-}
-
-.cca-activity-table {
-  max-height: 70vh;
-  overflow-y: auto;
-  width: 100%;
-
-  justify-content: stretch;
-
-  th {
-    position: sticky;
-    top: 0;
   }
 }

@@ -69,8 +69,6 @@
                     - found = false
                     - request_failed = info[0] == "negative"
                     - Stage.values.each do |stage|
-                      - if stage == Stage::UNABLE_TO_ORDER
-                        - next
                       - if stage == request.current_step.stage
                         - found = true
                         - if request_failed

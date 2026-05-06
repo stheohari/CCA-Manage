@@ -7,6 +7,7 @@ Rails.application.config.after_initialize do
   elsif User.none?
     # Ensuring there's not something set up already
     Rails.logger.info('User table is empty, creating first account.')
+
     env_file_path = "#{Rails.env}.env"
     unless File.exist?(env_file_path)
       raise(

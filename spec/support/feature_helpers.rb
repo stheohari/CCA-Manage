@@ -72,8 +72,7 @@ module FeatureHelpers
       product_url:  'https://rs-online.com/pi5',
       quantity:     1,
       unit_cost:    68.50,
-      vat_included: true,
-      is_original_purchase: true,
+      vat_included: true
     )
     purchase.submit!(user: student)
     purchase

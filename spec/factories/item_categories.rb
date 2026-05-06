@@ -35,7 +35,6 @@ FactoryBot.define do
 
     after(:build) do |ic, evaluator|
       ic.log_creator_id = evaluator.creator.id
-      ic.is_original_purchase = evaluator.is_original_purchase
     end
 
     trait :mechanical do

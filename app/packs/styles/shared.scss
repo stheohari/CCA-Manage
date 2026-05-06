@@ -60,7 +60,6 @@ input[type=number]::-webkit-outer-spin-button {
       overflow: hidden;
       text-overflow: ellipsis;
       min-width: 0;
-      margin-right: 45px;
 
       @media (max-width: 991.9px) {
         white-space: wrap;
@@ -497,6 +496,15 @@ input[type=number]::-webkit-outer-spin-button {
 
     &:hover {
       color: var(--med-contrast-purple) !important;
+    }
+  }
+}
+
+// Page header responsive spacing -> margin = 50 * (n + 1) where n = number of extra icons
+@media(min-width: 991.9px) {
+  @for $i from 0 through 10 {
+    .mr-icons-#{$i} {
+      margin-right: #{50 * ($i + 1)}px !important;
     }
   }
 }

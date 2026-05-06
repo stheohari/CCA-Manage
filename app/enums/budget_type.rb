@@ -33,17 +33,4 @@ class BudgetType
       raise(ArgumentError, "Invalid value for humanisation: #{value}")
     end
   end
-
-  def self.from_humanised(value)
-    nil unless ['Cost Centre', 'X Account'].include?(value)
-
-    case value
-    when 'Cost Centre'
-      'cost_centre'
-    when 'X Account'
-      'x_account'
-    else
-      raise(ArgumentError, "Invalid value to take from humanised: #{value}")
-    end
-  end
 end

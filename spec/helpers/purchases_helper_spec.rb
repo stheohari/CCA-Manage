@@ -34,7 +34,7 @@ RSpec.describe PurchasesHelper, type: :helper do
       Item.create!(
         purchase: purchase, description: 'Part', product_code: 'P1',
         product_url: 'https://example.com', quantity: 2, unit_cost: 10.0,
-        vat_included: true, is_original_purchase: true,
+        vat_included: true
       )
       result = helper.get_total_cost(purchase.items)
       expect(result).to be > 0

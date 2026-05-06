@@ -241,15 +241,10 @@ RSpec.describe 'Staff Dashboard', type: :request do
         budget.update!(budget_data_id: datum.id)
 
         purchase = advance_to_finance('Big spend')
-
         purchase.items.create!(
           description: 'Expensive part', product_code: 'X-1',
           product_url: 'https://example.com', quantity: 1, unit_cost: 90,
-          vat_included: true,
-          is_original_purchase: true,
-          # in theory, this should not be an original purchase and should have a log_creator_id
-          # but idk how this spec stuff works and when I try and use 'student' as my log creator it errors me
-          # and it doesn't actually matter for what this is testing so...
+          vat_included: true
         )
 
         get staff_dashboard_index_path
@@ -265,10 +260,7 @@ RSpec.describe 'Staff Dashboard', type: :request do
         purchase.items.create!(
           description: 'Cheap part', product_code: 'X-2',
           product_url: 'https://example.com', quantity: 1, unit_cost: 10,
-          vat_included: true, is_original_purchase: true,
-        # in theory, this should not be an original purchase and should have a log_creator_id
-        # but idk how this spec stuff works and when I try and use 'student' as my log creator it errors me
-        # and it doesn't actually matter for what this is testing so...
+          vat_included: true
         )
 
         get staff_dashboard_index_path

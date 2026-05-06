@@ -1,0 +1,28 @@
+.d-flex.mb-0.ms-4
+  .d-flex.flex-column.align-items-center.me-3
+    .bg-secondary{ style: "width: 2px; opacity: 0.3; height: 0.25rem" }
+    .rounded-circle.border.bg-white.border-secondary{ style: "width: 1rem; height: 1rem;" }
+    .bg-secondary.flex-grow-1{ style: "width: 2px; opacity: 0.3;" }
+  .w-100.pb-4
+    %p.mb-2.small
+      %span.fw-bold= item.creator.username
+      %span.text-muted updated the
+      %code.text-primary.fs-6= FieldChangedPurchase.humanise(item.field_changed).downcase
+      %span.text-muted on
+      %a.text-muted{ href: "#" }= get_datetime_numerical(item.updated_at)
+
+    .border.border-secondary-subtle.rounded.mt-2.overflow-hidden
+      .d-flex.p-2.bg-danger.bg-opacity-10.border-bottom.border-secondary-subtle
+        %small.text-danger.fw-bold.text-uppercase.me-3{ style: "width: 45px;" } From
+        %code.text-danger
+          = item.old_value
+
+      .d-flex.p-2.bg-success.bg-opacity-10
+        %small.text-success.fw-bold.text-uppercase.me-3{ style: "width: 45px;" } To
+        %code.text-success
+          = item.new_value
+
+    - if item.comment.present?
+      .mt-2.small.text-muted
+        %strong.text-uppercase.me-2{ style: "font-size: 0.7rem;" } Reason:
+        = item.comment

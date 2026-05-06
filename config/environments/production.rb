@@ -92,10 +92,7 @@ Rails.application.configure do
   # Intentionally kept format to make it more obvious / easier to upgrade. #
   ##########################################################################
 
-  # On Sheffield's hut.shefcompsci.org.uk infrastructure the team has a
-  # single deploy at the demo URL — there is no separate production
-  # environment. APP_URL can be set if a different deployment is needed.
-  app_url = ENV.fetch('APP_URL', 'team29.demo5.hut.shefcompsci.org.uk')
+  app_url = 'PUT_APP_URL_HERE' # TODO: replace this with your application's URL (e.g. 'myapp.demo.epigenesys.org.uk')
 
   # Set host to be used by links generated in mailer templates.
   config.action_mailer.default_url_options    = { host: app_url, protocol: 'https' }

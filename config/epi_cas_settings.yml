@@ -99,7 +99,6 @@ development:
     - acd24ap
     - aca24hej
     - ace23st
-    - aca24cr
 
 test:
   <<: *defaults

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_05_03_175637) do
+ActiveRecord::Schema[8.0].define(version: 2026_05_02_120001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -181,14 +181,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_03_175637) do
     t.bigint "budget_id", null: false
     t.string "untrusted_supplier_reason"
     t.bigint "previous_requestor_id"
-    t.datetime "escalated_at"
-    t.bigint "escalated_by_id"
-    t.string "escalation_reason"
     t.index ["approval_step_id"], name: "index_purchases_on_approval_step_id"
     t.index ["brief_description"], name: "index_purchases_on_brief_description_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["budget_id"], name: "index_purchases_on_budget_id"
     t.index ["cca_id"], name: "index_purchases_on_cca_id"
-    t.index ["escalated_by_id"], name: "index_purchases_on_escalated_by_id"
     t.index ["previous_requestor_id"], name: "index_purchases_on_previous_requestor_id"
     t.index ["requestor_id"], name: "index_purchases_on_requestor_id"
     t.index ["supplier_id"], name: "index_purchases_on_supplier_id"
@@ -315,7 +311,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_03_175637) do
   add_foreign_key "purchases", "budgets"
   add_foreign_key "purchases", "ccas"
   add_foreign_key "purchases", "suppliers"
-  add_foreign_key "purchases", "users", column: "escalated_by_id"
   add_foreign_key "purchases", "users", column: "previous_requestor_id"
   add_foreign_key "purchases", "users", column: "requestor_id"
   add_foreign_key "staff_accesses", "users"

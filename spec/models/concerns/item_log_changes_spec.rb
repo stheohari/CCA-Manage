@@ -18,7 +18,7 @@ RSpec.describe 'ItemLogChanges', type: :model do
     Item.create!(
       purchase: purchase, description: 'Original Item',
       product_code: 'ABC-1', product_url: 'https://example.com',
-      quantity: 1, unit_cost: 10.0, vat_included: true, is_original_purchase: true,
+      quantity: 1, unit_cost: 10.0, vat_included: true
     )
   end
 
