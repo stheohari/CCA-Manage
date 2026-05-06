@@ -1,9 +1,9 @@
-.page-header-container
+.page-header-container.page-header-container-budgets
   = render 'shared/page_header', title: "#{@cca.title} Budgets", small_text: "An overview of all budgets for the #{@cca.title} CCA."
   %h3 Total Budget: #{@total_budget}
   .page-actions
-    = link_to "Back to CCA", cca_path(@cca), class: "btn btn-back"
-    = link_to 'New Budget', new_cca_budget_path(@cca), class: "btn btn-edit"
+    = link_to "Back to CCA", cca_path(@cca), class: "btn btn-budgets-back"
+    = link_to 'New Budget', new_cca_budget_path(@cca), class: "btn btn-budgets-edit"
 
 .budgets-views#index-budgets
   .table-container
