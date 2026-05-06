@@ -19,6 +19,10 @@
       .cca-column
         %h4
           Budgets
+        %p
+          = link_to cca_budgets_path(cca), class: 'btn btn-sm btn-outline-secondary' do
+            = bootstrap_icon 'piggy-bank'
+            Manage Budgets
         .table-container
           %table.table
             %thead
