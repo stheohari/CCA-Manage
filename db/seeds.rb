@@ -219,7 +219,7 @@ ActiveRecord::Base.transaction do
   # ==========================================================================
   puts '[5/13] assigned trainings...'
 
-  finance_completed = [alex, conrad, anna, eve, tom, saul]
+  finance_completed = [alex, conrad, anna, eve, tom]
   finance_completed.each do |user|
     AssignedTraining.find_or_create_by!(user_id: user.id, training_id: finance.id) do |at|
       at.creator_id = david.id
@@ -331,7 +331,7 @@ ActiveRecord::Base.transaction do
     [charlie, sheffield_robotics, academic_lead],
     [alex,    sheffield_robotics, finance_officer],
     [lisa,    sheffield_robotics, student_role],
-    [saul,    sheffield_robotics, project_lead],
+    [saul,    sheffield_robotics, custom_role],
     [anna,    sheffield_robotics, project_lead],
     [mia,     sheffield_robotics, student_role],
     [tom,     sheffield_robotics, student_role],
@@ -609,12 +609,12 @@ ActiveRecord::Base.transaction do
     )
     Item.create!(purchase: bat, description: '48V 30Ah lithium battery pack with BMS', product_code: 'RS-LI-4830', product_url: 'https://uk.rs-online.com/li-pack', quantity: 1, unit_cost: 3800.00, vat_included: false, is_original_purchase: true
     ).tap do |item|
-      item.item_categories.create!(category: Category::ELECTRICAL, log_creator_id: mia.id)
-      item.item_categories.create!(category: Category::CHEMICAL,   log_creator_id: mia.id)
+      item.item_categories.create!(category: Category::ELECTRICAL, log_creator_id: mia.id, is_original_purchase: true)
+      item.item_categories.create!(category: Category::CHEMICAL,   log_creator_id: mia.id, is_original_purchase: true)
     end
     Item.create!(purchase: bat, description: 'Lithium charger, 48V 10A, programmable', product_code: 'RS-CHG-4810', product_url: 'https://uk.rs-online.com/li-charger', quantity: 1, unit_cost: 380.00, vat_included: false, is_original_purchase: true
     ).tap do |item|
-      item.item_categories.create!(category: Category::ELECTRICAL, log_creator_id: mia.id)
+      item.item_categories.create!(category: Category::ELECTRICAL, log_creator_id: mia.id, is_original_purchase: true)
     end
     bat.submit!(user: mia)
     bat.transition_to!(next_stage: Stage::MEE_FINANCE_REVIEW, reviewer: frank, action: ReviewerAction::APPROVE, comment: 'RA covers the lithium handling and the BMS spec. Approving for finance review.')

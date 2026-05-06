@@ -87,7 +87,7 @@
 
     -# Escalation is available to reviewers even while waiting on the student.
     - if can?(:escalate, purchase) && !purchase.escalated?
-      = render "purchases/partials/actions_text_input",
+      = render "purchases/partials/actions_panel/actions_text_input",
           background: "neutral",
           button_text: "Escalate",
           placeholder: "Reason for escalation",
