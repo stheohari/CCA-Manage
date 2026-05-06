@@ -3,8 +3,8 @@
 require 'rails_helper'
 
 RSpec.describe ApplicationMailer do
-  it 'sets the default from address to no-reply@sheffield.ac.uk' do
-    expect(described_class.default[:from]).to eq('no-reply@sheffield.ac.uk')
+  it 'sets the default from address to CCAManage <no-reply@sheffield.ac.uk>' do
+    expect(described_class.default[:from]).to eq('CCAManage <no-reply@sheffield.ac.uk>')
   end
 
   it 'uses the mailer layout' do

@@ -35,6 +35,7 @@ Rails.application.routes.draw do
       get :purchases
       post :import_ccas
     end
+    resources :budgets
   end
 
   resources :manage_ccas do
@@ -60,6 +61,7 @@ Rails.application.routes.draw do
       patch :decline
       patch :request_more_info
       patch :send_back
+      patch :escalate
       patch :withdraw
       patch :mark_ordered
       patch :mark_unable_to_order

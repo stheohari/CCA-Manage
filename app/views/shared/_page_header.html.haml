@@ -1,10 +1,9 @@
--# locals: (title:, small_text: '', extra_icons_count: 0)
-- margin_class = "mr-icons-#{extra_icons_count}"
+-# locals: (title:, small_text: '')
 .top-container
   .title-container
     .title
       = title
-    %span{ class: margin_class }
+    %span
       = small_text
 
   -# for when pages need a couple of extra buttons at the top on smaller resolutions

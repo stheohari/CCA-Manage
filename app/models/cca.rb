@@ -25,6 +25,15 @@ class Cca < ApplicationRecord
   has_many :budgets
   has_many :budget_data, through: :budgets
 
+  # Users with an active ACADEMIC_LEAD role on this CCA.
+  # Used by REQ-23 escalation to find the right recipients.
+  def academic_leads
+    User.joins(academic_accesses: :team_role)
+        .where(academic_accesses: { cca_id: id, revoked_at: nil })
+        .where(team_roles: { role_type: RoleTypeAcademic::ACADEMIC_LEAD })
+        .distinct
+  end
+
   validates :title, presence: true
   validates :description, presence: true
   validates :risk_assessment_url, presence: true
@@ -69,6 +78,15 @@ class Cca < ApplicationRecord
     update_columns(discarded_at: Time.current)
   end
 
+  def total_budget
+    total = 0
+    budgets.active.each do |b|
+      latest_data = b.budget_data.last
+      total += latest_data.value if latest_data
+    end
+    total
+  end
+
   # Searchable attributes of the items table
   def self.ransackable_attributes(_auth_object = nil)
     %w[title description risk_assessment_url created_at updated_at total_members total_requests cca_created_at_date cca_discarded_at_date]
@@ -78,4 +96,5 @@ class Cca < ApplicationRecord
   def self.ransackable_associations(_auth_object = nil)
     %w[purchases academic_accesses budgets]
   end
+
 end
