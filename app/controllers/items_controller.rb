@@ -11,12 +11,12 @@ class ItemsController < ApplicationController
 
   # GET items/ (global purchases page)
   def index
-    @q = Item.active
-             .joins(purchase: :approval_steps)
-             .where(approval_steps: { stage: Stage::ORDER_PLACED })
-             .includes(:item_categories, purchase: [:supplier, :cca])
-             .ransack(params[:q])
-    
+    @all_items = Item.active
+                     .joins(purchase: :approval_steps)
+                     .where(approval_steps: { stage: Stage::ORDER_PLACED })
+                     .includes(:item_categories, purchase: %i[supplier cca])
+    @q = @all_items.ransack(params[:q])
+
     # old data that doesn't exclude incomplete orders like it should
     # @q = Item.active.includes(:item_categories, 
     #                           purchase: :supplier, 

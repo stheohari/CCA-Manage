@@ -11,7 +11,8 @@ class SuppliersController < ApplicationController
   def index
     authorize! :read, Supplier
 
-    @q = Supplier.active.ransack(params[:q])
+    @all_suppliers = Supplier.active
+    @q = @all_suppliers.ransack(params[:q])
 
     # sorts and pagination
     result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 10

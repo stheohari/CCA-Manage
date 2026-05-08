@@ -14,7 +14,7 @@ wb.add_worksheet(name: 'Global CCA Purchases') do |sheet|
     'URL'
   ]
   # Create entries for each item
-  @items.each do |item|
+  @all_items.each do |item|
     purchase = item.purchase
     supplier = purchase.supplier
     sheet.add_row [

@@ -4,7 +4,7 @@ wb.add_worksheet(name: 'Suppliers') do |sheet|
   # Create the header row
   sheet.add_row ['Supplier Code', 'Supplier Name', 'Trusted']
   # Create entries for each item
-  @suppliers.each do |supplier|
+  @all_suppliers.each do |supplier|
     sheet.add_row [supplier.supplier_code, supplier.supplier_name, supplier.trusted]
   end
 end
