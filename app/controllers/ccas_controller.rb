@@ -52,21 +52,27 @@ class CcasController < ApplicationController
     respond_to do |format|
       format.html
       format.xlsx {
-        authorize! :export, Cca
-        @cca_members = @selected_cca.users
-                           .joins(academic_accesses: :team_role)
-                           .merge(AcademicAccess.active)
-                           .order('team_roles.id')
+          if @selected_cca.nil?
+            redirect_to cca_path(@selected_cca), alert: 'No CCA selected!'
+          elsif @budgets.nil?
+            redirect_to cca_path(@selected_cca), alert: 'No budgets selected!'
+          else
+            authorize! :export, Cca
+            @cca_members = @selected_cca.users
+                               .joins(academic_accesses: :team_role)
+                               .merge(AcademicAccess.active)
+                               .order('team_roles.id')
 
-        # We don't call .active as for Purchase, we don't have a way to soft-
-        # -delete them
-        @purchases = Purchase.includes(:requestor, :budget, :items, :supplier)
-                             .where(cca_id: @selected_cca.id)
+            # We don't call .active as for Purchase, we don't have a way to soft-
+            # -delete them
+            @purchases = Purchase.includes(:requestor, :budget, :items, :supplier)
+                                 .where(cca_id: @selected_cca.id)
 
-        response.headers[
-          'Content-Disposition'
-        ] = 'attachment; filename=cca.xlsx'
-      }
+            response.headers[
+              'Content-Disposition'
+            ] = 'attachment; filename=cca.xlsx'
+          end
+        }
     end
   end
 

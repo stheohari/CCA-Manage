@@ -1,14 +1,43 @@
+# frozen_string_literal: true
+
+# Worth noting that the "method could produce NoMethodError" is handled
+# the controller, rather than here
+
 wb = xlsx_package.workbook
 
+wb.add_worksheet(name: "CCA Overview") do |sheet|
+  sheet.add_row ['CCA Title', 'Description', 'Risk Assessment URL']
+  sheet.add_row [
+    @selected_cca.title, @selected_cca.description, @selected_cca.risk_assessment_url
+  ]
+end
+
+wb.add_worksheet(name: "Roles") do |sheet|
+  sheet.add_row ['Role Title', 'Role Type']
+  # TODO: role type lookup for the CCA...
+end
+
+wb.add_worksheet(name: "Budgets") do |sheet|
+  sheet.add_row ['Cost Code', 'Budget Type', 'Purpose', 'Value']
+  @budgets.each do |budget|
+    sheet.add_row [
+      budget.cost_code,
+      BudgetType.humanise(budget.budget_type),
+      budget.purpose,
+      budget.budget_data.last.value,
+    ]
+  end
+end
+
 wb.add_worksheet(name: 'Members') do |sheet|
-  sheet.add_row ['Member Name', 'Member Email', 'Member Role', 'Member Since']
+  sheet.add_row ['Member Email', 'Role', 'Member Name', 'Member Since']
 
   @cca_members.each do |member|
     sheet.add_row [
-      member.full_name,
       member.email,
       RoleTypeAcademic.humanise(member.cca_role(@selected_cca.id)),
-      member.created_at,
+      member.name,
+      member.created_at
     ]
   end
 end
@@ -20,8 +49,6 @@ wb.add_worksheet(name: 'Purchases') do |sheet|
       'Technical File URL', 'Supplier', 'Supplier Trusted?',
       'Untrusted Supplier Reason', 'Approval Stage', 'Budget Cost Code', 'Requestor'
     ]
-
-    # supplier = Supplier.where(id: purchase.supplier_id).first
 
     supplier = purchase.supplier
     sheet.add_row [
