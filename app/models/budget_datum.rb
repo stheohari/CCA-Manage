@@ -33,4 +33,9 @@ class BudgetDatum < ApplicationRecord
   belongs_to :changer, class_name: 'User', foreign_key: :changer_id, optional: true
 
   validates :value, presence: true, numericality: true
+
+  # Stable chronological order. Use .ordered.last to get the most recent
+  # datum for a budget, matching Budget#current_value. The default
+  # has_many order is unspecified, so callers should not rely on .last alone.
+  scope :ordered, -> { order(:id) }
 end

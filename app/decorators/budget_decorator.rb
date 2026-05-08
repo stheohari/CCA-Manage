@@ -3,12 +3,11 @@
 class BudgetDecorator < Draper::Decorator
   delegate_all
 
-  # Define presentation-specific methods here. Helpers are accessed through
-  # `helpers` (aka `h`). You can override attributes, for example:
-  #
-  #   def created_at
-  #     helpers.content_tag :span, class: 'time' do
-  #       object.created_at.strftime("%a %m/%d/%y")
-  #     end
-  #   end
+  # view-side reader: `budget.decorate.current_value` forwards to
+  # Budget#current_value via Draper's delegate_all, which is the source of
+  # truth for a budget's current allocation. View code that
+  # previously reached for `budget.budget_data.first&.value` or
+  # `budget.budget_data.last&.value` should switch to the decorator method
+  # so the dashboard, the purchase form, the CCA show page, and the PDF
+  # cannot drift apart again.
 end
