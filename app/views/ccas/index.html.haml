@@ -20,7 +20,9 @@
           %th
             Academic Lead(s)
           %th
-            Risk Assessment Link
+            .d-flex.gap-2
+              RA Link
+              = render 'shared/tooltip_table_header', text: "An external link to this CCA's main risk assessment."
           %th
             Last Updated
           %th
@@ -42,25 +44,21 @@
               - if cca.risk_assessment_url.present?
                 = link_to cca.risk_assessment_url, target: '_blank', rel: 'noopener', class: 'table-link' do
                   = bootstrap_icon 'file-earmark-text', class: 'table-icon'
-                  View Risk Assessment
               - else
                 No risk assessment link
             %td
               = cca.updated_at.strftime('%d %b %Y')
-            %td{ style: 'font-size: 0.8rem;' }
+            %td{ style: 'font-size: 0.8rem; text-wrap: nowrap; text-decoration: none;' }
               - if can?(:read, cca)
-                = link_to "/ccas/#{cca.id}", target: '_blank', rel: 'noopener', class: 'table-link' do
-                  = bootstrap_icon 'eye', class: 'table-icon'
-                  View
+                = link_to "/ccas/#{cca.id}", target: '_blank', rel: 'noopener', class: 'table-link', style: 'text-decoration: none;' do
+                  = bootstrap_icon 'eye-fill', class: 'table-icon'
               - if can?(:update, cca)
                 -# TODO SWITCH TO EDIT PATH IF ADDED
-                = link_to ccas_path(cca), target: '_blank', rel: 'noopener', class: 'table-link' do
+                = link_to ccas_path(cca), target: '_blank', rel: 'noopener', class: 'table-link', style: 'text-decoration: none;' do
                   = bootstrap_icon 'pencil', class: 'table-icon'
-                  Edit
               - if can?(:manage, cca)
-                = link_to ccas_path(cca), method: :delete, data: { confirm: 'Are you sure?' }, class: 'table-link text-danger' do
+                = link_to ccas_path(cca), method: :delete, data: { confirm: 'Are you sure?' }, class: 'table-link text-danger', style: 'text-decoration: none;' do
                   = bootstrap_icon 'trash', class: 'table-icon'
-                  Delete
 
   - if @ccas.any?
     = render 'shared/pagy_nav'

@@ -34,6 +34,10 @@
       flex-wrap: nowrap;
       justify-content: space-between;
     }
+
+    h1 {
+      font-size: 2rem;
+    }
   }
 
   p {
@@ -49,6 +53,23 @@
       justify-content: end;
     }
   }
+
+  .btn-link {
+    color: white;
+    background: var(--UOS-purple);
+    border: 1px solid var(--UOS-purple);
+    text-decoration: none;
+
+    padding: 0.5rem;
+    border-radius: 15px;
+  }
+
+  .btn-link:hover {
+    color: var(--UOS-purple);
+    background: var(--low-contrast-purple);
+    border: 1px solid var(--UOS-purple);
+  }
+
 
   .custom-card {
     border: none;
@@ -96,8 +117,7 @@
             color: var(--UOS-purple);
             background-color: var(--low-contrast-purple);
 
-            border: none;
-            border-bottom: 1px solid var(--low-contrast-purple);
+            border: 1px solid var(--low-contrast-purple);
 
             margin-bottom: -1px;
 
@@ -116,7 +136,7 @@
             background: var(--UOS-purple);
             color: white;
 
-            border-bottom: none;
+            border: 1px solid var(--UOS-purple);
           }
         }
       }

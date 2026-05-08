@@ -10,7 +10,7 @@
   .table-container {
     max-width: 100%;
     max-height: 35vh;
-    overflow-y: scroll;
+    overflow-y: auto;
   }
 
   th {
@@ -96,8 +96,8 @@
   }
 
   .badge-warning {
-    background-color: darkorange;
-    color: white;
+    background-color: orange;
+    color: black !important;
   }
 
   .badge-success {

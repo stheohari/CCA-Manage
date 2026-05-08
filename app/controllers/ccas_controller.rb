@@ -59,14 +59,14 @@ class CcasController < ApplicationController
                              .where(role_type: RoleTypeAcademic::CUSTOM)
                        )
                        .pluck(:id)
+
     @non_roled_members = AcademicAccess.where(cca_id: @cca.id)
                                      .where(team_role_id: no_perms_roles)
                                      .includes(:user, :team_role)
-                                     .map(&:user)
+
     @roled_members = AcademicAccess.where(cca_id: @cca.id)
                                    .where.not(team_role_id: no_perms_roles)
-                                   .includes(:user)
-                                   .map(&:user)
+                                   .includes(:user, :team_role)
 
     # get recent activity for this cca, including purchase updates, budget updates, cca changes
     @recent_activity = get_recent_activity_for_cca(@cca.id, 20)
