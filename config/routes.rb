@@ -56,7 +56,7 @@ Rails.application.routes.draw do
 
   # Purchases with approval workflow actions (REQ-14, REQ-17, REQ-21, REQ-24, REQ-25)
   get 'audit_trail', to: 'audit_trail#index'
-  resources :purchases, only: %i[index show new create edit update] do
+  resources :purchases, only: %i[show new create edit update] do
     member do
       patch :approve
       patch :decline

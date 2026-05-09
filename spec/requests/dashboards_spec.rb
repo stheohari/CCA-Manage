@@ -279,6 +279,20 @@ RSpec.describe 'Dashboards' do
           expect(response.body).to include('Safety Training')
         end
 
+        it 'links the training-task row to the TrainingModule, not the AssignedTraining composite key' do
+          assigned = AssignedTraining.create!(
+            user: user,
+            training_module: training_module,
+            completed_at: nil,
+            creator: user,
+            marker: nil
+          )
+
+          get academic_dashboard_index_path
+          composite_url = "/training_modules/#{assigned.to_param}"
+          expect(response.body).not_to include(composite_url)
+        end
+
         it 'does not display completed trainings in tasks' do
           AssignedTraining.create!(
             user: user,
