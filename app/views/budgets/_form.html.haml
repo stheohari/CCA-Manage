@@ -17,8 +17,11 @@
     = f.text_area :purpose
 
   .field
-    = f.label :inital_amount, "Value"
+    = f.label :initial_amount, "Value"
     = f.number_field :initial_amount, step: 0.01
 
   .actions
+    = link_to cca_budgets_path(@cca), class: "btn btn-back" do
+      = bootstrap_icon 'arrow-left'
+      Back to Budgets
     = f.submit

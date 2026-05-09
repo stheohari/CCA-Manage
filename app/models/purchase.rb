@@ -166,6 +166,14 @@ class Purchase < ApplicationRecord
     SQL
   end
 
+  def total_cost
+    sum = 0
+    items.active.each do |item|
+      sum += item.quantity * item.unit_cost * (item.vat_included ? 1.0 : 1.2)
+    end
+    sum
+  end
+
   # Returns the current stage from the linked approval step
   def current_stage
     current_step&.stage
