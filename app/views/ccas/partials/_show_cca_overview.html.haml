@@ -19,10 +19,13 @@
       .cca-column
         %h4
           Budgets
-        %p
-          = link_to cca_budgets_path(cca), class: 'btn btn-sm btn-outline-secondary', data: { turbo_frame: '_top' } do
-            = bootstrap_icon 'piggy-bank'
-            Manage Budgets
+        -# F-020 / REQ-30: only roles with :manage Budget see the management
+        -# link. Read-only roles still see the inline budgets table below.
+        - if can?(:manage, Budget)
+          %p
+            = link_to cca_budgets_path(cca), class: 'btn btn-sm btn-outline-secondary', data: { turbo_frame: '_top' } do
+              = bootstrap_icon 'piggy-bank'
+              Manage Budgets
         .table-container
           %table.table
             %thead
