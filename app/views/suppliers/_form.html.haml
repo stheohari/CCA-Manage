@@ -1,6 +1,6 @@
 -# frozen_string_literal: true
 
-- form_url = supplier.persisted? ? supplier_path(supplier, list_params) : suppliers_path(list_params)
+- form_url = supplier.persisted? ? supplier_path(supplier, **list_params) : suppliers_path(list_params)
 
 = simple_form_for(supplier, url: form_url) do |f|
 
@@ -11,15 +11,16 @@
   = hidden_field_tag :page, params[:page] if params[:page].present?
 
   .modal-body
-    = f.input :supplier_code, wrapper_html: { class: 'mb-3' }
-    = f.input :supplier_name, wrapper_html: { class: 'mb-3' }
+    = f.input :supplier_code, label: 'Supplier Code', wrapper_html: { class: 'mb-3' }
+    = f.input :supplier_name, label: 'Supplier Name', wrapper_html: { class: 'mb-3' }
     = f.input :trusted,
       as: :boolean,
       label: 'Is the supplier trusted?',
       wrapper_html: { class: 'mb-3' }
+    = f.input :comment, as: :text, wrapper_html: { class: 'mb-3' }
 
   .modal-footer.d-flex.justify-content-between
     %button.btn.btn-secondary{ type: 'button', data: { bs_dismiss: 'modal' } }
       Cancel
     %button.btn.btn-primary{ type: 'submit' }
-      Save
+      = supplier.persisted? ? 'Update' : 'Create'

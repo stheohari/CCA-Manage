@@ -10,9 +10,10 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_04_22_104554) do
+ActiveRecord::Schema[8.0].define(version: 2026_05_03_175637) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+  enable_extension "pg_trgm"
 
   create_table "academic_accesses", force: :cascade do |t|
     t.bigint "user_id", null: false
@@ -139,6 +140,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_22_104554) do
     t.datetime "updated_at", null: false
     t.bigint "purchase_id", null: false
     t.datetime "discarded_at", precision: nil
+    t.index ["description"], name: "index_items_on_description_trgm", opclass: :gin_trgm_ops, using: :gin
+    t.index ["product_code"], name: "index_items_on_product_code_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["purchase_id"], name: "index_items_on_purchase_id"
   end
 
@@ -159,6 +162,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_22_104554) do
     t.datetime "updated_at", null: false
     t.bigint "purchase_id", null: false
     t.bigint "creator_id", null: false
+    t.string "comment"
     t.index ["creator_id"], name: "index_purchase_logs_on_creator_id"
     t.index ["purchase_id"], name: "index_purchase_logs_on_purchase_id"
   end
@@ -176,9 +180,16 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_22_104554) do
     t.bigint "supplier_id", null: false
     t.bigint "budget_id", null: false
     t.string "untrusted_supplier_reason"
+    t.bigint "previous_requestor_id"
+    t.datetime "escalated_at"
+    t.bigint "escalated_by_id"
+    t.string "escalation_reason"
     t.index ["approval_step_id"], name: "index_purchases_on_approval_step_id"
+    t.index ["brief_description"], name: "index_purchases_on_brief_description_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["budget_id"], name: "index_purchases_on_budget_id"
     t.index ["cca_id"], name: "index_purchases_on_cca_id"
+    t.index ["escalated_by_id"], name: "index_purchases_on_escalated_by_id"
+    t.index ["previous_requestor_id"], name: "index_purchases_on_previous_requestor_id"
     t.index ["requestor_id"], name: "index_purchases_on_requestor_id"
     t.index ["supplier_id"], name: "index_purchases_on_supplier_id"
   end
@@ -228,6 +239,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_22_104554) do
     t.datetime "discarded_at", precision: nil
     t.string "comment"
     t.index ["supplier_code"], name: "index_suppliers_on_supplier_code", unique: true
+    t.index ["supplier_name"], name: "index_suppliers_on_supplier_name_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["trusted"], name: "index_suppliers_on_trusted"
   end
 
@@ -245,6 +257,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_22_104554) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "discarded_at", precision: nil
+    t.string "training_type", null: false
+    t.index ["training_type"], name: "index_training_modules_on_training_type"
   end
 
   create_table "user_notifications", primary_key: ["receiver_id", "notification_id"], force: :cascade do |t|
@@ -301,6 +315,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_04_22_104554) do
   add_foreign_key "purchases", "budgets"
   add_foreign_key "purchases", "ccas"
   add_foreign_key "purchases", "suppliers"
+  add_foreign_key "purchases", "users", column: "escalated_by_id"
+  add_foreign_key "purchases", "users", column: "previous_requestor_id"
   add_foreign_key "purchases", "users", column: "requestor_id"
   add_foreign_key "staff_accesses", "users"
   add_foreign_key "staff_accesses", "users", column: "assigned_by_id"

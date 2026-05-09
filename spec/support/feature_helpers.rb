@@ -28,8 +28,9 @@ module FeatureHelpers
       assigned_by_id: student.id
     )
 
-    finance_module = TrainingModule.find_or_create_by!(title: 'Finance') do |m|
+    finance_module = TrainingModule.find_or_create_by!(training_type: TrainingType::FINANCE) do |m|
       m.description = 'Finance training module (test fixture)'
+      m.title = 'Finance'
     end
     create(
       :assigned_training, :completed,
@@ -71,7 +72,8 @@ module FeatureHelpers
       product_url:  'https://rs-online.com/pi5',
       quantity:     1,
       unit_cost:    68.50,
-      vat_included: true
+      vat_included: true,
+      is_original_purchase: true,
     )
     purchase.submit!(user: student)
     purchase

@@ -19,6 +19,10 @@
       .cca-column
         %h4
           Budgets
+        %p
+          = link_to cca_budgets_path(cca), class: 'btn btn-sm btn-outline-secondary', data: { turbo_frame: '_top' } do
+            = bootstrap_icon 'piggy-bank'
+            Manage Budgets
         .table-container
           %table.table
             %thead
@@ -125,7 +129,7 @@
                       = link_to purchase_path(activity.item.purchase), target: '_blank', class: 'table-link', rel: 'noopener' do
                         = bootstrap_icon 'box-arrow-up-right'
                   %td.centered
-                    = activity.created_at.strftime('%d/%m/%y %H:%M')
+                    = get_datetime_numerical(activity.created_at)
             - else
               %tr
                 %td.centered{colspan: "2"}

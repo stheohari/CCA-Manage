@@ -83,6 +83,23 @@ defaults: &defaults
 development:
   <<: *defaults
   auth_method: :ldap
+  read_only: true
+  username_allowlist:
+    - alice128
+    - bob123
+    - charlie456
+    - david789
+    - oscar888
+    - frank654
+    - jordan284
+    - eve321
+    - mia222
+    - tom333
+    - acb23ep
+    - acd24ap
+    - aca24hej
+    - ace23st
+    - aca24cr
 
 test:
   <<: *defaults

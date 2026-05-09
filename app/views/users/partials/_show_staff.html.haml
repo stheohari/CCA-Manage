@@ -1,0 +1,81 @@
+-# locals: (user:)
+
+.col-lg-6
+  .card.modal-card
+    .card-header
+      %h5.text-uppercase
+        = bootstrap_icon 'person-badge', class: 'me-2'
+        User Overview
+
+    .card-body
+      %ul.list-group.list-group-flush
+        %li.list-group-item
+          %span.list-title 
+            Username
+          %span.list-info
+            = user.username
+
+        %li.list-group-item
+          %span.list-title 
+            Full Name
+          %span.list-info
+            = user.full_name
+
+        %li.list-group-item
+          %span.list-title 
+            Email Address
+          %span.list-info
+            = user.email
+
+        %li.list-group-item
+          %span.list-title 
+            Date Created
+          %span.list-info
+            = get_datetime_numerical(user.created_at)
+
+.col-lg-6
+  .card.modal-card
+    .card-header
+      %h5.text-uppercase
+        = bootstrap_icon 'clock-history', class: 'me-2'
+        Staff Roles
+
+    .card-body
+      %ul.list-group.list-group-flush
+        %li.list-group-item
+          = link_to users_path(user_lookup: @user.username, tab: 'staff-roles'), 
+            target: '_blank', 
+            class: 'access-card-link',
+            rel: 'noopener' do
+            Edit Staff Accesses
+            = bootstrap_icon 'box-arrow-right', class: 'icon'
+
+        %li.list-group-item
+          %span.list-title 
+            Active Roles
+          - if user.staff_accesses.active.size > 0
+            - user.staff_accesses.active.each do |access|
+              %span.list-info
+                .access-card.bg-light.border
+                  .access-header
+                    %span.main-text
+                      = RoleMee.humanise(access.role)
+                    %span.secondary-text
+                      Since #{get_date_numerical(access.created_at)}
+                  %span.access-info
+                    Assigned by #{access.assigned_by.full_name}
+          - else
+            %span.list-info.mt-2 No active staff roles.
+
+        - if user.staff_accesses.discarded.size > 0
+          %li.list-group-item
+            %span.list-title 
+              Inactive Roles
+            - user.staff_accesses.discarded.each do |access|
+              %span.list-info
+                .access-card.bg-light.border
+                  .access-header
+                    %span.main-text
+                      = RoleMee.humanise(access.role)
+                  %span.access-info 
+                    Revoked on #{get_date_numerical(access.revoked_at)}

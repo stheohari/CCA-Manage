@@ -66,6 +66,9 @@ gem 'smarter_csv', '~> 1.15.0'
 gem 'caxlsx'
 gem 'caxlsx_rails'
 
+# Excel Import
+gem 'roo', '~> 3.0.0'
+
 gem 'daemons'
 gem 'delayed_job'
 gem 'delayed_job_active_record'
@@ -80,6 +83,8 @@ gem 'bootstrap-icons-helper'
 gem 'pagy'
 gem 'ransack'
 gem 'turbo-rails'
+gem 'prawn'
+gem 'prawn-table'
 
 group :development, :test do
   gem 'factory_bot_rails'

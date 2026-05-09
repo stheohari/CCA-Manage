@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 #
 # Route structure:
 # /                               - Home/dashboard (PagesController)
@@ -10,7 +11,7 @@
 # /cca/:id                        - CCA team info page
 # /audit_trail                    - Cross-purchase searchable history (staff only)
 # /training_modules               - Training type management (admin only)
-# /users/:id/assigned_trainigs    - Training assignment and completion
+# /assigned_trainings             - Training assignment and completion
 
 Rails.application.routes.draw do
   mount EpiCas::Engine, at: '/'
@@ -21,25 +22,51 @@ Rails.application.routes.draw do
   post 'suppliers/upload', to: 'suppliers#upload_csv'
   resources :suppliers
 
+  # global purchases page
   resources :items, only: %i[index]
+
+  # show (academic), overview (staff), purchases
+  # get 'ccas/import', to: 'ccas#import'
+  # post 'ccas/import', to: 'ccas#import_ccas'
+  # get 'ccas/import-example', to: 'ccas#import_example'
+  # get 'ccas/import-template', to: 'ccas#import_template'
   resources :ccas, only: %i[index show] do
     collection do
       get :purchases
       get :overview
+      post :import_ccas
+    end
+    resources :budgets
+  end
+
+  resources :manage_ccas do
+    collection do
+      post :bulk_update
+      get :new_role
+      get :import_example
+      get :import_template
+    end
+
+    member do
+      get :edit_role
     end
   end
 
+  resources :team_roles
+
   # Purchases with approval workflow actions (REQ-14, REQ-17, REQ-21, REQ-24, REQ-25)
   get 'audit_trail', to: 'audit_trail#index'
-  resources :purchases, only: %i[index show new create] do
+  resources :purchases, only: %i[index show new create edit update] do
     member do
       patch :approve
       patch :decline
       patch :request_more_info
       patch :send_back
+      patch :escalate
       patch :withdraw
       patch :mark_ordered
       patch :mark_unable_to_order
+      patch :takeover
     end
 
     collection do
@@ -51,15 +78,30 @@ Rails.application.routes.draw do
     get 'suppliers(/:search_string)(/:num_rows)', to: 'suppliers#complete'
   end
 
+  # member management (admins)
+  resources :users, path: 'manage_users', except: %i[create] do
+    collection do
+      post :manual_create
+    end
+
+    member do
+      patch :reactivate
+    end
+  end
+
+  resources :staff_accesses, only: [] do
+    collection do
+      post :bulk_update
+    end
+  end
+
   # Training type management (REQ-34)
-  resources :training_modules, except: [:show]
+  resources :training_modules, only: %i[show new create edit update destroy]
 
   # Training assignment and completion (REQ-32, REQ-33)
-  resources :users, only: [] do
-    resources :assigned_trainings, only: %i[index new create destroy] do
-      member do
-        patch :mark_complete
-      end
+  resources :assigned_trainings, path: 'manage_trainings', only: %i[index show new create destroy] do
+    member do
+      patch :mark_complete
     end
   end
 
@@ -72,6 +114,13 @@ Rails.application.routes.draw do
     end
   end
 
+  # Marking notifiactions as read
+  resources :user_notifications, only: %i[index update] do
+    collection do
+      patch :clear_all
+    end
+  end
+
   # Accessibility statement (REQ-43)
   get 'accessibility', to: 'pages#accessibility'
 
@@ -79,6 +128,9 @@ Rails.application.routes.draw do
   patch 'current_cca', to: 'current_cca#update'
 
   root 'pages#home'
+
+  match '/404', to: 'errors#not_found', via: :all
+  match '/500', to: 'errors#internal_server_error', via: :all
 
   match '*path', to: 'errors#not_found', via: :all unless Rails.env.development?
 end

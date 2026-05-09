@@ -30,7 +30,7 @@ input[type=number]::-webkit-outer-spin-button {
     min-width: 0;
     flex: 1;
 
-    @media (max-width: 767.9px) {
+    @media (max-width: 991.9px) {
       flex-direction: column;
       gap: 0;
       margin-top: 0;
@@ -44,8 +44,12 @@ input[type=number]::-webkit-outer-spin-button {
       white-space: nowrap;
       flex-shrink: 0;
 
-      @media (max-width: 767.9px) {
+      @media (max-width: 991.9px) {
         font-size: 32px;
+      }
+
+      @media (max-width: 420px) {
+        font-size: clamp(1.5rem, 7.5vw, 2rem);
       }
     }
 
@@ -58,8 +62,9 @@ input[type=number]::-webkit-outer-spin-button {
       min-width: 0;
       margin-right: 45px;
 
-      @media (max-width: 767.9px) {
+      @media (max-width: 991.9px) {
         white-space: wrap;
+        margin-right: 0;
       }
     }
   }
@@ -102,6 +107,10 @@ input[type=number]::-webkit-outer-spin-button {
 
           &.extend-search {
             min-width: 280px;
+          }
+
+          @media (max-width: 380px) {
+            min-width: 0;
           }
         }
       }
@@ -213,8 +222,9 @@ input[type=number]::-webkit-outer-spin-button {
         border: 1px solid lightgray;
         display: flex;
         flex-direction: column;
-        max-height: 106px;
+        max-height: 155px;
         overflow-y: auto;
+        min-width: 200px;
 
         // scrollbar styling
         &::-webkit-scrollbar {
@@ -295,6 +305,10 @@ input[type=number]::-webkit-outer-spin-button {
       margin-left: auto;
       min-width: 0;
 
+      @media (max-width: 380px) {
+        margin-left: 0;
+      }
+
       #sort-dropdown-toggle {
         text-decoration: none;
         color: var(--UOS-purple);
@@ -318,9 +332,9 @@ input[type=number]::-webkit-outer-spin-button {
       }
 
       ul {
-        border: none;
+        border: 2px solid var(--high-contrast-purple);
         border-radius: 5px;
-        padding: 10px;
+        padding: 0.5rem;
 
         li {
           margin-bottom: 3px;
@@ -390,10 +404,17 @@ input[type=number]::-webkit-outer-spin-button {
     align-items: center;
     max-width: fit-content;
     gap: 0.25rem;
+    overflow: hidden;
 
     span {
       color: var(--UOS-purple);
       font-weight: bold;
+
+      &.result-size {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
     }
 
     .limit-options {
@@ -401,6 +422,7 @@ input[type=number]::-webkit-outer-spin-button {
       display: grid;
       grid-auto-flow: column;
       grid-auto-columns: 1fr;
+      min-width: fit-content;
       
       border: 1px solid var(--low-contrast-purple);
       border-radius: 0.5rem;
@@ -480,7 +502,14 @@ input[type=number]::-webkit-outer-spin-button {
 }
 
 // prevent horizontal overflow on very small screens
-.filter-form, .pending-container, .page-header-container {
+// .filter-form, .pending-container, .page-header-container {
+//   max-width: 100%;
+
+//   // i had to comment this out because it breaks the filter bar otherwise
+//   // overflow-x: hidden;
+// }
+
+.title-container {
   max-width: 100%;
   overflow-x: hidden;
 }

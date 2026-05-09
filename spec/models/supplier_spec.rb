@@ -15,8 +15,9 @@
 #
 # Indexes
 #
-#  index_suppliers_on_supplier_code  (supplier_code) UNIQUE
-#  index_suppliers_on_trusted        (trusted)
+#  index_suppliers_on_supplier_code       (supplier_code) UNIQUE
+#  index_suppliers_on_supplier_name_trgm  (supplier_name) USING gin
+#  index_suppliers_on_trusted             (trusted)
 #
 require 'rails_helper'
 
@@ -134,7 +135,7 @@ RSpec.describe Supplier do
 
   describe '.ransackable_attributes' do
     it 'whitelists name, code and trusted' do
-      expect(described_class.ransackable_attributes).to match_array(%w[supplier_code supplier_name trusted])
+      expect(described_class.ransackable_attributes).to match_array(%w[supplier_code supplier_name trusted supplier_created_at_date])
     end
   end
 end

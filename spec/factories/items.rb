@@ -18,7 +18,9 @@
 #
 # Indexes
 #
-#  index_items_on_purchase_id  (purchase_id)
+#  index_items_on_description_trgm   (description) USING gin
+#  index_items_on_product_code_trgm  (product_code) USING gin
+#  index_items_on_purchase_id        (purchase_id)
 #
 # Foreign Keys
 #
@@ -32,6 +34,7 @@ FactoryBot.define do
     quantity     { 1 }
     unit_cost    { 9.99 }
     vat_included { true }
+    is_original_purchase { true }
 
     purchase
 

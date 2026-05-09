@@ -3,14 +3,14 @@
 # class Category enum for categorising items in purchase requests
 class Category
   VALUES = [
-    ELECTRICAL = 'electrical',
-    MECHANICAL = 'mechanical',
-    CHEMICAL = 'chemical',
-    WIRING = 'wiring',
-    MATERIAL = 'material',
-    SYSTEM = 'system',
     CIRCUITS = 'circuits',
+    CHEMICAL = 'chemical',
+    ELECTRICAL = 'electrical',
+    MATERIAL = 'material',
+    MECHANICAL = 'mechanical',
     SOFTWARE = 'software',
+    SYSTEM = 'system',
+    WIRING = 'wiring',   
     OTHER = 'other'
   ].freeze
 

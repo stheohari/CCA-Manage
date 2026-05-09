@@ -1,0 +1,8 @@
+en:
+  team_roles:
+    create:
+      success: 'Team role was successfully created.'
+    update:
+      success: 'Team role was successfully updated.'
+    delete:
+      success: 'Team role was successfully deactivated.'

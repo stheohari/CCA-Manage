@@ -6,6 +6,8 @@
 #
 #  id                        :bigint           not null, primary key
 #  brief_description         :string           not null
+#  escalated_at              :datetime
+#  escalation_reason         :string
 #  purpose                   :string           not null
 #  risk_assessment_url       :string
 #  technical_file_url        :string
@@ -15,22 +17,29 @@
 #  approval_step_id          :bigint
 #  budget_id                 :bigint           not null
 #  cca_id                    :bigint           not null
+#  escalated_by_id           :bigint
+#  previous_requestor_id     :bigint
 #  requestor_id              :bigint           not null
 #  supplier_id               :bigint           not null
 #
 # Indexes
 #
-#  index_purchases_on_approval_step_id  (approval_step_id)
-#  index_purchases_on_budget_id         (budget_id)
-#  index_purchases_on_cca_id            (cca_id)
-#  index_purchases_on_requestor_id      (requestor_id)
-#  index_purchases_on_supplier_id       (supplier_id)
+#  index_purchases_on_approval_step_id        (approval_step_id)
+#  index_purchases_on_brief_description_trgm  (brief_description) USING gin
+#  index_purchases_on_budget_id               (budget_id)
+#  index_purchases_on_cca_id                  (cca_id)
+#  index_purchases_on_escalated_by_id         (escalated_by_id)
+#  index_purchases_on_previous_requestor_id   (previous_requestor_id)
+#  index_purchases_on_requestor_id            (requestor_id)
+#  index_purchases_on_supplier_id             (supplier_id)
 #
 # Foreign Keys
 #
 #  fk_rails_...  (approval_step_id => approval_steps.id)
 #  fk_rails_...  (budget_id => budgets.id)
 #  fk_rails_...  (cca_id => ccas.id)
+#  fk_rails_...  (escalated_by_id => users.id)
+#  fk_rails_...  (previous_requestor_id => users.id)
 #  fk_rails_...  (requestor_id => users.id)
 #  fk_rails_...  (supplier_id => suppliers.id)
 #
@@ -48,12 +57,16 @@ class Purchase < ApplicationRecord
 
   # Actions that end the request (no new step created)
   TERMINAL_ACTIONS = %w[decline withdraw].freeze
-
   # Actions that keep the request at the same stage
   SAME_STAGE_ACTIONS = %w[request_more_info].freeze
 
   # Stages where a student can edit their request (REQ-20)
   def self.editable_statuses
+    [Stage::REQUESTED, Stage::MEE_SAFETY_REVIEW, Stage::MEE_FINANCE_REVIEW]
+  end
+
+  # Stages where an elevated student can take over another student's request (REQ-22)
+  def self.takeoverable_statuses
     [Stage::REQUESTED, Stage::MEE_SAFETY_REVIEW, Stage::MEE_FINANCE_REVIEW]
   end
 
@@ -67,7 +80,7 @@ class Purchase < ApplicationRecord
   end
 
   def self.ransackable_associations(_auth_object = nil)
-    %w[cca items budget supplier requestor current_step approval_steps]
+    %w[cca active_items items budget supplier requestor current_step approval_steps]
   end
 
   include LogChanges
@@ -76,7 +89,9 @@ class Purchase < ApplicationRecord
   belongs_to :budget, optional: true
   belongs_to :supplier, optional: true
   belongs_to :requestor, class_name: 'User'
+  belongs_to :previous_requestor, class_name: 'User', optional: true
   belongs_to :current_step, class_name: 'ApprovalStep', foreign_key: :approval_step_id, optional: true
+  belongs_to :escalated_by, class_name: 'User', optional: true
 
   has_many :approval_steps, dependent: :destroy
   has_many :purchase_logs, dependent: :destroy
@@ -88,6 +103,51 @@ class Purchase < ApplicationRecord
 
   scope :open_or_recently_closed, -> {
     joins(:current_step).merge(ApprovalStep.open_or_recently_closed)
+  }
+
+  scope :completed, -> { 
+    joins(:current_step).where(approval_steps: { stage: Stage::ORDER_PLACED }) 
+  }
+
+  # for filtering to work properly
+  has_many :active_items, -> { where(discarded_at: nil) }, class_name: 'Item'
+
+  scope :open_or_recently_closed_without_withdraw, -> {
+    joins(:current_step).merge(ApprovalStep.open_or_recently_closed_without_withdraw)
+  }
+
+  # a ridiculous translation of the method awaiting_student_response
+  # The logic looks like this ---
+  # get the approval step's purchase ID if the returned collection includes
+  # the purchase ID we are working with.
+  # this collection is defined as such:
+  #   the most recent approval step on each purchase where the action is not nil and is equal to request_more_info
+  # After comparing this to our purchase ID we have a approval step
+  # if no purchase logs or item logs for our purchase were made after the step was, we are waiting for an edit
+  # sorry yappa yappa I tried my best to make this maintainable
+  scope :awaiting_student_response, -> {
+    latest_actioned_step_ids = ApprovalStep
+                              .select('DISTINCT ON (purchase_id) id')
+                              .where.not(reviewer_action: nil)
+                              .order('purchase_id, created_at DESC')
+
+    where(id: ApprovalStep.select(:purchase_id)
+                          .where(id: latest_actioned_step_ids)
+                          .where(reviewer_action: ReviewerAction::REQUEST_MORE_INFO)
+                          .where(<<-SQL.squish)
+      NOT EXISTS (
+        SELECT 1 FROM purchase_logs
+        WHERE purchase_logs.purchase_id = approval_steps.purchase_id
+          AND purchase_logs.created_at > approval_steps.updated_at
+      )
+      AND NOT EXISTS (
+        SELECT 1 FROM item_logs
+        INNER JOIN items ON items.id = item_logs.item_id
+        WHERE items.purchase_id = approval_steps.purchase_id
+          AND item_logs.created_at > approval_steps.updated_at
+      )
+    SQL
+    )
   }
 
   # converts datetime to date for filtering
@@ -115,6 +175,24 @@ class Purchase < ApplicationRecord
   # Returns the current stage from the linked approval step
   def current_stage
     current_step&.stage
+  end
+
+  # True when the most recent completed step at the current stage was a
+  # request_more_info AND the student has not yet responded (no
+  # purchase_logs or item_logs created after that step's updated_at).
+  # Reviewers are blocked from acting until the student edits the request.
+  def awaiting_student_response?
+    return false unless current_step&.pending?
+    last_completed = approval_steps
+                     .completed
+                     .where(stage: current_step.stage)
+                     .order(created_at: :desc)
+                     .first
+    return false unless last_completed&.reviewer_action == ReviewerAction::REQUEST_MORE_INFO
+
+    cutoff = last_completed.updated_at
+    purchase_logs.where('purchase_logs.created_at > ?', cutoff).none? &&
+      item_logs.where('item_logs.created_at > ?', cutoff).none?
   end
 
   # Returns true if the purchase has been terminally actioned (declined/withdrawn)
@@ -214,6 +292,29 @@ class Purchase < ApplicationRecord
     end
   end
 
+  # Elevated student takes over another student's request (REQ-22).
+  # Updates requestor_id, preserves the previous requestor for the audit
+  # trail, writes a PurchaseLog row with the reason via LogChanges, and
+  # returns the displaced requestor's id so the caller can notify them.
+  def takeover!(new_requestor:, comment:)
+    raise 'Cannot take over your own request' if requestor_id == new_requestor.id
+    raise 'Cannot take over a closed or completed request' unless current_stage.in?(self.class.takeoverable_statuses)
+    raise 'A reason is required for takeover' if comment.blank?
+
+    displaced_requestor_id = requestor_id
+
+    ActiveRecord::Base.transaction do
+      self.log_comment    = comment
+      self.log_creator_id = new_requestor.id
+      update!(
+        requestor_id:          new_requestor.id,
+        previous_requestor_id: previous_requestor_id || displaced_requestor_id
+      )
+    end
+
+    displaced_requestor_id
+  end
+
   # CCA Technician marks purchase as ordered (REQ-24).
   def mark_ordered!(user:)
     raise 'Can only order approved purchases' unless current_stage == Stage::ORDER_APPROVED
@@ -245,5 +346,45 @@ class Purchase < ApplicationRecord
       self.log_creator_id = user.id
       update!(approval_step_id: new_step.id)
     end
+  end
+
+  # Reviewer escalates the purchase to the CCA's Academic Leads (REQ-23).
+  # Once escalated, the purchase cannot be re-escalated.
+  # The workflow stage is unchanged; escalation is a side channel that
+  # notifies named contacts via email without transitioning the request.
+  # Writes a single PurchaseLog row so the timeline shows the event and
+  # the reason.
+  def escalate!(escalator:, comment:)
+    raise 'A reason is required to escalate' if comment.blank?
+    raise 'This request has already been escalated' if escalated?
+
+    ActiveRecord::Base.transaction do
+      update!(
+        escalated_at:      Time.current,
+        escalated_by_id:   escalator.id,
+        escalation_reason: comment
+      )
+      purchase_logs.create!(
+        field_changed: FieldChangedPurchase::ESCALATED,
+        old_value:     'no',
+        new_value:     'yes',
+        creator_id:    escalator.id,
+        comment:       comment
+      )
+    end
+  end
+
+  def escalated?
+    escalated_at.present?
+  end
+
+  # Returns the User records who should receive the REQ-23 escalation email.
+  # Combines the CCA's Academic Leads with the requestor and (if a takeover
+  # has happened) the previous requestor, excluding excluding.
+  def escalation_recipients(excluding: nil)
+    candidates = cca.academic_leads.to_a
+    candidates << requestor if requestor.present?
+    candidates << previous_requestor if previous_requestor.present?
+    candidates.uniq.reject { |u| u.id == excluding&.id }
   end
 end

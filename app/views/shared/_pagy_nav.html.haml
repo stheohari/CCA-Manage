@@ -7,5 +7,7 @@
         = link_to result_limit, request.parameters.merge(per_page: result_limit, page: 1),
                   class: "limit-button #{'active' if get_active_limit(result_limit)}",
                   data: { turbo_action: 'advance' }
+    %span.result-size
+      of #{defined?(@q) ? @q.result.size : @pagy.count}
                   
   != @pagy.series_nav(:bootstrap)

@@ -99,3 +99,25 @@
     color: ghostwhite;
   }
 }
+
+.stat-card {
+  .display-6, .icon, .stat-text {
+    color: var(--UOS-purple);
+  }
+  .stat-info {
+    color: var(--high-contrast-purple);
+  }
+  .btn {
+    border: 1px solid var(--high-contrast-purple);
+    color: var(--UOS-purple);
+
+    &:hover {
+      background-color: var(--low-contrast-purple);
+    }
+
+    &:focus {
+      background-color: var(--low-contrast-purple);
+      color: var(--UOS-purple);
+    }
+  }
+}

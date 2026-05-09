@@ -1,0 +1,23 @@
+%h2 Your purchase request has been taken over
+
+%p
+  Hello #{@displaced_user.first_name},
+
+%p
+  Your purchase request "#{@purchase.brief_description}" has been taken over by #{@takeover_user.full_name}.
+
+%h3 Reason given
+%blockquote
+  = @reason
+
+%p
+  You no longer need to action this request. #{@takeover_user.first_name} will manage it from here.
+
+%p
+  = link_to 'View this request in CCAManage', @url, target: '_blank', rel: 'noopener noreferrer'
+
+%hr
+
+%p
+  %small
+    This is an automated message from CCAManage. Please do not reply directly.

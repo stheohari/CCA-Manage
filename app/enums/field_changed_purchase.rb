@@ -6,10 +6,12 @@ class FieldChangedPurchase
   VALUES = [
     SUPPLIER_ID = 'supplier_id',
     BUDGET_ID = 'budget_id',
+    REQUESTOR_ID = 'requestor_id',
     RISK_ASSESSMENT_URL = 'risk_assessment_url',
     TECHNICAL_FILE_URL = 'technical_file_url',
     BRIEF_DESCRIPTION = 'brief_description',
-    PURPOSE = 'purpose'
+    PURPOSE = 'purpose',
+    ESCALATED = 'escalated'
   ].freeze
 
   def self.values
@@ -37,6 +39,8 @@ class FieldChangedPurchase
       'Supplier'
     when 'budget_id'
       'Budget'
+    when 'requestor_id'
+      'Requestor'
     when 'risk_assessment_url'
       'Risk Assessment URL'
     when 'technical_file_url'
@@ -45,6 +49,8 @@ class FieldChangedPurchase
       'Brief Description'
     when 'purpose'
       'Purpose'
+    when 'escalated'
+      'Escalation'
     else
       raise(ArgumentError, "Invalid value for humanisation: #{value}")
     end

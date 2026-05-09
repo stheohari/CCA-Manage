@@ -1,0 +1,113 @@
+-# locals: (requests:)
+
+
+:javascript
+  // handles the table row becoming a link
+  //covered all accessibility properties to make it perfectly work with screen readers
+  //and keyboards and tabs etc
+  document.addEventListener("turbo:load", () => {
+    document.addEventListener("click", (e) => {
+      const row = e.target.closest(".clickable-row");
+      if (row) {
+        window.location.href = row.dataset.href
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      const row = e.target.closest(".clickable-row");
+
+      if (row) {
+        e.preventDefault();
+        window.location.href = row.dataset.href
+      }
+    }
+  });
+  });
+
+
+.card.overflow-hidden
+  .card-body.p-0{style: "overflow-x: scroll;"}
+    - if requests.any?
+      %table.table.m-0.cool-stripes{style: "min-width: 1090px;"}
+        %thead
+          %tr
+            %th.text-white{style: "background-color: var(--UOS-purple);"}(scope="col") Status
+            %th.text-white{style: "background-color: var(--UOS-purple);"}(scope="col") Purchase Description
+            %th.text-white{style: "background-color: var(--UOS-purple);"}(scope="col") Stage
+            %th.text-white{style: "background-color: var(--UOS-purple);"}(scope="col") Supplier
+            %th.text-white.pe-4{style: "background-color: var(--UOS-purple); width: 1%; white-space: nowrap;"}(scope="col") Last Updated
+            %th{style: "background-color: var(--UOS-purple);"}(scope="col")
+        %tbody
+          - requests.each do |request|
+            - awaiting_response = request.awaiting_student_response?
+            - info = get_stage_info_for_pending(request.current_step, awaiting_response: awaiting_response)
+            - request_text = get_pending_request_info(request.current_step, request.created_at, awaiting_response: awaiting_response)
+            %tr.hoverable-row.clickable-row(role="link" tabindex="0"){ data: { href: purchase_path(request) }}
+              -# STATUS
+              %td.ps-2{style: "width: 1%;"}
+                .w-100.rounded-5.ps-3.pe-3.pt-1.pb-1.d-flex.align-items-center.justify-content-center{class: %W{status-#{info[0]}},
+                 style: "flex-shrink: 0; pointer-events: none; border-width: 1px; border-style: solid;"}
+                  = bootstrap_icon info[2], class: "icon-#{info[0]}"
+                  .small.ms-2{style: "width: min-content;"}=info[1]
+              -# for whatever reason, max-width: 0 gives the desired visual result
+              -# does not correspond to the actual maximum width of the table row
+              -# PURCHASE DESCRIPTION
+              %td.pe-5{style: "max-width: 0;"}
+                .request-title
+                  = request.brief_description
+                - if info[0].in? %W{negative neutral}
+                  .d-flex.flex-row.mt-2.rounded-2.ps-1.hover-mix-background{ class: %W{status-#{info[0]}-light}}
+                    %div{style: "height: 1lh; min-width: 24px; background-color: #00000000 !important", class: %W{icon-#{info[0]}}}
+                      = bootstrap_icon info[2]
+                    %div.p-1.pe-2.ps-0{style: "font-size: 0.8rem;"}
+                      = request_text
+              -# STAGE
+              %td.small.text-dark
+                .d-flex.flex-column
+                  = Stage.humanise(request.current_step.stage)
+                  .d-flex.flex-row.mt-2
+                    - found = false
+                    - request_failed = info[0] == "negative"
+                    - Stage.values.each do |stage|
+                      - if stage == Stage::UNABLE_TO_ORDER
+                        - next
+                      - if stage == request.current_step.stage
+                        - found = true
+                        - if request_failed
+                          %div.bg-danger.rounded-circle.me-1{style: "width: 10px; height: 10px;"}
+                        - else
+                          %div.bg-primary.rounded-circle.me-1{style: "width: 10px; height: 10px;"}
+                      - else
+                        - unless found
+                          %div.bg-success.rounded-circle.me-1{style: "width: 10px; height: 10px;"}
+                        - else
+                          - if request_failed
+                            %div.bg-danger.rounded-circle.me-1{style: "width: 10px; height: 10px;"}
+                          - else
+                            %div.border-black.border-1.border-solid.border.rounded-circle.me-1{style: "width: 10px; height: 10px;"}
+
+              -# SUPPLIER
+              %td.small.text-dark
+                -# = bootstrap_icon 'shop', class: "me-1"
+                =request.supplier.supplier_name
+                .small.text-secondary{style: "font-size: 0.75rem;"}
+                  Code:
+                  =request.supplier.supplier_code
+              -# LAST UPDATED
+              %td.text-dark{style: "width: 1%; white-space: nowrap;"}
+                .small= request.updated_at.strftime("%d/%m/%y")
+                .small= request.updated_at.strftime("%l:%M%P")
+
+              %td.small.ps-4.pe-4.text-secondary{style: "min-width: 0px; width: 1%; white-space: nowrap;"} Click for more info
+
+    - unless requests.any?
+      .no-pending-requests.mb-4
+        .active-purchase-text
+          - if get_active_filters(@q).blank?
+            = 'You have no active purchase requests.'
+          - else
+            = 'There are no active purchase requests matching the current filters.'
+        .info-text
+          All closed purchase requests (ordered, declined, and withdrawn) can be found on the Team Purchases page.
+          %br
+          Ordered and declined requests will remain on this page for 7 days after being closed.

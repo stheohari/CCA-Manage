@@ -12,14 +12,14 @@
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
 #
-# frozen_string_literal: true
 
 # A system notification. Notifications are never deleted (audit trail).
 # Linked to recipient users via UserNotification join table.
 # The cleared flag allows marking as read without deleting it.
 
 class Notification < ApplicationRecord
-  has_many :user_notifications
+  has_many :user_notifications, dependent: :destroy
+  has_many :receivers, through: :user_notifications, source: :receiver
 
   validates :title, presence: true
   validates :message, presence: true

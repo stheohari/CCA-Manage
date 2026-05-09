@@ -9,7 +9,7 @@ RSpec.describe 'Approval Workflow', type: :request do
   let(:supplier) { create(:supplier) }
   let(:student) { create(:user, user_type: UserType::ACADEMIC) }
   let(:finance_module) do
-    TrainingModule.find_or_create_by!(title: 'Finance', description: 'Finance training')
+    TrainingModule.find_or_create_by!(title: 'Finance', description: 'Finance training', training_type: TrainingType::FINANCE)
   end
 
   let(:safety_reviewer) { create(:user, :safety_coordinator, user_type: UserType::STAFF) }
@@ -117,7 +117,7 @@ RSpec.describe 'Approval Workflow', type: :request do
 
       patch send_back_purchase_path(purchase), params: {
         comment: 'Needs safety re-check',
-        target_stage: Stage::MEE_SAFETY_REVIEW
+        dropdown_selection: Stage::MEE_SAFETY_REVIEW
       }
       purchase.reload
 
@@ -198,6 +198,91 @@ RSpec.describe 'Approval Workflow', type: :request do
     it 'rejects without reason' do
       patch mark_unable_to_order_purchase_path(purchase), params: { comment: '' }
       expect(flash[:alert]).to include('reason is required')
+    end
+  end
+
+  # ================================================================
+  # Awaiting student response
+  # ================================================================
+  describe 'awaiting student response gate' do
+    let(:in_more_info_state) do
+      purchase.transition_to!(
+        next_stage: Stage::MEE_SAFETY_REVIEW,
+        reviewer:   safety_reviewer,
+        action:     ReviewerAction::REQUEST_MORE_INFO,
+        comment:    'Need datasheet'
+      )
+      purchase
+    end
+
+    before { login_as(safety_reviewer, scope: :user) }
+
+    it 'reports awaiting state on the purchase' do
+      in_more_info_state
+      expect(purchase.reload.awaiting_student_response?).to be true
+    end
+
+    it 'blocks approve while awaiting student response' do
+      in_more_info_state
+      patch approve_purchase_path(purchase)
+
+      expect(response).to redirect_to(purchase_path(purchase))
+      follow_redirect!
+      expect(flash[:alert]).to match(/awaiting/i)
+      expect(purchase.reload.current_stage).to eq(Stage::MEE_SAFETY_REVIEW)
+      expect(purchase.current_step).to be_pending
+    end
+
+    it 'blocks decline while awaiting student response' do
+      in_more_info_state
+      patch decline_purchase_path(purchase), params: { comment: 'No.' }
+
+      expect(response).to redirect_to(purchase_path(purchase))
+      follow_redirect!
+      expect(flash[:alert]).to match(/awaiting/i)
+      expect(purchase.reload.declined?).to be false
+    end
+
+    it 'blocks a second request_more_info while awaiting student response' do
+      in_more_info_state
+      patch request_more_info_purchase_path(purchase), params: { comment: 'Also need this' }
+
+      expect(response).to redirect_to(purchase_path(purchase))
+      follow_redirect!
+      expect(flash[:alert]).to match(/awaiting/i)
+    end
+
+    it 'blocks send_back while awaiting student response' do
+      in_more_info_state
+      patch send_back_purchase_path(purchase), params: {
+        comment: 'Back to requested', target_stage: Stage::REQUESTED
+      }
+
+      expect(response).to redirect_to(purchase_path(purchase))
+      follow_redirect!
+      expect(flash[:alert]).to match(/awaiting/i)
+    end
+
+    it 'allows the student to withdraw while awaiting their response' do
+      in_more_info_state
+      logout(:user)
+      login_as(student, scope: :user)
+
+      patch withdraw_purchase_path(purchase), params: { comment: 'No longer needed' }
+
+      expect(purchase.reload.withdrawn?).to be true
+    end
+
+    it 'allows approve after the student has edited' do
+      in_more_info_state
+      purchase.log_creator_id = student.id
+      purchase.update!(brief_description: 'Updated after review')
+
+      expect(purchase.reload.awaiting_student_response?).to be false
+
+      patch approve_purchase_path(purchase)
+
+      expect(purchase.reload.current_stage).to eq(Stage::MEE_FINANCE_REVIEW)
     end
   end
 end

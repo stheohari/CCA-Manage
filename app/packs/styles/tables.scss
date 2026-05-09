@@ -55,18 +55,24 @@
         border-right: 1.5px solid var(--UOS-purple);
       }
 
-      .badge {
-        font-size: 0.8rem;
-        white-space: wrap;
-        --bs-badge-padding-x: 0.4em;
-        --bs-badge-padding-y: 0.4em;
+      span {
+        padding: 0.25rem 0.4rem;
+        color: white;
+        font-size: 0.75rem;
+        line-height: 1.15;
+        font-weight: bold;
+        margin: 0;
+        display: inline-block;
+        text-align: center;
+        border-radius: 0.4rem;
 
-        &.supplier-trusted {
-          background-color: rgb(43, 159, 113);
+        &.badge {
+          white-space: wrap;
         }
 
-        &.supplier-non-trusted {
-          background-color: var(--bs-secondary);
+        svg {
+          width: 0.7rem;
+          height: 0.7rem;
         }
       }
     }
@@ -79,6 +85,14 @@
 
       &:hover {
         color: rgba(var(--UOS-purple-rgb), 0.6); 
+      }
+
+      &.disabled {
+        color: rgba(var(--UOS-purple-rgb), 0.5); 
+
+        &:hover {
+          color: rgba(var(--UOS-purple-rgb), 0.5); 
+        }
       }
     }
 

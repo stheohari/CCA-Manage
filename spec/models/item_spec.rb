@@ -18,7 +18,9 @@
 #
 # Indexes
 #
-#  index_items_on_purchase_id  (purchase_id)
+#  index_items_on_description_trgm   (description) USING gin
+#  index_items_on_product_code_trgm  (product_code) USING gin
+#  index_items_on_purchase_id        (purchase_id)
 #
 # Foreign Keys
 #
@@ -182,7 +184,7 @@ RSpec.describe Item do
 
   describe '.ransackable_associations' do
     it 'whitelists item_categories and purchase' do
-      expect(described_class.ransackable_associations).to match_array(%w[item_categories purchase])
+      expect(described_class.ransackable_associations).to match_array(%w[active_item_categories item_categories purchase])
     end
   end
 end

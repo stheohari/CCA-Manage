@@ -1,0 +1,701 @@
+// within the show modals
+.access-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 0.375rem;
+  padding: 0.5rem;
+  margin-top: 0.25rem;
+
+  .access-header {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+
+    .main-text {
+      font-weight: bold;
+    }
+
+    .secondary-text {
+      font-size: 0.9rem;
+      font-style: italic;
+    }
+    
+  }
+
+  .access-info {
+    font-size: 0.9rem;
+    color: var(--bs-secondary-color);
+  }
+}
+
+.access-card-link {
+  text-decoration: none;
+  color: var(--UOS-purple);
+  transition: color 0.2s ease-in-out;
+  font-size: 0.9rem;
+
+  svg {
+    height: 20px;
+    width: 20px;
+  }
+
+  &:hover {
+    color: rgba(var(--UOS-purple-rgb), 0.6); 
+  }
+}
+
+// all cards shown on the management pages
+.manage-card {
+  border: 2px solid var(--UOS-purple);
+  border-radius: 0.375rem;
+  overflow: hidden;
+
+  .card-header {
+    border-bottom: 1px solid var(--less-contrast-purple);
+    padding: 0.75rem 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    h5 {
+      margin-bottom: 0;
+      font-weight: bold;
+    }
+  }
+
+  .card-body {
+    background-color: var(--background);
+
+    h6 {
+      font-weight: bold;
+      margin-bottom: 0.75rem;
+      color: var(--UOS-purple);
+    }
+
+    .search-error {
+      margin-top: 0.5rem;
+      font-weight: bold;
+      color: rgb(235, 51, 51);
+      font-size: 0.9rem;
+      max-width: fit-content;
+      background-color: rgb(255, 214, 214);
+      padding: 0.2rem 0.75rem;
+      border-radius: 0.375rem;
+      border: 1px solid rgb(235, 51, 51);
+
+      svg {
+        margin-right: 0.25rem;
+      }
+    }
+  }
+
+  .card-footer {
+    border-top: 1px solid var(--less-contrast-purple);
+  }
+}
+
+// for searching up the user
+.search-card {
+
+  .card-header {
+    background-color: var(--background);
+  }
+
+  .card-body {
+    
+    .input-group {
+
+      input[type=text] {
+        border-color: var(--less-contrast-purple);
+      }
+
+      input[type=submit] {
+        border-color: var(--UOS-purple);
+        background-color: var(--UOS-purple);
+        transition: border-color 0.2s ease-in-out, background-color 0.2s ease-in-out;
+
+        &:hover {
+          border-color: rgba(var(--UOS-purple-rgb), 0.5);
+          background-color: rgba(var(--UOS-purple-rgb), 0.65);
+        }
+      }
+    }
+  }
+}
+
+// for displaying info about the user
+.info-card {
+  margin-top: 1rem;
+
+  .card-body {
+    
+    .list-group {
+      background-color: white;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--less-contrast-purple);
+
+      .list-group-item {
+        padding: 0.75rem 0;
+
+        &:first-child {
+          padding-top: 0;
+        }
+        
+        &:last-child {
+          border-bottom: none;
+          padding-bottom: 0;
+        }
+
+        .list-title {
+          display: block;
+          font-size: 0.9rem;
+          color: rgb(114, 114, 114);
+        }
+      }
+    }
+  }
+}
+
+// for selecting things
+.selection-card {
+
+  .card-header {
+    background-color: var(--background);
+  }
+
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    background-color: white;
+
+    h6 {
+      color: rgba(var(--UOS-purple-rgb), 0.8);
+      margin-top: 0.25rem;
+    }
+
+    .role-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+
+      // any staff access
+      .role-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.8rem 1rem;
+        transition: all 0.2s ease-in-out;
+        cursor: pointer;
+        background-color: rgb(247, 243, 251);
+        border-radius: 0.5rem;
+        border: 1px solid transparent;
+
+        // svg colouring
+        &.role-item-remove {
+          svg {
+            color: rgb(21, 153, 78);
+          }
+        }
+        &.role-item-add {
+          svg {
+            opacity: 0.75;
+          }
+        }
+
+        &:last-child { 
+          border-bottom: none; 
+        }
+
+        &:hover { 
+          background-color: var(--low-contrast-purple); 
+        }
+
+        .role-info {
+          display: flex;
+          align-items: center;
+
+          svg {
+            margin-right: 0.75rem;
+            font-size: 1.1rem;
+          }
+
+          .role-name {
+            font-weight: bold;
+            font-size: 1.05rem;
+            color: var(--UOS-purple-dark);
+          }
+
+          .role-text {
+            font-size: 0.9rem;
+            color: var(--UOS-purple);
+          }
+        }
+
+        .action {
+          font-size: 0.75rem;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+          font-weight: bold;
+          transition: all 0.2s;
+          color: var(--muted-text);
+
+          .default {
+            color: var(--muted-text);
+          }
+        }
+      }
+
+      // remove this access
+      .btn-check:checked + .role-item-remove {
+        background-color: #f7dcdc;
+  
+        .role-name { 
+          text-decoration: line-through; 
+          color: #dc3545; 
+          opacity: 0.7;
+        }
+        
+        .action {
+          color: #dc3545;
+          &::before {
+            content: "Queued to Remove";
+          }
+        }
+
+        .default { 
+          display: none; 
+        }
+      }
+
+      // add this access
+      .btn-check:checked + .role-item-add {
+        background-color: #f0fdf4;
+        
+        .role-name { 
+          color: #198754; 
+          font-weight: bold;
+        }
+
+        .action {
+          color: #198754;
+          &::before {
+            content: "Queued to Add";
+          }
+        }
+
+        .default { 
+          display: none;
+        }
+      }
+    }
+
+    .selections {
+      flex: 0 1 auto;
+      max-height: 275px;
+      overflow-y: auto;
+      padding-right: 0.5rem;
+
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+
+      .module-radio-card {
+        .card-label {
+          background-color: white;
+          border-color: var(--bs-border-color);
+          transition: border-color 0.15s ease-in-out, background-color 0.15s ease-in-out;
+          cursor: pointer;
+
+          &:hover {
+            border-color: var(--med-contrast-purple);
+            background-color: #fafafa;
+          }
+        }
+
+        .btn-check:checked + .card-label {
+          background-color: rgba(var(--UOS-purple-rgb), 0.05);
+          border-color: var(--UOS-purple) !important;
+
+          .card-title {
+            color: var(--UOS-purple);
+          }
+        }
+      }
+    }
+  }
+
+  .card-footer {
+    background-color: var(--background);
+  }
+}
+
+// waiting for user to enter information
+.waiting-card {
+
+  .card-body {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    color: var(--UOS-purple);
+  }
+}
+
+.stats-card {
+
+  .card-body {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0.5rem;
+
+    .stat-block {
+      text-align: center;
+
+      h6 {
+        color: var(--UOS-purple);
+        font-size: 0.85rem;
+      }
+
+      .stat-text {
+        font-size: 1.15rem;
+        font-weight: bold;
+        color: var(--UOS-purple-dark);
+      }
+    }
+
+    .divider {
+      border-left: 2px solid var(--less-contrast-purple);
+      height: 50px;
+    }
+  }
+}
+
+// allows for two different forms to look like they're one
+.layout-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas: 
+    "three one"
+    "three two"
+    "four four";
+
+  column-gap: 16px;
+  min-height: 200px;
+
+  @media (max-width: 991.98px) {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    
+    grid-template-areas: 
+      "three"
+      "one"
+      "two"
+      "four";
+  }
+}
+
+// search for a member to add to a CCA
+.search-new-member-container {
+  grid-area: one;
+
+  @media (max-width: 991.98px) {
+    margin-top: 0.75rem;
+  }
+
+  .manage-card {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom: 0;
+
+    .card-body {
+      background-color: white;
+    }
+  }
+}
+
+.form-wrapper {
+  display: contents;
+}
+
+// manage adding new members to a CCA
+.add-new-member-container {
+  grid-area: two;
+
+  .manage-card {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    border-top: 0;
+    max-height: 75vh;
+
+    .card-body {
+      max-height: 50vh;
+      overflow-y: auto;
+
+      &::-webkit-scrollbar {
+        height: 8px;
+        margin-top: 2px;
+      }
+      &::-webkit-scrollbar-thumb {
+        border: 2px solid white;
+        background-color: var(--high-contrast-purple);
+        border-radius: 4px;
+      }
+    }
+  }
+}
+
+// manage existing members of a CCA
+.manage-existing-members-container {
+  grid-area: three;
+
+  .manage-card {
+    max-height: 75vh;
+
+    .card-body {
+      max-height: 60vh;
+      overflow-y: auto;
+
+      &::-webkit-scrollbar {
+        height: 8px;
+        margin-top: 2px;
+      }
+      &::-webkit-scrollbar-thumb {
+        border: 2px solid white;
+        background-color: var(--high-contrast-purple);
+        border-radius: 4px;
+      }
+    }
+  }
+}
+
+.form-buttons-container {
+  grid-area: four;
+}
+
+// basic user info, user role, role management
+.member-row {
+  border: 1px solid var(--less-contrast-purple);
+  border-radius: 0.5rem;
+  margin-bottom: 0.4rem;
+  overflow: hidden;
+  // background-color: var(--background);
+
+  .member-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    padding: 0.25rem 0.5rem;
+    transition: all 0.2s ease-in-out;
+    border-top-left-radius: 0.5rem;
+    border-top-right-radius: 0.5rem;
+    border: 1px solid transparent;
+
+    .member-info-left {
+      display: flex;
+      align-items: start;
+      flex-direction: column;
+
+      .member-name {
+        font-weight: bold;
+        color: var(--UOS-purple);
+        font-size: 1.05rem;
+      }
+
+      .role-text {
+        color: var(--UOS-purple);
+        font-size: 0.9rem;
+      }
+    }
+
+    .member-role-badge {
+      background-color: var(--high-contrast-purple) !important;
+      color: white;
+      border-radius: 1rem;
+      margin-top: 0.25rem;
+    }
+  }
+
+  .member-footer {
+    display: flex;
+    justify-content: space-between;
+    background-color: rgb(249, 247, 252);
+    border-top: 1px solid var(--less-contrast-purple);
+    padding: 0.4rem;
+
+    .member-button {
+      padding: 0.15rem 0.5rem;
+      font-size: 0.8rem;
+      font-weight: bold;
+      border-radius: 0.375rem;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      border: 1px solid transparent;
+
+      &.set-membership {
+        background-color: rgba(var(--UOS-purple-rgb), 0.75);
+        color: white;
+        
+        &:hover {
+          background-color: rgba(var(--UOS-purple-rgb), 0.95);
+          border-color: var(--UOS-purple-dark);
+        }
+      }
+
+      &.set-role {
+        background-color: var(--less-contrast-purple);
+        color: var(--UOS-purple);
+        text-decoration: none;
+
+        &:hover {
+          background-color: var(--low-contrast-purple);
+          border-color: var(--less-contrast-purple);
+          color: rgba(var(--UOS-purple-rgb), 0.7);
+        }
+      }
+    }
+  }
+}
+
+.btn-check:checked + .existing-member {
+  background-color: #fde8e8;
+  border-color: #df7781;
+
+  .member-name, .role-text { 
+    text-decoration: line-through; 
+    color: #dc3545; 
+    opacity: 0.7;
+  }
+  .member-role-badge {
+    background-color: #df7781 !important;
+  }
+
+  .action {
+    &::before {
+      content: "Keep Membership";
+    }
+  }
+  .default { 
+    display: none; 
+  }
+
+  .member-footer {
+    background-color: #f7c9c9;
+    border-color: #df7781;
+  }
+}
+
+.btn-check:checked + .new-member {
+  background-color: #f0fdf4;
+  border-color: #4aae4f;
+
+  .member-name, .role-text {
+    color: #198754; 
+    font-weight: bold;
+  }
+  .member-role-badge {
+    background-color: #4aae4f !important;
+  }
+
+  .action {
+    &::before {
+      content: "Dequeue Membership";
+    }
+  }
+  .default { 
+    display: none; 
+  }
+
+  .member-footer {
+    background-color: #d6eedd;
+    border-color: #4aae4f;
+  }
+}
+
+.bg-purple {
+  background-color: var(--UOS-purple) !important;
+  color: white;
+}
+
+.cca-card {
+  overflow: hidden;
+  box-shadow: 0 5px 5px rgba(var(--UOS-purple-rgb), 0.1);
+  margin-bottom: 1rem;
+  border-color: var(--less-contrast-purple);
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  .title {
+    font-weight: bold;
+    font-size: 1.1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cca-link {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    text-wrap: nowrap;
+    margin-left: 0.2rem;
+  }
+
+  .members {
+    max-width: fit-content;
+    font-size: 0.8rem;
+    margin-bottom: 0.15rem;
+    margin-top: 0.15rem;
+  }
+
+  .date {
+    font-size: 0.8rem;
+  }
+}
+
+.download-buttons {
+  display: flex;
+  flex-direction: row;
+  gap: 1.5rem;
+  width: 100%;
+
+  .dl-button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    width: 50%;
+    padding: 1rem 0;
+    border-radius: 0.375rem;
+
+    text-align: center;
+    text-decoration: none;
+    font-size: 1.25rem;
+    text-wrap: nowrap;
+    
+    background-color: var(--low-contrast-purple);
+    transition: background-color 0.2s ease-in-out;
+    border: 2px solid var(--UOS-purple);
+    color: var(--UOS-purple);
+
+    .row {
+      width: 100%;
+    }
+
+    svg {
+      width: 1.35rem;
+      height: 1.35rem;
+    }
+
+    &:hover {
+      background-color: var(--less-contrast-purple);
+    }
+  }
+}

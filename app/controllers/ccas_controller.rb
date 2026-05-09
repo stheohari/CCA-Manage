@@ -3,9 +3,8 @@
 # Handles CCA team information pages.
 # Show action displays CCA description, members with roles, and risk assessment link.
 
-# TODO fix flash messages
-
 class CcasController < ApplicationController
+  include Pagy::Method
   before_action :authenticate_user!
   before_action :set_cca, only: [:show]
   before_action :authorise_cca_access, only: %i[show]
@@ -14,7 +13,6 @@ class CcasController < ApplicationController
 
   # GET ccas/[id] - academics
   def show
-    @cca = @user_cca
     authorise_cca_access_for_cca(@cca)
 
     # only show budget to authorised users
@@ -91,19 +89,21 @@ class CcasController < ApplicationController
     # decide purchase data to display to user based on user type
     is_staff = current_user.user_type == UserType::STAFF
 
+    set_searches(is_staff)
+
     if is_staff
       # staff see all cca purchases
       @q = Purchase.joins(:cca)
                    .where(ccas: { discarded_at: nil })
                    .includes(:cca, :requestor, :current_step, :supplier, items: :item_categories)
-                   .ransack(params[:q])
+                   .ransack(global_search_params)
       @page_title = 'All CCA Purchases'
       @page_text = 'Purchases and requests of any stage made by all CCAs.'
     else
       # academics only see purchase related to current cca
       @q = Purchase.where(cca: @user_cca)
                    .includes(:requestor, :current_step, :supplier, items: :item_categories)
-                   .ransack(params[:q])
+                   .ransack(global_search_params)
       @page_title = "Your CCA's Purchases"
       @page_text = "Open and closed purchase requests for #{@user_cca.title}."
     end
@@ -113,11 +113,41 @@ class CcasController < ApplicationController
     result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 10
     @pagy, @purchases = pagy(@purchases, limit: result_limit)
 
-    set_searches(is_staff)
     set_filters(is_staff)
     set_sorts(is_staff)
 
     @staff_user = is_staff
+  end
+
+  def import_ccas
+    authorize! :manage, Cca
+
+    helpers.uploaded_file_exists_in_params?(params)
+    files = helpers.get_uploaded_files(params)
+    if files.empty?
+      redirect_to manage_ccas_path(tab: 'ccas-upload'),
+                  alert: I18n.t('upload.must-select-file'),
+                  status: :see_other
+      return
+    end
+
+    successes = 0
+    failures = 0
+    files.each do |file|
+      if File.exist?(file.path)
+        successes += 1
+        helpers.process_cca_xlsx_file(file)
+      else
+        failures += 1
+      end
+    end
+    redirect_to manage_ccas_path(tab: 'ccas-upload'),
+                notice: "#{successes} files will process in the background, #{failures} files failed."
+
+  rescue StandardError
+    redirect_to manage_ccas_path(tab: 'ccas-upload'),
+                alert: I18n.t('ccas.import.unexpected-error'),
+                status: :see_other
   end
 
   private
@@ -155,7 +185,7 @@ class CcasController < ApplicationController
   end
 
   def set_searches(is_staff)
-    @searches = [:brief_description_or_requestor_surname_or_supplier_supplier_name_cont]
+    @searches = [:brief_description_or_requestor_full_name_or_supplier_supplier_name_cont]
     @search_placeholder = 'Search desc/requestor/supplier...'
   end
 
@@ -177,8 +207,8 @@ class CcasController < ApplicationController
         {
           label: 'Categories',
           type: :select,
-          attribute: :items_item_categories_category_in,
-          collection: ItemCategory.active.distinct.order(:category).pluck(:category)
+          attribute: :active_items_item_categories_category_in,
+          collection: Category::VALUES.map { |cat| [Category.humanise(cat), cat] }
         },
         {
           label: 'Total Cost',
@@ -205,7 +235,7 @@ class CcasController < ApplicationController
           ]
         },
         {
-          label: 'Date Created',
+          label: 'Date Submit',
           type: :date_range,
           attribute: :created_at_date
         }
@@ -221,8 +251,8 @@ class CcasController < ApplicationController
         {
           label: 'Categories',
           type: :select,
-          attribute: :items_item_categories_category_in,
-          collection: ItemCategory.active.distinct.order(:category).pluck(:category)
+          attribute: :active_items_item_categories_category_in,
+          collection: Category::VALUES.map { |cat| [Category.humanise(cat), cat] }
         },
         {
           label: 'Total Cost',
@@ -242,7 +272,7 @@ class CcasController < ApplicationController
           ]
         },
         {
-          label: 'Date Created',
+          label: 'Date Submit',
           type: :date_range,
           attribute: :created_at_date
         }
