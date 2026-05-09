@@ -48,6 +48,10 @@ class BudgetsController < ApplicationController
 
   def create
     @budget = @cca.budgets.new(budget_params.except(:initial_amount))
+    if budget_params[:initial_amount] == "" || budget_params[:initial_amount].to_i <= 0.0
+      redirect_to new_cca_budget_path, alert: "Please enter a valid value amount."
+      return
+    end
     if @budget.save
       BudgetDatum.create(
         budget_id: @budget.id,
