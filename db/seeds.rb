@@ -413,7 +413,7 @@ ActiveRecord::Base.transaction do
   csv_path = 'engineering_suppliers.csv'
   if File.exist?(csv_path) && Supplier.count < 1000
     puts '[10/13] bulk-loading engineering_suppliers.csv...'
-    start_time = Time.now
+    start_time = Time.current
 
     # Code is taken from the csv_helper.rb file - using SmarterCSV
     # massively improves the processing speed
@@ -440,7 +440,8 @@ ActiveRecord::Base.transaction do
     Supplier.import items.to_a, validate: true, on_duplicate_key_update: {
       conflict_target: [:supplier_code], columns: [:supplier_name]
     }
-    puts "[10/13] bulk-loaded #{items.size} suppliers from CSV in #{Time.now - start_time} seconds."
+    puts "[10/13] bulk-loaded #{items.size} suppliers from CSV in #{Time.current - start_time} seconds."
+  end
 
   # ==========================================================================
   # Section 11: Storyline purchases
