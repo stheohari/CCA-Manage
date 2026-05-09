@@ -30,7 +30,7 @@ RSpec.describe 'Budgets' do
   # =================================================================
   # authorisation across roles
   # =================================================================
-  describe 'F-006 authorisation' do
+  describe 'authorisation' do
     context 'as a finance team member' do
       let(:user) { create(:user, :finance_team) }
 
@@ -190,7 +190,7 @@ RSpec.describe 'Budgets' do
   # =================================================================
   # #update preserves history, accepts decimals, rejects garbage
   # =================================================================
-  describe 'F-047 PATCH /ccas/:cca_id/budgets/:id' do
+  describe '/ccas/:cca_id/budgets/:id' do
     let(:user) { create(:user, :finance_team) }
 
     before { login_as(user, scope: :user) }
@@ -266,7 +266,7 @@ RSpec.describe 'Budgets' do
   # =================================================================
   # form label paired with the input
   # =================================================================
-  describe 'F-051 budgets form label/input pairing' do
+  describe 'budgets form label/input pairing' do
     let(:user) { create(:user, :finance_team) }
 
     before { login_as(user, scope: :user) }
