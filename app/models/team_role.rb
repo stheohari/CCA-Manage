@@ -21,7 +21,7 @@ class TeamRole < ApplicationRecord
   has_many :academic_accesses
 
   validates :role_name, presence: true
-  validates :role_type, presence: true
+  validates :role_type, presence: true, inclusion: { in: RoleTypeAcademic::VALUES }
 
   scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }

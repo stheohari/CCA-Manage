@@ -262,7 +262,7 @@ RSpec.describe 'CCAs' do
     # render for roles that hold :manage Budget. Read-only roles still see
     # the inline budgets table (gated by :read Budget) but no link.
     # ==========================================================================
-    describe 'F-020 Manage Budgets link visibility' do
+    describe 'Manage Budgets link visibility' do
       context 'when a finance team user views any CCA' do
         before { login_as(finance_team, scope: :user) }
 

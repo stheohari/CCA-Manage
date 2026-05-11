@@ -96,7 +96,13 @@ class CcasController < ApplicationController
   def import_ccas
     authorize! :manage, Cca
 
-    helpers.uploaded_file_exists_in_params?(params)
+    unless helpers.uploaded_file_exists_in_params?(params)
+      redirect_to manage_ccas_path(tab: 'ccas-upload'),
+                  alert: I18n.t('upload.must-select-file'),
+                  status: :see_other
+      return
+    end
+
     files = helpers.get_uploaded_files(params)
     if files.empty?
       redirect_to manage_ccas_path(tab: 'ccas-upload'),
@@ -116,7 +122,7 @@ class CcasController < ApplicationController
       end
     end
     redirect_to manage_ccas_path(tab: 'ccas-upload'),
-                notice: "#{successes} files will process in the background, #{failures} files failed."
+                notice: "Processed #{successes} files; #{failures} failed. Check your notifications for per-file results."
 
   rescue StandardError
     redirect_to manage_ccas_path(tab: 'ccas-upload'),
