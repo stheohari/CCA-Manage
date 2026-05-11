@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_05_03_175637) do
+ActiveRecord::Schema[8.0].define(version: 2026_05_11_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -151,7 +151,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_03_175637) do
     t.boolean "cleared", default: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "priority", default: "not_urgent", null: false
+    t.string "priority", default: "medium", null: false
   end
 
   create_table "purchase_logs", force: :cascade do |t|
