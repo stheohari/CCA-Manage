@@ -43,7 +43,8 @@ describe 'Uploading CSV files' do
       visible: false
     )
     click_on 'Upload File'
-    expect(page).to have_content I18n.t('upload.success')
+    expect(page).to have_content('File uploaded successfully')
+    expect(page).to have_content('skipped')
   end
 
   # === MISSING DATA IN COLUMNS ===

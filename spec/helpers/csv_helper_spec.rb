@@ -1,24 +1,24 @@
 # frozen_string_literal: true
 
 require 'rails_helper'
+require 'tempfile'
 
 RSpec.describe CsvHelper, type: :helper do
-  describe '#mass_csv_import_suppliers' do
-    let(:valid_csv_path) { Rails.root.join('spec/features/testfiles/normal.csv') }
-    let(:empty_csv_path) { Rails.root.join('spec/features/testfiles/broken/empty.csv') }
-
-    it 'imports suppliers from a valid CSV file' do
-      file = Rack::Test::UploadedFile.new(valid_csv_path, 'text/csv')
-      result = helper.mass_csv_import_suppliers(file)
-      expect(result).to be_an(Array)
-      expect(result[0]).to be true
+  describe 'mass_import' do
+    let(:csv_path) do
+      file = Tempfile.new(['suppliers', '.csv'])
+      file.write("supplier_code,supplier_name,trusted\n")
+      file.write("DUP-1,First Insert,True\n")
+      file.write("DUP-1,Second Same Code,True\n")
+      file.write("UNIQ-2,Unique Supplier,True\n")
+      file.close
+      file.path
     end
 
-    it 'handles empty CSV file' do
-      file = Rack::Test::UploadedFile.new(empty_csv_path, 'text/csv')
-      result = helper.mass_csv_import_suppliers(file)
-      expect(result).to be_an(Array)
-      expect(result[0]).to be false
+    it 'counts the duplicate code as a failure rather than importing twice' do
+      success, failures = helper.send(:mass_import, csv_path)
+      expect(success).to eq(2)
+      expect(failures).to eq(1)
     end
   end
 end
