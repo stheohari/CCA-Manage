@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_05_03_175637) do
+ActiveRecord::Schema[8.0].define(version: 2026_05_11_120002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -151,7 +151,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_03_175637) do
     t.boolean "cleared", default: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "priority", default: "not_urgent", null: false
+    t.string "priority", default: "medium", null: false
   end
 
   create_table "purchase_logs", force: :cascade do |t|
@@ -184,6 +184,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_03_175637) do
     t.datetime "escalated_at"
     t.bigint "escalated_by_id"
     t.string "escalation_reason"
+    t.bigint "withdrawn_by_id"
     t.index ["approval_step_id"], name: "index_purchases_on_approval_step_id"
     t.index ["brief_description"], name: "index_purchases_on_brief_description_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["budget_id"], name: "index_purchases_on_budget_id"
@@ -192,6 +193,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_03_175637) do
     t.index ["previous_requestor_id"], name: "index_purchases_on_previous_requestor_id"
     t.index ["requestor_id"], name: "index_purchases_on_requestor_id"
     t.index ["supplier_id"], name: "index_purchases_on_supplier_id"
+    t.index ["withdrawn_by_id"], name: "index_purchases_on_withdrawn_by_id"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -238,6 +240,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_03_175637) do
     t.datetime "updated_at", null: false
     t.datetime "discarded_at", precision: nil
     t.string "comment"
+    t.index "lower((supplier_code)::text) text_pattern_ops", name: "index_suppliers_on_lower_supplier_code_prefix"
+    t.index "lower((supplier_name)::text) text_pattern_ops", name: "index_suppliers_on_lower_supplier_name_prefix"
     t.index ["supplier_code"], name: "index_suppliers_on_supplier_code", unique: true
     t.index ["supplier_name"], name: "index_suppliers_on_supplier_name_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["trusted"], name: "index_suppliers_on_trusted"
@@ -318,6 +322,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_03_175637) do
   add_foreign_key "purchases", "users", column: "escalated_by_id"
   add_foreign_key "purchases", "users", column: "previous_requestor_id"
   add_foreign_key "purchases", "users", column: "requestor_id"
+  add_foreign_key "purchases", "users", column: "withdrawn_by_id"
   add_foreign_key "staff_accesses", "users"
   add_foreign_key "staff_accesses", "users", column: "assigned_by_id"
   add_foreign_key "supplier_logs", "suppliers"
