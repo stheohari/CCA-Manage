@@ -19,6 +19,19 @@
       .cca-column
         %h4
           Budgets
+    - if can?(:read, Budget)
+      .cca-column
+        %h4
+          Budgets
+        - if can?(:manage, Budget)
+          %p
+            = link_to cca_budgets_path(cca), class: 'btn btn-sm btn-outline-secondary', data: { turbo_frame: '_top' } do
+              = bootstrap_icon 'piggy-bank'
+              Manage Budgets
+        .table-container
+          %table.table
+            %thead
+              %tr
         .table-container
           %table.table
             %thead

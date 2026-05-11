@@ -252,6 +252,65 @@ RSpec.describe 'CCAs' do
         expect(response).to redirect_to(new_user_session_path).or have_http_status(:found)
       end
     end
+
+    # ==========================================================================
+    # Manage Budgets link visibility
+    #
+    # The link points at BudgetsController write actions, so it must only
+    # render for roles that hold :manage Budget. Read-only roles still see
+    # the inline budgets table (gated by :read Budget) but no link.
+    # ==========================================================================
+    describe 'F-020 Manage Budgets link visibility' do
+      context 'when a finance team user views any CCA' do
+        before { login_as(finance_team, scope: :user) }
+
+        it 'renders the Manage Budgets link' do
+          get cca_path(cca)
+          expect(response.body).to include('Manage Budgets')
+        end
+      end
+
+      context 'when a finance officer student views their own CCA' do
+        let(:finance_officer_student) { create(:user, user_type: UserType::ACADEMIC) }
+
+        before do
+          AcademicAccess.create!(
+            user: finance_officer_student,
+            cca: cca,
+            team_role: team_role_finance_officer,
+            assigned_by: finance_officer_student
+          )
+          login_as(finance_officer_student, scope: :user)
+        end
+
+        it 'still renders the inline budgets section heading' do
+          get cca_path(cca)
+          expect(response.body).to include('Budgets')
+        end
+
+        it 'does not render the Manage Budgets link' do
+          get cca_path(cca)
+          expect(response.body).not_to include('Manage Budgets')
+        end
+      end
+
+      context 'when an academic lead views their led CCA' do
+        before do
+          AcademicAccess.create!(
+            user: academic_lead,
+            cca: cca,
+            team_role: team_role_lead,
+            assigned_by: academic_lead
+          )
+          login_as(academic_lead, scope: :user)
+        end
+
+        it 'does not render the Manage Budgets link' do
+          get cca_path(cca)
+          expect(response.body).not_to include('Manage Budgets')
+        end
+      end
+    end
   end
 
   # ============================================================================

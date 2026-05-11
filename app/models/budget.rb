@@ -44,6 +44,12 @@ class Budget < ApplicationRecord
   scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
 
+  # loads :budget_data so callers iterating budgets can read
+  # #current_value without firing one query per budget. Pair with
+  # Budget#current_value below for the "what is this budget worth
+  # right now" answer.
+  scope :with_current_value, -> { includes(:budget_data) }
+
   def destroy
     update_columns(discarded_at: Time.current)
   end
@@ -52,13 +58,35 @@ class Budget < ApplicationRecord
     update_columns(discarded_at: Time.current)
   end
 
+  # "current value" reader. Returns the value held in the
+  # most recently created BudgetDatum, or BigDecimal('0') if none exists.
+  # Every consumer that needs a budget's current allocation should go through
+  # this method (or BudgetDecorator#current_value) so the dashboard, the
+  # purchase form, the CCA total, and the PDF cannot drift apart again.
+  def current_value
+    current_value_record&.value || BigDecimal('0')
+  end
+
+  # The BudgetDatum that backs #current_value. Exposed so callers that need
+  # the comment/changer/created_at metadata (e.g. activity feeds) can reach it
+  # without rolling their own ordering.
+  def current_value_record
+    budget_data.max_by(&:id)
+  end
+
   def update_budget(updated_budget_amount, changed_by_id, comment)
-    BudgetDatum.create!(
+    new_datum = BudgetDatum.create!(
       value: updated_budget_amount,
       comment: comment,
       budget_id: id,
       changer_id: changed_by_id
     )
+    # Keep budgets.budget_data_id in sync with the reader so
+    # FK-based readers (notably the dashboard's INNER JOIN) return the same
+    # value as Budget#current_value. Without this, the FK froze at the
+    # initial datum and the three readers drifted apart.
+    update!(budget_data_id: new_datum.id)
+    new_datum
   end
 
   def self.create_budget(cost_code, budget_type, cca_id, initial_budget_amount, created_by_id, purpose)

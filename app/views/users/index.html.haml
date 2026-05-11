@@ -307,15 +307,15 @@
                       %ul.list-group.list-group-flush
                         %li.list-group-item
                           %span.list-title Full Name
-                          %span.list-info= @ldap_user[:display_name].join("")
+                          %span.list-info= @ldap_user[:display_name]
                         
                         %li.list-group-item
                           %span.list-title Username
-                          %span.list-info= @ldap_user[:username].join("")
+                          %span.list-info= @ldap_user[:username]
 
                         %li.list-group-item
                           %span.list-title Email Address
-                          %span.list-info= @ldap_user[:email].join("")
+                          %span.list-info= @ldap_user[:email]
 
                         %li.list-group-item
                           %span.list-title UoS User Type
