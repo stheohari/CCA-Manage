@@ -35,6 +35,7 @@ Rails.application.routes.draw do
       get :purchases
       post :import_ccas
     end
+    resources :budgets
   end
 
   resources :manage_ccas do

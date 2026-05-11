@@ -16,13 +16,21 @@
             = bootstrap_icon 'file-earmark-text'
         - else
           No risk assessment uploaded for this CCA.
-      %p.cca-link
-        - if @show_budgets
-          = link_to root_path, target: '_blank', class: 'btn-link', rel: 'noopener' do
-            Budgets allocated to this CCA
-            = bootstrap_icon 'piggy-bank'
-        - elsif can?(:read, Budget)
-          No budgets allocated to this CCA.
+      - if can?(:read, Budget)
+        %p.cca-link
+          %strong Budgets
+          %br
+          - if @show_budgets
+            = link_to cca_budgets_path(@cca), class: 'btn-link', rel: 'noopener' do
+              Budgets allocated to this CCA
+              = bootstrap_icon 'piggy-bank'
+          - else
+            No budgets allocated to this CCA.
+        - if can?(:manage, Budget)
+          %p
+            = link_to cca_budgets_path(@cca), class: 'btn btn-sm btn-outline-secondary' do
+              = bootstrap_icon 'piggy-bank'
+              Manage Budgets
 
   -# tabs
   .cca-row
