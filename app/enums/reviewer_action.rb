@@ -11,7 +11,8 @@ class ReviewerAction
     DECLINE = 'decline',
     REQUEST_MORE_INFO = 'request_more_info',
     SEND_TO_PREVIOUS_STAGE = 'send_to_previous_stage',
-    WITHDRAW = 'withdraw'
+    WITHDRAW = 'withdraw',
+    UNABLE_TO_ORDER = 'unable_to_order'
   ].freeze
 
   def self.values
@@ -44,6 +45,8 @@ class ReviewerAction
       'Sent to Previous Stage'
     when 'withdraw'
       'Withdrawn'
+    when 'unable_to_order'
+      'Unable to Order'
     else
       raise(ArgumentError, "Invalid value for humanisation: #{value}")
     end
@@ -63,6 +66,8 @@ class ReviewerAction
       'Send to Previous Stage'
     when 'withdraw'
       'Withdraw'
+    when 'unable_to_order'
+      'Unable to Order'
     else
       raise(ArgumentError, "Invalid value for humanisation: #{value}")
     end

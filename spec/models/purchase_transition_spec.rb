@@ -288,4 +288,57 @@ RSpec.describe 'Purchase state machine', type: :model do
       expect(purchase.withdrawn?).to be true
     end
   end
+
+  describe '#withdraw! refuses to re-withdraw' do
+    let(:student)  { create(:user, user_type: UserType::ACADEMIC) }
+    let(:cca)      { create(:cca) }
+    let(:supplier) { create(:supplier) }
+    let(:budget)   { Budget.create_budget('800801', BudgetType::COST_CENTRE, cca.id, 1000, student.id, nil) }
+    let(:purchase) do
+      Purchase.create!(
+        requestor: student, cca: cca, supplier: supplier, budget: budget,
+        brief_description: 'To withdraw', purpose: 'test'
+      ).tap do |p|
+        ApprovalStep.create!(purchase: p, stage: Stage::MEE_SAFETY_REVIEW)
+        p.update!(approval_step_id: p.approval_steps.last.id)
+      end
+    end
+
+    it 'raises Already withdrawn on the second withdraw' do
+      purchase.withdraw!(user: student, comment: 'first')
+      expect { purchase.withdraw!(user: student, comment: 'second') }
+        .to raise_error('Already withdrawn')
+    end
+  end
+
+  describe 'Ability rules reject terminal purchases' do
+    let(:student)  { create(:user, user_type: UserType::ACADEMIC) }
+    let(:cca)      { create(:cca) }
+    let(:supplier) { create(:supplier) }
+    let(:budget)   { Budget.create_budget('800802', BudgetType::COST_CENTRE, cca.id, 1000, student.id, nil) }
+    let(:team_role_student) do
+      TeamRole.find_or_create_by!(role_name: 'Student', role_type: RoleTypeAcademic::STUDENT)
+    end
+    let(:withdrawn_purchase) do
+      AcademicAccess.create!(user: student, cca: cca, team_role: team_role_student, assigned_by: student)
+      p = Purchase.create!(
+        requestor: student, cca: cca, supplier: supplier, budget: budget,
+        brief_description: 'Withdrawn one', purpose: 'test'
+      )
+      step = ApprovalStep.create!(purchase: p, stage: Stage::MEE_SAFETY_REVIEW)
+      p.update!(approval_step_id: step.id)
+      p.withdraw!(user: student, comment: 'gone')
+      p.reload
+    end
+
+    it 'denies :update for a withdrawn purchase' do
+      ability = Ability.new(student)
+      expect(ability.can?(:update, withdrawn_purchase)).to be(false)
+    end
+
+    it 'denies :withdraw for a withdrawn purchase' do
+      ability = Ability.new(student)
+      expect(ability.can?(:withdraw, withdrawn_purchase)).to be(false)
+    end
+  end
 end
