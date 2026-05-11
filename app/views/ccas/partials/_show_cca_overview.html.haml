@@ -1,4 +1,4 @@
--# locals: (cca:, budgets:, members:, recent_activity:)
+-# locals: (cca:, budgets:, accesses:, recent_activity:)
 
 .team-overview-container
   .cca-row
@@ -59,12 +59,12 @@
               %th
                 Role
           %tbody
-            - members.each do |member|
+            - accesses.each do |access|
               %tr
                 %td
-                  = member.first_name + " " + member.surname
+                  = access.user.first_name + " " + access.user.surname
                 %td
-                  = member.academic_accesses.first.team_role.role_name
+                  = access.team_role.role_name
 
   .cca-row
     .cca-column
