@@ -7,7 +7,15 @@ class PagesController < ApplicationController
   skip_before_action :authenticate_user!, only: [:accessibility]
 
   def home
-    @dashboard_path = user_signed_in? ? "/dashboard/#{current_user.user_type}" : '/'
+    return redirect_to('/') unless user_signed_in?
+
+    @dashboard_path =
+      case current_user.user_type
+      when UserType::ACADEMIC then academic_dashboard_index_path
+      when UserType::STAFF    then staff_dashboard_index_path
+      when UserType::NONE     then none_dashboard_index_path
+      else '/'
+      end
     redirect_to @dashboard_path
   end
 

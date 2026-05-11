@@ -41,11 +41,6 @@ class PurchasesController < ApplicationController
     { category: {} }
   ].freeze
 
-  def index
-    @purchases = Purchase.all
-    flash.now[:alert] = params[:alert] if params[:alert]
-  end
-
   def show
     id = params[:id]
     @purchase = Purchase.find_by(id: id)
@@ -163,6 +158,7 @@ class PurchasesController < ApplicationController
         alert: 'You are not currently authorised to make purchase requests.
           Contact a system admin if this is unexpected.'
       )
+      return
     end
 
     @purchase = Purchase.new

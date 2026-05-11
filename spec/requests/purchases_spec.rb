@@ -324,4 +324,66 @@ RSpec.describe 'Purchases' do
       expect(flash[:alert]).to include('You\'ve indicated a technical file is necessary for items in this request, please provide the file\'s URL in the correct field.')
     end
   end
+
+  describe 'GET /purchases' do
+    it 'is not a recognised route' do
+      resolved = Rails.application.routes.recognize_path('/purchases', method: :get)
+      expect(resolved[:controller]).not_to eq('purchases')
+    end
+  end
+
+  describe 'GET /purchases/new short-circuits when unauthorised' do
+    let(:no_cca_user) { create(:user, user_type: UserType::ACADEMIC) }
+
+    before { login_as(no_cca_user, scope: :user) }
+
+    it 'redirects to root with an alert and does not raise' do
+      expect { get new_purchase_path }.not_to raise_error
+      expect(response).to redirect_to(root_path)
+      expect(flash[:alert]).to be_present
+    end
+  end
+
+  describe 'GET /purchases/:id risk-assessment fallback' do
+    let(:owner) { create(:user, user_type: UserType::ACADEMIC) }
+    let(:cca_with_ra) do
+      create(:cca, risk_assessment_url: 'https://drive.google.com/file/d/CCA-RA-2026/view')
+    end
+    let(:supplier) { create(:supplier) }
+    let(:budget_for_cca) do
+      Budget.create_budget('500500', BudgetType::COST_CENTRE, cca_with_ra.id, 1000, owner.id, nil)
+    end
+    let(:team_role_student_local) do
+      TeamRole.find_or_create_by!(role_name: 'Student', role_type: RoleTypeAcademic::STUDENT)
+    end
+    let(:purchase_covered_by_cca_ra) do
+      Purchase.create!(
+        requestor: owner, cca: cca_with_ra, supplier: supplier,
+        budget: budget_for_cca, brief_description: 'Covered',
+        purpose: 'Testing fallback', risk_assessment_url: nil
+      ).tap do |p|
+        ApprovalStep.create!(purchase: p, stage: Stage::REQUESTED)
+        Item.create!(purchase: p, description: 'Cable', product_code: 'C1',
+                     product_url: 'https://example.com/cable', quantity: 1,
+                     unit_cost: 5, vat_included: true, is_original_purchase: true)
+      end
+    end
+
+    before do
+      AcademicAccess.create!(user: owner, cca: cca_with_ra,
+                             team_role: team_role_student_local,
+                             assigned_by: owner)
+      login_as(owner, scope: :user)
+    end
+
+    it 'renders the CCA risk-assessment URL when the purchase has none of its own' do
+      get purchase_path(purchase_covered_by_cca_ra)
+      expect(response.body).to include(cca_with_ra.risk_assessment_url)
+    end
+
+    it 'does not render the "No supporting documents attached" message when the CCA RA covers it' do
+      get purchase_path(purchase_covered_by_cca_ra)
+      expect(response.body).not_to include('No supporting documents attached')
+    end
+  end
 end
