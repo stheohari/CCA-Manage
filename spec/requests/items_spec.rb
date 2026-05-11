@@ -76,4 +76,46 @@ RSpec.describe 'Items (Global Purchases)', type: :request do
       expect(response).to redirect_to(new_user_session_path).or have_http_status(:found)
     end
   end
+
+  describe 'GET /items eager-loads active_item_categories' do
+    let(:user) { create(:user, user_type: UserType::ACADEMIC) }
+    let(:cca) { create(:cca) }
+    let(:supplier) { create(:supplier) }
+    let(:budget) do
+      Budget.create_budget('900900', BudgetType::COST_CENTRE, cca.id, 1000, user.id, nil)
+    end
+    let(:team_role_student) do
+      TeamRole.find_or_create_by!(role_name: 'Student', role_type: RoleTypeAcademic::STUDENT)
+    end
+
+    before do
+      AcademicAccess.create!(user: user, cca: cca, team_role: team_role_student, assigned_by: user)
+      login_as(user, scope: :user)
+
+      purchase = Purchase.create!(
+        requestor: user, cca: cca, supplier: supplier, budget: budget,
+        brief_description: 'For items test', purpose: 'test'
+      )
+      ApprovalStep.create!(purchase: purchase, stage: Stage::ORDER_PLACED)
+      5.times do |i|
+        item = Item.create!(purchase: purchase, description: "Item #{i}", product_code: "IT-#{i}",
+                            product_url: 'https://example.com', quantity: 1,
+                            unit_cost: 10, vat_included: true, is_original_purchase: true)
+        ItemCategory.create!(item: item, category: Category::VALUES.first, is_original_purchase: true)
+      end
+    end
+
+    it 'renders item categories without exploding the query count' do
+      query_count = 0
+      counter = lambda do |_n, _s, _f, _i, payload|
+        query_count += 1 unless payload[:name].in?(['SCHEMA', 'TRANSACTION'])
+      end
+      ActiveSupport::Notifications.subscribed(counter, 'sql.active_record') do
+        get items_path
+      end
+
+      expect(response).to have_http_status(:ok)
+      expect(query_count).to be < 60
+    end
+  end
 end
