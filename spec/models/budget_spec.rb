@@ -118,9 +118,10 @@ RSpec.describe Budget do
       expect(latest.changer_id).to eq(user.id)
     end
 
-    # F-048: budget_data_id must point at the freshly created datum after every
-    # update so the existing FK-based readers (dashboard SQL) and the new
-    # canonical reader return the same value.
+    # When we update a budget, budget_data_id should always point to the newest
+    # entry. That way, everything reads the same current value—whether they're
+    # hitting the database via the FK (like the dashboard does) or using the
+    # new reader method.
     it 'advances budget_data_id to the freshly created BudgetDatum' do
       budget = described_class.create_budget('100100', BudgetType::COST_CENTRE, cca.id, 1000, user.id, nil)
       original_fk = budget.budget_data_id
@@ -133,10 +134,9 @@ RSpec.describe Budget do
     end
   end
 
-  # F-013, F-048, F-059, F-064: a Budget has exactly one current value, defined
-  # as the value held in the most recently created BudgetDatum. The model
-  # exposes that value via #current_value, the latest record via
-  # #current_value_record, and an eager-loading helper via .with_current_value.
+  # Every budget has one "right now" value—the most recent entry in its history.
+  # We expose that through #current_value (the number), #current_value_record
+  # (the actual entry), and .with_current_value (a helper to avoid N+1 queries).
   describe '#current_value (REQ-29 canonical reader)' do
     it 'returns BigDecimal(0) when the budget has no data rows' do
       budget = create(:budget, cca: cca)
@@ -187,9 +187,9 @@ RSpec.describe Budget do
     end
   end
 
-  # F-013, F-048: the Draper decorator surface must agree with the model's
-  # canonical reader so view-side callers can adopt budget.decorate.current_value
-  # without behaviour drift.
+  # The decorator needs to behave the same way as the model—if someone calls
+  # budget.decorate.current_value in a view, they should get the exact same
+  # answer as calling it on the model itself.
   describe 'BudgetDecorator surface alignment' do
     it 'budget.decorate.current_value matches Budget#current_value' do
       budget = described_class.create_budget('400400', BudgetType::COST_CENTRE, cca.id, 1000, user.id, nil)
