@@ -1,0 +1,66 @@
+.page-header-container
+  = render 'shared/page_header', title: "Welcome back, #{current_user.first_name}.",
+      small_text: 'Cross-CCA summary of budgets, requests, and spend across all CCAs.'
+
+.container-fluid
+  %section.mb-4{ aria: { labelledby: 'summary-heading' } }
+    %h3#summary-heading.h5.mb-3{ style: 'color: var(--UOS-purple);' } Cross-CCA Summary
+    .row.g-3.mb-3
+      - @widgets[:stats].each do |stat|
+        .col-6.col-lg-3
+          .card.custom-card.stat-card.h-100
+            .card-body
+              %small.stat-text.d-flex.flex-row.align-items-center
+                = bootstrap_icon stat[:icon], class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
+                .text-uppercase
+                  = stat[:label]
+              %h3.fw-bold.m-0.mt-2{ class: (stat[:label] == 'Remaining' && stat[:value].to_f.negative? ? 'text-danger' : nil), aria: { label: "#{stat[:value]} #{stat[:label].downcase}" } }
+                - if stat[:format] == :currency
+                  = number_to_currency(stat[:value], unit: '£')
+                - else
+                  = stat[:value]
+
+  %section.mb-4{ aria: { labelledby: 'top-ccas-heading' } }
+    %h3#top-ccas-heading.h5.mb-3{ style: 'color: var(--UOS-purple);' } Spend Breakdown
+    .card.custom-card
+      .card-header.d-flex.justify-content-between.align-items-center
+        %h5.fs-6.mb-0.d-flex.align-items-center
+          = bootstrap_icon 'trophy', class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
+          Top CCAs by Spend
+      .card-body.p-0
+        - if @widgets[:top_ccas_by_spend].any?
+          %ul.list-group.list-group-flush
+            - @widgets[:top_ccas_by_spend].each do |cca_id, title, spend|
+              %li.list-group-item.d-flex.justify-content-between.align-items-center
+                = link_to title, cca_path(cca_id), class: 'text-decoration-none'
+                %span.fw-bold
+                  = number_to_currency(spend, unit: '£')
+        - else
+          .p-3.text-muted.mb-0 No completed purchases recorded yet.
+
+  %section.mb-4{ aria: { labelledby: 'lifecycle-heading' } }
+    %h3#lifecycle-heading.h5.mb-3{ style: 'color: var(--UOS-purple);' } Request Status
+    .card.custom-card
+      .card-header
+        %h5.fs-6.mb-0.d-flex.align-items-center
+          = bootstrap_icon 'list-check', class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
+          Request Lifecycle Snapshot
+      .card-body
+        .row.g-3.text-center
+          .col-6.col-lg-3
+            .h4.fw-bold.mb-0
+              = @widgets[:pending_count]
+            %small.text-muted In Flight
+          .col-6.col-lg-3
+            .h4.fw-bold.mb-0
+              = @widgets[:ordered_count]
+            %small.text-muted Ordered
+          .col-6.col-lg-3
+            .h4.fw-bold.mb-0
+              = @widgets[:declined_count]
+            %small.text-muted Declined
+          .col-6.col-lg-3
+            .h4.fw-bold.mb-0
+              = @widgets[:withdrawn_count]
+            %small.text-muted Withdrawn
+            

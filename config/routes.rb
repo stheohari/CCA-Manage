@@ -111,6 +111,7 @@ Rails.application.routes.draw do
       get :academic
       get :staff
       get :none
+      get :global_manager
     end
   end
 

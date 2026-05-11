@@ -47,6 +47,11 @@ class DashboardController < ApplicationController
     @staff_type = get_staff_type
   end
 
+  def global_manager
+    authorize! :read, :global_manager_dashboard
+    @widgets = init_global_manager_widgets
+  end
+
   def none
     if current_user.user_type == 'none'
       redirect_to items_path
@@ -222,6 +227,64 @@ class DashboardController < ApplicationController
         { label: 'Active CCAs',      value: cca_count,             path: manage_ccas_path,        icon: 'diagram-3' },
         { label: 'Open purchases',   value: open_purchase_count,   path: purchases_ccas_path,     icon: 'basket' },
         { label: 'Training modules', value: training_module_count, path: assigned_trainings_path, icon: 'mortarboard' }
+      ]
+    }
+  end
+
+  def init_global_manager_widgets
+    active_cca_count    = Cca.active.count
+    active_member_count = AcademicAccess.active.distinct.count(:user_id)
+
+    total_budget = BudgetDatum.where(id: Budget.active.select(:budget_data_id)).sum(:value)
+
+    spend_sql = <<-SQL.squish
+      items.quantity * items.unit_cost * CASE WHEN items.vat_included THEN 1.0 ELSE 1.2 END
+    SQL
+
+    total_spend = Item.joins(purchase: :current_step)
+                      .where(approval_steps: { stage: Stage::ORDER_PLACED })
+                      .where(items: { discarded_at: nil })
+                      .sum(spend_sql)
+
+    by_stage = ApprovalStep.joins(:purchase)
+                           .where(id: Purchase.select(:approval_step_id))
+                           .group(:stage)
+                           .count
+
+    pending_count   = ApprovalStep.pending.joins(:purchase).where(id: Purchase.select(:approval_step_id)).count
+    declined_count  = ApprovalStep.joins(:purchase).where(id: Purchase.select(:approval_step_id), reviewer_action: ReviewerAction::DECLINE).count
+    withdrawn_count = ApprovalStep.joins(:purchase).where(id: Purchase.select(:approval_step_id), reviewer_action: ReviewerAction::WITHDRAW).count
+    ordered_count   = by_stage[Stage::ORDER_PLACED] || 0
+
+    top_ccas_by_spend = Cca.active
+                           .joins(purchases: [:current_step, :items])
+                           .where(approval_steps: { stage: Stage::ORDER_PLACED })
+                           .where(items: { discarded_at: nil })
+                           .group('ccas.id', 'ccas.title')
+                           .order(Arel.sql("SUM(#{spend_sql}) DESC"))
+                           .limit(5)
+                           .pluck('ccas.id', 'ccas.title', Arel.sql("SUM(#{spend_sql})"))
+
+    {
+      total_budget: total_budget,
+      total_spend: total_spend,
+      total_remaining: total_budget - total_spend,
+      active_cca_count: active_cca_count,
+      active_member_count: active_member_count,
+      pending_count: pending_count,
+      ordered_count: ordered_count,
+      declined_count: declined_count,
+      withdrawn_count: withdrawn_count,
+      top_ccas_by_spend: top_ccas_by_spend,
+      stats: [
+        { label: 'Total Budget',   value: total_budget,               icon: 'wallet2',         format: :currency },
+        { label: 'Total Spend',    value: total_spend,                icon: 'graph-up',        format: :currency },
+        { label: 'Remaining',      value: total_budget - total_spend, icon: 'piggy-bank',      format: :currency },
+        { label: 'Active CCAs',    value: active_cca_count,           icon: 'diagram-3',       format: :integer  },
+        { label: 'Active Members', value: active_member_count,        icon: 'people',          format: :integer  },
+        { label: 'Pending',        value: pending_count,              icon: 'hourglass-split', format: :integer  },
+        { label: 'Ordered',        value: ordered_count,              icon: 'basket',          format: :integer  },
+        { label: 'Declined',       value: declined_count,             icon: 'x-circle',        format: :integer  }
       ]
     }
   end
