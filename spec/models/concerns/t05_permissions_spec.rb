@@ -155,8 +155,8 @@ RSpec.describe T05Permissions do
       expect(user.cca_role(cca.id)).to eq(RoleTypeAcademic::ACADEMIC_LEAD)
     end
 
-    it 'returns nil when no active access exists' do
-      expect(user.cca_role).to be_nil
+    it 'raises ArgumentError when cca_id is omitted' do
+      expect { user.cca_role }.to raise_error(ArgumentError)
     end
   end
 
