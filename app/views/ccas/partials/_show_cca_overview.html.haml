@@ -1,4 +1,4 @@
--# locals: (cca:, budgets:, members:, recent_activity:)
+-# locals: (cca:, budgets:, accesses:, recent_activity:)
 
 .team-overview-container
   .cca-row
@@ -19,13 +19,19 @@
       .cca-column
         %h4
           Budgets
-        -# F-020 / REQ-30: only roles with :manage Budget see the management
-        -# link. Read-only roles still see the inline budgets table below.
+    - if can?(:read, Budget)
+      .cca-column
+        %h4
+          Budgets
         - if can?(:manage, Budget)
           %p
             = link_to cca_budgets_path(cca), class: 'btn btn-sm btn-outline-secondary', data: { turbo_frame: '_top' } do
               = bootstrap_icon 'piggy-bank'
               Manage Budgets
+        .table-container
+          %table.table
+            %thead
+              %tr
         .table-container
           %table.table
             %thead
@@ -59,12 +65,12 @@
               %th
                 Role
           %tbody
-            - members.each do |member|
+            - accesses.each do |access|
               %tr
                 %td
-                  = member.first_name + " " + member.surname
+                  = access.user.first_name + " " + access.user.surname
                 %td
-                  = member.academic_accesses.first.team_role.role_name
+                  = access.team_role.role_name
 
   .cca-row
     .cca-column
