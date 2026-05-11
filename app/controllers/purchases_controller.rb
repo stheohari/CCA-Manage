@@ -121,6 +121,7 @@ class PurchasesController < ApplicationController
                    .joins(:current_step)
                    .merge(ApprovalStep.pending)
                    .where.not(id: Purchase.awaiting_student_response)
+                   .includes(:cca, :requestor, :supplier, :purchase_logs, :approval_steps, items: :item_logs)
                    .ransack(global_search_params)
       @q.sorts = 'updated_at asc' if @q.sorts.empty?
 
@@ -129,6 +130,7 @@ class PurchasesController < ApplicationController
       @q = Purchase.accessible_by(current_ability, :mark_ordered)
                    .joins(:current_step)
                    .merge(ApprovalStep.pending)
+                   .includes(:cca, :requestor, :supplier, :purchase_logs, :approval_steps, items: :item_logs)
                    .ransack(global_search_params)
       @q.sorts = 'updated_at asc' if @q.sorts.empty?
 
