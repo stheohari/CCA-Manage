@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Permissions for the CCA Management System (REQ-03).
+# Permissions for the CCA Management System.
 #
 # Role reference (Section 3 of requirements):
 #   Students:             member of one or more CCAs; elevated roles: finance_officer,
@@ -20,13 +20,9 @@ class Ability
     return if user.blank?
 
     # ---------------------------------------------------------------
-    # Baseline: every authenticated user (REQ-02, REQ-13)
+    # Baseline: every authenticated user
     # ---------------------------------------------------------------
     can :read, :global_purchases
-
-    # Own notifications
-    can :read,   Notification, user_id: user.id
-    can :update, Notification, user_id: user.id
 
     student_permissions(user) if user.student?
 
@@ -94,15 +90,7 @@ class Ability
       can :read, :cca_budget, cca_id: cca_ids
     end
 
-    # Elevated roles: take over another student's request (REQ-22)
-    elevated_roles = [
-      RoleTypeAcademic::FINANCE_OFFICER,
-      RoleTypeAcademic::SAFETY_OFFICER,
-      RoleTypeAcademic::PROJECT_LEAD
-    ]
-    return unless (user.cca_roles & elevated_roles).any? && user.finance_trained?
-
-    can :takeover, Purchase, cca_id: cca_ids
+    can :takeover, Purchase, cca_id: user.elevated_cca_ids
   end
 
   # =================================================================
