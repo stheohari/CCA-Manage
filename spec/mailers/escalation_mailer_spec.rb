@@ -25,7 +25,7 @@ RSpec.describe EscalationMailer, type: :mailer do
   describe '#notify_academic_leads' do
     let(:recipients) { [lead, requestor] }
     let(:mail)       { described_class.notify_academic_leads(purchase, recipients) }
-
+ 
     it 'has the right subject' do
       expect(mail.subject).to include('Purchase request escalated')
       expect(mail.subject).to include('Computer Science')
@@ -51,6 +51,10 @@ RSpec.describe EscalationMailer, type: :mailer do
 
     it 'includes the escalator full name' do
       expect(mail.body.encoded).to include('Sam Reviewer')
+    end
+
+    it 'sets Reply-To to the escalator email so leads can reply' do
+      expect(mail.reply_to).to eq([reviewer.email])
     end
   end
 end

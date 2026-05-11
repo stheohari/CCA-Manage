@@ -14,9 +14,10 @@ class EscalationMailer < ApplicationMailer
     @url       = purchase_url(purchase)
 
     mail(
-      to:      'no-reply@sheffield.ac.uk',
-      bcc:     recipients.map(&:email),
-      subject: "CCAManage: Purchase request escalated for #{purchase.cca.title}"
+      to:       'no-reply@sheffield.ac.uk',
+      bcc:      recipients.map(&:email),
+      reply_to: @escalator&.email,
+      subject:  "CCAManage: Purchase request escalated for #{purchase.cca.title}"
     )
   end
 end

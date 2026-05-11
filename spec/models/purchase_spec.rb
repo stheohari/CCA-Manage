@@ -21,6 +21,7 @@
 #  previous_requestor_id     :bigint
 #  requestor_id              :bigint           not null
 #  supplier_id               :bigint           not null
+#  withdrawn_by_id           :bigint
 #
 # Indexes
 #
@@ -32,6 +33,7 @@
 #  index_purchases_on_previous_requestor_id   (previous_requestor_id)
 #  index_purchases_on_requestor_id            (requestor_id)
 #  index_purchases_on_supplier_id             (supplier_id)
+#  index_purchases_on_withdrawn_by_id         (withdrawn_by_id)
 #
 # Foreign Keys
 #
@@ -42,6 +44,7 @@
 #  fk_rails_...  (previous_requestor_id => users.id)
 #  fk_rails_...  (requestor_id => users.id)
 #  fk_rails_...  (supplier_id => suppliers.id)
+#  fk_rails_...  (withdrawn_by_id => users.id)
 #
 require 'rails_helper'
 
