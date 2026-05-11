@@ -19,7 +19,7 @@ class CcasController < ApplicationController
     @budgets = can?(:read, Budget) ? Budget.active.where(cca_id: @cca.id) : nil
 
     # get members for the cca
-    @members = AcademicAccess.where(cca_id: @cca.id).includes(:user).map(&:user)
+    @accesses = AcademicAccess.active.where(cca_id: @cca.id).includes(:user, :team_role)
 
     # get recent activity for this cca, including purchase updates, budget updates, cca changes
     @recent_activity = get_recent_activity_for_cca(@cca.id, 20)
@@ -44,7 +44,7 @@ class CcasController < ApplicationController
     # get data for the specific CCA
     @selected_cca = params[:cca_id].blank? ? @all_ccas.first : Cca.find(params[:cca_id])
     @budgets = Budget.active.where(cca_id: @selected_cca.id)
-    @members = AcademicAccess.where(cca_id: @selected_cca.id).includes(:user).map(&:user)
+    @accesses = AcademicAccess.active.where(cca_id: @selected_cca.id).includes(:user, :team_role)
     @recent_activity = get_recent_activity_for_cca(@selected_cca.id, 20)
   end
 

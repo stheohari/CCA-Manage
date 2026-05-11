@@ -313,6 +313,40 @@ RSpec.describe 'CCAs' do
         end
       end
     end
+
+    describe 'active members and per-CCA roles' do
+      let(:other_cca) { create(:cca) }
+      let(:active_user) { create(:user, user_type: UserType::ACADEMIC, first_name: 'Aria', surname: 'Active') }
+      let(:revoked_user) { create(:user, user_type: UserType::ACADEMIC, first_name: 'Rex', surname: 'Revoked') }
+      let(:multi_cca_user) { create(:user, user_type: UserType::ACADEMIC, first_name: 'Mira', surname: 'Multi') }
+      let(:role_student) do
+        TeamRole.find_or_create_by!(role_name: 'Student', role_type: RoleTypeAcademic::STUDENT)
+      end
+      let(:role_lead) do
+        TeamRole.find_or_create_by!(role_name: 'Project Lead', role_type: RoleTypeAcademic::PROJECT_LEAD)
+      end
+
+      before do
+        AcademicAccess.create!(user: active_user, cca: cca, team_role: role_student, assigned_by: active_user)
+        AcademicAccess.create!(user: revoked_user, cca: cca, team_role: role_student,
+                               assigned_by: revoked_user, revoked_at: Time.current)
+        AcademicAccess.create!(user: multi_cca_user, cca: other_cca, team_role: role_student,
+                               assigned_by: multi_cca_user)
+        AcademicAccess.create!(user: multi_cca_user, cca: cca, team_role: role_lead, assigned_by: multi_cca_user)
+        login_as(active_user, scope: :user)
+      end
+
+      it 'does not show revoked members' do
+        get cca_path(cca)
+        expect(response.body).not_to include('Rex Revoked')
+      end
+
+      it 'shows the role for the current CCA, not an arbitrary other CCA' do
+        get cca_path(cca)
+        expect(response.body).to include('Mira Multi')
+        expect(response.body).to include('Project Lead')
+      end
+    end
   end
 
   # ============================================================================

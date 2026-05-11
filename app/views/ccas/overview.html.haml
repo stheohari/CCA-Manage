@@ -11,4 +11,4 @@
 -# Turbo frame wrapping the overview content so it updates smoothly when staff users select a different CCA from the dropdown
 = turbo_frame_tag 'cca-overview', data: { turbo_action: 'advance' } do
   
-  = render 'ccas/partials/show_cca_overview', cca: @selected_cca, budgets: @budgets, members: @members, recent_activity: @recent_activity
+  = render 'ccas/partials/show_cca_overview', cca: @selected_cca, budgets: @budgets, accesses: @accesses, recent_activity: @recent_activity
