@@ -63,12 +63,11 @@ module T05Permissions
       .pluck(:cca_id)
   end
 
-  def cca_role(cca_id = nil)
-    scope = AcademicAccess
-            .joins(:team_role)
-            .where(user_id: id, revoked_at: nil)
-    scope = scope.where(cca_id: cca_id) if cca_id
-    scope.pick('team_roles.role_type')
+  def cca_role(cca_id)
+    AcademicAccess
+      .joins(:team_role)
+      .where(user_id: id, revoked_at: nil, cca_id: cca_id)
+      .pick('team_roles.role_type')
   end
 
   def led_cca_ids

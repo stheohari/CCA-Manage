@@ -13,10 +13,10 @@
             CCA
           %th
             Requestor
-          -# %th
-          -#   Total Cost
-          -# %th
-          -#   Created
+          %th
+            Supplier
+          %th
+            Total Cost
           %th
             Recent Editor
           %th
@@ -36,10 +36,10 @@
               = request.cca.title
             %td
               = request.requestor.name_with_initial
-            -# %td
-            -#   = format_value_as_gbp(get_total_cost(request.items.active))
-            -# %td
-            -#   = get_date_numerical(request.created_at)
+            %td
+              = request.supplier.supplier_name
+            %td
+              = format_value_as_gbp(get_total_cost(request.items.active))
             %td
               = get_recent_editor(request)
             %td

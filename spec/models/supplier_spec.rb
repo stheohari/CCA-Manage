@@ -135,6 +135,27 @@ RSpec.describe Supplier do
     end
   end
 
+  describe '#last_used' do
+    let(:supplier) { create(:supplier) }
+    let(:cca) { create(:cca) }
+    let(:budget) do
+      Budget.create_budget('500500', BudgetType::COST_CENTRE, cca.id, 1000, create(:user).id, nil)
+    end
+    let(:requestor) { create(:user, user_type: UserType::ACADEMIC) }
+
+    it 'returns the most recently updated purchase, not the oldest' do
+      older = Purchase.create!(requestor: requestor, cca: cca, supplier: supplier, budget: budget,
+                               brief_description: 'Old', purpose: 'old purpose')
+      older.update_columns(updated_at: 30.days.ago)
+
+      newer = Purchase.create!(requestor: requestor, cca: cca, supplier: supplier, budget: budget,
+                               brief_description: 'New', purpose: 'new purpose')
+      newer.update_columns(updated_at: 1.day.ago)
+
+      expect(supplier.last_used).to eq(newer)
+    end
+  end
+
   describe '.ransackable_attributes' do
     it 'whitelists name, code and trusted' do
       expect(described_class.ransackable_attributes).to match_array(%w[supplier_code supplier_name trusted supplier_created_at_date])

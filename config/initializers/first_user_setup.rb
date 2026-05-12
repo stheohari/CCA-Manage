@@ -1,3 +1,4 @@
+
 # frozen_string_literal: true
 
 # Getting the first user account
@@ -17,7 +18,7 @@ Rails.application.config.after_initialize do
 
     uids = File.readlines(env_file_path, chomp: true)
 
-    raise(OptionParser::InvalidArgument, 'No user IDs found in ENV file!') if array_is_empty?(uids)
+    raise(OptionParser::InvalidArgument, 'No user IDs found in ENV file!') if uids.all?(&:blank?)
 
     uids.each do |uid|
       next if uid.blank?
@@ -45,13 +46,4 @@ Rails.application.config.after_initialize do
       "User table isn't empty, skipping first account creation."
     )
   end
-end
-
-# A helper method to show when an array is full of empty items
-def array_is_empty?(array)
-  count = 0
-  array.each do |item|
-    count += 1 if item.empty?
-  end
-  array.count == count
 end

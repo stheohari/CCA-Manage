@@ -50,22 +50,20 @@ class Supplier < ApplicationRecord
   end
 
   def self.search_name(name, rows)
-    # Rails automatically URL-decodes route params, so just sanitize directly
     safe_name = sanitize_sql_like(name.to_s.strip)
-
-    # Return early if search term is empty
     return [] if safe_name.blank?
 
-    # Search supplier_name OR supplier_code with prefix matching
+    lower_prefix = "#{safe_name.downcase}%"
+
     Supplier
       .active
-      .select(:id, :supplier_name, :supplier_code, :trusted)
-      .where('supplier_name ILIKE ? OR supplier_code ILIKE ?', "#{safe_name}%", "#{safe_name}%")
-      .first(rows)
+      .select(:id, :supplier_name, :supplier_code, :trusted, :comment)
+      .where('LOWER(supplier_name) LIKE ? OR LOWER(supplier_code) LIKE ?', lower_prefix, lower_prefix)
+      .limit(rows)
   end
 
   def last_used
-    purchases.order(:updated_at).first
+    purchases.order(updated_at: :desc).first
   end
 
   ransacker :supplier_created_at_date, type: :date do
