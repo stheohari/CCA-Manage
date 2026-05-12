@@ -18,7 +18,7 @@
           %th
             Description
           %th
-            Academic Lead(s)
+            Academic Leads
           %th
             .d-flex.gap-2
               RA Link
@@ -56,8 +56,8 @@
                 -# TODO SWITCH TO EDIT PATH IF ADDED
                 = link_to ccas_path(cca), target: '_blank', rel: 'noopener', class: 'table-link', style: 'text-decoration: none;' do
                   = bootstrap_icon 'pencil', class: 'table-icon'
-              - if can?(:manage, cca)
-                = link_to ccas_path(cca), method: :delete, data: { confirm: 'Are you sure?' }, class: 'table-link text-danger', style: 'text-decoration: none;' do
+              - if can?(:destroy, cca)
+                = link_to cca_path(cca), data: { confirm: 'Are you sure you want to delete this CCA?', turbo_method: :delete, turbo_frame: '_top' }, class: 'table-link text-danger', style: 'text-decoration: none;' do
                   = bootstrap_icon 'trash', class: 'table-icon'
 
   - if @ccas.any?

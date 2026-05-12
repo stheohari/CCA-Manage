@@ -8,8 +8,8 @@
         = @cca.title
       %p
         = @cca.description
-    .cca-column{ style: "gap: 0; justify-content: flex-start; height: fit-content;" }
-      %p.cca-link
+    .cca-column#bottom-right{ style: "gap: 0; justify-content: flex-start; height: fit-content;" }
+      %p.cca-link{ style: 'wrap-text: nowrap;' }
         - if @cca.risk_assessment_url.present?
           = link_to @cca.risk_assessment_url, target: '_blank', class: 'btn-link', rel: 'noopener' do
             Risk assessment link for this CCA
@@ -17,20 +17,14 @@
         - else
           No risk assessment uploaded for this CCA.
       - if can?(:read, Budget)
-        %p.cca-link
-          %strong Budgets
-          %br
-          - if @show_budgets
-            = link_to cca_budgets_path(@cca), class: 'btn-link', rel: 'noopener' do
-              Budgets allocated to this CCA
-              = bootstrap_icon 'piggy-bank'
-          - else
-            No budgets allocated to this CCA.
-        - if can?(:manage, Budget)
+        .cca-link{ style: 'margin-top: 0.5rem;' }
           %p
-            = link_to cca_budgets_path(@cca), class: 'btn btn-sm btn-outline-secondary' do
-              = bootstrap_icon 'piggy-bank'
-              Manage Budgets
+            - if @show_budgets
+              = link_to cca_budgets_path(@cca), class: 'btn-link', rel: 'noopener' do
+                View Budgets
+                = bootstrap_icon 'piggy-bank'
+            - else
+              No budgets allocated to this CCA.
 
   -# tabs
   .cca-row
@@ -232,10 +226,11 @@
           View all CCA purchases
     .cca-column#bottom-right
       - if can?(:update, @cca)
+        -# TODO REPLACE PATH WITH EDIT PATH ONCE EXISTS
         = link_to cca_path(@cca), class: 'btn-link', rel: 'noopener' do
           Edit CCA Details
           = bootstrap_icon 'pencil'
       - if can?(:destroy, @cca)
-        = link_to cca_path(@cca), method: :delete, data: { confirm: 'Are you sure you want to delete this CCA?' }, class: 'btn-link text-danger', rel: 'noopener' do
+        = link_to cca_path(@cca), data: { confirm: 'Are you sure you want to delete this CCA?', turbo_method: :delete, turbo_frame: '_top' }, class: 'del-btn-link', rel: 'noopener' do
           Delete CCA
           = bootstrap_icon 'trash'

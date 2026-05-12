@@ -6,7 +6,7 @@
 - selected_tech_file = form_state[:tech_file_needed].to_s.presence || 'no'
 - supplier_value = form_state[:supplier].to_s
 - show_other_supplier_fields = supplier_value.casecmp('other').zero?
-- show_supplier_reason = show_other_supplier_fields || supplier_value.include?('(Not trusted)')
+- show_supplier_reason = show_other_supplier_fields || form_state[:supplier_trusted] == false
 - items = form_state[:items].presence || [{ index: 1, categories: [] }]
 
 .div

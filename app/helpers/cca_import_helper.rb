@@ -9,7 +9,7 @@ module CcaImportHelper
       NotificationService.send_to(
         users: current_user,
         title: "Failed to import #{file.original_filename}.",
-        message: 'Failed to create the CCA.',
+        message: 'Failed to create the CCA. Check that the spreadsheet has a CCA Overview sheet with title, description, and risk_assessment_url cells filled in.',
         priority: Priority::URGENT
       )
     else
@@ -20,29 +20,29 @@ module CcaImportHelper
       NotificationService.send_to(
         users: current_user,
         title: "Successfully imported #{file.original_filename}",
-        message: "Created CCA #{cca.description},
-imported #{budget_successes} budgets and skipped #{budget_failures}, imported #{user_successes}
-users and skipped #{user_failures}.",
+        message: "Created CCA #{cca.description}, imported #{budget_successes} budgets and skipped #{budget_failures}, imported #{user_successes} users and skipped #{user_failures}.",
         priority: Priority::NOT_URGENT
       )
     end
+  rescue StandardError => e
+    NotificationService.send_to(
+      users: current_user,
+      title: "Failed to import #{file.original_filename}.",
+      message: "Import error: #{e.message}",
+      priority: Priority::URGENT
+    )
   end
-  # handle_asynchronously :process_cca_xlsx_file
 
   private
 
   # Returns the CCA after creation
   def process_cca_info(sheet)
-    Cca.create(
+    cca = Cca.create(
       title: sheet.cell('A', 2),
       description: sheet.cell('B', 2),
       risk_assessment_url: sheet.cell('C', 2)
     )
-    # Needed because .create doesn't throw an exception if it can't save the
-    # CCA, but it'll still return it. We don't want to use .create! so that we
-    # can handle it gracefully in the method, but also so that it returns the
-    # created item.
-    # Cca.where(title: row[:title])
+    cca.persisted? ? cca : nil
   end
 
   # Returns nil
@@ -135,24 +135,14 @@ users and skipped #{user_failures}.",
 
       # Assigning user to the CCA
       role = TeamRole.where(role_name: row[:role].titleize).first
-      if role.nil?
-        AcademicAccess.create!(
-          user_id: imported_user.id,
-          cca_id: cca_id,
-          team_role_id: student_team_role.id,
-          assigned_user: current_user.id,
-          )
-      else
-        users_team_role = role.id
-
-        AcademicAccess.create!(
-          user_id: imported_user.id,
-          cca_id: cca_id,
-          team_role_id: users_team_role,
-          assigned_by_id: current_user.id
-        )
-        successes += 1
-      end
+      team_role_id = role&.id || student_team_role.id
+      AcademicAccess.create!(
+        user_id: imported_user.id,
+        cca_id: cca_id,
+        team_role_id: team_role_id,
+        assigned_by_id: current_user.id
+      )
+      successes += 1
     end
     [successes, failures]
   end

@@ -70,6 +70,21 @@
     border: 1px solid var(--UOS-purple);
   }
 
+  .del-btn-link {
+    color: white;
+    background: red;
+    border: 1px solid red;
+    text-decoration: none;
+
+    padding: 0.5rem;
+    border-radius: 15px;
+  }
+
+  .del-btn-link:hover {
+    color: red;
+    background: #EDBEBE;
+  }
+
 
   .custom-card {
     border: none;

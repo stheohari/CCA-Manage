@@ -102,12 +102,17 @@ RSpec.describe Ability do
       expect(subject).to be_able_to(:read, :global_purchases)
     end
 
-    it 'has a rule for reading notifications' do
-      expect(subject).to be_able_to(:read, Notification)
+    it 'has no class-level :read rule on Notification' do
+      expect(subject).not_to be_able_to(:read, Notification)
     end
 
-    it 'has a rule for updating notifications' do
-      expect(subject).to be_able_to(:update, Notification)
+    it 'has no class-level :update rule on Notification' do
+      expect(subject).not_to be_able_to(:update, Notification)
+    end
+
+    it 'cannot read an arbitrary Notification instance' do
+      notification = Notification.create!(title: 'X', message: 'Y', priority: Priority::NOT_URGENT)
+      expect(subject).not_to be_able_to(:read, notification)
     end
 
     it 'cannot read CCAs they are not attached to' do
@@ -330,6 +335,18 @@ RSpec.describe Ability do
     end
 
     it 'cannot takeover purchases in other CCAs' do
+      other = create(:user, user_type: UserType::ACADEMIC)
+      AcademicAccess.create!(user: other, cca: other_cca,
+                             team_role: team_role_student,
+                             assigned_by_id: other.id)
+      purchase = submitted_purchase(requestor: other, cca_override: other_cca)
+      expect(subject).not_to be_able_to(:takeover, purchase)
+    end
+
+    it 'cannot takeover purchases in a CCA where they are only a plain student' do
+      AcademicAccess.create!(user: user, cca: other_cca,
+                             team_role: team_role_student,
+                             assigned_by_id: user.id)
       other = create(:user, user_type: UserType::ACADEMIC)
       AcademicAccess.create!(user: other, cca: other_cca,
                              team_role: team_role_student,

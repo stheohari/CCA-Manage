@@ -38,6 +38,33 @@ class CcasController < ApplicationController
     set_sorts_ccas
   end
 
+  def destroy
+    cca = Cca.find(params[:id])
+    authorize! :destroy, cca
+    puts "cca: " + cca.inspect
+    cca.destroy!
+
+    budgets = Budget.active.where(cca_id: cca.id)
+    budgets.each do |budget|
+      budget.destroy!
+    end
+
+    academic_accesses = AcademicAccess.active.where(cca_id: cca.id)
+    academic_accesses.each do |academic_access|
+      academic_access.destroy!
+    end
+
+    purchases = Purchase.where(cca_id: cca.id)
+    purchases.each do |purchase|
+      if purchase.current_stage.in?(Purchase.withdrawable_statuses)
+        purchase.withdraw!(user: current_user)
+      end
+    end
+
+    redirect_to ccas_path,
+                alert: "CCA #{cca.title} has been deleted."
+  end
+
   # GET ccas/[id] - academics
   def show
     if current_user.user_type != UserType::STAFF && @user_cca.present?
@@ -120,7 +147,13 @@ class CcasController < ApplicationController
   def import_ccas
     authorize! :manage, Cca
 
-    helpers.uploaded_file_exists_in_params?(params)
+    unless helpers.uploaded_file_exists_in_params?(params)
+      redirect_to manage_ccas_path(tab: 'ccas-upload'),
+                  alert: I18n.t('upload.must-select-file'),
+                  status: :see_other
+      return
+    end
+
     files = helpers.get_uploaded_files(params)
     if files.empty?
       redirect_to manage_ccas_path(tab: 'ccas-upload'),
@@ -140,7 +173,7 @@ class CcasController < ApplicationController
       end
     end
     redirect_to manage_ccas_path(tab: 'ccas-upload'),
-                notice: "#{successes} files will process in the background, #{failures} files failed."
+                notice: "Processed #{successes} files; #{failures} failed. Check your notifications for per-file results."
 
   rescue StandardError
     redirect_to manage_ccas_path(tab: 'ccas-upload'),

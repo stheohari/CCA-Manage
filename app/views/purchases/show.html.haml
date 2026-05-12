@@ -125,12 +125,15 @@
               %span.fs-3.fw-bold{class: (if @item_total_cost <= @budget_data.value then "text-success" else "text-danger" end)}= number_to_currency(@item_total_cost, unit: '£')
 
           .fw-bold.small.pb-2 Supporting Documents
-          - if @purchase.risk_assessment_url.nil? and @purchase.technical_file_url.nil?
+          - effective_ra_url = @purchase.risk_assessment_url.presence || @purchase.cca&.risk_assessment_url.presence
+          - if effective_ra_url.nil? and @purchase.technical_file_url.nil?
             %p.m-0.small.text-secondary No supporting documents attached
-          - if !@purchase.risk_assessment_url.nil? then
-            %a.btn.btn-light.btn-outline-secondary{href: @purchase.risk_assessment_url}
+          - unless effective_ra_url.nil?
+            %a.btn.btn-light.btn-outline-secondary{href: effective_ra_url}
               = bootstrap_icon 'shield'
               Risk Assessment
+              - if @purchase.risk_assessment_url.blank?
+                %span.small.text-muted.ms-1 (from CCA)
           - if !@purchase.technical_file_url.nil? then
             %a.btn.btn-light.btn-outline-secondary{href: @purchase.technical_file_url}
               = bootstrap_icon 'file-earmark-text'
