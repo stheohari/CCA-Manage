@@ -85,6 +85,23 @@ module T05Permissions
       .pluck('team_roles.role_type')
   end
 
+  ELEVATED_TEAM_ROLES = [
+    RoleTypeAcademic::FINANCE_OFFICER,
+    RoleTypeAcademic::SAFETY_OFFICER,
+    RoleTypeAcademic::PROJECT_LEAD
+  ].freeze
+
+  def elevated_cca_ids
+    return [] unless finance_trained?
+
+    AcademicAccess
+      .joins(:team_role)
+      .where(user_id: id, revoked_at: nil,
+             team_roles: { role_type: ELEVATED_TEAM_ROLES })
+      .pluck(:cca_id)
+      .uniq
+  end
+
   def finance_trained?
     AssignedTraining
       .joins('INNER JOIN training_modules ON training_modules.id = assigned_trainings.training_id')

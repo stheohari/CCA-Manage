@@ -204,4 +204,72 @@ RSpec.describe T05Permissions do
       expect(user.finance_trained?).to be false
     end
   end
+
+  describe '#elevated_cca_ids' do
+    let(:other_cca) { create(:cca) }
+    let(:third_cca) { create(:cca) }
+    let(:finance_module) do
+      TrainingModule.find_or_create_by!(title: 'Finance') do |m|
+        m.description = 'Finance training'
+        m.training_type = TrainingType::FINANCE
+      end
+    end
+    let(:team_role_finance_officer) do
+      TeamRole.find_or_create_by!(role_name: 'Finance Officer', role_type: RoleTypeAcademic::FINANCE_OFFICER)
+    end
+    let(:team_role_project_lead) do
+      TeamRole.find_or_create_by!(role_name: 'Project Lead', role_type: RoleTypeAcademic::PROJECT_LEAD)
+    end
+
+    def grant_finance_training(target_user)
+      AssignedTraining.create!(training_id: finance_module.id, user_id: target_user.id,
+                               completed_at: Time.current, marker_id: target_user.id,
+                               creator_id: target_user.id)
+    end
+
+    it 'returns an empty array when the user has no AcademicAccess' do
+      grant_finance_training(user)
+      expect(user.elevated_cca_ids).to eq([])
+    end
+
+    it 'returns an empty array when the user is finance-trained but only a plain student' do
+      AcademicAccess.create!(user: user, cca: cca,
+                             team_role: team_role_student, assigned_by: user)
+      grant_finance_training(user)
+      expect(user.elevated_cca_ids).to eq([])
+    end
+
+    it 'returns an empty array when the user has an elevated role but no finance training' do
+      AcademicAccess.create!(user: user, cca: cca,
+                             team_role: team_role_finance_officer, assigned_by: user)
+      expect(user.elevated_cca_ids).to eq([])
+    end
+
+    it 'returns the CCA id when the user is finance officer + finance trained' do
+      AcademicAccess.create!(user: user, cca: cca,
+                             team_role: team_role_finance_officer, assigned_by: user)
+      grant_finance_training(user)
+      expect(user.elevated_cca_ids).to contain_exactly(cca.id)
+    end
+
+    it 'returns only the elevated CCAs for a multi-CCA member' do
+      AcademicAccess.create!(user: user, cca: cca,
+                             team_role: team_role_finance_officer, assigned_by: user)
+      AcademicAccess.create!(user: user, cca: other_cca,
+                             team_role: team_role_student, assigned_by: user)
+      AcademicAccess.create!(user: user, cca: third_cca,
+                             team_role: team_role_project_lead, assigned_by: user)
+      grant_finance_training(user)
+
+      expect(user.elevated_cca_ids).to contain_exactly(cca.id, third_cca.id)
+    end
+
+    it 'ignores revoked AcademicAccess rows' do
+      AcademicAccess.create!(user: user, cca: cca,
+                             team_role: team_role_finance_officer, assigned_by: user,
+                             revoked_at: Time.current)
+      grant_finance_training(user)
+      expect(user.elevated_cca_ids).to eq([])
+    end
+  end
 end

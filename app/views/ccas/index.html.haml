@@ -53,10 +53,9 @@
                   = bootstrap_icon 'eye', class: 'table-icon'
                   View
               - if can?(:update, cca)
-                -# TODO SWITCH TO EDIT PATH IF ADDED
-                = link_to ccas_path(cca), target: '_blank', rel: 'noopener', class: 'table-link' do
+                = link_to manage_ccas_path, target: '_blank', rel: 'noopener', class: 'table-link' do
                   = bootstrap_icon 'pencil', class: 'table-icon'
-                  Edit
+                  Manage
               - if can?(:manage, cca)
                 = link_to ccas_path(cca), method: :delete, data: { confirm: 'Are you sure?' }, class: 'table-link text-danger' do
                   = bootstrap_icon 'trash', class: 'table-icon'

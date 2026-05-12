@@ -117,6 +117,88 @@ RSpec.describe Budget do
       expect(latest.comment).to  eq('topped up')
       expect(latest.changer_id).to eq(user.id)
     end
+
+    # When we update a budget, budget_data_id should always point to the newest
+    # entry. That way, everything reads the same current value—whether they're
+    # hitting the database via the FK (like the dashboard does) or using the
+    # new reader method.
+    it 'advances budget_data_id to the freshly created BudgetDatum' do
+      budget = described_class.create_budget('100100', BudgetType::COST_CENTRE, cca.id, 1000, user.id, nil)
+      original_fk = budget.budget_data_id
+
+      budget.update_budget(2500, user.id, 'topped up')
+
+      newest = budget.budget_data.order(:id).last
+      expect(budget.reload.budget_data_id).to eq(newest.id)
+      expect(budget.budget_data_id).not_to eq(original_fk)
+    end
+  end
+
+  # Every budget has one "right now" value—the most recent entry in its history.
+  # We expose that through #current_value (the number), #current_value_record
+  # (the actual entry), and .with_current_value (a helper to avoid N+1 queries).
+  describe '#current_value (REQ-29 canonical reader)' do
+    it 'returns BigDecimal(0) when the budget has no data rows' do
+      budget = create(:budget, cca: cca)
+      expect(budget.current_value).to eq(BigDecimal('0'))
+      expect(budget.current_value_record).to be_nil
+    end
+
+    it 'returns the initial amount immediately after create_budget' do
+      budget = described_class.create_budget('200200', BudgetType::COST_CENTRE, cca.id, 1000, user.id, nil)
+      expect(budget.current_value).to eq(1000)
+    end
+
+    it 'returns the most recent value after multiple update_budget calls' do
+      budget = described_class.create_budget('200201', BudgetType::COST_CENTRE, cca.id, 1000, user.id, nil)
+      budget.update_budget(1500,    user.id, 'topped up')
+      budget.update_budget(1234.56, user.id, 'second top-up')
+
+      expect(budget.reload.current_value).to eq(BigDecimal('1234.56'))
+    end
+
+    it 'agrees with the budget_data_id FK and with budget_data.order(:id).last' do
+      budget = described_class.create_budget('200202', BudgetType::X_ACCOUNT, cca.id, 500, user.id, nil)
+      budget.update_budget(750.25, user.id, 'topped up')
+
+      via_canonical_method = budget.reload.current_value
+      via_canonical_record = budget.current_value_record.value
+      via_fk               = BudgetDatum.find(budget.budget_data_id).value
+      via_ordered_assoc    = budget.budget_data.order(:id).last.value
+
+      expect(via_canonical_method).to eq(BigDecimal('750.25'))
+      expect(via_canonical_method).to eq(via_canonical_record)
+      expect(via_canonical_method).to eq(via_fk)
+      expect(via_canonical_method).to eq(via_ordered_assoc)
+    end
+  end
+
+  describe '.with_current_value (preload helper)' do
+    it 'returns budgets and lets each one answer current_value without a per-budget query' do
+      first  = described_class.create_budget('300300', BudgetType::COST_CENTRE, cca.id, 100, user.id, nil)
+      second = described_class.create_budget('300301', BudgetType::X_ACCOUNT,   cca.id, 200, user.id, nil)
+      first.update_budget(150, user.id, nil)
+      second.update_budget(250, user.id, nil)
+
+      budgets = described_class.with_current_value.where(id: [first.id, second.id]).to_a
+      values  = budgets.map(&:current_value)
+
+      expect(values).to contain_exactly(BigDecimal('150'), BigDecimal('250'))
+    end
+  end
+
+  # The decorator needs to behave the same way as the model—if someone calls
+  # budget.decorate.current_value in a view, they should get the exact same
+  # answer as calling it on the model itself.
+  describe 'BudgetDecorator surface alignment' do
+    it 'budget.decorate.current_value matches Budget#current_value' do
+      budget = described_class.create_budget('400400', BudgetType::COST_CENTRE, cca.id, 1000, user.id, nil)
+      budget.update_budget(2000, user.id, nil)
+
+      decorated = budget.decorate
+      expect(decorated.current_value).to eq(budget.reload.current_value)
+      expect(decorated.current_value).to eq(BigDecimal('2000'))
+    end
   end
 
   describe '.create_budget' do

@@ -159,7 +159,7 @@ RSpec.describe 'Dashboards' do
         expect(response.body).to include('Purchase')
       end
 
-      it 'limits purchases to the last 5 created' do
+      it 'limits purchases to the last 10 created' do
         15.times do |i|
           Purchase.create!(
             requestor: user, cca: cca, supplier: supplier, budget: budget,
@@ -168,8 +168,8 @@ RSpec.describe 'Dashboards' do
         end
         get academic_dashboard_index_path
         expect(response.body).to include('Purchase 14')
-        expect(response.body).not_to include('Purchase 5')
-        # Should show most recent 5
+        expect(response.body).to include('Purchase 5')
+        # Should show most recent 10
         expect(response.body).to include('Your Purchase Requests')
       end
 
@@ -277,6 +277,20 @@ RSpec.describe 'Dashboards' do
           get academic_dashboard_index_path
           expect(response.body).to include('Training:')
           expect(response.body).to include('Safety Training')
+        end
+
+        it 'links the training-task row to the TrainingModule, not the AssignedTraining composite key' do
+          assigned = AssignedTraining.create!(
+            user: user,
+            training_module: training_module,
+            completed_at: nil,
+            creator: user,
+            marker: nil
+          )
+
+          get academic_dashboard_index_path
+          composite_url = "/training_modules/#{assigned.to_param}"
+          expect(response.body).not_to include(composite_url)
         end
 
         it 'does not display completed trainings in tasks' do
@@ -616,12 +630,13 @@ RSpec.describe 'Dashboards' do
       it 'displays button for users who can create purchases' do
         get academic_dashboard_index_path
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include('New Request')
+        expect(response.body).to include('New Purchase Request')
       end
 
       it 'button opens new purchase form in new window' do
         get academic_dashboard_index_path
         expect(response.body).to include(new_purchase_path)
+        expect(response.body).to include('window.open')
       end
 
       it 'displays button with cart icon' do

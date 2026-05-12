@@ -1,0 +1,22 @@
+:plain
+  Purchase Request Escalated
+  ==========================
+  
+  Hello,
+  
+  A purchase request from #{@purchase.cca.title} has been escalated for review.
+  
+  Request Details
+  - Description: #{@purchase.brief_description}
+  - Requestor: #{@purchase.requestor.full_name} (@#{@purchase.requestor.username})
+  - Current stage: #{Stage.humanise(@purchase.current_stage)}
+  
+  Escalation Details
+  - Escalated by: #{@escalator.full_name} (@#{@escalator.username})
+  - Reason: #{@comment}
+  
+  View this request in CCAManage:
+  #{@url}
+  
+  ---
+  This is an automated message from CCAManage. Please do not reply directly.

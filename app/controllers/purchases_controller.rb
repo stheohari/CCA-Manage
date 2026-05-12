@@ -7,7 +7,7 @@ class PurchasesController < ApplicationController
   # load_and_authorize_resource except: %i[pending]
   before_action :load_purchase,
                 only: %i[approve decline request_more_info send_back withdraw mark_ordered mark_unable_to_order
-                         takeover]
+                         takeover escalate]
   before_action :block_if_awaiting_student_response, only: %i[approve decline request_more_info send_back]
 
   PURCHASE_FIELDS = %i[
@@ -20,6 +20,7 @@ class PurchasesController < ApplicationController
     risk_ass_url
     tech_file_url
     supplier_reason
+    supplier_trusted
     total_quantity
     total_cost
   ].freeze
@@ -40,11 +41,6 @@ class PurchasesController < ApplicationController
     :vat_included,
     { category: {} }
   ].freeze
-
-  def index
-    @purchases = Purchase.all
-    flash.now[:alert] = params[:alert] if params[:alert]
-  end
 
   def show
     id = params[:id]
@@ -100,7 +96,7 @@ class PurchasesController < ApplicationController
 
         pdf = PurchaseOrderPdf.new(@purchase)
         send_data pdf.render,
-                  filename: "EpiManage-Purchase-#{@purchase.id}-#{Date.current}.pdf",
+                  filename: "CCAManage-Purchase-#{@purchase.id}-#{Date.current}.pdf",
                   type: 'application/pdf',
                   disposition: 'attachment'
       end
@@ -126,6 +122,7 @@ class PurchasesController < ApplicationController
                    .joins(:current_step)
                    .merge(ApprovalStep.pending)
                    .where.not(id: Purchase.awaiting_student_response)
+                   .includes(:cca, :requestor, :supplier, :purchase_logs, :approval_steps, items: :item_logs)
                    .ransack(global_search_params)
       @q.sorts = 'updated_at asc' if @q.sorts.empty?
 
@@ -134,6 +131,7 @@ class PurchasesController < ApplicationController
       @q = Purchase.accessible_by(current_ability, :mark_ordered)
                    .joins(:current_step)
                    .merge(ApprovalStep.pending)
+                   .includes(:cca, :requestor, :supplier, :purchase_logs, :approval_steps, items: :item_logs)
                    .ransack(global_search_params)
       @q.sorts = 'updated_at asc' if @q.sorts.empty?
 
@@ -163,6 +161,7 @@ class PurchasesController < ApplicationController
         alert: 'You are not currently authorised to make purchase requests.
           Contact a system admin if this is unexpected.'
       )
+      return
     end
 
     @purchase = Purchase.new
@@ -265,13 +264,15 @@ class PurchasesController < ApplicationController
           product_url: item_payload[:product_url],
           quantity: item_payload[:quantity],
           unit_cost: item_payload[:unit_cost],
-          vat_included: item_payload[:vat_included]
+          vat_included: item_payload[:vat_included],
+          is_original_purchase: true
         )
 
         item_payload[:categories].each do |category|
           item.item_categories.create!(
             category: category,
-            log_creator_id: current_user.id
+            log_creator_id: current_user.id,
+            is_original_purchase: true,
           )
         end
       end
@@ -389,11 +390,12 @@ class PurchasesController < ApplicationController
             product_url: item_payload[:product_url],
             quantity: item_payload[:quantity],
             unit_cost: item_payload[:unit_cost],
-            vat_included: item_payload[:vat_included]
+            vat_included: item_payload[:vat_included],
+            log_creator_id: current_user.id
           )
 
           item_payload[:categories].each do |category|
-            item.item_categories.create!(category: category, log_creator_id: current_user.id)
+            item.item_categories.create!(category: category, log_creator_id: current_user.id, is_original_purchase: true)
           end
         end
       end
@@ -622,6 +624,41 @@ class PurchasesController < ApplicationController
     redirect_to @purchase, alert: "Could not mark as unable to order: #{e.message}"
   end
 
+  # Reviewer escalates a stalled request to the CCA's Academic Leads.
+  # Reason required. Recipients = Academic Leads + requestor + previous
+  # requestor (if any), excluding the escalator. Email is queued via
+  # delayed_job so the controller returns immediately.
+  def escalate
+    authorize! :escalate, @purchase
+
+    comment = params[:comment].to_s.strip
+    if comment.blank?
+      redirect_to @purchase, alert: 'A reason is required when escalating a request.'
+      return
+    end
+
+    if @purchase.escalated?
+      redirect_to @purchase, alert: 'This request has already been escalated.'
+      return
+    end
+
+    if @purchase.cca.academic_leads.empty?
+      redirect_to @purchase,
+                  alert: 'Cannot escalate: this CCA has no Academic Lead assigned. Please contact a system administrator.'
+      return
+    end
+
+    recipients = @purchase.escalation_recipients(excluding: current_user)
+
+    @purchase.escalate!(escalator: current_user, comment: comment)
+    EscalationMailer.notify_academic_leads(@purchase, recipients).deliver_later
+
+    redirect_to @purchase,
+                notice: "Request escalated. #{recipients.size} #{'recipient'.pluralize(recipients.size)} will be notified by email."
+  rescue ActiveRecord::RecordInvalid, RuntimeError => e
+    redirect_to @purchase, alert: "Could not escalate: #{e.message}"
+  end
+
   # Elevated student (Finance Officer / Safety Officer / Project Lead with
   # finance training) takes over another student's request (REQ-22).
   # Reason required. Original requestor is notified and loses edit/withdraw
@@ -640,7 +677,9 @@ class PurchasesController < ApplicationController
         new_requestor: current_user,
         comment: comment
       )
+      displaced_user = User.find(displaced_requestor_id)
       notify_displaced_requestor(displaced_requestor_id, comment)
+      TakeoverMailer.takeover_notice(@purchase, current_user, displaced_user, comment).deliver_later
     end
 
     redirect_to @purchase, notice: 'Purchase request taken over. The original requestor has been notified.'
@@ -895,6 +934,16 @@ class PurchasesController < ApplicationController
     normalise_text(value.to_s.split.first, max_length: 100).to_s
   end
 
+  def derive_supplier_trusted(typed_value)
+    return nil if typed_value.blank?
+    return nil if typed_value.to_s.casecmp('other').zero?
+
+    code = extract_supplier_code(typed_value)
+    return nil if code.blank?
+
+    Supplier.active.find_by('LOWER(supplier_code) = ?', code.downcase)&.trusted
+  end
+
   def default_form_state
     {
       brief_description: nil,
@@ -906,6 +955,7 @@ class PurchasesController < ApplicationController
       tech_file_url: nil,
       purpose: nil,
       supplier: nil,
+      supplier_trusted: nil,
       other_supplier: nil,
       other_supplier_code: nil,
       supplier_reason: nil,
@@ -941,6 +991,7 @@ class PurchasesController < ApplicationController
       tech_file_url: normalise_text(permitted_purchase[:tech_file_url], max_length: 2000),
       purpose: normalise_text(permitted_purchase[:purpose], max_length: 1000),
       supplier: normalise_text(selected_supplier_value(source_params), max_length: 255),
+      supplier_trusted: derive_supplier_trusted(selected_supplier_value(source_params)),
       other_supplier: normalise_text(permitted_supplier[:other_supplier], max_length: 255),
       other_supplier_code: normalise_text(permitted_supplier[:other_supplier_code], max_length: 100),
       supplier_reason: normalise_text(permitted_purchase[:supplier_reason], max_length: 500),
@@ -980,6 +1031,7 @@ class PurchasesController < ApplicationController
       tech_file_url: purchase.technical_file_url,
       purpose: purchase.purpose,
       supplier: supplier_value,
+      supplier_trusted: purchase.supplier&.trusted,
       other_supplier: nil,
       other_supplier_code: nil,
       supplier_reason: purchase.untrusted_supplier_reason,

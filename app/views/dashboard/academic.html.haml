@@ -51,7 +51,7 @@
                     %td
                       = "Training: #{task.training_module.title}"
                     %td.centered
-                      = link_to training_module_path(task), target: '_blank', class: 'table-link', rel: 'noopener' do
+                      = link_to training_module_path(task.training_module), target: '_blank', class: 'table-link', rel: 'noopener' do
                         = bootstrap_icon 'box-arrow-up-right'
                     %td.centered
                       = task.updated_at.strftime('%d/%m/%y')

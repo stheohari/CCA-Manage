@@ -6,7 +6,7 @@
 - selected_tech_file = form_state[:tech_file_needed].to_s.presence || 'no'
 - supplier_value = form_state[:supplier].to_s
 - show_other_supplier_fields = supplier_value.casecmp('other').zero?
-- show_supplier_reason = show_other_supplier_fields || supplier_value.include?('(Not trusted)')
+- show_supplier_reason = show_other_supplier_fields || form_state[:supplier_trusted] == false
 - items = form_state[:items].presence || [{ index: 1, categories: [] }]
 
 .div
@@ -71,6 +71,7 @@
         .form-column
           %label{for: 'supplier'} Search for product supplier (enter 'Other' if supplier is not on the list):
           %input.form-input-sm{ type: 'search', name: 'supplier[selected]', id: 'supplier', list: 'suppliers', placeholder: 'Search for supplier', title: 'Click white cross to clear', value: supplier_value }
+          = hidden_field_tag 'purchase[supplier_trusted]', form_state[:supplier_trusted].to_s
           %datalist{id: 'suppliers'}
 
         .form-column.other{ style: "display: #{show_other_supplier_fields ? 'flex' : 'none'};" }

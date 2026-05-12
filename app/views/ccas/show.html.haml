@@ -18,7 +18,7 @@
           No risk assessment uploaded for this CCA.
       %p.cca-link
         - if @show_budgets
-          = link_to root_path, target: '_blank', class: 'table-link', rel: 'noopener' do
+          = link_to cca_budgets_path(@cca), class: 'table-link', rel: 'noopener' do
             Budgets allocated to this CCA
             = bootstrap_icon 'piggy-bank'
         - elsif can?(:read, Budget)
@@ -214,13 +214,13 @@
                               )
                         %td.centered
                           - if activity.is_a?(PurchaseLog) || activity.is_a?(ApprovalStep)
-                            = link_to purchase_path(activity.purchase), target: '_blank', class: 'table-link', rel: 'noopener' do
+                            = link_to purchase_path(activity.purchase), class: 'table-link', rel: 'noopener' do
                               = bootstrap_icon 'box-arrow-up-right'
                           - elsif activity.is_a?(BudgetDatum)
-                            = link_to root_path, target: '_blank', class: 'table-link', rel: 'noopener' do
+                            = link_to cca_budgets_path(@cca, activity.budget), class: 'table-link', rel: 'noopener' do
                               = bootstrap_icon 'box-arrow-up-right'
                           - elsif activity.is_a?(ItemLog)
-                            = link_to purchase_path(activity.item.purchase), target: '_blank', class: 'table-link', rel: 'noopener' do
+                            = link_to purchase_path(activity.item.purchase), class: 'table-link', rel: 'noopener' do
                               = bootstrap_icon 'box-arrow-up-right'
                         %td.centered
                           = activity.created_at.strftime('%d/%m/%y %H:%M')
@@ -241,8 +241,8 @@
           View all CCA purchases
     .cca-column#bottom-right
       - if can?(:update, @cca)
-        = link_to cca_path(@cca), class: 'table-link', rel: 'noopener' do
-          Edit CCA Details
+        = link_to manage_ccas_path, class: 'table-link', rel: 'noopener' do
+          Manage CCAs
           = bootstrap_icon 'pencil'
       - if can?(:destroy, @cca)
         = link_to cca_path(@cca), method: :delete, data: { confirm: 'Are you sure you want to delete this CCA?' }, class: 'table-link text-danger', rel: 'noopener' do

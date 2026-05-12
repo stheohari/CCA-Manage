@@ -34,7 +34,7 @@ RSpec.describe 'Items (Global Purchases)', type: :request do
       Item.create!(
         purchase: ordered_purchase, description: 'Visible Item',
         product_code: 'VIS-1', product_url: 'https://example.com',
-        quantity: 1, unit_cost: 50.0, vat_included: true
+        quantity: 1, unit_cost: 50.0, vat_included: true, is_original_purchase: true,
       )
       get items_path
       expect(response.body).to include('Visible Item')
@@ -49,7 +49,7 @@ RSpec.describe 'Items (Global Purchases)', type: :request do
       Item.create!(
         purchase: pending_purchase, description: 'Hidden Item',
         product_code: 'HID-1', product_url: 'https://example.com',
-        quantity: 1, unit_cost: 10.0, vat_included: true
+        quantity: 1, unit_cost: 10.0, vat_included: true, is_original_purchase: true
       )
       get items_path
       expect(response.body).not_to include('Hidden Item')
@@ -59,7 +59,7 @@ RSpec.describe 'Items (Global Purchases)', type: :request do
       Item.create!(
         purchase: ordered_purchase, description: 'Raspberry Pi',
         product_code: 'RPI-5', product_url: 'https://example.com',
-        quantity: 1, unit_cost: 70.0, vat_included: true
+        quantity: 1, unit_cost: 70.0, vat_included: true, is_original_purchase: true
       )
       get items_path, params: { q: { product_code_or_description_or_purchase_supplier_supplier_name_cont: 'RPI' } }
       expect(response).to have_http_status(:ok)
