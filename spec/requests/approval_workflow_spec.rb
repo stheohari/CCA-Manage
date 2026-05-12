@@ -285,4 +285,59 @@ RSpec.describe 'Approval Workflow', type: :request do
       expect(purchase.reload.current_stage).to eq(Stage::MEE_FINANCE_REVIEW)
     end
   end
+
+  describe 'GET /purchases/pending' do
+    let(:safety_reviewer) do
+      user = create(:user, user_type: UserType::STAFF)
+      StaffAccess.create!(user: user, role: RoleMee::SAFETY_TEAM, assigned_by: user)
+      user
+    end
+    let(:student) { create(:user, user_type: UserType::ACADEMIC) }
+    let(:cca) { create(:cca, title: 'Robotics Society') }
+    let(:supplier) { create(:supplier, supplier_name: 'Acme Components Ltd', supplier_code: 'ACME-1') }
+    let(:budget) do
+      Budget.create_budget('900900', BudgetType::COST_CENTRE, cca.id, 5000, student.id, nil)
+    end
+    let(:team_role_student) do
+      TeamRole.find_or_create_by!(role_name: 'Student', role_type: RoleTypeAcademic::STUDENT)
+    end
+    let(:pending_purchase) do
+      Purchase.create!(
+        requestor: student, cca: cca, supplier: supplier, budget: budget,
+        brief_description: 'Bearings for chassis', purpose: 'Build season'
+      ).tap do |p|
+        step = ApprovalStep.create!(purchase: p, stage: Stage::MEE_SAFETY_REVIEW)
+        p.update!(approval_step_id: step.id)
+        Item.create!(purchase: p, description: 'Ball bearing', product_code: 'BB-1',
+                     product_url: 'https://example.com/bb', quantity: 4,
+                     unit_cost: 12.50, vat_included: true, is_original_purchase: true)
+      end
+    end
+
+    before do
+      AcademicAccess.create!(user: student, cca: cca, team_role: team_role_student, assigned_by: student)
+      pending_purchase
+      login_as(safety_reviewer, scope: :user)
+    end
+
+    it 'renders a Supplier column header' do
+      get pending_purchases_path
+      expect(response.body).to match(/<th[^>]*>\s*Supplier\s*</)
+    end
+
+    it 'renders a Total Cost column header' do
+      get pending_purchases_path
+      expect(response.body).to match(/<th[^>]*>\s*Total Cost\s*</)
+    end
+
+    it 'shows the supplier name in the row body' do
+      get pending_purchases_path
+      expect(response.body).to include('Acme Components Ltd')
+    end
+
+    it 'shows the total cost in the row body' do
+      get pending_purchases_path
+      expect(response.body).to include('£50.00')
+    end
+  end
 end

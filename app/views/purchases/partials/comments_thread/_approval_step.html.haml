@@ -13,11 +13,13 @@
           %small.text-muted
             = get_datetime_long(item.updated_at)
 
-      %h5{ class: (item.reviewer.present? ? 'mb-2' : 'text-muted mb-2') }
+      %h5{ class: ((item.reviewer.present? || item.reviewer_action == ReviewerAction::WITHDRAW) ? 'mb-2' : 'text-muted mb-2') }
         - if awaiting_changes
           Awaiting Changes
         - else
-          - if item.reviewer.present?
+          - if item.reviewer_action == ReviewerAction::WITHDRAW
+            = item.purchase.withdrawn_by&.username
+          - elsif item.reviewer.present?
             = item.reviewer.username
           - elsif is_current && item.stage == Stage::ORDER_APPROVED
             Purchase Pending

@@ -1,10 +1,5 @@
 # frozen_string_literal: true
 
-# == class for reviewer action enum
-# Approve, Decline (comment required), Request More Info (comment required),
-#    Send to Previous Stage (comment required, dropdown to select which stage)
-#    Withdraw (done by student, comment required)
-
 class ReviewerAction
   VALUES = [
     APPROVE = 'approve',
@@ -33,43 +28,26 @@ class ReviewerAction
   end
 
   def self.humanise_past_tense(value)
-    nil unless valid?(value)
     case value
-    when 'approve'
-      'Approved'
-    when 'decline'
-      'Declined'
-    when 'request_more_info'
-      'Requested More Info'
-    when 'send_to_previous_stage'
-      'Sent to Previous Stage'
-    when 'withdraw'
-      'Withdrawn'
-    when 'unable_to_order'
-      'Unable to Order'
-    else
-      raise(ArgumentError, "Invalid value for humanisation: #{value}")
+    when 'approve' then 'Approved'
+    when 'decline' then 'Declined'
+    when 'request_more_info' then 'Requested More Info'
+    when 'send_to_previous_stage' then 'Sent to Previous Stage'
+    when 'withdraw' then 'Withdrawn'
+    when 'unable_to_order' then 'Unable to Order'
+    else raise(ArgumentError, "Invalid value for humanisation: #{value}")
     end
   end
 
   def self.humanise(value)
-    nil unless valid?(value)
-
     case value
-    when 'approve'
-      'Approve'
-    when 'decline'
-      'Decline'
-    when 'request_more_info'
-      'Request More Info'
-    when 'send_to_previous_stage'
-      'Send to Previous Stage'
-    when 'withdraw'
-      'Withdraw'
-    when 'unable_to_order'
-      'Unable to Order'
-    else
-      raise(ArgumentError, "Invalid value for humanisation: #{value}")
+    when 'approve' then 'Approve'
+    when 'decline' then 'Decline'
+    when 'request_more_info' then 'Request More Info'
+    when 'send_to_previous_stage' then 'Send to Previous Stage'
+    when 'withdraw' then 'Withdraw'
+    when 'unable_to_order' then 'Unable to Order'
+    else raise(ArgumentError, "Invalid value for humanisation: #{value}")
     end
   end
 end

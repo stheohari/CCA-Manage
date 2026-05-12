@@ -289,6 +289,32 @@ RSpec.describe 'Purchase state machine', type: :model do
     end
   end
 
+  describe '#withdraw! records the actor on Purchase, not on ApprovalStep' do
+    let(:student)    { create(:user, user_type: UserType::ACADEMIC) }
+    let(:cca)        { create(:cca) }
+    let(:supplier)   { create(:supplier) }
+    let(:budget) do
+      Budget.create_budget('700700', BudgetType::COST_CENTRE, cca.id, 1000, student.id, nil)
+    end
+    let(:purchase) do
+      Purchase.create!(
+        requestor: student, cca: cca, supplier: supplier, budget: budget,
+        brief_description: 'To withdraw', purpose: 'test'
+      ).tap do |p|
+        ApprovalStep.create!(purchase: p, stage: Stage::MEE_SAFETY_REVIEW)
+        p.update!(approval_step_id: p.approval_steps.last.id)
+      end
+    end
+
+    it 'sets withdrawn_by_id on the Purchase and leaves reviewer_id nil on the step' do
+      purchase.withdraw!(user: student, comment: 'changed mind')
+
+      expect(purchase.reload.withdrawn_by_id).to eq(student.id)
+      expect(purchase.current_step.reload.reviewer_id).to be_nil
+      expect(purchase.current_step.reviewer_action).to eq(ReviewerAction::WITHDRAW)
+    end
+  end
+
   describe '#withdraw! refuses to re-withdraw' do
     let(:student)  { create(:user, user_type: UserType::ACADEMIC) }
     let(:cca)      { create(:cca) }
@@ -308,6 +334,37 @@ RSpec.describe 'Purchase state machine', type: :model do
       purchase.withdraw!(user: student, comment: 'first')
       expect { purchase.withdraw!(user: student, comment: 'second') }
         .to raise_error('Already withdrawn')
+    end
+  end
+
+  describe '#mark_unable_to_order! uses UNABLE_TO_ORDER, not DECLINE' do
+    let(:technician) do
+      tech = create(:user, user_type: UserType::STAFF)
+      StaffAccess.create!(user: tech, role: RoleMee::CCA_TECHNICIAN, assigned_by: tech)
+      tech
+    end
+    let(:student)    { create(:user, user_type: UserType::ACADEMIC) }
+    let(:cca)        { create(:cca) }
+    let(:supplier)   { create(:supplier) }
+    let(:budget) do
+      Budget.create_budget('700701', BudgetType::COST_CENTRE, cca.id, 1000, student.id, nil)
+    end
+    let(:approved_purchase) do
+      Purchase.create!(
+        requestor: student, cca: cca, supplier: supplier, budget: budget,
+        brief_description: 'Out of stock', purpose: 'test'
+      ).tap do |p|
+        step = ApprovalStep.create!(purchase: p, stage: Stage::ORDER_APPROVED)
+        p.update!(approval_step_id: step.id)
+      end
+    end
+
+    it 'writes reviewer_action = unable_to_order to the previous step, not decline' do
+      approved_purchase.mark_unable_to_order!(user: technician, comment: 'supplier sold out')
+
+      previous_step = approved_purchase.approval_steps.where(stage: Stage::ORDER_APPROVED).last
+      expect(previous_step.reviewer_action).to eq(ReviewerAction::UNABLE_TO_ORDER)
+      expect(previous_step.reviewer_action).not_to eq(ReviewerAction::DECLINE)
     end
   end
 

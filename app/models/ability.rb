@@ -173,6 +173,7 @@ class Ability
 
     # Import trusted supplier list via CSV (REQ-10)
     can :import, Supplier
+    can :manage, Supplier
 
     # Finance Staff should still have access to all information
     can :read, TrainingModule
@@ -235,6 +236,7 @@ class Ability
 
     # Supplier Import
     can :import, Supplier
+    can :manage, Supplier
   end
 
   # =================================================================

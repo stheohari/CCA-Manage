@@ -23,24 +23,24 @@ module PurchasesHelper
   #   to a purchase request (i.e. reviewed or edited)
   def get_recent_editor(purchase)
     recent_actions = [
-      purchase.approval_steps.reviewer_present.order(updated_at: :desc).first,
-      purchase.purchase_logs.order(updated_at: :desc).first,
-      ItemLog.where(item_id: purchase.item_ids).order(updated_at: :desc).first
+      purchase.approval_steps.select { |s| s.reviewer_id.present? }.max_by(&:updated_at),
+      purchase.purchase_logs.max_by(&:updated_at),
+      purchase.items.flat_map(&:item_logs).max_by(&:updated_at)
     ].compact
 
     recent = recent_actions.max_by(&:updated_at)
 
-    return "Unknown" unless recent
+    return 'Unknown' unless recent
 
-    editor = recent.class == ApprovalStep ? recent.reviewer : recent.creator
+    editor = recent.is_a?(ApprovalStep) ? recent.reviewer : recent.creator
 
-    return "Unknown" unless editor
+    return 'Unknown' unless editor
 
-    if editor.user_type == UserType::ACADEMIC
-      user_msg = editor.id == purchase.requestor_id ? 'Requestor' : 'Academic'
-    else
-      user_msg = editor.id == current_user.id ? 'You' : 'Staff'
-    end
+    user_msg = if editor.user_type == UserType::ACADEMIC
+                 editor.id == purchase.requestor_id ? 'Requestor' : 'Academic'
+               else
+                 editor.id == current_user.id ? 'You' : 'Staff'
+               end
 
     "#{editor.name_with_initial} (#{user_msg})"
   end
