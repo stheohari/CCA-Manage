@@ -20,6 +20,7 @@ class PurchasesController < ApplicationController
     risk_ass_url
     tech_file_url
     supplier_reason
+    supplier_trusted
     total_quantity
     total_cost
   ].freeze
@@ -121,6 +122,7 @@ class PurchasesController < ApplicationController
                    .joins(:current_step)
                    .merge(ApprovalStep.pending)
                    .where.not(id: Purchase.awaiting_student_response)
+                   .includes(:cca, :requestor, :supplier, :purchase_logs, :approval_steps, items: :item_logs)
                    .ransack(global_search_params)
       @q.sorts = 'updated_at asc' if @q.sorts.empty?
 
@@ -129,6 +131,7 @@ class PurchasesController < ApplicationController
       @q = Purchase.accessible_by(current_ability, :mark_ordered)
                    .joins(:current_step)
                    .merge(ApprovalStep.pending)
+                   .includes(:cca, :requestor, :supplier, :purchase_logs, :approval_steps, items: :item_logs)
                    .ransack(global_search_params)
       @q.sorts = 'updated_at asc' if @q.sorts.empty?
 
@@ -931,6 +934,16 @@ class PurchasesController < ApplicationController
     normalise_text(value.to_s.split.first, max_length: 100).to_s
   end
 
+  def derive_supplier_trusted(typed_value)
+    return nil if typed_value.blank?
+    return nil if typed_value.to_s.casecmp('other').zero?
+
+    code = extract_supplier_code(typed_value)
+    return nil if code.blank?
+
+    Supplier.active.find_by('LOWER(supplier_code) = ?', code.downcase)&.trusted
+  end
+
   def default_form_state
     {
       brief_description: nil,
@@ -942,6 +955,7 @@ class PurchasesController < ApplicationController
       tech_file_url: nil,
       purpose: nil,
       supplier: nil,
+      supplier_trusted: nil,
       other_supplier: nil,
       other_supplier_code: nil,
       supplier_reason: nil,
@@ -977,6 +991,7 @@ class PurchasesController < ApplicationController
       tech_file_url: normalise_text(permitted_purchase[:tech_file_url], max_length: 2000),
       purpose: normalise_text(permitted_purchase[:purpose], max_length: 1000),
       supplier: normalise_text(selected_supplier_value(source_params), max_length: 255),
+      supplier_trusted: derive_supplier_trusted(selected_supplier_value(source_params)),
       other_supplier: normalise_text(permitted_supplier[:other_supplier], max_length: 255),
       other_supplier_code: normalise_text(permitted_supplier[:other_supplier_code], max_length: 100),
       supplier_reason: normalise_text(permitted_purchase[:supplier_reason], max_length: 500),
@@ -1016,6 +1031,7 @@ class PurchasesController < ApplicationController
       tech_file_url: purchase.technical_file_url,
       purpose: purchase.purpose,
       supplier: supplier_value,
+      supplier_trusted: purchase.supplier&.trusted,
       other_supplier: nil,
       other_supplier_code: nil,
       supplier_reason: purchase.untrusted_supplier_reason,

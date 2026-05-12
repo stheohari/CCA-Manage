@@ -59,7 +59,7 @@ class TrainingModule < ApplicationRecord
   end
 
   def last_used
-    assigned_trainings.active.completed.order(:updated_at).first
+    assigned_trainings.active.completed.order(updated_at: :desc).first
   end
   
   def destroy

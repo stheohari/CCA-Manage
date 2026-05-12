@@ -386,4 +386,73 @@ RSpec.describe 'Purchases' do
       expect(response.body).not_to include('No supporting documents attached')
     end
   end
+
+  describe 'budget dropdown on /purchases/new' do
+    let(:owner) { create(:user, user_type: UserType::ACADEMIC) }
+    let(:cca_a) { create(:cca, title: 'Robotics') }
+    let(:cca_b) { create(:cca, title: 'Formula Student') }
+    let(:team_role_student) do
+      TeamRole.find_or_create_by!(role_name: 'Student', role_type: RoleTypeAcademic::STUDENT)
+    end
+    let(:finance_module) do
+      TrainingModule.find_or_create_by!(title: 'Finance', description: 'Finance training',
+                                        training_type: TrainingType::FINANCE)
+    end
+
+    before do
+      AcademicAccess.create!(user: owner, cca: cca_a, team_role: team_role_student, assigned_by: owner)
+      AcademicAccess.create!(user: owner, cca: cca_b, team_role: team_role_student, assigned_by: owner)
+      AssignedTraining.create!(user: owner, training_module: finance_module,
+                               completed_at: Time.current, creator: owner, marker: owner)
+      Budget.create_budget('100100', BudgetType::COST_CENTRE, cca_a.id, 1000, owner.id, 'Travel only')
+      Budget.create_budget('200200', BudgetType::COST_CENTRE, cca_b.id, 2000, owner.id, nil)
+      login_as(owner, scope: :user)
+    end
+
+    it 'lists budgets from the session-selected CCA, not just ccas.first' do
+      session_cca_id = cca_b.id
+      get root_path
+      patch current_cca_path, params: { cca_id: session_cca_id }
+      get new_purchase_path
+      expect(response.body).to include('200200')
+      expect(response.body).not_to include('100100')
+    end
+
+    it 'shows the spending restriction text when budget.purpose is present' do
+      get new_purchase_path
+      expect(response.body).to include('Travel only')
+    end
+
+    it 'shows the current budget value, not 0' do
+      get new_purchase_path
+      expect(response.body).to include('£1,000.00').or include('£1000')
+    end
+  end
+
+  describe 'supplier trusted flag derived server-side' do
+    let(:owner) { create(:user, user_type: UserType::ACADEMIC) }
+    let(:cca) { create(:cca) }
+    let(:team_role_student) do
+      TeamRole.find_or_create_by!(role_name: 'Student', role_type: RoleTypeAcademic::STUDENT)
+    end
+    let!(:untrusted_supplier) do
+      create(:supplier, supplier_name: 'Sketchy Supplies', supplier_code: 'SK-1', trusted: false)
+    end
+    let(:finance_module) do
+      TrainingModule.find_or_create_by!(title: 'Finance', description: 'Finance training',
+                                        training_type: TrainingType::FINANCE)
+    end
+
+    before do
+      AcademicAccess.create!(user: owner, cca: cca, team_role: team_role_student, assigned_by: owner)
+      AssignedTraining.create!(user: owner, training_module: finance_module,
+                               completed_at: Time.current, creator: owner, marker: owner)
+      login_as(owner, scope: :user)
+    end
+
+    it 'reveals the supplier_reason field when the typed supplier is non-trusted, even if the label string is changed' do
+      post purchases_path, params: { supplier: { selected: 'SK-1 (Whatever Label Format)' } }
+      expect(response.body).to match(/id=["']reason["'][^>]*style=["'][^"']*display:\s*flex/)
+    end
+  end
 end

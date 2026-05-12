@@ -51,8 +51,8 @@ module CsvHelper
     # https://github.com/tilo/smarter_csv/blob/main/docs/migrating_from_csv.md#row-by-row-iteration
     # https://mattboldt.com/importing-massive-data-into-rails/
 
-    # Using a set allows us to check for duplicates nicely
-    items = Set.new
+    items = []
+    seen_codes = Set.new
     success = 0
     failures = 0
 
@@ -64,13 +64,13 @@ module CsvHelper
             next
           end
 
-          # Duplicates within the same file protection
-          if items.include?(row[:supplier_code])
+          if seen_codes.include?(row[:supplier_code])
             failures += 1
           else
             row[:trusted] = false if row[:trusted].nil?
-            success += 1
+            seen_codes << row[:supplier_code]
             items << row
+            success += 1
           end
         end
       end
