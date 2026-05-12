@@ -237,9 +237,7 @@ class DashboardController < ApplicationController
 
     total_budget = BudgetDatum.where(id: Budget.active.select(:budget_data_id)).sum(:value)
 
-    spend_sql = <<-SQL.squish
-      items.quantity * items.unit_cost * CASE WHEN items.vat_included THEN 1.0 ELSE 1.2 END
-    SQL
+    spend_sql = 'items.quantity * items.unit_cost'
 
     total_spend = Item.joins(purchase: :current_step)
                       .where(approval_steps: { stage: Stage::ORDER_PLACED })

@@ -770,6 +770,17 @@ RSpec.describe 'Dashboards' do
         get global_manager_dashboard_index_path
         expect(response.body).to include('Robotics Society')
       end
+
+      it 'does not add VAT on top of the unit cost' do
+        ApprovalStep.create!(purchase: ordered_purchase, stage: Stage::ORDER_PLACED)
+        Item.create!(purchase: ordered_purchase, description: 'No-VAT widget', product_code: 'NV-1',
+                     product_url: 'https://example.com/nv', quantity: 10,
+                     unit_cost: 5, vat_included: false, is_original_purchase: true)
+
+        get global_manager_dashboard_index_path
+        expect(response.body).to include('£100.00')
+        expect(response.body).not_to include('£120.00')
+      end
     end
   end
 
