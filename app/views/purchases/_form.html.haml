@@ -70,6 +70,14 @@
         = hidden_field_tag 'purchase[supplier_trusted]', form_state[:supplier_trusted].to_s
         %datalist{id: 'suppliers'}
 
+        - if supplier_value.present? && !show_other_supplier_fields
+          - selected_code = supplier_value.to_s.split.first
+          - selected_supplier_record = selected_code.present? ? Supplier.active.find_by('LOWER(supplier_code) = ?', selected_code.downcase) : nil
+          - if selected_supplier_record&.comment.present?
+            %p.alert.alert-warning.mt-2.small
+              %strong Supplier flagged:
+              = selected_supplier_record.comment
+
       .form-column.other{ style: "display: #{show_other_supplier_fields ? 'flex' : 'none'};" }
         %label{for: 'other_supplier'} Please specify other supplier name:
         %input.form-input-sm{ type: 'text', name: 'supplier[other_supplier]', id: 'other_supplier', placeholder: 'Enter other supplier name', value: form_state[:other_supplier].to_s }
