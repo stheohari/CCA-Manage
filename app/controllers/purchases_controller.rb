@@ -154,8 +154,8 @@ class PurchasesController < ApplicationController
   end
 
   def new
-    cca = @user_cca
-    unless cca && can?(:create, Purchase)
+    @cca = session[:user_cca_id].present? ? Cca.where(id: session[:user_cca_id]).first : @user_cca
+    unless @cca && can?(:create, Purchase)
       redirect_to(
         '/',
         alert: 'You are not currently authorised to make purchase requests.
@@ -714,6 +714,19 @@ class PurchasesController < ApplicationController
         text: Category.humanise(value)
       }
     end
+
+    @budgets = if @user_cca
+                 @user_cca.budgets.active.map do |budget|
+                   {
+                     id: budget.id,
+                     cost_code: budget.cost_code,
+                     budget_type: BudgetType.humanise(budget.budget_type),
+                     purpose: budget.purpose
+                   }
+                 end
+               else
+                 []
+               end
   end
 
   def fetch_budget_for_current_user(errors)

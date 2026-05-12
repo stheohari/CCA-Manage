@@ -18,7 +18,9 @@ class BudgetsController < ApplicationController
     @total_budget = @cca.total_budget
   end
 
-  def show; end
+  def show
+    @budget = @cca.budgets.find(params[:id])
+  end
 
   def new
     @budget = @cca.budgets.new
