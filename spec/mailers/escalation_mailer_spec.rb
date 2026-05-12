@@ -53,8 +53,8 @@ RSpec.describe EscalationMailer, type: :mailer do
       expect(mail.body.encoded).to include('Sam Reviewer')
     end
 
-    it 'sets Reply-To to the escalator email so leads can reply' do
-      expect(mail.reply_to).to eq([reviewer.email])
+    it 'F-069 has no Reply-To header so replies route through the platform, not email' do
+      expect(mail.reply_to).to be_nil
     end
   end
 end
