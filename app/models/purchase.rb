@@ -280,6 +280,8 @@ class Purchase < ApplicationRecord
 
   def withdraw!(user:, comment: nil)
     raise 'Cannot withdraw' unless current_stage.in?(self.class.withdrawable_statuses)
+    raise 'Already withdrawn' if current_step&.reviewer_action == ReviewerAction::WITHDRAW
+    raise 'Already declined' if current_step&.reviewer_action == ReviewerAction::DECLINE
 
     ActiveRecord::Base.transaction do
       update_columns(withdrawn_by_id: user.id, updated_at: Time.current)

@@ -64,7 +64,7 @@ RSpec.describe 'Purchase editing', type: :request do
       purchase.current_step.update!(reviewer_id: student.id, reviewer_action: 'withdraw', comment: 'test')
       login_as student, scope: :user
       get edit_purchase_path(purchase)
-      expect(response).to redirect_to(purchase_path(purchase))
+      expect(response).to redirect_to(root_path)
     end
 
     it 'redirects unauthenticated user to login' do
@@ -132,7 +132,7 @@ RSpec.describe 'Purchase editing', type: :request do
                   quantity: '1', unit_cost: '1', vat_included: 'yes',
                   category: { Category::ELECTRICAL => '1' } }
       }
-      expect(response).to redirect_to(purchase_path(purchase))
+      expect(response).to redirect_to(root_path)
       expect(purchase.reload.brief_description).to eq('Original description')
     end
 
