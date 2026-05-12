@@ -10,7 +10,7 @@
   .table-container {
     max-width: 100%;
     max-height: 35vh;
-    overflow-y: scroll;
+    overflow-y: auto;
   }
 
   th {
@@ -40,16 +40,15 @@
     flex-direction: row;
     justify-content: space-between;
     flex-wrap: wrap;
+    width: 100%;
+    padding: 0.5vw;
+    margin: 0;
 
     @media (max-width: 769px) {
       flex-direction: column;
       flex-wrap: nowrap;
       align-items: center;
     }
-
-    width: 100%;
-    padding: 0.5vw;
-    margin: 0;
   }
 
   .dashboard-column {
@@ -97,7 +96,7 @@
 
   .badge-warning {
     background-color: orange;
-    color: black;
+    color: black !important;
   }
 
   .badge-success {

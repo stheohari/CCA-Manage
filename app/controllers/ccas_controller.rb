@@ -38,6 +38,33 @@ class CcasController < ApplicationController
     set_sorts_ccas
   end
 
+  def destroy
+    cca = Cca.find(params[:id])
+    authorize! :destroy, cca
+    puts "cca: " + cca.inspect
+    cca.destroy!
+
+    budgets = Budget.active.where(cca_id: cca.id)
+    budgets.each do |budget|
+      budget.destroy!
+    end
+
+    academic_accesses = AcademicAccess.active.where(cca_id: cca.id)
+    academic_accesses.each do |academic_access|
+      academic_access.destroy!
+    end
+
+    purchases = Purchase.where(cca_id: cca.id)
+    purchases.each do |purchase|
+      if purchase.current_stage.in?(Purchase.withdrawable_statuses)
+        purchase.withdraw!(user: current_user)
+      end
+    end
+
+    redirect_to ccas_path,
+                alert: "CCA #{cca.title} has been deleted."
+  end
+
   # GET ccas/[id] - academics
   def show
     if current_user.user_type != UserType::STAFF && @user_cca.present?
@@ -59,14 +86,14 @@ class CcasController < ApplicationController
                              .where(role_type: RoleTypeAcademic::CUSTOM)
                        )
                        .pluck(:id)
+
     @non_roled_members = AcademicAccess.where(cca_id: @cca.id)
                                      .where(team_role_id: no_perms_roles)
                                      .includes(:user, :team_role)
-                                     .map(&:user)
+
     @roled_members = AcademicAccess.where(cca_id: @cca.id)
                                    .where.not(team_role_id: no_perms_roles)
-                                   .includes(:user)
-                                   .map(&:user)
+                                   .includes(:user, :team_role)
 
     # get recent activity for this cca, including purchase updates, budget updates, cca changes
     @recent_activity = get_recent_activity_for_cca(@cca.id, 20)
