@@ -29,6 +29,7 @@
           - supplier = purchase.supplier
           - approval_step = purchase.current_step || purchase.approval_steps.order(created_at: :asc).last
           - categories = purchase.items.active.flat_map(&:item_categories).map(&:category).uniq
+          - custom_categories = purchase.items.active.map(&:custom_category).compact_blank.uniq
           - awaiting_student_response = purchase.awaiting_student_response?
           - stage_info = get_stage_info(approval_step, awaiting_response: awaiting_student_response)
           %tr
@@ -47,6 +48,9 @@
               - categories.each do |category|
                 %span.badge.text-bg-secondary
                   = Category.humanise(category)
+              - custom_categories.each do |label|
+                %span.badge.text-bg-secondary
+                  = label
             %td
               = number_to_currency(get_total_cost(purchase.items.active), unit: '£')
             %td

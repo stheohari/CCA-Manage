@@ -43,6 +43,9 @@
                 - item.active_item_categories.each do |c|
                   %span.badge.text-bg-secondary
                     = Category.humanise(c.category)
+                - if item.custom_category.present?
+                  %span.badge.text-bg-secondary
+                    = item.custom_category
               %td
                 = format_value_as_gbp(item.unit_cost)
               %td

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_05_11_120002) do
+ActiveRecord::Schema[8.0].define(version: 2026_05_12_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -140,6 +140,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_11_120002) do
     t.datetime "updated_at", null: false
     t.bigint "purchase_id", null: false
     t.datetime "discarded_at", precision: nil
+    t.string "custom_category"
     t.index ["description"], name: "index_items_on_description_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["product_code"], name: "index_items_on_product_code_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["purchase_id"], name: "index_items_on_purchase_id"
@@ -151,7 +152,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_11_120002) do
     t.boolean "cleared", default: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "priority", default: "medium", null: false
+    t.string "priority", default: "not_urgent", null: false
   end
 
   create_table "purchase_logs", force: :cascade do |t|

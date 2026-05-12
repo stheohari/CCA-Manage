@@ -130,6 +130,16 @@
 
                   .form-row
                     .form-column
+                      %label{ for: "custom_category_#{index}" } Custom category (optional):
+                      %input.form-input-sm{ type: 'text',
+                                            name: "item_#{index}[custom_category]",
+                                            id: "custom_category_#{index}",
+                                            placeholder: "If none of the above fit, type one",
+                                            value: item[:custom_category].to_s,
+                                            maxlength: 50 }
+
+                  .form-row
+                    .form-column
                       %label{ for: "item_cost_#{index}" } Product code:
                       %input.form-input-sm{ type: 'text', name: "item_#{index}[item_cost]", id: "item_cost_#{index}", placeholder: 'Enter product code', value: item[:item_cost].to_s }
 
