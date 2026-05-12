@@ -41,8 +41,7 @@
                     %td
                       = "Notification: #{task.notification.title}"
                     %td.centered
-                      -# TODO INSERT NOTIFICATIONS PATH WHEN IT EXISTS
-                      = link_to root_path, target: '_blank', class: 'table-link', rel: 'noopener' do
+                      = link_to user_notifications_path, target: '_blank', class: 'table-link', rel: 'noopener' do
                         = bootstrap_icon 'box-arrow-up-right'
                     %td.centered
                       = task.updated_at.strftime('%d/%m/%y')

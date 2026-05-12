@@ -260,6 +260,14 @@ RSpec.describe 'Dashboards' do
           get academic_dashboard_index_path
           expect(response.body).not_to include('Discarded Notification')
         end
+
+        it 'links the notification task to the user_notifications index' do
+          notification = Notification.create!(title: 'New Purchase Request', message: 'A new request needs your review', priority: Priority::URGENT)
+          UserNotification.create!(receiver: user, notification: notification, discarded_at: nil)
+
+          get academic_dashboard_index_path
+          expect(response.body).to include(user_notifications_path)
+        end
       end
 
       describe 'incomplete trainings' do
