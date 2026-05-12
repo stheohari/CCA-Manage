@@ -5,7 +5,7 @@ class Priority
   MEDIUM = 'medium'
   LOW = 'low'
   URGENT = HIGH
-  NOT_URGENT = MEDIUM
+  NOT_URGENT = LOW
 
   VALUES = [HIGH, MEDIUM, LOW].freeze
 
