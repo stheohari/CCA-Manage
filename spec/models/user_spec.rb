@@ -209,6 +209,29 @@ RSpec.describe User do
     end
   end
 
+  describe '#destroy honours restrict_with_error' do
+    let(:user) { create(:user, user_type: UserType::ACADEMIC) }
+    let(:cca) { create(:cca) }
+    let(:team_role_student) do
+      TeamRole.find_or_create_by!(role_name: 'Student', role_type: RoleTypeAcademic::STUDENT)
+    end
+
+    it 'raises when the user still has an active academic access' do
+      AcademicAccess.create!(user: user, cca: cca, team_role: team_role_student, assigned_by: user)
+
+      expect { user.destroy! }.to raise_error(ActiveRecord::DeleteRestrictionError)
+      expect(user.reload.discarded_at).to be_nil
+    end
+
+    it 'soft-deletes when all active dependents have been revoked first' do
+      access = AcademicAccess.create!(user: user, cca: cca, team_role: team_role_student, assigned_by: user)
+      access.update!(revoked_at: Time.current)
+
+      expect { user.destroy! }.not_to raise_error
+      expect(user.reload.discarded_at).to be_present
+    end
+  end
+
   describe '#full_name' do
     it 'joins first_name and surname with a single space' do
       u = build(:user, first_name: 'Ada', surname: 'Lovelace')
