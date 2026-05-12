@@ -41,24 +41,18 @@ class CcasController < ApplicationController
   def destroy
     cca = Cca.find(params[:id])
     authorize! :destroy, cca
-    puts "cca: " + cca.inspect
-    cca.destroy!
 
-    budgets = Budget.active.where(cca_id: cca.id)
-    budgets.each do |budget|
-      budget.destroy!
-    end
+    Cca.transaction do
+      Budget.active.where(cca_id: cca.id).find_each(&:destroy!)
+      AcademicAccess.active.where(cca_id: cca.id).find_each(&:destroy!)
 
-    academic_accesses = AcademicAccess.active.where(cca_id: cca.id)
-    academic_accesses.each do |academic_access|
-      academic_access.destroy!
-    end
+      Purchase.where(cca_id: cca.id).find_each do |purchase|
+        next unless purchase.current_stage.in?(Purchase.withdrawable_statuses)
 
-    purchases = Purchase.where(cca_id: cca.id)
-    purchases.each do |purchase|
-      if purchase.current_stage.in?(Purchase.withdrawable_statuses)
         purchase.withdraw!(user: current_user)
       end
+
+      cca.destroy!
     end
 
     redirect_to ccas_path,
