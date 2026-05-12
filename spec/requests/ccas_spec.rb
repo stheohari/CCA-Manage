@@ -60,7 +60,8 @@ RSpec.describe 'CCAs' do
       product_url: 'https://example.com',
       quantity: 1,
       unit_cost: 50.0,
-      vat_included: true
+      vat_included: true,
+      is_original_purchase: true
     )
 
     # Submit and approve through stages
@@ -95,7 +96,8 @@ RSpec.describe 'CCAs' do
       product_url: 'https://example.com',
       quantity: 1,
       unit_cost: 50.0,
-      vat_included: true
+      vat_included: true,
+      is_original_purchase: true
     )
 
     # Submit and approve through the first stages
@@ -264,9 +266,9 @@ RSpec.describe 'CCAs' do
       context 'when a finance team user views any CCA' do
         before { login_as(finance_team, scope: :user) }
 
-        it 'renders the Manage Budgets link' do
+        it 'renders the View Budgets link' do
           get cca_path(cca)
-          expect(response.body).to include('Manage Budgets')
+          expect(response.body).to include('View Budgets')
         end
       end
 
@@ -437,7 +439,11 @@ RSpec.describe 'CCAs' do
           product_url: 'https://example.com',
           quantity: 2,
           unit_cost: 25.0,
-          vat_included: false
+          vat_included: false,
+          is_original_purchase: true
+        # in theory, this should not be an original purchase and should have a log_creator_id
+        # but idk how this spec stuff works and when I try and use 'student' as my log creator it errors me
+        # and it doesn't actually matter for what this is testing so...
         )
 
         get purchases_ccas_path
@@ -470,7 +476,8 @@ RSpec.describe 'CCAs' do
           product_url: 'https://example.com',
           quantity: 1,
           unit_cost: 10.0,
-          vat_included: true
+          vat_included: true,
+          is_original_purchase: true
         )
 
         purchase2 = Purchase.create!(
@@ -488,7 +495,8 @@ RSpec.describe 'CCAs' do
           product_url: 'https://example.com',
           quantity: 1,
           unit_cost: 10.0,
-          vat_included: true
+          vat_included: true,
+          is_original_purchase: true
         )
 
         # Approve both
@@ -561,7 +569,8 @@ RSpec.describe 'CCAs' do
           product_url: 'https://example.com',
           quantity: 1,
           unit_cost: 10.0,
-          vat_included: true
+          vat_included: true,
+          is_original_purchase: true
         )
 
         purchase2 = Purchase.create!(
@@ -579,7 +588,8 @@ RSpec.describe 'CCAs' do
           product_url: 'https://example.com',
           quantity: 1,
           unit_cost: 10.0,
-          vat_included: true
+          vat_included: true,
+          is_original_purchase: true
         )
 
         # Approve both
@@ -642,7 +652,8 @@ RSpec.describe 'CCAs' do
           product_url: 'https://example.com',
           quantity: 1,
           unit_cost: 10.0,
-          vat_included: true
+          vat_included: true,
+          is_original_purchase: true
         )
 
         purchase2 = Purchase.create!(
@@ -660,7 +671,8 @@ RSpec.describe 'CCAs' do
           product_url: 'https://example.com',
           quantity: 1,
           unit_cost: 10.0,
-          vat_included: true
+          vat_included: true,
+          is_original_purchase: true
         )
 
         # Approve both

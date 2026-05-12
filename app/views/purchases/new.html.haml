@@ -2,5 +2,6 @@
   = render 'shared/page_header', title: 'New Purchase Request', small_text: 'Make a new purchase request for your CCA.'
 %script
   window.categories = #{raw(@categories.to_json)};
+  window.budgets = #{raw(@budgets.to_json)};
 
 = render 'purchases/form', form_action: purchases_path, submit_label: 'Submit Purchase Request'

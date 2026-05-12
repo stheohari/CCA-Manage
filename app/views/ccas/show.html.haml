@@ -19,12 +19,9 @@
       - if can?(:read, Budget)
         .cca-link{ style: 'margin-top: 0.5rem;' }
           %p
-            - if @show_budgets
-              = link_to cca_budgets_path(@cca), class: 'btn-link', rel: 'noopener' do
-                View Budgets
-                = bootstrap_icon 'piggy-bank'
-            - else
-              No budgets allocated to this CCA.
+            = link_to cca_budgets_path(@cca), class: 'btn-link', rel: 'noopener' do
+              View Budgets
+              = bootstrap_icon 'piggy-bank'
 
   -# tabs
   .cca-row

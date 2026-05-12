@@ -80,18 +80,20 @@ class CcasController < ApplicationController
 
     # get members for the cca, separating those with roles (e.g. academic lead) from those without (e.g. student)
     no_perms_roles = TeamRole
+                       .active
                        .where(role_type: RoleTypeAcademic::STUDENT)
                        .or(
                          TeamRole
-                             .where(role_type: RoleTypeAcademic::CUSTOM)
+                           .active
+                           .where(role_type: RoleTypeAcademic::CUSTOM)
                        )
                        .pluck(:id)
 
-    @non_roled_members = AcademicAccess.where(cca_id: @cca.id)
+    @non_roled_members = AcademicAccess.active.where(cca_id: @cca.id)
                                      .where(team_role_id: no_perms_roles)
                                      .includes(:user, :team_role)
 
-    @roled_members = AcademicAccess.where(cca_id: @cca.id)
+    @roled_members = AcademicAccess.active.where(cca_id: @cca.id)
                                    .where.not(team_role_id: no_perms_roles)
                                    .includes(:user, :team_role)
 

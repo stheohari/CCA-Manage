@@ -7,7 +7,7 @@
     = link_to "Back to CCA", cca_path(@cca), class: "badge btn"
 
   %h3 Total Budget: #{@total_budget}
-  = pie_chart(@budgets_values, colors: @pie_colours, library: { title: { display: true, text: 'Budget Distribution' } })
+  -# = pie_chart(@budgets_values, colors: @pie_colours, library: { title: { display: true, text: 'Budget Distribution' } })
 
   .table-container
     %table.table

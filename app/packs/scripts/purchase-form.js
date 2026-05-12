@@ -283,6 +283,37 @@ function handleTechFileChange() {
     }
 }
 
+function displayPurposeOnBudgetSelection() {
+    const budgetSelect = document.getElementById("budget");
+    if (!budgetSelect) {
+        return;
+    }
+
+    const selectedBudgetId = parseInt(budgetSelect.value, 10);
+    const purposeContainer = document.getElementById("budget-purpose");
+    const purposeText = document.getElementById("budget-purpose-text");
+    
+    if (!purposeContainer || !purposeText) {
+        return;
+    }
+
+    if (!selectedBudgetId || !window.budgets) {
+        purposeContainer.style.display = "none";
+        purposeText.textContent = "";
+        return;
+    }
+
+    const selectedBudget = window.budgets.find(budget => budget.id === selectedBudgetId);
+    
+    if (selectedBudget && selectedBudget.purpose) {
+        purposeText.textContent = selectedBudget.purpose;
+        purposeContainer.style.display = "flex";
+    } else {
+        purposeContainer.style.display = "none";
+        purposeText.textContent = "";
+    }
+}
+
 function bindOnceForElement(element, eventName, handler, key) {
     if (!element || element.dataset[key] === "true") {
         return;
@@ -302,6 +333,10 @@ function initializePurchaseForm() {
     const supplierInput = document.getElementById("supplier");
     bindOnceForElement(supplierInput, "input", debouncedSupplierSearch, "supplierSearchBound");
     bindOnceForElement(supplierInput, "input", debouncedElemUpdate, "supplierToggleBound");
+
+    const budgetSelect = document.getElementById("budget");
+    bindOnceForElement(budgetSelect, "change", displayPurposeOnBudgetSelection, "budgetPurposeBound");
+    displayPurposeOnBudgetSelection();
 
     const riskAssessmentSelect = document.getElementById("risk-ass-covered");
     bindOnceForElement(riskAssessmentSelect, "change", handleRiskAssessmentChange, "riskBound");
