@@ -28,8 +28,9 @@
         - @purchases.each do |purchase|
           - supplier = purchase.supplier
           - approval_step = purchase.current_step || purchase.approval_steps.order(created_at: :asc).last
-          - categories = purchase.items.active.flat_map(&:item_categories).map(&:category).uniq
           - custom_categories = purchase.items.active.map(&:custom_category).compact_blank.uniq
+          - categories = purchase.items.active.flat_map(&:item_categories).map(&:category).uniq
+          - categories -= [Category::OTHER] if custom_categories.any?
           - awaiting_student_response = purchase.awaiting_student_response?
           - stage_info = get_stage_info(approval_step, awaiting_response: awaiting_student_response)
           %tr

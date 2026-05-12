@@ -128,13 +128,14 @@
                           %label.btn{for: "item_#{index}_#{category}"}
                             = Category.humanise(category)
 
-                  .form-row
+                  - show_custom = selected_categories.include?(Category::OTHER)
+                  .form-row.custom-category-row{ id: "custom_category_row_#{index}", style: (show_custom ? nil : 'display: none;') }
                     .form-column
                       %label{ for: "custom_category_#{index}" } Custom category (optional):
                       %input.form-input-sm{ type: 'text',
                                             name: "item_#{index}[custom_category]",
                                             id: "custom_category_#{index}",
-                                            placeholder: "If none of the above fit, type one",
+                                            placeholder: "Describe the category that doesn't fit the predefined list",
                                             value: item[:custom_category].to_s,
                                             maxlength: 50 }
 
