@@ -69,6 +69,31 @@ RSpec.describe 'Responsive layout', type: :feature, js: true do
     end
   end
 
+  describe 'hamburger aria-expanded at 360px' do
+    before do
+      login_as student, scope: :user
+      page.driver.browser.manage.window.resize_to(360, 800)
+    end
+
+    specify 'aria-expanded starts as false' do
+      visit academic_dashboard_index_path
+      expect(find('#nav-toggle')[:'aria-expanded']).to eq('false')
+    end
+
+    specify 'aria-expanded flips to true when the menu is opened' do
+      visit academic_dashboard_index_path
+      find('#nav-toggle').click
+      expect(find('#nav-toggle')[:'aria-expanded']).to eq('true')
+    end
+
+    specify 'aria-expanded flips back to false on second click' do
+      visit academic_dashboard_index_path
+      find('#nav-toggle').click
+      find('#nav-toggle').click
+      expect(find('#nav-toggle')[:'aria-expanded']).to eq('false')
+    end
+  end
+
   describe 'mobile notifications header at 360px (REQ-35)' do
     before do
       login_as student, scope: :user
