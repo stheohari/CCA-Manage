@@ -191,6 +191,38 @@ RSpec.describe 'Responsive layout', type: :feature, js: true do
     end
   end
 
+  describe 'staff dashboard at 360px' do
+    let(:safety_user) { create(:user, :safety_team) }
+
+    before do
+      login_as safety_user, scope: :user
+      page.driver.browser.manage.window.resize_to(360, 800)
+    end
+
+    specify 'stat tiles stack one-per-row on phones' do
+      visit staff_dashboard_index_path
+      tiles = page.all('.stat-card')
+      next if tiles.empty?
+
+      # If at least two tiles exist, the second tile's top edge should
+      # be below the first tile's bottom edge (i.e. stacked vertically)
+      if tiles.size >= 2
+        rects = evaluate_script(<<~JS)
+          Array.from(document.querySelectorAll('.stat-card')).slice(0, 2)
+               .map(el => el.getBoundingClientRect())
+        JS
+        expect(rects[1]['top']).to be >= rects[0]['bottom']
+      end
+    end
+
+    specify 'no horizontal scroll on the staff dashboard' do
+      visit staff_dashboard_index_path
+      body_width = evaluate_script('document.body.scrollWidth')
+      window_width = evaluate_script('window.innerWidth')
+      expect(body_width).to be <= window_width
+    end
+  end
+
   # ---------------------------------------------------------------
   # Tablet (768px) — sidebar should be visible, layout switches
   # ---------------------------------------------------------------
