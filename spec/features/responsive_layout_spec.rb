@@ -293,6 +293,36 @@ RSpec.describe 'Responsive layout', type: :feature, js: true do
         expect(result['same_row']).to be(true)
       end
     end
+
+    specify 'pending requests page renders without horizontal scroll' do
+      visit pending_purchases_path
+      body_width = evaluate_script('document.body.scrollWidth')
+      window_width = evaluate_script('window.innerWidth')
+      expect(body_width).to be <= window_width
+    end
+
+    specify 'purchase show page renders without horizontal scroll' do
+      visit purchase_path(purchase)
+      body_width = evaluate_script('document.body.scrollWidth')
+      window_width = evaluate_script('window.innerWidth')
+      expect(body_width).to be <= window_width
+    end
+
+    specify 'items index renders without horizontal scroll' do
+      visit items_path
+      body_width = evaluate_script('document.body.scrollWidth')
+      window_width = evaluate_script('window.innerWidth')
+      expect(body_width).to be <= window_width
+    end
+
+    specify 'suppliers index renders without horizontal scroll' do
+      staff_user = create(:user, :finance_team)
+      login_as staff_user, scope: :user
+      visit suppliers_path
+      body_width = evaluate_script('document.body.scrollWidth')
+      window_width = evaluate_script('window.innerWidth')
+      expect(body_width).to be <= window_width
+    end
   end
 
   # ---------------------------------------------------------------
@@ -312,6 +342,64 @@ RSpec.describe 'Responsive layout', type: :feature, js: true do
     specify 'main content is offset from sidebar' do
       visit academic_dashboard_index_path
       expect(page).to have_selector('#main-content.offset-main')
+    end
+  end
+
+  describe 'purchase form at 360px' do
+    before do
+      login_as student, scope: :user
+      page.driver.browser.manage.window.resize_to(360, 800)
+    end
+
+    specify 'no horizontal scroll on the new purchase page' do
+      visit new_purchase_path
+      body_width = evaluate_script('document.body.scrollWidth')
+      window_width = evaluate_script('window.innerWidth')
+      expect(body_width).to be <= window_width
+    end
+  end
+
+  describe 'suppliers index at 360px' do
+    let(:staff_user) { create(:user, :finance_team) }
+    let!(:trusted_supplier) { create(:supplier, supplier_code: 'TS-001', trusted: true) }
+
+    before do
+      login_as staff_user, scope: :user
+      page.driver.browser.manage.window.resize_to(360, 800)
+    end
+
+    specify 'no horizontal scroll on the suppliers index' do
+      visit suppliers_path
+      body_width = evaluate_script('document.body.scrollWidth')
+      window_width = evaluate_script('window.innerWidth')
+      expect(body_width).to be <= window_width
+    end
+
+    specify 'suppliers table has horizontal-scroll container' do
+      visit suppliers_path
+      has_scrolling = evaluate_script(<<~JS)
+        (() => {
+          const c = document.querySelector('.table-container');
+          if (!c) return false;
+          const overflow = window.getComputedStyle(c).overflowX;
+          return overflow === 'auto' || overflow === 'scroll';
+        })()
+      JS
+      expect(has_scrolling).to be(true)
+    end
+  end
+
+  describe 'items index at 360px' do
+    before do
+      login_as student, scope: :user
+      page.driver.browser.manage.window.resize_to(360, 800)
+    end
+
+    specify 'no horizontal scroll on the global purchases page' do
+      visit items_path
+      body_width = evaluate_script('document.body.scrollWidth')
+      window_width = evaluate_script('window.innerWidth')
+      expect(body_width).to be <= window_width
     end
   end
 end
