@@ -15,9 +15,11 @@
 #
 # Indexes
 #
-#  index_suppliers_on_supplier_code       (supplier_code) UNIQUE
-#  index_suppliers_on_supplier_name_trgm  (supplier_name) USING gin
-#  index_suppliers_on_trusted             (trusted)
+#  index_suppliers_on_lower_supplier_code_prefix  (lower((supplier_code)::text) text_pattern_ops)
+#  index_suppliers_on_lower_supplier_name_prefix  (lower((supplier_name)::text) text_pattern_ops)
+#  index_suppliers_on_supplier_code               (supplier_code) UNIQUE
+#  index_suppliers_on_supplier_name_trgm          (supplier_name) USING gin
+#  index_suppliers_on_trusted                     (trusted)
 #
 require 'rails_helper'
 
@@ -130,6 +132,27 @@ RSpec.describe Supplier do
 
     it 'limits results to the rows parameter' do
       expect(described_class.search_name('A', 1).size).to eq(1)
+    end
+  end
+
+  describe '#last_used' do
+    let(:supplier) { create(:supplier) }
+    let(:cca) { create(:cca) }
+    let(:budget) do
+      Budget.create_budget('500500', BudgetType::COST_CENTRE, cca.id, 1000, create(:user).id, nil)
+    end
+    let(:requestor) { create(:user, user_type: UserType::ACADEMIC) }
+
+    it 'returns the most recently updated purchase, not the oldest' do
+      older = Purchase.create!(requestor: requestor, cca: cca, supplier: supplier, budget: budget,
+                               brief_description: 'Old', purpose: 'old purpose')
+      older.update_columns(updated_at: 30.days.ago)
+
+      newer = Purchase.create!(requestor: requestor, cca: cca, supplier: supplier, budget: budget,
+                               brief_description: 'New', purpose: 'new purpose')
+      newer.update_columns(updated_at: 1.day.ago)
+
+      expect(supplier.last_used).to eq(newer)
     end
   end
 

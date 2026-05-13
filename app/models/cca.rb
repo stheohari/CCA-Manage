@@ -89,7 +89,12 @@ class Cca < ApplicationRecord
 
   # Searchable attributes of the items table
   def self.ransackable_attributes(_auth_object = nil)
-    %w[title total_members total_requests cca_created_at_date cca_discarded_at_date]
+    %w[title description risk_assessment_url created_at updated_at total_members total_requests cca_created_at_date cca_discarded_at_date]
+
+  end
+
+  def self.ransackable_associations(_auth_object = nil)
+    %w[purchases academic_accesses budgets]
   end
 
 end

@@ -55,7 +55,7 @@ ActiveRecord::Base.transaction do
   end
   saul = User.find_or_create_by!(username: 'ace23st') do |u|
     u.first_name = 'Saul'; u.surname = 'Theohari'
-    u.email = 's.theohari@sheffield.ac.uk'; u.user_type = UserType::ACADEMIC
+    u.email = 'stheohari@sheffield.ac.uk'; u.user_type = UserType::ACADEMIC
   end
   estella = User.find_or_create_by!(username: 'acb23ep') do |u|
     u.first_name = 'Estella'; u.surname = 'Perkons'
@@ -185,6 +185,7 @@ ActiveRecord::Base.transaction do
     [david.id,   RoleMee::ADMIN_TEAM],
     [isobel.id,  RoleMee::READ_ONLY_REVIEWER],
     [jordan.id,  RoleMee::CCA_TECHNICIAN],
+    [anna.id,    RoleMee::SAFETY_COORDINATOR],
     [estella.id, RoleMee::ADMIN_TEAM],
     [james.id,   RoleMee::FINANCE_TEAM],
     [conrad.id,  RoleMee::FINANCE_TEAM]
@@ -219,7 +220,7 @@ ActiveRecord::Base.transaction do
   # ==========================================================================
   puts '[5/13] assigned trainings...'
 
-  finance_completed = [alex, conrad, anna, eve, tom]
+  finance_completed = [alex, saul, conrad, anna, eve, tom]
   finance_completed.each do |user|
     AssignedTraining.find_or_create_by!(user_id: user.id, training_id: finance.id) do |at|
       at.creator_id = david.id
@@ -295,6 +296,10 @@ ActiveRecord::Base.transaction do
 
   physics_budget  = Budget.find_by(cost_code: 'C003') ||
                     Budget.create_budget('C003', BudgetType::COST_CENTRE, physics.id, 1000.0, david.id, 'Physics budget')
+
+  # legacy budget aliases used by older filler purchases
+  comp_sci_budget     = Budget.find_by(cost_code: 'C001') || srl_cost_centre
+  comp_sci_more_money = Budget.find_by(cost_code: 'X123') || srl_x_account
 
   # ==========================================================================
   # Section 8: Team roles

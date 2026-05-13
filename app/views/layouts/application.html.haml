@@ -73,7 +73,8 @@
 
             -# DASHBOARD
             %li.nav-item
-              = link_to root_path, class: get_nav_link_active("/dashboard/#{current_user.user_type}") do
+              - user_dashboard_path = (@user_cca.present? && current_user.academic_accesses.any?) || (current_user.user_type == UserType::STAFF && current_user.staff_accesses.any?) ? "/dashboard/#{current_user.user_type}" : "/dashboard/none"
+              = link_to root_path, class: get_nav_link_active(user_dashboard_path) do
                 = bootstrap_icon 'house'
                 Dashboard
 
@@ -112,7 +113,7 @@
                   %span BROWSE
 
                 %li.nav-item
-                  = link_to overview_ccas_path, class: get_nav_link_active(overview_ccas_path) do
+                  = link_to ccas_path, class: get_nav_link_active(ccas_path) do
                     = bootstrap_icon 'people'
                     View CCAs
 
@@ -205,7 +206,7 @@
         .icons-container.d-none.d-md-flex
           = yield :extra_icons
 
-          - unread_count = current_user.user_notifications.active.count
+          - unread_count = current_unread_notification_count
 
           .dropdown
             = link_to '#',
@@ -225,15 +226,15 @@
             %ul.dropdown-menu.notifications-dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'notification-dropdown' } }
 
               - if unread_count.positive?
-                - preview_notifications = current_user.user_notifications.active.joins(:notification).order(Arel.sql("CASE WHEN notifications.priority = 'urgent' THEN 0 ELSE 1 END"), created_at: :desc).limit(3)
+                - preview_notifications = current_user.user_notifications.active.joins(:notification).order(Arel.sql("CASE WHEN notifications.priority = 'high' THEN 0 WHEN notifications.priority = 'medium' THEN 1 ELSE 2 END"), created_at: :desc).limit(3)
                 - preview_notifications.each do |un|
                   - urgency = un.notification.priority
                   %li{class: urgency}
                     = link_to user_notifications_path, class: 'dropdown-item notification-preview' do
                       .notification-summary
                         %strong= un.notification.title
-                        - if urgency == 'urgent'
-                          %span.badge.bg-danger.ms-1 URGENT
+                        - if urgency == Priority::HIGH
+                          %span.badge.bg-danger.ms-1 HIGH
                         %p.mb-0.text-truncate{ style: 'max-width: 220px;' }= un.notification.message
                         %small.text-muted= "#{time_ago_in_words(un.created_at)} ago"
 

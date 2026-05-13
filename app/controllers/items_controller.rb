@@ -16,7 +16,7 @@ class ItemsController < ApplicationController
     @q = Item.active
              .joins(purchase: :approval_steps)
              .where(approval_steps: { stage: Stage::ORDER_PLACED })
-             .includes(:item_categories, purchase: [:supplier, :cca])
+             .includes(:active_item_categories, purchase: [:supplier, :cca])
              .ransack(global_search_params)
 
     # sorts and pagination

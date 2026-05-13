@@ -10,14 +10,10 @@ class DashboardController < ApplicationController
       return
     end
 
-    unless @user_cca
-      # added this so that users with no cca can log in and still view the minimal info
-      # i understand this probably isn't a fantastic fix, so feel free to change it
-      @user_purchases = []
-      @cca_activity = []
-      @user_training = []
-      @user_tasks = []
-      flash.now[:alert] = 'You are not assigned to any CCAs, please contact an admin if this is unexpected.'
+    unless @user_cca || current_user.academic_accesses.any?
+      # this fix might be better?
+      redirect_to '/dashboard/none',
+                  alert: 'You are not assigned to any CCAs, please contact an admin if this is unexpected.'
       return
     end
 
@@ -42,7 +38,7 @@ class DashboardController < ApplicationController
     @technician_widgets = init_technician_widgets if current_user.cca_technician?
     @sysadmin_widgets   = init_sysadmin_widgets   if current_user.system_admin?
 
-    @unread_notification_count = current_user.user_notifications.active.count
+    @unread_notification_count = current_unread_notification_count
 
     @staff_type = get_staff_type
   end
@@ -53,13 +49,10 @@ class DashboardController < ApplicationController
   end
 
   def none
-    if current_user.user_type == 'none'
-      redirect_to items_path
-      return
-    else
-      redirect_to root_path
-      return
-    end
+    return if current_user.user_type == 'none' || @user_cca.nil? || current_user.academic_accesses.none?
+
+    redirect_to root_path
+    nil
   end
 
   private
@@ -73,9 +66,18 @@ class DashboardController < ApplicationController
   end
 
   def init_academic_dashboard_data
-    @user_purchases = Purchase.where(requestor_id: current_user.id).includes(:approval_steps).order(:created_at).last(10)
-    @cca_activity = get_recent_activity_for_cca(@user_cca.id)
-    @user_training = current_user.assigned_trainings.active
+    @user_purchases = Purchase.where(
+      requestor_id: current_user.id
+    ).includes(
+      :approval_steps
+    ).order(
+      :created_at
+    ).last(
+      3
+    )
+
+    @cca_activity = get_recent_activity_for_cca(@user_cca.id, 3)
+    @user_trainings = current_user.assigned_trainings.active&.first(3)
     @user_tasks = user_tasks
   end
 
@@ -84,14 +86,15 @@ class DashboardController < ApplicationController
   #     - any unread notifications
   #     - any uncompleted trainings
   def user_tasks
-    purchases_need_info = Purchase.joins(:approval_steps)
-                                  .where(
-                                    approval_steps: {
-                                      reviewer_action: ReviewerAction::REQUEST_MORE_INFO
-                                    },
-                                    requestor_id: current_user.id
-                                  )
-                                  .distinct
+    purchases_need_info = Purchase
+                          .joins(:approval_steps)
+                          .where(
+                            approval_steps: {
+                              reviewer_action: ReviewerAction::REQUEST_MORE_INFO
+                            },
+                            requestor_id: current_user.id
+                          )
+                          .distinct
 
     unread_notifications = UserNotification
                            .where(
@@ -100,12 +103,20 @@ class DashboardController < ApplicationController
                            )
                            .includes(:notification)
 
-    uncompleted_trainings = @user_training.where(completed_at: nil).includes(:training_module)
+    uncompleted_trainings = current_user
+                            .assigned_trainings
+                            .active
+                            &.where(
+                              completed_at: nil
+                            )
+                            &.includes(
+                              :training_module
+                            )
 
     (purchases_need_info + unread_notifications + uncompleted_trainings)
       .sort_by(&:updated_at)
       .reverse
-      .take(10)
+      .take(3)
   end
 
   # =================================================================
