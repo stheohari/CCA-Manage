@@ -7,6 +7,13 @@ RSpec.describe 'Purchases' do
   let(:team_role) { create(:team_role) }
   let(:cca) { create(:cca) }
   let(:budget) { create(:budget, cca: cca) }
+  let(:finance_module) do
+    TrainingModule.find_or_create_by!(
+      title: 'Finance',
+      training_type: TrainingType::FINANCE,
+      description: 'Finance training'
+    )
+  end
 
   before do
     AcademicAccess.create!(
@@ -14,6 +21,14 @@ RSpec.describe 'Purchases' do
       cca_id: cca.id,
       team_role_id: team_role.id,
       assigned_by_id: user.id
+    )
+
+    AssignedTraining.create!(
+      user: user,
+      training_module: finance_module,
+      creator: user,
+      marker: user,
+      completed_at: Time.current
     )
 
     login_as(user, scope: :user)
@@ -331,6 +346,17 @@ RSpec.describe 'Purchases' do
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include(budget.cost_code)
+    end
+
+    it 'rejects the request when the student has no finance training' do
+      user.assigned_trainings.active.find_each(&:destroy!)
+      user.reload
+
+      expect do
+        post purchases_path, params: purchase_payload
+      end.not_to change(Purchase, :count)
+
+      expect(response).to have_http_status(:forbidden).or redirect_to(root_path)
     end
   end
 

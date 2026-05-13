@@ -13,7 +13,7 @@
           .content
             %h3
               = un.notification.title
-              - if urgency == 'urgent' && !is_read
+              - if urgency == Priority::HIGH && !is_read
                 %span.badge.bg-danger URGENT
             %p= un.notification.message
             %small= "#{time_ago_in_words(un.created_at)} ago"
