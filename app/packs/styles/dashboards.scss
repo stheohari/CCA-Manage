@@ -1,3 +1,142 @@
+.content-container {
+  width: 100%;
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  gap: 2vh;
+
+  .table-container {
+    max-width: 100%;
+    max-height: 35vh;
+    overflow-y: auto;
+  }
+
+  th {
+    position: sticky;
+    top: 0;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-size: 1.2rem;
+  }
+
+  .table-link {
+    max-width: 100%;
+    height: 100%;
+
+    text-decoration: none;
+  }
+
+  .centered {
+    text-align: center;
+    align-self: center;
+    justify-self: center;
+  }
+
+  .dashboard-row {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    width: 100%;
+    padding: 0.5vw;
+    margin: 0;
+
+    @media (max-width: 769px) {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: center;
+    }
+  }
+
+  .dashboard-column {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+
+    gap: 1vh;
+    margin: 0;
+
+    width: 100%;
+    height: 40vh;
+
+    border: 3px solid var(--UOS-purple);
+    border-radius: 12px;
+    padding: 1vw;
+
+    // #E6E1F2FF
+    background: white;
+
+    + .dashboard-column {
+      margin-top: 4vh;
+    }
+
+    @media(min-width: 769px) {
+      max-width: 49%;
+      flex-grow: 1;
+      flex-shrink: 0;
+      flex-basis: auto;
+
+      + .dashboard-column {
+        margin: 0;
+      }
+    }
+  }
+
+  .dashboard-header-row {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+
+    max-height: fit-content;
+  }
+
+  .badge-warning {
+    background-color: orange;
+    color: black !important;
+  }
+
+  .badge-success {
+    background-color: green;
+    color: white;
+  }
+
+  .badge-danger {
+    background-color: red;
+    color: white;
+  }
+
+  .badge-info {
+    background-color: dodgerblue;
+    color: white;
+  }
+}
+
+.stat-card {
+  .display-6, .icon, .stat-text {
+    color: var(--UOS-purple);
+  }
+  .stat-info {
+    color: var(--high-contrast-purple);
+  }
+  .btn {
+    border: 1px solid var(--high-contrast-purple);
+    color: var(--UOS-purple);
+
+    &:hover {
+      background-color: var(--low-contrast-purple);
+    }
+
+    &:focus {
+      background-color: var(--low-contrast-purple);
+      color: var(--UOS-purple);
+    }
+  }
+}
+
 @keyframes slide-down-fade-in {
   from {
     opacity: 0;

@@ -26,7 +26,8 @@ RSpec.describe PurchaseOrderPdf do
       product_url: 'https://example.com/oscilloscope',
       quantity: 1,
       unit_cost: 450,
-      vat_included: true
+      vat_included: true,
+      is_original_purchase: true,
     )
     p.submit!(user: requestor)
     p.reload
@@ -104,7 +105,7 @@ RSpec.describe PurchaseOrderPdf do
       purchase.items.create!(
         description: 'Cable kit', product_code: 'CK-12',
         product_url: 'https://example.com/cables',
-        quantity: 5, unit_cost: 7.50, vat_included: false
+        quantity: 5, unit_cost: 7.50, vat_included: false, is_original_purchase: true
       )
     end
 

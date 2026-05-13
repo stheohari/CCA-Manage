@@ -6,6 +6,8 @@
 #
 #  id                        :bigint           not null, primary key
 #  brief_description         :string           not null
+#  escalated_at              :datetime
+#  escalation_reason         :string
 #  purpose                   :string           not null
 #  risk_assessment_url       :string
 #  technical_file_url        :string
@@ -15,9 +17,11 @@
 #  approval_step_id          :bigint
 #  budget_id                 :bigint           not null
 #  cca_id                    :bigint           not null
+#  escalated_by_id           :bigint
 #  previous_requestor_id     :bigint
 #  requestor_id              :bigint           not null
 #  supplier_id               :bigint           not null
+#  withdrawn_by_id           :bigint
 #
 # Indexes
 #
@@ -25,18 +29,22 @@
 #  index_purchases_on_brief_description_trgm  (brief_description) USING gin
 #  index_purchases_on_budget_id               (budget_id)
 #  index_purchases_on_cca_id                  (cca_id)
+#  index_purchases_on_escalated_by_id         (escalated_by_id)
 #  index_purchases_on_previous_requestor_id   (previous_requestor_id)
 #  index_purchases_on_requestor_id            (requestor_id)
 #  index_purchases_on_supplier_id             (supplier_id)
+#  index_purchases_on_withdrawn_by_id         (withdrawn_by_id)
 #
 # Foreign Keys
 #
 #  fk_rails_...  (approval_step_id => approval_steps.id)
 #  fk_rails_...  (budget_id => budgets.id)
 #  fk_rails_...  (cca_id => ccas.id)
+#  fk_rails_...  (escalated_by_id => users.id)
 #  fk_rails_...  (previous_requestor_id => users.id)
 #  fk_rails_...  (requestor_id => users.id)
 #  fk_rails_...  (supplier_id => suppliers.id)
+#  fk_rails_...  (withdrawn_by_id => users.id)
 #
 class Purchase < ApplicationRecord
   # Valid stage transitions: from => [allowed next stages]
@@ -85,7 +93,9 @@ class Purchase < ApplicationRecord
   belongs_to :supplier, optional: true
   belongs_to :requestor, class_name: 'User'
   belongs_to :previous_requestor, class_name: 'User', optional: true
+  belongs_to :withdrawn_by, class_name: 'User', optional: true
   belongs_to :current_step, class_name: 'ApprovalStep', foreign_key: :approval_step_id, optional: true
+  belongs_to :escalated_by, class_name: 'User', optional: true
 
   has_many :approval_steps, dependent: :destroy
   has_many :purchase_logs, dependent: :destroy
@@ -276,17 +286,18 @@ class Purchase < ApplicationRecord
     end
   end
 
-  # Student withdraws their request (REQ-21).
-  # Uses update_columns to bypass ApprovalStep reviewer_action validation,
-  # since 'withdraw' is a student action, not a ReviewerAction enum value.
   def withdraw!(user:, comment: nil)
     raise 'Cannot withdraw' unless current_stage.in?(self.class.withdrawable_statuses)
+    raise 'Already withdrawn' if current_step&.reviewer_action == ReviewerAction::WITHDRAW
+    raise 'Already declined' if current_step&.reviewer_action == ReviewerAction::DECLINE
 
     ActiveRecord::Base.transaction do
+      update_columns(withdrawn_by_id: user.id, updated_at: Time.current)
+
       if current_step.present?
         current_step.update_columns(
-          reviewer_id: user.id,
-          reviewer_action: 'withdraw',
+          reviewer_id: nil,
+          reviewer_action: ReviewerAction::WITHDRAW,
           comment: comment,
           updated_at: Time.current
         )
@@ -329,15 +340,13 @@ class Purchase < ApplicationRecord
     )
   end
 
-  # CCA Technician marks purchase as unable to order (REQ-25).
-  # Sends request back to student to provide alternative supplier.
   def mark_unable_to_order!(user:, comment:)
     raise 'Can only mark approved purchases as unable to order' unless current_stage == Stage::ORDER_APPROVED
 
     ActiveRecord::Base.transaction do
       current_step.update!(
         reviewer_id: user.id,
-        reviewer_action: ReviewerAction::DECLINE,
+        reviewer_action: ReviewerAction::UNABLE_TO_ORDER,
         comment: comment
       )
 
@@ -348,5 +357,45 @@ class Purchase < ApplicationRecord
       self.log_creator_id = user.id
       update!(approval_step_id: new_step.id)
     end
+  end
+
+  # Reviewer escalates the purchase to the CCA's Academic Leads (REQ-23).
+  # Once escalated, the purchase cannot be re-escalated.
+  # The workflow stage is unchanged; escalation is a side channel that
+  # notifies named contacts via email without transitioning the request.
+  # Writes a single PurchaseLog row so the timeline shows the event and
+  # the reason.
+  def escalate!(escalator:, comment:)
+    raise 'A reason is required to escalate' if comment.blank?
+    raise 'This request has already been escalated' if escalated?
+
+    ActiveRecord::Base.transaction do
+      update!(
+        escalated_at:      Time.current,
+        escalated_by_id:   escalator.id,
+        escalation_reason: comment
+      )
+      purchase_logs.create!(
+        field_changed: FieldChangedPurchase::ESCALATED,
+        old_value:     'no',
+        new_value:     'yes',
+        creator_id:    escalator.id,
+        comment:       comment
+      )
+    end
+  end
+
+  def escalated?
+    escalated_at.present?
+  end
+
+  # Returns the User records who should receive the REQ-23 escalation email.
+  # Combines the CCA's Academic Leads with the requestor and (if a takeover
+  # has happened) the previous requestor, excluding excluding.
+  def escalation_recipients(excluding: nil)
+    candidates = cca.academic_leads.to_a
+    candidates << requestor if requestor.present?
+    candidates << previous_requestor if previous_requestor.present?
+    candidates.uniq.reject { |u| u.id == excluding&.id }
   end
 end

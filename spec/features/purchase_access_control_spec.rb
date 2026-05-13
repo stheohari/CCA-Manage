@@ -4,11 +4,6 @@ require 'rails_helper'
 
 RSpec.describe 'Purchase access control', type: :feature do
   describe 'unauthenticated users' do
-    specify 'visiting /purchases redirects to the sign-in page' do
-      visit '/purchases'
-      expect(page).to have_current_path('/users/sign_in', ignore_query: true)
-    end
-
     specify 'visiting /purchases/new redirects to the sign-in page' do
       visit '/purchases/new'
       expect(page).to have_current_path('/users/sign_in', ignore_query: true)

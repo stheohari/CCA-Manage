@@ -6,7 +6,7 @@
 - selected_tech_file = form_state[:tech_file_needed].to_s.presence || 'no'
 - supplier_value = form_state[:supplier].to_s
 - show_other_supplier_fields = supplier_value.casecmp('other').zero?
-- show_supplier_reason = show_other_supplier_fields || supplier_value.include?('(Not trusted)')
+- show_supplier_reason = show_other_supplier_fields || form_state[:supplier_trusted] == false
 - items = form_state[:items].presence || [{ index: 1, categories: [] }]
 
 .div
@@ -31,11 +31,16 @@
           %label{for: 'budget'} Select which budget from your CCA to charge this purchase to:
           %select.form-select-sm{ name: 'purchase[budget]', id: 'budget' }
             %option{ value: '', selected: selected_budget.blank? } Choose Budget
-            - if current_user.ccas.first
-              - current_user.ccas.first.budgets.each do |budget|
+            - if @cca
+              - @cca.budgets.each do |budget|
                 - budget_value = budget.id.to_s
                 %option{ value: budget.id, selected: selected_budget == budget_value }
                   = "#{budget.cost_code} #{BudgetType::humanise(budget.budget_type)} £#{budget.budget_data.first&.value || 0}"
+
+      .form-row{ style: 'height: fit-content;' }
+        .form-column{ id: 'budget-purpose', style: 'display: none;' }
+          %label Budget Purpose:
+          %p{ id: 'budget-purpose-text', style: 'margin: 0; font-style: italic;' }
 
       .form-row
         .form-column
@@ -71,6 +76,7 @@
         .form-column
           %label{for: 'supplier'} Search for product supplier (enter 'Other' if supplier is not on the list):
           %input.form-input-sm{ type: 'search', name: 'supplier[selected]', id: 'supplier', list: 'suppliers', placeholder: 'Search for supplier', title: 'Click white cross to clear', value: supplier_value }
+          = hidden_field_tag 'purchase[supplier_trusted]', form_state[:supplier_trusted].to_s
           %datalist{id: 'suppliers'}
 
         .form-column.other{ style: "display: #{show_other_supplier_fields ? 'flex' : 'none'};" }
@@ -97,7 +103,7 @@
             - items.each do |item|
               - index = item[:index].to_i
               %li.nav-item{ role: 'presentation', id: "header-#{index}" }
-                %button.nav-link{ type: 'button', role: 'tab', class: index == 1 ? 'active' : '', data: { bs_toggle: 'tab', bs_target: "#id#{index}" } }
+                %button.nav-link{ id: "activer-#{index}", type: 'button', role: 'tab', class: index == 1 ? 'active' : '', data: { bs_toggle: 'tab', bs_target: "#id#{index}" } }
                   Item #{index}
         .card-body
           .tab-content#item-panels-container

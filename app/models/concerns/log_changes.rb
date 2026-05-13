@@ -28,7 +28,7 @@ module LogChanges
     return unless log_class
 
     saved_changes.each do |attr_name, (old_val, new_val)|
-      next if %w[updated_at created_at approval_step_id previous_requestor_id].include?(attr_name)
+      next if %w[updated_at created_at approval_step_id previous_requestor_id escalated_at escalated_by_id escalation_reason].include?(attr_name)
 
       foreign_key = "#{self.class.name.underscore}_id"
       case attr_name

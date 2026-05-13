@@ -63,12 +63,11 @@ module T05Permissions
       .pluck(:cca_id)
   end
 
-  def cca_role(cca_id = nil)
-    scope = AcademicAccess
-            .joins(:team_role)
-            .where(user_id: id, revoked_at: nil)
-    scope = scope.where(cca_id: cca_id) if cca_id
-    scope.pick('team_roles.role_type')
+  def cca_role(cca_id)
+    AcademicAccess
+      .joins(:team_role)
+      .where(user_id: id, revoked_at: nil, cca_id: cca_id)
+      .pick('team_roles.role_type')
   end
 
   def led_cca_ids
@@ -83,6 +82,23 @@ module T05Permissions
       .joins(:team_role)
       .where(user_id: id, revoked_at: nil)
       .pluck('team_roles.role_type')
+  end
+
+  ELEVATED_TEAM_ROLES = [
+    RoleTypeAcademic::FINANCE_OFFICER,
+    RoleTypeAcademic::SAFETY_OFFICER,
+    RoleTypeAcademic::PROJECT_LEAD
+  ].freeze
+
+  def elevated_cca_ids
+    return [] unless finance_trained?
+
+    AcademicAccess
+      .joins(:team_role)
+      .where(user_id: id, revoked_at: nil,
+             team_roles: { role_type: ELEVATED_TEAM_ROLES })
+      .pluck(:cca_id)
+      .uniq
   end
 
   def finance_trained?

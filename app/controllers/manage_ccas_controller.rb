@@ -103,19 +103,17 @@ class ManageCcasController < ApplicationController
     cca = Cca.find(params[:cca_id])
 
     ActiveRecord::Base.transaction do
-      # revoke memberships
       if params[:remove_access_ids].present?
-        AcademicAccess.where(id: params[:remove_access_ids]).each(&:destroy!)
+        cca.academic_accesses.where(id: params[:remove_access_ids]).each(&:destroy!)
       end
 
-      # update existing member roles
       if params[:role_updates].present?
         params[:role_updates].each do |access_id, data|
           next if params[:remove_access_ids]&.include?(access_id)
-          
-          access = AcademicAccess.find(access_id)
-          
-          # grab role data from params
+
+          access = cca.academic_accesses.find_by(id: access_id)
+          next if access.nil?
+
           role_id     = data["role_id"]
           custom_name = data["new_role_name"]
           custom_type = data["new_role_type"]

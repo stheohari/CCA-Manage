@@ -176,4 +176,31 @@ RSpec.describe 'Manage Users', type: :request do
       expect(academic.discarded_at).to be_nil
     end
   end
+
+  describe 'CCA column on user management views' do
+    let(:admin) { create(:user, :system_admin) }
+    let(:academic) { create(:user, user_type: UserType::ACADEMIC, first_name: 'Cora', surname: 'CCA') }
+    let(:cca_one) { create(:cca, title: 'Robotics Society') }
+    let(:cca_two) { create(:cca, title: 'Formula Student') }
+    let(:role_student) do
+      TeamRole.find_or_create_by!(role_name: 'Student', role_type: RoleTypeAcademic::STUDENT)
+    end
+
+    before do
+      AcademicAccess.create!(user: academic, cca: cca_one, team_role: role_student, assigned_by: admin)
+      AcademicAccess.create!(user: academic, cca: cca_two, team_role: role_student, assigned_by: admin)
+      login_as(admin, scope: :user)
+    end
+
+    it 'renders a CCAs column header on the academics tab' do
+      get users_path(tab: 'academics', per_page: 10)
+      expect(response.body).to match(/<th[^>]*>\s*CCAs\s*<\/th>/)
+    end
+
+    it 'lists every active CCA the user belongs to' do
+      get users_path(tab: 'academics', per_page: 10)
+      expect(response.body).to include('Robotics Society')
+      expect(response.body).to include('Formula Student')
+    end
+  end
 end

@@ -133,7 +133,7 @@ RSpec.describe 'Dashboards' do
           brief_description: 'Test', purpose: 'Testing'
         )
         get academic_dashboard_index_path
-        expect(response.body).to include(purchase.created_at.strftime('%d/%m/%Y'))
+        expect(response.body).to include(purchase.created_at.strftime('%d/%m/%y'))
       end
 
       it 'displays "Pending" badge when purchase has no approval steps' do
@@ -260,6 +260,14 @@ RSpec.describe 'Dashboards' do
           get academic_dashboard_index_path
           expect(response.body).not_to include('Discarded Notification')
         end
+
+        it 'links the notification task to the user_notifications index' do
+          notification = Notification.create!(title: 'New Purchase Request', message: 'A new request needs your review', priority: Priority::URGENT)
+          UserNotification.create!(receiver: user, notification: notification, discarded_at: nil)
+
+          get academic_dashboard_index_path
+          expect(response.body).to include(user_notifications_path)
+        end
       end
 
       describe 'incomplete trainings' do
@@ -277,6 +285,20 @@ RSpec.describe 'Dashboards' do
           get academic_dashboard_index_path
           expect(response.body).to include('Training:')
           expect(response.body).to include('Safety Training')
+        end
+
+        it 'links the training-task row to the TrainingModule, not the AssignedTraining composite key' do
+          assigned = AssignedTraining.create!(
+            user: user,
+            training_module: training_module,
+            completed_at: nil,
+            creator: user,
+            marker: nil
+          )
+
+          get academic_dashboard_index_path
+          composite_url = "/training_modules/#{assigned.to_param}"
+          expect(response.body).not_to include(composite_url)
         end
 
         it 'does not display completed trainings in tasks' do
@@ -458,7 +480,7 @@ RSpec.describe 'Dashboards' do
         )
 
         get academic_dashboard_index_path
-        expect(response.body).to include(completion_date.strftime('%d/%m/%Y'))
+        expect(response.body).to include(completion_date.strftime('%d/%m/%y'))
       end
 
       it 'displays "N/A" for incomplete training date' do

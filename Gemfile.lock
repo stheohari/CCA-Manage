@@ -202,8 +202,6 @@ GEM
       devise (>= 3.4.1)
       net-ldap (>= 0.16.0)
     diff-lcs (1.6.2)
-    discard (1.4.0)
-      activerecord (>= 4.2, < 9.0)
     docile (1.4.1)
     draper (4.0.6)
       actionpack (>= 5.0)
@@ -290,9 +288,9 @@ GEM
       net-protocol
     net-ssh (7.3.2)
     nio4r (2.7.5)
-    nokogiri (1.19.2-arm64-darwin)
+    nokogiri (1.19.3-arm64-darwin)
       racc (~> 1.4)
-    nokogiri (1.19.2-x86_64-linux-gnu)
+    nokogiri (1.19.3-x86_64-linux-gnu)
       racc (~> 1.4)
     orm_adapter (0.5.0)
     ostruct (0.6.3)
@@ -570,7 +568,6 @@ DEPENDENCIES
   delayed_job
   delayed_job_active_record
   devise
-  discard (~> 1.4)
   draper
   drb
   ed25519 (>= 1.2, < 2.0)

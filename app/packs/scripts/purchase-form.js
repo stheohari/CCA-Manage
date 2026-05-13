@@ -39,7 +39,6 @@ function addItemPanel() {
         .map((panel) => panel.id.match(/item-panel-(\d+)/))
         .filter((match) => match)
         .map((match) => Number.parseInt(match[1], 10));
-    console.log("existing indices: " + existingIndexes);
     const index = (Math.max(0, ...existingIndexes) || 0) + 1;
 
     // add header tab to row
@@ -48,7 +47,7 @@ function addItemPanel() {
     newHeader.setAttribute("role", "presentation");
     newHeader.id = `header-${index}`;
     newHeader.innerHTML = `
-        <button class="nav-link" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#id${index}">
+        <button id="activer-${index}" class="nav-link" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#id${index}">
             Item ${index}
         </button>
     `;
@@ -73,7 +72,7 @@ function addItemPanel() {
                     <label id="category-select">Item Categories (select all that apply):</label>
                     <div class="categories" id="categories_${index}">
                         ${window.categories.map(category => `
-                            <input class="btn-check" type="checkbox" name="item_${index}_${category.value}]" 
+                            <input class="btn-check" type="checkbox" name="item_${index}[category][${category.value}]"
                                 id="item_${index}_${category.value}" value="${category.value}">
                             <label class="btn" for="item_${index}_${category.value}">${category.text}</label>
                         `).join('')}
@@ -146,9 +145,15 @@ function removeItemPanelOnClick(e) {
         panel.remove();
         header.remove();
 
-        const initHeader = document.getElementById("purchase-inputs");
+        // get id of first item panel to select first remaining item panel when this one is deleted
+        firstItemPanel = document.querySelector(".item-panel");
+        if (!firstItemPanel) {
+            return;
+        }
+        const firstPanelNo = firstItemPanel.id.replace("item-panel-", "");
+        const initHeader = document.getElementById(`activer-${firstPanelNo}`);
         initHeader.classList.add("active");
-        const initPanel = document.getElementById("id0");
+        const initPanel = document.getElementById(`id${firstPanelNo}`);
         initPanel.classList.add("active", "show");
 
         updateTotalQuantity();
@@ -278,6 +283,37 @@ function handleTechFileChange() {
     }
 }
 
+function displayPurposeOnBudgetSelection() {
+    const budgetSelect = document.getElementById("budget");
+    if (!budgetSelect) {
+        return;
+    }
+
+    const selectedBudgetId = parseInt(budgetSelect.value, 10);
+    const purposeContainer = document.getElementById("budget-purpose");
+    const purposeText = document.getElementById("budget-purpose-text");
+    
+    if (!purposeContainer || !purposeText) {
+        return;
+    }
+
+    if (!selectedBudgetId || !window.budgets) {
+        purposeContainer.style.display = "none";
+        purposeText.textContent = "";
+        return;
+    }
+
+    const selectedBudget = window.budgets.find(budget => budget.id === selectedBudgetId);
+    
+    if (selectedBudget && selectedBudget.purpose) {
+        purposeText.textContent = selectedBudget.purpose;
+        purposeContainer.style.display = "flex";
+    } else {
+        purposeContainer.style.display = "none";
+        purposeText.textContent = "";
+    }
+}
+
 function bindOnceForElement(element, eventName, handler, key) {
     if (!element || element.dataset[key] === "true") {
         return;
@@ -297,6 +333,10 @@ function initializePurchaseForm() {
     const supplierInput = document.getElementById("supplier");
     bindOnceForElement(supplierInput, "input", debouncedSupplierSearch, "supplierSearchBound");
     bindOnceForElement(supplierInput, "input", debouncedElemUpdate, "supplierToggleBound");
+
+    const budgetSelect = document.getElementById("budget");
+    bindOnceForElement(budgetSelect, "change", displayPurposeOnBudgetSelection, "budgetPurposeBound");
+    displayPurposeOnBudgetSelection();
 
     const riskAssessmentSelect = document.getElementById("risk-ass-covered");
     bindOnceForElement(riskAssessmentSelect, "change", handleRiskAssessmentChange, "riskBound");
@@ -318,11 +358,11 @@ function initializePurchaseForm() {
     }
 
     document.getElementById("new-purchase-form")
-    ?.addEventListener("input", function(e) {
-        if (e.target.matches('input[id^="quantity_"]')) {
-            updateTotalQuantity();
-        }
-    });
+        ?.addEventListener("input", function(e) {
+            if (e.target.matches('input[id^="quantity_"]')) {
+                updateTotalQuantity();
+            }
+        });
 
     updateTotalQuantity();
 }

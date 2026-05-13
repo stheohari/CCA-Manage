@@ -23,7 +23,7 @@
     -# - if Rails.env.development?
     -#   = turbo_stream_from "dev_reloader"
     -#   = action_cable_meta_tag
-    = turbo_refreshes_with method: :morph, scroll: :preserve
+    -# = turbo_refreshes_with method: :morph, scroll: :preserve
 
     = stylesheet_pack_tag 'styles', media: 'all', 'data-turbo-track': 'reload'
     = javascript_pack_tag 'application', 'data-turbo-track': 'reload'
@@ -73,7 +73,7 @@
 
             -# DASHBOARD
             %li.nav-item
-              - user_dashboard_path = @user_cca.present? && current_user.academic_accesses.any? ? "/dashboard/#{current_user.user_type}" : "/dashboard/none"
+              - user_dashboard_path = (@user_cca.present? && current_user.academic_accesses.any?) || (current_user.user_type == UserType::STAFF && current_user.staff_accesses.any?) ? "/dashboard/#{current_user.user_type}" : "/dashboard/none"
               = link_to root_path, class: get_nav_link_active(user_dashboard_path) do
                 = bootstrap_icon 'house'
                 Dashboard
@@ -113,7 +113,7 @@
                   %span BROWSE
 
                 %li.nav-item
-                  = link_to overview_ccas_path, class: get_nav_link_active(overview_ccas_path) do
+                  = link_to ccas_path, class: get_nav_link_active(ccas_path) do
                     = bootstrap_icon 'people'
                     View CCAs
 
@@ -171,11 +171,11 @@
                     View Suppliers
 
             -# AUDIT TRAIL
-            - if can?(:read, :audit_trail)
-              %li.nav-item
-                = link_to audit_trail_path, class: get_nav_link_active(audit_trail_path) do
-                  = bootstrap_icon 'clock-history'
-                  Audit Trail
+            -# - if can?(:read, :audit_trail)
+            -#   %li.nav-item
+            -#     = link_to audit_trail_path, class: get_nav_link_active(audit_trail_path) do
+            -#       = bootstrap_icon 'clock-history'
+            -#       Audit Trail
 
         #nav-footer
           .sign-out

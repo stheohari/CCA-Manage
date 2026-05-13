@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Permissions for the CCA Management System (REQ-03).
+# Permissions for the CCA Management System.
 #
 # Role reference (Section 3 of requirements):
 #   Students:             member of one or more CCAs; elevated roles: finance_officer,
@@ -20,13 +20,9 @@ class Ability
     return if user.blank?
 
     # ---------------------------------------------------------------
-    # Baseline: every authenticated user (REQ-02, REQ-13)
+    # Baseline: every authenticated user
     # ---------------------------------------------------------------
     can :read, :global_purchases
-
-    # Own notifications
-    can :read,   Notification, user_id: user.id
-    can :update, Notification, user_id: user.id
 
     student_permissions(user) if user.student?
 
@@ -78,13 +74,15 @@ class Ability
       # Edit own requests before ordered (REQ-20)
       can :update, Purchase do |purchase|
         purchase.requestor_id == user.id &&
-          Purchase.editable_statuses.include?(purchase.current_stage)
+          Purchase.editable_statuses.include?(purchase.current_stage) &&
+          !purchase.terminal?
       end
 
       # Withdraw own requests before ordered (REQ-21)
       can :withdraw, Purchase do |purchase|
         purchase.requestor_id == user.id &&
-          Purchase.withdrawable_statuses.include?(purchase.current_stage)
+          Purchase.withdrawable_statuses.include?(purchase.current_stage) &&
+          !purchase.terminal?
       end
     end
 
@@ -94,15 +92,10 @@ class Ability
       can :read, :cca_budget, cca_id: cca_ids
     end
 
-    # Elevated roles: take over another student's request (REQ-22)
-    elevated_roles = [
-      RoleTypeAcademic::FINANCE_OFFICER,
-      RoleTypeAcademic::SAFETY_OFFICER,
-      RoleTypeAcademic::PROJECT_LEAD
-    ]
-    return unless (user.cca_roles & elevated_roles).any? && user.finance_trained?
-
-    can :takeover, Purchase, cca_id: cca_ids
+    elevated_ids = user.elevated_cca_ids
+    can :takeover, Purchase do |purchase|
+      elevated_ids.include?(purchase.cca_id) && !purchase.terminal?
+    end
   end
 
   # =================================================================
@@ -180,6 +173,7 @@ class Ability
 
     # Import trusted supplier list via CSV (REQ-10)
     can :import, Supplier
+    can :manage, Supplier
 
     # Finance Staff should still have access to all information
     can :read, TrainingModule
@@ -242,6 +236,7 @@ class Ability
 
     # Supplier Import
     can :import, Supplier
+    can :manage, Supplier
   end
 
   # =================================================================

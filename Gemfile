@@ -131,5 +131,3 @@ group :test do
   gem 'selenium-webdriver'
   gem 'simplecov'
 end
-
-gem "discard", "~> 1.4"
