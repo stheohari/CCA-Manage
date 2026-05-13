@@ -183,6 +183,7 @@ class PurchasesController < ApplicationController
   end
 
   def create
+    authorize! :create, Purchase
     @purchase = Purchase.new
     load_categories
 

@@ -860,4 +860,31 @@ RSpec.describe Ability do
       expect(subject).not_to be_able_to(:update, create(:budget, cca: cca))
     end
   end
+
+  describe ':create on Purchase requires finance training' do
+    let(:cca) { create(:cca) }
+    let(:student) do
+      u = create(:user, user_type: UserType::ACADEMIC)
+      team_role = TeamRole.find_or_create_by!(role_name: 'Student', role_type: RoleTypeAcademic::STUDENT)
+      AcademicAccess.create!(user: u, cca: cca, team_role: team_role, assigned_by: u)
+      u
+    end
+
+    it 'denies :create when the student has no finance training' do
+      ability = Ability.new(student)
+      expect(ability.can?(:create, Purchase)).to be(false)
+    end
+
+    it 'allows :create once finance training is completed' do
+      finance = TrainingModule.find_or_create_by!(
+        title: 'Finance', training_type: TrainingType::FINANCE, description: 'Finance training'
+      )
+      AssignedTraining.create!(
+        user: student, training_module: finance,
+        creator: student, marker: student, completed_at: Time.current
+      )
+      ability = Ability.new(student.reload)
+      expect(ability.can?(:create, Purchase)).to be(true)
+    end
+  end
 end

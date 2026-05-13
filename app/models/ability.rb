@@ -68,7 +68,7 @@ class Ability
       # cca_id: cca_ids condition would be `cca_id: []`, which blocks
       # instance-level checks but NOT class-level `can?(:create, Purchase)`,
       # so the "New Request" button still renders. Guard explicitly.
-      can :create, Purchase, cca_id: cca_ids if cca_ids.any?
+      can :create, Purchase, cca_id: cca_ids if cca_ids.any? && user.finance_trained?
       can :read, Purchase, requestor_id: user.id
 
       # Edit own requests before ordered (REQ-20)
