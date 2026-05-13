@@ -34,6 +34,17 @@ body {
   font-family: 'Open Sans', 'Helvetica', 'Arial', sans-serif;
 }
 
+// lock underlying page scroll while the mobile menu is open, so the
+// header can't slide up over the open menu when the user scrolls
+body.menu-open {
+  @media (max-width: 767.9px) {
+    overflow: hidden;
+    // preserve scroll position; body becomes the locked viewport
+    position: fixed;
+    width: 100%;
+  }
+}
+
 // small-screen-only header
 header {
   display: flex;
@@ -105,7 +116,8 @@ header {
     }
 
     &.open {
-      max-height: 500px;
+      max-height: calc(100vh - 72px);
+      overflow-y: auto;
     }
   }
 
@@ -528,6 +540,11 @@ textarea:focus-visible,
 [tabindex]:focus-visible {
   outline: 3px solid var(--UOS-purple);
   outline-offset: 2px;
+}
+
+.notification-icon-wrap {
+  position: relative;
+  display: inline-flex;
 }
 
 // Red notification badge for unread count.

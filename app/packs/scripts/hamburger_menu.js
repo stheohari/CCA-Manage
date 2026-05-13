@@ -1,35 +1,34 @@
 /*
 allows sidebar menu to be collapsible on smaller resolutions,
+locks the underlying page scroll while the menu is open,
 and stops dropdown menu from animating when resizing the window
 */
 
-function syncAriaExpanded(toggleBtn, navMenu) {
-  if (toggleBtn && navMenu) {
-    toggleBtn.setAttribute('aria-expanded', navMenu.classList.contains('open').toString());
-  }
-}
-
 document.addEventListener('click', (e) => {
   const toggleBtn = e.target.closest('#nav-toggle');
-  if (toggleBtn) {
-    const navMenu = document.getElementById('nav-menu');
+  if (!toggleBtn) return;
 
-    if (navMenu) {
-      navMenu.classList.add('animate-menu');
-      navMenu.classList.toggle('open');
-      syncAriaExpanded(toggleBtn, navMenu);
-    }
-  }
+  const navMenu = document.getElementById('nav-menu');
+  if (!navMenu) return;
+
+  navMenu.classList.add('animate-menu');
+  const isOpen = navMenu.classList.toggle('open');
+
+  // keep screen readers in sync
+  toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+
+  // lock body scroll while menu is open (mobile only)
+  document.body.classList.toggle('menu-open', isOpen && window.innerWidth < 768);
 });
 
 window.addEventListener('resize', () => {
   if (window.innerWidth >= 768) {
     const navMenu = document.getElementById('nav-menu');
-    const toggleBtn = document.getElementById('nav-toggle');
-
     if (navMenu) {
       navMenu.classList.remove('open', 'animate-menu');
-      syncAriaExpanded(toggleBtn, navMenu);
     }
+    document.body.classList.remove('menu-open');
+    const toggleBtn = document.getElementById('nav-toggle');
+    if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
   }
 });
