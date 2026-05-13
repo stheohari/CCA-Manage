@@ -716,12 +716,13 @@ class PurchasesController < ApplicationController
     end
 
     @budgets = if @user_cca
-                 @user_cca.budgets.active.map do |budget|
+                 @user_cca.budgets.active.with_current_value.map do |budget|
                    {
                      id: budget.id,
                      cost_code: budget.cost_code,
                      budget_type: BudgetType.humanise(budget.budget_type),
-                     purpose: budget.purpose
+                     purpose: budget.purpose,
+                     current_value: budget.current_value
                    }
                  end
                else
