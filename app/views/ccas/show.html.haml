@@ -17,7 +17,7 @@
         - else
           No risk assessment uploaded for this CCA.
       - if can?(:read, Budget)
-        .cca-link{ style: 'margin-top: 0.5rem;' }
+        .cca-link{ style: 'margin-top: 1rem;' }
           %p
             = link_to cca_budgets_path(@cca), class: 'btn-link', rel: 'noopener' do
               View Budgets

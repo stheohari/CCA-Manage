@@ -151,7 +151,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_11_120002) do
     t.boolean "cleared", default: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "priority", default: "medium", null: false
+    t.string "priority", default: "not_urgent", null: false
   end
 
   create_table "purchase_logs", force: :cascade do |t|

@@ -50,13 +50,13 @@
               = cca.updated_at.strftime('%d %b %Y')
             %td{ style: 'font-size: 0.8rem; text-wrap: nowrap; text-decoration: none;' }
               - if can?(:read, cca)
-                = link_to cca_path(cca), target: '_blank', rel: 'noopener', class: 'table-link', style: 'text-decoration: none;' do
+                = link_to "/ccas/#{cca.id}", data: { turbo_frame: '_top' }, class: 'table-link', style: 'text-decoration: none;' do
                   = bootstrap_icon 'eye-fill', class: 'table-icon'
               - if can?(:update, cca)
-                = link_to manage_ccas_path, rel: 'noopener', class: 'table-link', style: 'text-decoration: none;' do
+                = link_to manage_ccas_path, data: { turbo_frame: '_top' }, class: 'table-link', style: 'text-decoration: none;' do
                   = bootstrap_icon 'pencil', class: 'table-icon'
               - if can?(:destroy, cca)
-                = link_to cca_path(cca), data: { confirm: 'Are you sure you want to delete this CCA?', turbo_method: :delete, turbo_frame: '_top' }, class: 'table-link text-danger', style: 'text-decoration: none;' do
+                = link_to cca_path(cca), data: { turbo_method: :delete, turbo_confirm: 'Are you sure you want to delete this CCA?', turbo_frame: '_top' }, class: 'table-link text-danger', style: 'text-decoration: none;' do
                   = bootstrap_icon 'trash', class: 'table-icon'
 
   - if @ccas.any?
