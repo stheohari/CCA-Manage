@@ -729,6 +729,16 @@ RSpec.describe Ability do
       expect(subject).to be_able_to(:mark_unable_to_order, purchase)
     end
 
+    it 'can decline an order_approved purchase' do
+      purchase = at_order_approved(requestor: student)
+      expect(subject).to be_able_to(:decline, purchase)
+    end
+
+    it 'cannot decline a purchase at safety review' do
+      purchase = submitted_purchase(requestor: student)
+      expect(subject).not_to be_able_to(:decline, purchase)
+    end
+
     it 'cannot mark a safety-stage purchase as ordered' do
       purchase = submitted_purchase(requestor: student)
       expect(subject).not_to be_able_to(:mark_ordered, purchase)

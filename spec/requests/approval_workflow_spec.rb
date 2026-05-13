@@ -187,11 +187,11 @@ RSpec.describe 'Approval Workflow', type: :request do
       login_as(technician, scope: :user)
     end
 
-    it 'marks as unable to order with reason' do
+    it 'marks as unable to order and routes to finance review' do
       patch mark_unable_to_order_purchase_path(purchase), params: { comment: 'Item discontinued' }
       purchase.reload
 
-      expect(purchase.current_stage).to eq(Stage::UNABLE_TO_ORDER)
+      expect(purchase.current_stage).to eq(Stage::MEE_FINANCE_REVIEW)
       expect(response).to redirect_to(purchase_path(purchase))
     end
 

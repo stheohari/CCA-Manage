@@ -195,15 +195,17 @@ RSpec.describe 'Purchase state machine', type: :model do
       purchase.transition_to!(next_stage: Stage::ORDER_APPROVED, reviewer: reviewer, action: ReviewerAction::APPROVE)
     end
 
-    it 'transitions to unable to order' do
+    it 'transitions to MEE_FINANCE_REVIEW' do
       purchase.mark_unable_to_order!(user: reviewer, comment: 'Out of stock')
-      expect(purchase.current_stage).to eq(Stage::UNABLE_TO_ORDER)
+      expect(purchase.current_stage).to eq(Stage::MEE_FINANCE_REVIEW)
     end
 
-    it 'records the comment' do
+    it 'records the comment and unable_to_order action on the previous step' do
       purchase.mark_unable_to_order!(user: reviewer, comment: 'Out of stock')
-      declined_step = purchase.approval_steps.order(:created_at).last(2).first
-      expect(declined_step.comment).to eq('Out of stock')
+
+      previous = purchase.approval_steps.where(stage: Stage::ORDER_APPROVED).last
+      expect(previous.reviewer_action).to eq(ReviewerAction::UNABLE_TO_ORDER)
+      expect(previous.comment).to eq('Out of stock')
     end
 
     it 'raises if not at order approved stage' do
