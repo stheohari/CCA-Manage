@@ -273,9 +273,7 @@ header {
   }
 
   @media (max-width: 767.9px) {
-    position: fixed;
-    top: 10px;
-    right: 60px;
+    position: static;
   }
 
   // animation for sliding things!!
