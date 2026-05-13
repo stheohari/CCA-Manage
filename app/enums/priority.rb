@@ -1,12 +1,13 @@
 # frozen_string_literal: true
 
-# class for enum priority, which can be urgent or not urgent
-# this is used in the Notification model to specify the urgency of notification.
 class Priority
-  VALUES = [
-    URGENT = 'urgent',
-    NOT_URGENT = 'not_urgent'
-  ].freeze
+  HIGH = 'high'
+  MEDIUM = 'medium'
+  LOW = 'low'
+  URGENT = HIGH
+  NOT_URGENT = LOW
+
+  VALUES = [HIGH, MEDIUM, LOW].freeze
 
   def self.valid?(value)
     VALUES.include?(value)
@@ -22,15 +23,11 @@ class Priority
   end
 
   def self.humanise(value)
-    nil unless valid?(value)
-
     case value
-    when 'urgent'
-      'Urgent'
-    when 'not_urgent'
-      'Not Urgent'
-    else
-      raise(ArgumentError, "Invalid value for humanisation: #{value}")
+    when HIGH then 'High'
+    when MEDIUM then 'Medium'
+    when LOW then 'Low'
+    else raise(ArgumentError, "Invalid value for humanisation: #{value}")
     end
   end
 end

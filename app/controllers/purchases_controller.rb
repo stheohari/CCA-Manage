@@ -655,6 +655,14 @@ class PurchasesController < ApplicationController
     recipients = @purchase.escalation_recipients(excluding: current_user)
 
     @purchase.escalate!(escalator: current_user, comment: comment)
+
+    NotificationService.send_to(
+      users: recipients,
+      title: "Purchase escalated: #{@purchase.brief_description}",
+      message: "#{current_user.full_name} escalated this purchase request. Reason: #{comment}",
+      priority: Priority::HIGH
+    )
+
     EscalationMailer.notify_academic_leads(@purchase, recipients).deliver_later
 
     redirect_to @purchase,

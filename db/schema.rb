@@ -10,7 +10,8 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_05_12_120000) do
+ActiveRecord::Schema[8.0].define(version: 2026_05_11_120003) do
+
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -23,6 +24,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_12_120000) do
     t.datetime "updated_at", null: false
     t.bigint "assigned_by_id", null: false
     t.bigint "team_role_id", null: false
+    t.datetime "archived_at"
+    t.index ["archived_at"], name: "index_academic_accesses_on_archived_at"
     t.index ["assigned_by_id"], name: "index_academic_accesses_on_assigned_by_id"
     t.index ["cca_id"], name: "index_academic_accesses_on_cca_id"
     t.index ["revoked_at"], name: "index_academic_accesses_on_revoked_at"
@@ -215,6 +218,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_12_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "assigned_by_id", null: false
+    t.datetime "archived_at"
+    t.index ["archived_at"], name: "index_staff_accesses_on_archived_at"
     t.index ["assigned_by_id"], name: "index_staff_accesses_on_assigned_by_id"
     t.index ["revoked_at"], name: "index_staff_accesses_on_revoked_at"
     t.index ["role"], name: "index_staff_accesses_on_role"
