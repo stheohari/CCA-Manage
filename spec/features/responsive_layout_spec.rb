@@ -117,6 +117,38 @@ RSpec.describe 'Responsive layout', type: :feature, js: true do
     end
   end
 
+  describe 'pending requests table at 360px' do
+    before do
+      login_as student, scope: :user
+      page.driver.browser.manage.window.resize_to(360, 800)
+    end
+
+    specify 'the table has no inline 1090px min-width' do
+      visit pending_purchases_path
+      expect(page.body).not_to include('min-width: 1090px')
+    end
+
+    specify 'primary columns are visible on mobile' do
+      visit pending_purchases_path
+      expect(page).to have_css('th', text: 'Status')
+      expect(page).to have_css('th', text: 'Purchase Description')
+      expect(page).to have_css('th', text: 'Stage')
+    end
+
+    specify 'secondary columns are hidden on mobile' do
+      visit pending_purchases_path
+      expect(page).not_to have_css('th', text: 'Supplier')
+      expect(page).not_to have_css('th', text: 'Last Updated')
+    end
+
+    specify 'table fits within the viewport without horizontal scroll' do
+      visit pending_purchases_path
+      table_width = evaluate_script("document.querySelector('table.cool-stripes')?.scrollWidth || 0")
+      viewport = evaluate_script('window.innerWidth')
+      expect(table_width).to be <= viewport
+    end
+  end
+
   # ---------------------------------------------------------------
   # Tablet (768px) — sidebar should be visible, layout switches
   # ---------------------------------------------------------------
