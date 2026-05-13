@@ -20,6 +20,7 @@ class UsersController < ApplicationController
 
       @q = User.active
                .where(user_type: UserType::ACADEMIC)
+               .includes(academic_accesses: :cca)
                .ransack(global_search_params)
       @q.sorts = 'username asc' if @q.sorts.empty?
       @pagy, @users = pagy(@q.result, limit: result_limit)
@@ -234,6 +235,13 @@ class UsersController < ApplicationController
           label: 'Date Created',
           type: :date_range,
           attribute: :user_created_at_date
+        },
+        {
+          label: 'CCA Membership',
+          type: :select,
+          attribute: :active_academic_accesses_cca_title_in,
+          leave_format: true,
+          collection: Cca.active.distinct.order(:title).pluck(:title)
         }
       ]
     when 'staff'

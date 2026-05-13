@@ -27,14 +27,6 @@
               include_blank: 'Select a User Type...',
               wrapper_html: { class: 'mb-3' }
 
-            .mb-3
-              %label.form-label CCA Memberships
-              %p.form-control-plaintext
-                - if @user.ccas.any?
-                  = @user.ccas.pluck(:title).join(', ')
-                - else
-                  No active CCA memberships.
-
             - if @user.user_type == UserType::STAFF
               = link_to users_path(user_lookup: @user.username, tab: 'staff-roles'), 
                 target: '_blank', 

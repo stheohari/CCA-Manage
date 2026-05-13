@@ -146,6 +146,8 @@ module FilterPartialHelper
       'Purchased By = '
     when 'current_step_computed_status_in'
       'Status = '
+    when 'active_academic_accesses_cca_title_in'
+      'CCA = '
 
     else
       "label unset for #{attribute}, update helper"
