@@ -212,6 +212,12 @@ class ManageCcasController < ApplicationController
       budget.destroy!
     end
 
+    # withdraw all of the purchases for that CCA
+    Purchase.where(cca_id: @cca.id).find_each do |purchase|
+      next unless purchase.current_stage.in?(Purchase.withdrawable_statuses)
+      purchase.withdraw!(user: current_user)
+    end
+
     # only then destroy the CCA
     @cca.destroy!
     redirect_to manage_ccas_path(list_params),

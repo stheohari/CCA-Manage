@@ -1,5 +1,5 @@
 .page-header-container
-  = render 'shared/page_header', title: 'All CCAs', small_text: 'Showing info for all CCAs.'
+  = render 'shared/page_header', title: 'All CCAs', small_text: 'Showing overview info for all CCAs.'
   = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'ccas-table'
 
 -# turbo frame to ensure only cca table is re-rendered when filters/search/sort change
@@ -17,14 +17,14 @@
             Title
           %th
             Description
+          %th.min-last 
+            Members
           %th
             Academic Leads
           %th
             .d-flex.gap-2
               RA Link
               = render 'shared/tooltip_table_header', text: "An external link to this CCA's main risk assessment."
-          %th
-            Last Updated
           %th.min-last
             Actions
 
@@ -37,6 +37,8 @@
             %td
               = truncate(cca.description, length: 100)
             %td
+              = cca.academic_accesses.active.size
+            %td
               - academic_leads.each do |al|
                 %span.badge.text-bg-secondary
                   = "#{al.full_name}"
@@ -46,8 +48,6 @@
                   = bootstrap_icon 'file-earmark-text', class: 'table-icon'
               - else
                 N / A
-            %td
-              = get_date_long(cca.updated_at)
             %td
               .btn-toolbar.flex-nowrap.gap-2.justify-content-center
                 - if can?(:read, cca)
