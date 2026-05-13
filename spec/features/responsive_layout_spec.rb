@@ -69,6 +69,54 @@ RSpec.describe 'Responsive layout', type: :feature, js: true do
     end
   end
 
+  describe 'mobile notifications header at 360px (REQ-35)' do
+    before do
+      login_as student, scope: :user
+      page.driver.browser.manage.window.resize_to(360, 800)
+    end
+
+    specify 'mobile bell links to the notifications index' do
+      visit academic_dashboard_index_path
+      bell = find('header.d-md-none a[aria-label="Notifications"]')
+      expect(bell[:href]).to end_with(user_notifications_path)
+    end
+
+    specify 'mobile bell shows the unread count badge when notifications exist' do
+      NotificationService.send_to(
+        users: student,
+        title: 'Test notification',
+        message: 'Hello',
+        priority: Priority::NOT_URGENT
+      )
+      visit academic_dashboard_index_path
+      within('header.d-md-none') do
+        expect(page).to have_css('.button-badge', text: '1')
+      end
+    end
+
+    specify 'mobile bell has no badge when there are no unread notifications' do
+      visit academic_dashboard_index_path
+      within('header.d-md-none') do
+        expect(page).not_to have_css('.button-badge')
+      end
+    end
+  end
+
+  describe 'notifications dropdown at 768px does not overflow' do
+    before do
+      login_as student, scope: :user
+      page.driver.browser.manage.window.resize_to(768, 800)
+    end
+
+    specify 'dropdown menu width fits within the viewport' do
+      visit academic_dashboard_index_path
+      find('#notification-dropdown').click
+      width = evaluate_script("document.querySelector('.notifications-dropdown-menu').getBoundingClientRect().width")
+      viewport = evaluate_script('window.innerWidth')
+      expect(width).to be <= viewport
+    end
+  end
+
   # ---------------------------------------------------------------
   # Tablet (768px) — sidebar should be visible, layout switches
   # ---------------------------------------------------------------
