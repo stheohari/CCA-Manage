@@ -482,7 +482,10 @@
 
 - if params[:id].present?
   -# if arriving from a 'go to' link on another page
-  = turbo_frame_tag 'remote_modal', src: manage_cca_path(params[:id])
+  - if params[:edit].present?
+    = turbo_frame_tag 'remote_modal', src: edit_manage_cca_path(params[:id])
+  - else
+    = turbo_frame_tag 'remote_modal', src: manage_cca_path(params[:id])
 - else
   -# standard opening via clicking on view icon
   = turbo_frame_tag 'remote_modal'
