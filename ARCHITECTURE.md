@@ -50,6 +50,15 @@ Budget figures: total, committed, pending, spent, remaining
 Non-trusted suppliers created during purchase submission with justification.
 Supplier autocomplete API at `/api/suppliers/:search_string`.
 
+## Database Schema
+The database is built with Users as core entities, linked to CCAs and roles. 
+Purchases are linked to CCAs, suppliers, and budget codes. 
+Logs track changes to purchases, items, and suppliers. Budget data tracks historical budget figures for each CCA.
+We spent a lot of time initially designing the database to support the creation of auditable data in various forms,
+including the aforementioned logs as well as discarded_at and revoked_at indicators.
+![image](/DB_diagram.png)
+
+
 ## Directory Structure
 
 ```

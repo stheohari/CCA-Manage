@@ -184,6 +184,7 @@ class PurchasesController < ApplicationController
   end
 
   def create
+    authorize! :create, Purchase
     @purchase = Purchase.new
     load_categories
 
@@ -200,10 +201,17 @@ class PurchasesController < ApplicationController
     risk_ass_covered = normalise_text(purchase_field(:risk_ass_covered))&.downcase
     tech_file_needed = normalise_text(purchase_field(:tech_file_needed))&.downcase
 
-    risk_assessment_url = parse_optional_http_url(purchase_field(:risk_ass_url), field_name: 'Risk assessment URL',
-                                                                                 errors: errors)
-    technical_file_url = parse_optional_http_url(purchase_field(:tech_file_url), field_name: 'Technical file URL',
-                                                                                 errors: errors)
+    risk_assessment_url = if risk_ass_covered == 'no'
+                            parse_optional_http_url(purchase_field(:risk_ass_url),
+                                                    field_name: 'Risk assessment URL',
+                                                    errors: errors)
+                          end
+
+    technical_file_url = if tech_file_needed == 'yes'
+                           parse_optional_http_url(purchase_field(:tech_file_url),
+                                                   field_name: 'Technical file URL',
+                                                   errors: errors)
+                         end
 
     if risk_ass_covered == 'no' && risk_assessment_url.blank?
       errors << 'Risk assessment URL is required for items not covered by CCA risk assessment.'
@@ -311,10 +319,17 @@ class PurchasesController < ApplicationController
     risk_ass_covered = normalise_text(purchase_field(:risk_ass_covered))&.downcase
     tech_file_needed = normalise_text(purchase_field(:tech_file_needed))&.downcase
 
-    risk_assessment_url = parse_optional_http_url(purchase_field(:risk_ass_url), field_name: 'Risk assessment URL',
-                                                                                 errors: errors)
-    technical_file_url = parse_optional_http_url(purchase_field(:tech_file_url), field_name: 'Technical file URL',
-                                                                                 errors: errors)
+    risk_assessment_url = if risk_ass_covered == 'no'
+                            parse_optional_http_url(purchase_field(:risk_ass_url),
+                                                    field_name: 'Risk assessment URL',
+                                                    errors: errors)
+                          end
+
+    technical_file_url = if tech_file_needed == 'yes'
+                           parse_optional_http_url(purchase_field(:tech_file_url),
+                                                   field_name: 'Technical file URL',
+                                                   errors: errors)
+                         end
 
     if risk_ass_covered == 'no' && risk_assessment_url.blank?
       errors << 'Risk assessment URL is required for items not covered by CCA risk assessment.'
@@ -728,12 +743,13 @@ class PurchasesController < ApplicationController
     end
 
     @budgets = if @user_cca
-                 @user_cca.budgets.active.map do |budget|
+                 @user_cca.budgets.active.with_current_value.map do |budget|
                    {
                      id: budget.id,
                      cost_code: budget.cost_code,
                      budget_type: BudgetType.humanise(budget.budget_type),
-                     purpose: budget.purpose
+                     purpose: budget.purpose,
+                     current_value: budget.current_value
                    }
                  end
                else

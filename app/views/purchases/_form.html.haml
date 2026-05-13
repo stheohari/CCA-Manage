@@ -31,11 +31,10 @@
           %label{for: 'budget'} Select which budget from your CCA to charge this purchase to:
           %select.form-select-sm{ name: 'purchase[budget]', id: 'budget' }
             %option{ value: '', selected: selected_budget.blank? } Choose Budget
-            - if @cca
-              - @cca.budgets.each do |budget|
-                - budget_value = budget.id.to_s
-                %option{ value: budget.id, selected: selected_budget == budget_value }
-                  = "#{budget.cost_code} #{BudgetType::humanise(budget.budget_type)} £#{budget.budget_data.first&.value || 0}"
+            - @budgets.each do |budget|
+              - budget_value = budget[:id].to_s
+              - label = "#{budget[:cost_code]} #{budget[:budget_type]} #{number_to_currency(budget[:current_value], unit: '£')}"
+              %option{ value: budget[:id], selected: selected_budget == budget_value }= label
 
       .form-row{ style: 'height: fit-content;' }
         .form-column{ id: 'budget-purpose', style: 'display: none;' }

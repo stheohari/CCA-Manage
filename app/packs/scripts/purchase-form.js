@@ -406,3 +406,18 @@ document.addEventListener('change', (event) => {
     if (input) input.value = '';
   }
 });
+
+// Clear stale tech-file / risk-ass URL when the user toggles the dropdown back
+document.addEventListener('change', (event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLSelectElement)) return;
+
+  if (target.id === 'tech-file-needed' && target.value === 'no') {
+    const input = document.getElementById('tech-file-url');
+    if (input) input.value = '';
+  }
+  if (target.id === 'risk-ass-covered' && target.value === 'yes') {
+    const input = document.getElementById('risk-ass-url');
+    if (input) input.value = '';
+  }
+});
