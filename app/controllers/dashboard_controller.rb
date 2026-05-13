@@ -38,7 +38,7 @@ class DashboardController < ApplicationController
     @technician_widgets = init_technician_widgets if current_user.cca_technician?
     @sysadmin_widgets   = init_sysadmin_widgets   if current_user.system_admin?
 
-    @unread_notification_count = current_user.user_notifications.active.count
+    @unread_notification_count = current_unread_notification_count
 
     @staff_type = get_staff_type
   end
