@@ -21,6 +21,7 @@
 #  previous_requestor_id     :bigint
 #  requestor_id              :bigint           not null
 #  supplier_id               :bigint           not null
+#  withdrawn_by_id           :bigint
 #
 # Indexes
 #
@@ -32,6 +33,7 @@
 #  index_purchases_on_previous_requestor_id   (previous_requestor_id)
 #  index_purchases_on_requestor_id            (requestor_id)
 #  index_purchases_on_supplier_id             (supplier_id)
+#  index_purchases_on_withdrawn_by_id         (withdrawn_by_id)
 #
 # Foreign Keys
 #
@@ -42,6 +44,7 @@
 #  fk_rails_...  (previous_requestor_id => users.id)
 #  fk_rails_...  (requestor_id => users.id)
 #  fk_rails_...  (supplier_id => suppliers.id)
+#  fk_rails_...  (withdrawn_by_id => users.id)
 #
 class Purchase < ApplicationRecord
   # Valid stage transitions: from => [allowed next stages]
@@ -90,6 +93,7 @@ class Purchase < ApplicationRecord
   belongs_to :supplier, optional: true
   belongs_to :requestor, class_name: 'User'
   belongs_to :previous_requestor, class_name: 'User', optional: true
+  belongs_to :withdrawn_by, class_name: 'User', optional: true
   belongs_to :current_step, class_name: 'ApprovalStep', foreign_key: :approval_step_id, optional: true
   belongs_to :escalated_by, class_name: 'User', optional: true
 
@@ -274,17 +278,18 @@ class Purchase < ApplicationRecord
     end
   end
 
-  # Student withdraws their request (REQ-21).
-  # Uses update_columns to bypass ApprovalStep reviewer_action validation,
-  # since 'withdraw' is a student action, not a ReviewerAction enum value.
   def withdraw!(user:, comment: nil)
     raise 'Cannot withdraw' unless current_stage.in?(self.class.withdrawable_statuses)
+    raise 'Already withdrawn' if current_step&.reviewer_action == ReviewerAction::WITHDRAW
+    raise 'Already declined' if current_step&.reviewer_action == ReviewerAction::DECLINE
 
     ActiveRecord::Base.transaction do
+      update_columns(withdrawn_by_id: user.id, updated_at: Time.current)
+
       if current_step.present?
         current_step.update_columns(
-          reviewer_id: user.id,
-          reviewer_action: 'withdraw',
+          reviewer_id: nil,
+          reviewer_action: ReviewerAction::WITHDRAW,
           comment: comment,
           updated_at: Time.current
         )
@@ -327,15 +332,13 @@ class Purchase < ApplicationRecord
     )
   end
 
-  # CCA Technician marks purchase as unable to order (REQ-25).
-  # Sends request back to student to provide alternative supplier.
   def mark_unable_to_order!(user:, comment:)
     raise 'Can only mark approved purchases as unable to order' unless current_stage == Stage::ORDER_APPROVED
 
     ActiveRecord::Base.transaction do
       current_step.update!(
         reviewer_id: user.id,
-        reviewer_action: ReviewerAction::DECLINE,
+        reviewer_action: ReviewerAction::UNABLE_TO_ORDER,
         comment: comment
       )
 

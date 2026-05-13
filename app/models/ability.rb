@@ -74,13 +74,15 @@ class Ability
       # Edit own requests before ordered (REQ-20)
       can :update, Purchase do |purchase|
         purchase.requestor_id == user.id &&
-          Purchase.editable_statuses.include?(purchase.current_stage)
+          Purchase.editable_statuses.include?(purchase.current_stage) &&
+          !purchase.terminal?
       end
 
       # Withdraw own requests before ordered (REQ-21)
       can :withdraw, Purchase do |purchase|
         purchase.requestor_id == user.id &&
-          Purchase.withdrawable_statuses.include?(purchase.current_stage)
+          Purchase.withdrawable_statuses.include?(purchase.current_stage) &&
+          !purchase.terminal?
       end
     end
 
@@ -90,7 +92,10 @@ class Ability
       can :read, :cca_budget, cca_id: cca_ids
     end
 
-    can :takeover, Purchase, cca_id: user.elevated_cca_ids
+    elevated_ids = user.elevated_cca_ids
+    can :takeover, Purchase do |purchase|
+      elevated_ids.include?(purchase.cca_id) && !purchase.terminal?
+    end
   end
 
   # =================================================================
@@ -168,6 +173,7 @@ class Ability
 
     # Import trusted supplier list via CSV (REQ-10)
     can :import, Supplier
+    can :manage, Supplier
 
     # Finance Staff should still have access to all information
     can :read, TrainingModule
@@ -230,6 +236,7 @@ class Ability
 
     # Supplier Import
     can :import, Supplier
+    can :manage, Supplier
   end
 
   # =================================================================

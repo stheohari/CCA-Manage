@@ -73,7 +73,8 @@
 
             -# DASHBOARD
             %li.nav-item
-              = link_to root_path, class: get_nav_link_active("/dashboard/#{current_user.user_type}") do
+              - user_dashboard_path = (@user_cca.present? && current_user.academic_accesses.any?) || (current_user.user_type == UserType::STAFF && current_user.staff_accesses.any?) ? "/dashboard/#{current_user.user_type}" : "/dashboard/none"
+              = link_to root_path, class: get_nav_link_active(user_dashboard_path) do
                 = bootstrap_icon 'house'
                 Dashboard
 
@@ -112,7 +113,7 @@
                   %span BROWSE
 
                 %li.nav-item
-                  = link_to overview_ccas_path, class: get_nav_link_active(overview_ccas_path) do
+                  = link_to ccas_path, class: get_nav_link_active(ccas_path) do
                     = bootstrap_icon 'people'
                     View CCAs
 
