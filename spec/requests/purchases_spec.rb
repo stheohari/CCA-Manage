@@ -339,6 +339,15 @@ RSpec.describe 'Purchases' do
       expect(flash[:alert]).to include('You\'ve indicated a technical file is necessary for items in this request, please provide the file\'s URL in the correct field.')
     end
 
+    it 're-renders the budget dropdown after a validation error' do
+      post purchases_path, params: purchase_payload(
+        purchase: { brief_description: '' }   # force an error
+      )
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include(budget.cost_code)
+    end
+
     it 'rejects the request when the student has no finance training' do
       user.assigned_trainings.active.find_each(&:destroy!)
       user.reload
