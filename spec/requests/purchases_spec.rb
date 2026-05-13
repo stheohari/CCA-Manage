@@ -339,6 +339,15 @@ RSpec.describe 'Purchases' do
       expect(flash[:alert]).to include('You\'ve indicated a technical file is necessary for items in this request, please provide the file\'s URL in the correct field.')
     end
 
+    it 're-renders the budget dropdown after a validation error' do
+      post purchases_path, params: purchase_payload(
+        purchase: { brief_description: '' }   # force an error
+      )
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include(budget.cost_code)
+    end
+
     it 'rejects the request when the student has no finance training' do
       user.assigned_trainings.active.find_each(&:destroy!)
       user.reload
@@ -348,6 +357,48 @@ RSpec.describe 'Purchases' do
       end.not_to change(Purchase, :count)
 
       expect(response).to have_http_status(:forbidden).or redirect_to(root_path)
+    end
+  end
+
+  describe 'POST /purchases with a custom category' do
+    let!(:supplier) { create(:supplier, supplier_code: 'SUP-1', trusted: true) }
+
+    it 'persists the custom category alongside predefined ones' do
+      post purchases_path, params: purchase_payload(
+        purchase: { no_of_items: '2', total_cost: '137.00' },
+        item_1: {
+          description: 'Raspberry Pi 5',
+          item_cost: 'PI5-8GB',
+          item_url: 'https://example.com/pi5',
+          quantity: '2',
+          unit_cost: '68.50',
+          vat_included: 'yes',
+          custom_category: '3D printed parts',
+          category: nested_category_params(Category::MECHANICAL)
+        }
+      )
+
+      created = Purchase.last.items.first
+      expect(created.custom_category).to eq('3D printed parts')
+      expect(created.item_categories.pluck(:category)).to include(Category::MECHANICAL)
+    end
+
+    it 'accepts a custom category alone with no predefined categories' do
+      post purchases_path, params: purchase_payload(
+        purchase: { no_of_items: '1', total_cost: '5.00' },
+        item_1: {
+          description: 'Bespoke item',
+          item_cost: 'BESPOKE-1',
+          item_url: 'https://example.com/x',
+          quantity: '1',
+          unit_cost: '5.00',
+          vat_included: 'yes',
+          custom_category: 'Made in-house',
+          category: {}
+        }
+      )
+      
+      expect(Purchase.last.items.first.custom_category).to eq('Made in-house')
     end
   end
 

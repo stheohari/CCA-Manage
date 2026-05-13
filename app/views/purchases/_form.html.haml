@@ -31,11 +31,10 @@
           %label{for: 'budget'} Select which budget from your CCA to charge this purchase to:
           %select.form-select-sm{ name: 'purchase[budget]', id: 'budget' }
             %option{ value: '', selected: selected_budget.blank? } Choose Budget
-            - if @cca
-              - @cca.budgets.each do |budget|
-                - budget_value = budget.id.to_s
-                %option{ value: budget.id, selected: selected_budget == budget_value }
-                  = "#{budget.cost_code} #{BudgetType::humanise(budget.budget_type)} £#{budget.budget_data.first&.value || 0}"
+            - @budgets.each do |budget|
+              - budget_value = budget[:id].to_s
+              - label = "#{budget[:cost_code]} #{budget[:budget_type]} #{number_to_currency(budget[:current_value], unit: '£')}"
+              %option{ value: budget[:id], selected: selected_budget == budget_value }= label
 
       .form-row{ style: 'height: fit-content;' }
         .form-column{ id: 'budget-purpose', style: 'display: none;' }
@@ -127,6 +126,17 @@
                           value: category, checked: selected_categories.include?(category.to_s) }
                           %label.btn{for: "item_#{index}_#{category}"}
                             = Category.humanise(category)
+
+                  - show_custom = selected_categories.include?(Category::OTHER)
+                  .form-row.custom-category-row{ id: "custom_category_row_#{index}", style: (show_custom ? nil : 'display: none;') }
+                    .form-column
+                      %label{ for: "custom_category_#{index}" } Custom category (optional):
+                      %input.form-input-sm{ type: 'text',
+                                            name: "item_#{index}[custom_category]",
+                                            id: "custom_category_#{index}",
+                                            placeholder: "Describe the category that doesn't fit the predefined list",
+                                            value: item[:custom_category].to_s,
+                                            maxlength: 50 }
 
                   .form-row
                     .form-column
