@@ -10,6 +10,7 @@ class FieldChangedItem
     UNIT_COST = 'unit_cost',
     VAT_INCLUDED = 'vat_included',
     CATEGORIES = 'categories',
+    CUSTOM_CATEGORY = 'custom_category',
     ITEM_REMOVED = 'item_removed',
     ITEM_ADDED = 'item_added',
   ].freeze
@@ -49,6 +50,8 @@ class FieldChangedItem
       'Vat Included'
     when 'categories'
       'Categories'
+    when 'custom_category'
+      'Custom Category'
     when 'item_removed'
       'Removed'
     when 'item_added'

@@ -39,6 +39,7 @@ class PurchasesController < ApplicationController
     :quantity,
     :unit_cost,
     :vat_included,
+    :custom_category,
     { category: {} }
   ].freeze
 
@@ -273,6 +274,7 @@ class PurchasesController < ApplicationController
           quantity: item_payload[:quantity],
           unit_cost: item_payload[:unit_cost],
           vat_included: item_payload[:vat_included],
+          custom_category: item_payload[:custom_category],
           is_original_purchase: true
         )
 
@@ -381,7 +383,8 @@ class PurchasesController < ApplicationController
             product_url: item_payload[:product_url],
             quantity: item_payload[:quantity],
             unit_cost: item_payload[:unit_cost],
-            vat_included: item_payload[:vat_included]
+            vat_included: item_payload[:vat_included],
+            custom_category: item_payload[:custom_category]
           )
 
           current_cats = item.item_categories.active.map(&:category)
@@ -406,6 +409,7 @@ class PurchasesController < ApplicationController
             quantity: item_payload[:quantity],
             unit_cost: item_payload[:unit_cost],
             vat_included: item_payload[:vat_included],
+            custom_category: item_payload[:custom_category],
             log_creator_id: current_user.id
           )
 
@@ -835,6 +839,7 @@ class PurchasesController < ApplicationController
       unit_cost = decimal_param(item_params[:unit_cost])
       vat_included = yes_no_param(item_params[:vat_included])
       categories = normalise_categories(item_params[:category])
+      custom_category = normalise_text(item_params[:custom_category], max_length: 50)
 
       item_errors << "Item #{index}: description is required." if description.blank?
       item_errors << "Item #{index}: product code is required." if product_code.blank?
@@ -844,7 +849,9 @@ class PurchasesController < ApplicationController
         item_errors << "Item #{index}: unit cost must be a valid non-negative number."
       end
       item_errors << "Item #{index}: VAT included must be yes or no." if vat_included.nil?
-      item_errors << "Item #{index}: at least one valid category must be selected." if categories.empty?
+      if categories.empty? && custom_category.blank?
+        item_errors << "Item #{index}: at least one category must be selected, or a custom category provided."
+      end
 
       if item_errors.any?
         errors.concat(item_errors)
@@ -859,7 +866,8 @@ class PurchasesController < ApplicationController
         quantity: quantity,
         unit_cost: unit_cost,
         vat_included: vat_included,
-        categories: categories
+        categories: categories,
+        custom_category: custom_category
       }
     end
 
@@ -1001,6 +1009,7 @@ class PurchasesController < ApplicationController
           index: 1,
           description: nil,
           categories: [],
+          custom_category: nil,
           item_cost: nil,
           item_url: nil,
           quantity: nil,
@@ -1041,6 +1050,7 @@ class PurchasesController < ApplicationController
         index: index.to_i,
         description: normalise_text(item_params[:description], max_length: 1000),
         categories: normalise_categories(item_params[:category]),
+        custom_category: normalise_text(item_params[:custom_category], max_length: 50),
         item_cost: normalise_text(item_params[:item_cost], max_length: 255),
         item_url: normalise_text(item_params[:item_url], max_length: 2000),
         quantity: normalise_text(item_params[:quantity], max_length: 50),
@@ -1078,6 +1088,7 @@ class PurchasesController < ApplicationController
           index: i + 1,
           description: item.description,
           categories: item.item_categories.active.map(&:category),
+          custom_category: item.custom_category,
           item_cost: item.product_code,
           item_url: item.product_url,
           quantity: item.quantity.to_s,

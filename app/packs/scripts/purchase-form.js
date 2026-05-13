@@ -385,6 +385,28 @@ function updateTotalQuantity() {
 document.addEventListener("turbo:load", initializePurchaseForm);
 document.addEventListener("turbo:render", initializePurchaseForm)
 
+// REQ-09A: show/hide the custom category row when "Other" is toggled
+document.addEventListener('change', (event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement)) return;
+  if (target.type !== 'checkbox') return;
+
+  const match = target.id.match(/^item_(\d+)_other$/);
+  if (!match) return;
+
+  const index = match[1];
+  const row = document.getElementById(`custom_category_row_${index}`);
+  if (!row) return;
+
+  if (target.checked) {
+    row.style.display = '';
+  } else {
+    row.style.display = 'none';
+    const input = document.getElementById(`custom_category_${index}`);
+    if (input) input.value = '';
+  }
+});
+
 // Clear stale tech-file / risk-ass URL when the user toggles the dropdown back
 document.addEventListener('change', (event) => {
   const target = event.target;
