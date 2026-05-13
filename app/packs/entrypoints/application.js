@@ -23,6 +23,7 @@ import '../scripts/manage_modals';
 import '../scripts/upload_handler';
 import '../scripts/persist_pagy_limit';
 import "chartkick/chart.js";
+import '../scripts/turbo_confirm';
 
 // page-specific scripts
 import '../scripts/purchase-form';
