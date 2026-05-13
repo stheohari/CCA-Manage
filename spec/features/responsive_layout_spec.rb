@@ -149,6 +149,23 @@ RSpec.describe 'Responsive layout', type: :feature, js: true do
     end
   end
 
+  describe 'touch targets (source-level audit follow-up)' do
+    specify 'purchase show PDF link does not use btn-sm' do
+      source = File.read(Rails.root.join('app/views/purchases/show.html.haml'))
+      pdf_line = source.lines.find { |l| l.include?('format: :pdf') }
+      expect(pdf_line).to be_present
+      expect(pdf_line).not_to include('btn-sm')
+    end
+
+    specify 'staff dashboard Manage link does not use btn-sm' do
+      source = File.read(Rails.root.join('app/views/dashboard/staff.html.haml'))
+      manage_lines = source.lines.select { |l| l.include?("link_to 'Manage'") || l.include?('link_to "Manage"') }
+      manage_lines.each do |line|
+        expect(line).not_to include('btn-sm')
+      end
+    end
+  end
+
   # ---------------------------------------------------------------
   # Tablet (768px) — sidebar should be visible, layout switches
   # ---------------------------------------------------------------
