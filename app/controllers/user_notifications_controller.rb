@@ -7,9 +7,10 @@ class UserNotificationsController < ApplicationController
                      .references(:notification)
                      .order(Arel.sql("
                                     CASE
-                                      WHEN user_notifications.discarded_at IS NULL AND notifications.priority = 'urgent' THEN 1
-                                      WHEN user_notifications.discarded_at IS NULL AND notifications.priority = 'not_urgent' THEN 2
-                                      ELSE 3
+                                      WHEN user_notifications.discarded_at IS NULL AND notifications.priority = 'high' THEN 1
+                                      WHEN user_notifications.discarded_at IS NULL AND notifications.priority = 'medium' THEN 2
+                                      WHEN user_notifications.discarded_at IS NULL AND notifications.priority = 'low' THEN 3
+                                      ELSE 4
                                     END ASC,
                                     user_notifications.created_at DESC
                                   ")).ransack(global_search_params)
