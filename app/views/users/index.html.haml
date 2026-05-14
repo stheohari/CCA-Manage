@@ -112,7 +112,6 @@
                         %th Surname
                         %th Email Address
                         %th Active Staff Roles
-                        %th CCAs
                         %th Actions
                     %tbody
                       - @users.each do |user|
@@ -124,7 +123,6 @@
                           %td
                             - if user.staff_accesses.active.size > 0
                               = user.staff_accesses.active.map{ |a| RoleMee.humanise(a.role) }.join(', ')
-                          %td= user.ccas.pluck(:title).join(', ')
                           %td.min-last
                             .btn-toolbar.flex-nowrap.gap-3.justify-content-center
                               = link_to user_path(user),
@@ -173,7 +171,6 @@
                         %th First Name
                         %th Surname
                         %th Email Address
-                        %th CCAs
                         %th Actions
                     %tbody
                       - @users.each do |user|
@@ -182,7 +179,6 @@
                           %td= user.first_name
                           %td= user.surname
                           %td= user.email
-                          %td= user.ccas.pluck(:title).join(', ')
                           %td.min-last
                             .btn-toolbar.flex-nowrap.gap-3.justify-content-center
                               = link_to user_path(user),
@@ -233,7 +229,6 @@
                         %th Email Address
                         %th User Type
                         %th Date Deactivated
-                        %th CCAs
                         %th Actions
                     %tbody
                       - @users.each do |user|
@@ -248,7 +243,6 @@
                             - else
                               = UserType.humanise(user.user_type)
                           %td= get_datetime_numerical(user.discarded_at)
-                          %td= user.ccas.pluck(:title).join(', ')
                           %td.min-last
                             .btn-toolbar.flex-nowrap.gap-3.justify-content-center
                               = link_to user_path(user),

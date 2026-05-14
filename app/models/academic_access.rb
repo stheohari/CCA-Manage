@@ -59,6 +59,6 @@ class AcademicAccess < ApplicationRecord
   end
 
   def self.ransackable_associations(auth_object = nil)
-    %w[assigned_by team_role]
+    %w[assigned_by team_role cca]
   end
 end

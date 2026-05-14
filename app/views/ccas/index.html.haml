@@ -1,5 +1,5 @@
 .page-header-container
-  = render 'shared/page_header', title: 'All CCAs', small_text: 'Showing info for all CCAs.'
+  = render 'shared/page_header', title: 'All CCAs', small_text: 'Showing overview info for all CCAs.'
   = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'ccas-table'
 
 -# turbo frame to ensure only cca table is re-rendered when filters/search/sort change
@@ -17,29 +17,31 @@
             Title
           %th
             Description
+          %th.min-last 
+            Members
           %th
             Academic Leads
           %th
             .d-flex.gap-2
               RA Link
               = render 'shared/tooltip_table_header', text: "An external link to this CCA's main risk assessment."
-          %th
-            Last Updated
-          %th
+          %th.min-last
             Actions
 
       %tbody
         - @ccas.each do |cca|
-          - academic_leads = @academic_lead_role ? cca.academic_accesses.select { |aa| aa.team_role_id == @academic_lead_role.id }.map(&:user) : []
+          - academic_leads = @academic_lead_role ? cca.academic_accesses.active.select { |aa| aa.team_role_id == @academic_lead_role.id }.map(&:user) : []
           %tr
             %td
               = cca.title
             %td
               = truncate(cca.description, length: 100)
             %td
+              = cca.academic_accesses.active.size
+            %td
               - academic_leads.each do |al|
                 %span.badge.text-bg-secondary
-                  = "#{al.first_name} #{al.surname}"
+                  = "#{al.full_name}"
             %td
               - if cca.risk_assessment_url.present?
                 = link_to cca.risk_assessment_url, target: '_blank', rel: 'noopener', class: 'table-link' do
@@ -47,17 +49,16 @@
               - else
                 N / A
             %td
-              = cca.updated_at.strftime('%d %b %Y')
-            %td{ style: 'font-size: 0.8rem; text-wrap: nowrap; text-decoration: none;' }
-              - if can?(:read, cca)
-                = link_to "/ccas/#{cca.id}", data: { turbo_frame: '_top' }, class: 'table-link', style: 'text-decoration: none;' do
-                  = bootstrap_icon 'eye-fill', class: 'table-icon'
-              - if can?(:update, cca)
-                = link_to manage_ccas_path, data: { turbo_frame: '_top' }, class: 'table-link', style: 'text-decoration: none;' do
-                  = bootstrap_icon 'pencil', class: 'table-icon'
-              - if can?(:destroy, cca)
-                = link_to cca_path(cca), data: { turbo_method: :delete, turbo_confirm: 'Are you sure you want to delete this CCA?', turbo_frame: '_top' }, class: 'table-link text-danger', style: 'text-decoration: none;' do
-                  = bootstrap_icon 'trash', class: 'table-icon'
+              .btn-toolbar.flex-nowrap.gap-2.justify-content-center
+                - if can?(:read, cca)
+                  = link_to cca_path(cca), target: '_blank', rel: 'noopener', class: 'table-link', style: 'text-decoration: none;' do
+                    = bootstrap_icon 'eye-fill', class: 'table-icon'
+                - if can?(:update, cca)
+                  = link_to manage_ccas_path(search_query: cca.title, id: cca.id, edit: true, tab: 'ccas'), target: '_blank', rel: 'noopener', class: 'table-link', style: 'text-decoration: none;' do
+                    = bootstrap_icon 'pencil-square', class: 'table-icon'
+                - if can?(:destroy, cca)
+                  = link_to cca_path(cca), data: { confirm: 'Are you sure you want to delete this CCA?', turbo_method: :delete, turbo_frame: '_top' }, class: 'table-link text-danger', style: 'text-decoration: none;' do
+                    = bootstrap_icon 'trash-fill', class: 'table-icon'
 
   - if @ccas.any?
     = render 'shared/pagy_nav'
