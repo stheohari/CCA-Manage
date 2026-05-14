@@ -129,7 +129,7 @@
                       .py-2
                         = form.input :document, as: :file, required: true,
                           label: 'Upload Excel files containing CCA information.',
-                          hint: 'Expected CSV headers: TODO?',
+                          hint: 'Expected CSV headers can be found in the template document.',
                           input_html: { multiple: true, accept: '.xlsx', class: 'form-control mt-2' }
                       
                       - if flash[:alert]

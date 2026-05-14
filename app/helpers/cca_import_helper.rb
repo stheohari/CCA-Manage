@@ -13,14 +13,19 @@ module CcaImportHelper
         priority: Priority::URGENT
       )
     else
-      budget_successes, budget_failures = process_budget_info(xlsx.sheet('Budgets'), cca.id)
+      if xlsx.sheets.include?('Budgets')
+        budget_successes, budget_failures = process_budget_info(xlsx.sheet('Budgets'), cca.id)
+      else
+        budget_successes = 0
+        budget_failures = 0
+      end
       process_team_role_info(xlsx.sheet('Roles'))
       user_successes, user_failures = process_members(xlsx.sheet('Members'), cca.id)
 
       NotificationService.send_to(
         users: current_user,
         title: "Successfully imported #{file.original_filename}",
-        message: "Created CCA #{cca.description}, imported #{budget_successes} budgets and skipped #{budget_failures}, imported #{user_successes} users and skipped #{user_failures}.",
+        message: "Created CCA #{cca.title}, imported #{budget_successes} budgets and skipped #{budget_failures}, imported #{user_successes} users and skipped #{user_failures}.",
         priority: Priority::NOT_URGENT
       )
     end
