@@ -20,10 +20,9 @@ class BudgetsController < ApplicationController
     @pie_colours = %w[#440099 #A31621 #DB222A #8B8BAE #526760]
 
     @budget_data = @budgets.map do |budget|
-      latest = budget.budget_data.order(created_at: :desc).first
       [
         budget.cost_code,
-        latest&.value || 0
+        budget.current_value
       ]
     end
 
@@ -42,7 +41,11 @@ class BudgetsController < ApplicationController
     @pie_colours = %w[#440099 #A31621 #DB222A #8B8BAE #526760]
     @budget_data = get_data_for_budget @budget
 
-    @purchases = Purchase.where(budget_id: @budget.id).order(updated_at: :desc).first(10)
+    @purchases = Purchase
+                   .includes(:supplier, :cca, :requestor, :current_step, :items)
+                   .where(budget_id: @budget.id)
+                   .order(updated_at: :desc)
+                   .first(10)
   end
 
   def new
@@ -152,11 +155,12 @@ class BudgetsController < ApplicationController
   #   - amount pending approval
   #   - remaining amount (if negative, don't display on chart?)
   def get_data_for_budget(budget)
-    completed_purchases = Purchase.where(cca_id: @cca.id, budget_id: budget.id).completed.all
+    completed_purchases = Purchase.includes(:items).where(cca_id: @cca.id, budget_id: budget.id).completed.all
     pending_stages = Stage::MEE_FINANCE_REVIEW, Stage::MEE_SAFETY_REVIEW, Stage::ORDER_APPROVED, Stage::REQUESTED
     active_actions = ReviewerAction::APPROVE, ReviewerAction::REQUEST_MORE_INFO, ReviewerAction::SEND_TO_PREVIOUS_STAGE, nil
-    budget_total = budget.budget_data.order(created_at: :desc).first&.value
+    budget_total = budget.current_value
     pending_purchases = Purchase
+                          .includes(:items)
                           .where(cca_id: @cca.id, budget_id: budget.id)
                           .joins(:current_step)
                           .where(approval_steps: { reviewer_action: active_actions })

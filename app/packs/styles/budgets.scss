@@ -112,14 +112,16 @@
     }
   }
 
+  #small-table {
+    @media (min-width: 769px) {
+      max-height: 20vh;
+    }
+  }
+
   .table-container {
     width: 100%;
     overflow-y: auto;
     max-height: 50vh;
-
-    @media (min-width: 769px) {
-      max-height: 30vh;
-    }
 
     .actions {
       margin: 0;

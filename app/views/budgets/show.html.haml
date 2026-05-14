@@ -31,7 +31,7 @@
                   = @budget.purpose
                 %p.details-row
                   %strong Total Value:
-                  £#{@budget.budget_data.last&.value}
+                  £#{@budget.current_value}
 
               .budgets-column
                 %h3 Budget Spending
