@@ -37,7 +37,7 @@
                 %td= budget.cost_code
                 %td= BudgetType.humanise budget.budget_type
                 %td= budget.purpose.presence || '--'
-                %td= budget.budget_data.last&.value || 0.0
+                %td= budget.current_value
                 %td
                   .actions
                     = link_to cca_budget_path(@cca, budget), class: 'badge badge-info btn' do
