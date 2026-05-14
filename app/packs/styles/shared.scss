@@ -521,3 +521,23 @@ input[type=number]::-webkit-outer-spin-button {
   max-width: 100%;
   overflow-x: hidden;
 }
+
+.badge-warning {
+  background-color: orange;
+  color: black !important;
+}
+
+.badge-success {
+  background-color: green;
+  color: white;
+}
+
+.badge-danger {
+  background-color: red;
+  color: white;
+}
+
+.badge-info {
+  background-color: var(--UOS-purple);
+  color: white;
+}

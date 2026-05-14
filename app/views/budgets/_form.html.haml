@@ -22,4 +22,7 @@
       = f.number_field :initial_amount, step: 0.01
 
     .actions
+      = link_to cca_budgets_path(@cca), class: "btn btn-back" do
+        = bootstrap_icon 'arrow-left'
+        Back to Budgets
       = f.submit
