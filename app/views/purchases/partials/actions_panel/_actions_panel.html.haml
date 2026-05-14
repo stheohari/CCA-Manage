@@ -107,6 +107,13 @@
         placeholder: "Reason...",
         path: mark_unable_to_order_purchase_path(purchase),
         icon: 'ban'
+      - if can?(:decline, purchase)
+        = render "purchases/partials/actions_panel/actions_text_input",
+          background: "negative",
+          button_text: "Decline Order",
+          placeholder: "Reason for declining",
+          path: decline_purchase_path(purchase),
+          icon: 'x-lg'
     - if can?(:update, purchase)
       = render "purchases/partials/actions_panel/actions_link",
           background: "neutral",

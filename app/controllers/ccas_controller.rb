@@ -48,11 +48,11 @@ class CcasController < ApplicationController
       AcademicAccess.active.where(cca_id: cca.id).find_each(&:destroy!)
 
       Purchase.where(cca_id: cca.id).find_each do |purchase|
-        next unless purchase.current_stage.in?(Purchase.withdrawable_statuses) && 
-                    purchase.current_step&.reviewer_action != ReviewerAction::WITHDRAW && 
+        next unless purchase.current_stage.in?(Purchase.withdrawable_statuses) &&
+                    purchase.current_step&.reviewer_action != ReviewerAction::WITHDRAW &&
                     purchase.current_step&.reviewer_action != ReviewerAction::DECLINE
 
-        purchase.withdraw!(user: current_user)
+        purchase.withdraw!(user: current_user, comment: 'CCA deleted.')
       end
 
       cca.destroy!

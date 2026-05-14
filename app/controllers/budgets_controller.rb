@@ -16,10 +16,36 @@ class BudgetsController < ApplicationController
   def index
     @budgets = @cca.budgets.active
     @total_budget = @cca.total_budget
+
+    @pie_colours = %w[#440099 #A31621 #DB222A #8B8BAE #526760]
+
+    @budget_data = @budgets.map do |budget|
+      [
+        budget.cost_code,
+        budget.current_value
+      ]
+    end
+
+    @budgets_spending = @budgets.map do |budget|
+      all_data = get_data_for_budget budget
+      [
+        all_data[:CostCode],
+        all_data[:Remaining]
+      ]
+    end
   end
 
   def show
     @budget = @cca.budgets.find(params[:id])
+
+    @pie_colours = %w[#440099 #A31621 #DB222A #8B8BAE #526760]
+    @budget_data = get_data_for_budget @budget
+
+    @purchases = Purchase
+                   .includes(:supplier, :cca, :requestor, :current_step, :items)
+                   .where(budget_id: @budget.id)
+                   .order(updated_at: :desc)
+                   .first(10)
   end
 
   def new
@@ -121,5 +147,31 @@ class BudgetsController < ApplicationController
       current_user.id,
       budget_params[:purpose]
     )
+  end
+
+
+  # for each budget, have:
+  #   - amount spent
+  #   - amount pending approval
+  #   - remaining amount (if negative, don't display on chart?)
+  def get_data_for_budget(budget)
+    completed_purchases = Purchase.includes(:items).where(cca_id: @cca.id, budget_id: budget.id).completed.all
+    pending_stages = Stage::MEE_FINANCE_REVIEW, Stage::MEE_SAFETY_REVIEW, Stage::ORDER_APPROVED, Stage::REQUESTED
+    active_actions = ReviewerAction::APPROVE, ReviewerAction::REQUEST_MORE_INFO, ReviewerAction::SEND_TO_PREVIOUS_STAGE, nil
+    budget_total = budget.current_value
+    pending_purchases = Purchase
+                          .includes(:items)
+                          .where(cca_id: @cca.id, budget_id: budget.id)
+                          .joins(:current_step)
+                          .where(approval_steps: { reviewer_action: active_actions })
+                          .where(approval_steps: { stage: pending_stages })
+                          .all
+    {
+      "CostCode": budget.cost_code,
+      "Total": budget_total,
+      "Spent": completed_purchases.map(&:total_cost).sum,
+      "Pending": pending_purchases.map(&:total_cost).sum,
+      "Remaining": budget_total ? budget_total - completed_purchases.map(&:total_cost).sum - pending_purchases.map(&:total_cost).sum : 0
+    }
   end
 end
