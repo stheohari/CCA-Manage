@@ -195,8 +195,11 @@ class Ability
     # Order placement (REQ-24)
     can :mark_ordered,          Purchase, current_step: { stage: Stage::ORDER_APPROVED }
 
-    # Unable to order — stock shortage (REQ-25)
+    # Unable to order — sends back to finance for review
     can :mark_unable_to_order,  Purchase, current_step: { stage: Stage::ORDER_APPROVED }
+
+    # Decline at order stage — used when an order is impossible to make
+    can :decline,               Purchase, current_step: { stage: Stage::ORDER_APPROVED }
 
     # CCA academic access management (REQ-04)
     # Client requested change, CCA management now only for system admins

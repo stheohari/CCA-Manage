@@ -53,7 +53,7 @@ class Purchase < ApplicationRecord
     Stage::MEE_SAFETY_REVIEW  => [Stage::MEE_FINANCE_REVIEW, Stage::MEE_SAFETY_REVIEW],
     Stage::MEE_FINANCE_REVIEW => [Stage::ORDER_APPROVED, Stage::MEE_SAFETY_REVIEW,
                                   Stage::MEE_FINANCE_REVIEW],
-    Stage::ORDER_APPROVED     => [Stage::ORDER_PLACED, Stage::UNABLE_TO_ORDER],
+    Stage::ORDER_APPROVED     => [Stage::ORDER_PLACED, Stage::MEE_FINANCE_REVIEW],
     Stage::ORDER_PLACED       => [],
     Stage::UNABLE_TO_ORDER    => [Stage::MEE_FINANCE_REVIEW]
   }.freeze
@@ -335,20 +335,12 @@ class Purchase < ApplicationRecord
   def mark_unable_to_order!(user:, comment:)
     raise 'Can only mark approved purchases as unable to order' unless current_stage == Stage::ORDER_APPROVED
 
-    ActiveRecord::Base.transaction do
-      current_step.update!(
-        reviewer_id: user.id,
-        reviewer_action: ReviewerAction::UNABLE_TO_ORDER,
-        comment: comment
-      )
-
-      new_step = ApprovalStep.create!(
-        purchase: self,
-        stage: Stage::UNABLE_TO_ORDER
-      )
-      self.log_creator_id = user.id
-      update!(approval_step_id: new_step.id)
-    end
+    transition_to!(
+      next_stage: Stage::MEE_FINANCE_REVIEW,
+      reviewer: user,
+      action: ReviewerAction::UNABLE_TO_ORDER,
+      comment: comment
+    )
   end
 
   # Reviewer escalates the purchase to the CCA's Academic Leads (REQ-23).

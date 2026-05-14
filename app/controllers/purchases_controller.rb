@@ -630,15 +630,25 @@ class PurchasesController < ApplicationController
 
     @purchase.mark_unable_to_order!(user: current_user, comment: comment)
 
+    finance_reviewers = User.joins(:staff_accesses)
+                            .where(staff_accesses: { role: [RoleMee::FINANCE_TEAM, RoleMee::FINANCE_COORDINATOR],
+                                                     revoked_at: nil })
+                            .distinct
+    NotificationService.send_to(
+      users: finance_reviewers,
+      title: 'Purchase Unable to be Ordered',
+      message: 'A purchase could not be ordered. Please review and request an alternative supplier from the student.',
+      priority: Priority::URGENT
+    )
     NotificationService.send_to(
       users: @purchase.requestor,
       title: 'Purchase Unable to be Ordered',
-      message: 'Your purchase request could not be ordered. Please review the comments and provide an alternative supplier.',
-      priority: Priority::URGENT
+      message: 'Your purchase could not be ordered. Finance review will follow up about an alternative supplier.',
+      priority: Priority::NOT_URGENT
     )
 
     redirect_to @purchase,
-                notice: 'Purchase marked as unable to order. Student will be asked to provide an alternative supplier.'
+                notice: 'Purchase marked as unable to order. Finance will follow up with the student about an alternative supplier.'
   rescue ActiveRecord::RecordInvalid, RuntimeError => e
     redirect_to @purchase, alert: "Could not mark as unable to order: #{e.message}"
   end
