@@ -115,6 +115,21 @@ class UsersController < ApplicationController
     authorize! :edit, User
     
     if @user.update(user_type_params)
+
+      # remove staff accesses if new user type is academic / none
+      if @user.user_type != UserType::STAFF
+        User.transaction do
+          StaffAccess.active.where(user_id: @user.id).find_each(&:destroy!)
+        end
+      end
+
+      # remove academic accesses if new user type is staff / none
+      if @user.user_type != UserType::ACADEMIC
+        User.transaction do
+          AcademicAccess.active.where(user_id: @user.id).find_each(&:destroy!)
+        end
+      end
+
       redirect_to users_path(list_params), 
                   notice: I18n.t('users.update.success'),
                   status: :see_other
