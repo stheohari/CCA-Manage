@@ -30,10 +30,9 @@ Rails.application.routes.draw do
   # post 'ccas/import', to: 'ccas#import_ccas'
   # get 'ccas/import-example', to: 'ccas#import_example'
   # get 'ccas/import-template', to: 'ccas#import_template'
-  resources :ccas, only: %i[index show] do
+  resources :ccas, only: %i[index show destroy] do
     collection do
       get :purchases
-      get :overview
       post :import_ccas
     end
     resources :budgets
@@ -56,7 +55,7 @@ Rails.application.routes.draw do
 
   # Purchases with approval workflow actions (REQ-14, REQ-17, REQ-21, REQ-24, REQ-25)
   get 'audit_trail', to: 'audit_trail#index'
-  resources :purchases, only: %i[index show new create edit update] do
+  resources :purchases, only: %i[show new create edit update] do
     member do
       patch :approve
       patch :decline
@@ -111,6 +110,7 @@ Rails.application.routes.draw do
       get :academic
       get :staff
       get :none
+      get :global_manager
     end
   end
 
@@ -129,8 +129,9 @@ Rails.application.routes.draw do
 
   root 'pages#home'
 
-  match '/404', to: 'errors#not_found', via: :all
-  match '/500', to: 'errors#internal_server_error', via: :all
-
-  match '*path', to: 'errors#not_found', via: :all unless Rails.env.development?
+  unless Rails.env.development?
+    match '/404', to: 'errors#not_found', via: :all
+    match '/500', to: 'errors#internal_server_error', via: :all
+    match '*path', to: 'errors#not_found', via: :all
+  end
 end

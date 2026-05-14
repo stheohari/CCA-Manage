@@ -44,16 +44,16 @@ class SuppliersController < ApplicationController
   end
 
   def new
-    authorize! :import, Supplier
+    authorize! :manage, Supplier
     @supplier = Supplier.new
   end
 
   def edit
-    authorize! :import, @supplier
+    authorize! :manage, @supplier
   end
 
   def create
-    authorize! :import, Supplier
+    authorize! :manage, Supplier
     @supplier = Supplier.new(supplier_params)
 
     if @supplier.save
@@ -66,7 +66,7 @@ class SuppliersController < ApplicationController
   end
 
   def update
-    authorize! :import, @supplier
+    authorize! :manage, @supplier
     @supplier.log_creator_id = current_user.id
 
     if @supplier.update(supplier_params)
@@ -79,7 +79,7 @@ class SuppliersController < ApplicationController
   end
 
   def destroy
-    authorize! :import, @supplier
+    authorize! :manage, @supplier
     @supplier.destroy!
     redirect_to suppliers_path(list_params),
                 notice: I18n.t('suppliers.delete.success'),

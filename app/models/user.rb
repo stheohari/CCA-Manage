@@ -95,10 +95,12 @@ class User < ApplicationRecord
   end
 
   def destroy
+    raise_if_active_dependents!
     update_columns(discarded_at: Time.current)
   end
 
   def destroy!
+    raise_if_active_dependents!
     update_columns(discarded_at: Time.current)
   end
 
@@ -247,6 +249,15 @@ class User < ApplicationRecord
   end
 
   private
+
+  def raise_if_active_dependents!
+    return unless staff_accesses.active.exists? ||
+                  academic_accesses.active.exists? ||
+                  assigned_trainings.active.exists?
+
+    raise ActiveRecord::DeleteRestrictionError,
+          'Cannot destroy user while staff_accesses, academic_accesses, or assigned_trainings are active'
+  end
 
   def normalise_username
     self.username = username.downcase if username.present?

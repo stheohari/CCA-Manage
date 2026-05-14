@@ -132,16 +132,15 @@ class UsersController < ApplicationController
   def manual_create
     authorize! :create, User
 
-    # can't use the user_params method, so this safe extracts the user_type inline
     user_type = params.require(:user).permit(:user_type)[:user_type]
 
     user = User.create_new_user_from_ldap(params[:user_lookup], user_type)
-    if user.save
+    if user&.save
       redirect_to users_path(tab: 'create'),
                   notice: I18n.t('users.create.success'),
                   status: :see_other
     else
-      redirect_to users_path(tab: 'create', user_lookup: params[:user_lookup]), 
+      redirect_to users_path(tab: 'create', user_lookup: params[:user_lookup]),
                   alert: I18n.t('users.create.failed')
     end
   end
@@ -149,33 +148,20 @@ class UsersController < ApplicationController
   def destroy
     authorize! :destroy, @user
 
-    # destroy all assigned trainings
-    assigned_trainings = AssignedTraining.active.where(user_id: @user.id)
-    assigned_trainings.each do |training|
-      training.destroy!
+    User.transaction do
+      AssignedTraining.active.where(user_id: @user.id).find_each(&:destroy!)
+      StaffAccess.active.where(user_id: @user.id).find_each(&:destroy!)
+      AcademicAccess.active.where(user_id: @user.id).find_each(&:destroy!)
+      @user.destroy!
     end
 
-    # destroy all staff accesses
-    staff_accesses = StaffAccess.active.where(user_id: @user.id)
-    staff_accesses.each do |access|
-      access.destroy!
-    end
-
-    # destroy all academic accesses
-    academic_accesses = AcademicAccess.active.where(user_id: @user.id)
-    academic_accesses.each do |access|
-      access.destroy!
-    end
-
-    # then finally destroy the user
-    @user.destroy!
     redirect_to users_path(list_params),
                 notice: I18n.t('users.delete.success'),
                 status: :see_other
   end
 
   def reactivate
-    authorize! :destroy, User
+    authorize! :destroy, @user
 
     @user.discarded_at = nil
     

@@ -137,11 +137,11 @@ RSpec.describe 'CCAs' do
       it 'displays risk assessment link when present' do
         cca.update!(risk_assessment_url: 'https://example.com/risk.pdf')
         get cca_path(cca)
-        expect(response.body).to include('Risk assessment link for this CCA:')
+        expect(response.body).to include('Risk assessment link for this CCA')
         expect(response.body).to include('https://example.com/risk.pdf')
       end
 
-      it 'displays CCA members with their roles' do
+      it 'displays CCA members with their roles except default student role' do
         other_student = create(:user, user_type: UserType::ACADEMIC)
         AcademicAccess.create!(
           user: other_student,
@@ -153,7 +153,7 @@ RSpec.describe 'CCAs' do
         get cca_path(cca)
         expect(response.body).to include(student.first_name)
         expect(response.body).to include(student.surname)
-        expect(response.body).to include('Student')
+        expect(response.body).not_to include('Student')
         expect(response.body).to include(other_student.first_name)
         expect(response.body).to include(other_student.surname)
         expect(response.body).to include('Finance Officer')
@@ -222,7 +222,7 @@ RSpec.describe 'CCAs' do
       before { login_as(finance_coordinator, scope: :user) }
 
       it 'can view any CCA' do
-        get overview_ccas_path + "?cca_id=#{cca.id}"
+        get ccas_path(cca)
         expect(response).to have_http_status(:ok)
         expect(response.body).to include(cca.title)
       end
@@ -232,7 +232,7 @@ RSpec.describe 'CCAs' do
       before { login_as(finance_team, scope: :user) }
 
       it 'can view any CCA' do
-        get overview_ccas_path + "?cca_id=#{cca.id}"
+        get ccas_path(cca)
         expect(response).to have_http_status(:ok)
         expect(response.body).to include(cca.title)
       end
@@ -242,7 +242,7 @@ RSpec.describe 'CCAs' do
       before { login_as(safety_coordinator, scope: :user) }
 
       it 'can view any CCA' do
-        get overview_ccas_path + "?cca_id=#{cca.id}"
+        get ccas_path(cca)
         expect(response).to have_http_status(:ok)
         expect(response.body).to include(cca.title)
       end
@@ -252,6 +252,99 @@ RSpec.describe 'CCAs' do
       it 'redirects to login' do
         get cca_path(cca)
         expect(response).to redirect_to(new_user_session_path).or have_http_status(:found)
+      end
+    end
+
+    # ==========================================================================
+    # Manage Budgets link visibility
+    #
+    # The link points at BudgetsController write actions, so it must only
+    # render for roles that hold :manage Budget. Read-only roles still see
+    # the inline budgets table (gated by :read Budget) but no link.
+    # ==========================================================================
+    describe 'Manage Budgets link visibility' do
+      context 'when a finance team user views any CCA' do
+        before { login_as(finance_team, scope: :user) }
+
+        it 'renders the View Budgets link' do
+          get cca_path(cca)
+          expect(response.body).to include('View Budgets')
+        end
+      end
+
+      context 'when a finance officer student views their own CCA' do
+        let(:finance_officer_student) { create(:user, user_type: UserType::ACADEMIC) }
+
+        before do
+          AcademicAccess.create!(
+            user: finance_officer_student,
+            cca: cca,
+            team_role: team_role_finance_officer,
+            assigned_by: finance_officer_student
+          )
+          login_as(finance_officer_student, scope: :user)
+        end
+
+        it 'still renders the inline budgets section heading' do
+          get cca_path(cca)
+          expect(response.body).to include('Budgets')
+        end
+
+        it 'does not render the Manage Budgets link' do
+          get cca_path(cca)
+          expect(response.body).not_to include('Manage Budgets')
+        end
+      end
+
+      context 'when an academic lead views their led CCA' do
+        before do
+          AcademicAccess.create!(
+            user: academic_lead,
+            cca: cca,
+            team_role: team_role_lead,
+            assigned_by: academic_lead
+          )
+          login_as(academic_lead, scope: :user)
+        end
+
+        it 'does not render the Manage Budgets link' do
+          get cca_path(cca)
+          expect(response.body).not_to include('Manage Budgets')
+        end
+      end
+    end
+
+    describe 'active members and per-CCA roles' do
+      let(:other_cca) { create(:cca) }
+      let(:active_user) { create(:user, user_type: UserType::ACADEMIC, first_name: 'Aria', surname: 'Active') }
+      let(:revoked_user) { create(:user, user_type: UserType::ACADEMIC, first_name: 'Rex', surname: 'Revoked') }
+      let(:multi_cca_user) { create(:user, user_type: UserType::ACADEMIC, first_name: 'Mira', surname: 'Multi') }
+      let(:role_student) do
+        TeamRole.find_or_create_by!(role_name: 'Student', role_type: RoleTypeAcademic::STUDENT)
+      end
+      let(:role_lead) do
+        TeamRole.find_or_create_by!(role_name: 'Project Lead', role_type: RoleTypeAcademic::PROJECT_LEAD)
+      end
+
+      before do
+        AcademicAccess.create!(user: active_user, cca: cca, team_role: role_student, assigned_by: active_user)
+        AcademicAccess.create!(user: revoked_user, cca: cca, team_role: role_student,
+                               assigned_by: revoked_user, revoked_at: Time.current)
+        AcademicAccess.create!(user: multi_cca_user, cca: other_cca, team_role: role_student,
+                               assigned_by: multi_cca_user)
+        AcademicAccess.create!(user: multi_cca_user, cca: cca, team_role: role_lead, assigned_by: multi_cca_user)
+        login_as(active_user, scope: :user)
+      end
+
+      it 'does not show revoked members' do
+        get cca_path(cca)
+        expect(response.body).not_to include('Rex Revoked')
+      end
+
+      it 'shows the role for the current CCA, not an arbitrary other CCA' do
+        get cca_path(cca)
+        expect(response.body).to include('Mira Multi')
+        expect(response.body).to include('Project Lead')
       end
     end
   end
@@ -348,9 +441,9 @@ RSpec.describe 'CCAs' do
           unit_cost: 25.0,
           vat_included: false,
           is_original_purchase: true
-          # in theory, this should not be an original purchase and should have a log_creator_id
-          # but idk how this spec stuff works and when I try and use 'student' as my log creator it errors me
-          # and it doesn't actually matter for what this is testing so...
+        # in theory, this should not be an original purchase and should have a log_creator_id
+        # but idk how this spec stuff works and when I try and use 'student' as my log creator it errors me
+        # and it doesn't actually matter for what this is testing so...
         )
 
         get purchases_ccas_path
@@ -383,7 +476,8 @@ RSpec.describe 'CCAs' do
           product_url: 'https://example.com',
           quantity: 1,
           unit_cost: 10.0,
-          vat_included: true, is_original_purchase: true
+          vat_included: true,
+          is_original_purchase: true
         )
 
         purchase2 = Purchase.create!(
@@ -401,7 +495,8 @@ RSpec.describe 'CCAs' do
           product_url: 'https://example.com',
           quantity: 1,
           unit_cost: 10.0,
-          vat_included: true, is_original_purchase: true
+          vat_included: true,
+          is_original_purchase: true
         )
 
         # Approve both
@@ -475,7 +570,7 @@ RSpec.describe 'CCAs' do
           quantity: 1,
           unit_cost: 10.0,
           vat_included: true,
-          is_original_purchase: true,
+          is_original_purchase: true
         )
 
         purchase2 = Purchase.create!(
@@ -493,7 +588,8 @@ RSpec.describe 'CCAs' do
           product_url: 'https://example.com',
           quantity: 1,
           unit_cost: 10.0,
-          vat_included: true, is_original_purchase: true,
+          vat_included: true,
+          is_original_purchase: true
         )
 
         # Approve both

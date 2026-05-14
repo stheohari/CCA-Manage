@@ -31,6 +31,9 @@
   -# badges displaying any active filters
   = render 'shared/filter_badges', q: @q
 
+  %p.text-muted.small
+    Supplier comments are visible to all CCA members.
+
   - if @suppliers.any?
     -# suppliers table
     .table-container
@@ -43,6 +46,8 @@
               Supplier Name
             %th
               Trusted?
+            %th
+              Comment
             %th.min-last
               - if can?(:import, Supplier)
                 Actions
@@ -50,13 +55,15 @@
                 View
         %tbody
           - @suppliers.each do |supplier|
-            %tr
+            %tr{ class: ('table-warning' if supplier.comment.present?) }
               %td
                 = supplier.supplier_code
               %td
                 = supplier.supplier_name
               %td
                 = bootstrap_icon (supplier.trusted ? 'check' : 'x'), class: 'table-icon'
+              %td
+                = supplier.comment
               %td
                 .btn-toolbar.flex-nowrap.gap-3.justify-content-center
                   = link_to supplier,

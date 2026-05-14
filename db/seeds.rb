@@ -55,7 +55,7 @@ ActiveRecord::Base.transaction do
   end
   saul = User.find_or_create_by!(username: 'ace23st') do |u|
     u.first_name = 'Saul'; u.surname = 'Theohari'
-    u.email = 's.theohari@sheffield.ac.uk'; u.user_type = UserType::ACADEMIC
+    u.email = 'stheohari@sheffield.ac.uk'; u.user_type = UserType::ACADEMIC
   end
   estella = User.find_or_create_by!(username: 'acb23ep') do |u|
     u.first_name = 'Estella'; u.surname = 'Perkons'
@@ -185,6 +185,7 @@ ActiveRecord::Base.transaction do
     [david.id,   RoleMee::ADMIN_TEAM],
     [isobel.id,  RoleMee::READ_ONLY_REVIEWER],
     [jordan.id,  RoleMee::CCA_TECHNICIAN],
+    [anna.id,    RoleMee::SAFETY_COORDINATOR],
     [estella.id, RoleMee::ADMIN_TEAM],
     [james.id,   RoleMee::FINANCE_TEAM],
     [conrad.id,  RoleMee::FINANCE_TEAM]
@@ -219,7 +220,7 @@ ActiveRecord::Base.transaction do
   # ==========================================================================
   puts '[5/13] assigned trainings...'
 
-  finance_completed = [alex, conrad, anna, eve, tom]
+  finance_completed = [alex, saul, conrad, anna, eve, tom]
   finance_completed.each do |user|
     AssignedTraining.find_or_create_by!(user_id: user.id, training_id: finance.id) do |at|
       at.creator_id = david.id
@@ -295,6 +296,10 @@ ActiveRecord::Base.transaction do
 
   physics_budget  = Budget.find_by(cost_code: 'C003') ||
                     Budget.create_budget('C003', BudgetType::COST_CENTRE, physics.id, 1000.0, david.id, 'Physics budget')
+
+  # legacy budget aliases used by older filler purchases
+  comp_sci_budget     = Budget.find_by(cost_code: 'C001') || srl_cost_centre
+  comp_sci_more_money = Budget.find_by(cost_code: 'X123') || srl_x_account
 
   # ==========================================================================
   # Section 8: Team roles
@@ -413,22 +418,34 @@ ActiveRecord::Base.transaction do
   csv_path = 'engineering_suppliers.csv'
   if File.exist?(csv_path) && Supplier.count < 1000
     puts '[10/13] bulk-loading engineering_suppliers.csv...'
-    bulk = []
-    File.foreach(csv_path).with_index do |line, i|
-      next if i.zero?  # header row
-      cells = line.split(',')
-      next if cells.size < 3
-      next if Supplier.exists?(supplier_code: cells[0])
-      bulk << {
-        supplier_code: cells[0],
-        supplier_name: cells[1],
-        trusted: cells[2].to_s.strip.casecmp('true').zero?,
-        created_at: Time.current,
-        updated_at: Time.current
-      }
+    start_time = Time.current
+
+    # Code is taken from the csv_helper.rb file - using SmarterCSV
+    # massively improves the processing speed
+    items = Set.new
+    File.open(csv_path, 'rb:bom|utf-8') do |f|
+      SmarterCSV.process(f) do |chunk|
+        chunk.each do |row|
+          next if row[:supplier_code].nil? || row[:supplier_name].nil?
+
+          # Duplicates within the same file protection
+          next if items.include?(row[:supplier_code])
+
+          row[:trusted] = false if row[:trusted].nil?
+          items << {
+            supplier_code: row[:supplier_code],
+            supplier_name: row[:supplier_name],
+            trusted: row[:trusted],
+            created_at: Time.current,
+            updated_at: Time.current
+          }
+        end
+      end
     end
-    Supplier.insert_all!(bulk) if bulk.any?
-    puts "[10/13] bulk-loaded #{bulk.size} suppliers from CSV"
+    Supplier.import items.to_a, validate: true, on_duplicate_key_update: {
+      conflict_target: [:supplier_code], columns: [:supplier_name]
+    }
+    puts "[10/13] bulk-loaded #{items.size} suppliers from CSV in #{Time.current - start_time} seconds."
   end
 
   # ==========================================================================

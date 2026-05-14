@@ -2,45 +2,40 @@
 
 require 'rails_helper'
 
-RSpec.describe 'TrackableHistory', type: :model do
-  let(:user) { create(:user, user_type: UserType::STAFF) }
-  let(:other_user) { create(:user, user_type: UserType::ACADEMIC) }
-  let(:cca) { create(:cca) }
-  let(:team_role) { create(:team_role) }
-
-  describe 'StaffAccess history' do
-    let!(:staff_access) do
-      StaffAccess.create!(
-        user: user, role: RoleMee::SAFETY_TEAM, assigned_by: user
-      )
+RSpec.describe TrackableHistory do
+  describe 'archived_at on snapshot rows' do
+    let(:admin) { create(:user, user_type: UserType::STAFF) }
+    let(:target) { create(:user, user_type: UserType::ACADEMIC) }
+    let(:cca) { create(:cca) }
+    let(:role_student) do
+      TeamRole.find_or_create_by!(role_name: 'Student', role_type: RoleTypeAcademic::STUDENT)
+    end
+    let(:role_lead) do
+      TeamRole.find_or_create_by!(role_name: 'Project Lead', role_type: RoleTypeAcademic::PROJECT_LEAD)
     end
 
-    it 'records revoked_at when access is revoked' do
-      staff_access.update!(revoked_at: Time.current)
-      expect(staff_access.reload.revoked_at).not_to be_nil
-    end
-  end
+    it 'stamps archived_at on the snapshot when a TrackableHistory row updates' do
+      live = AcademicAccess.create!(user: target, cca: cca, team_role: role_student, assigned_by: admin)
+      live.update_columns(created_at: 30.days.ago, updated_at: 30.days.ago)
 
-  describe 'AcademicAccess history' do
-    let!(:academic_access) do
-      AcademicAccess.create!(
-        user: other_user, cca: cca, team_role: team_role, assigned_by: user
-      )
-    end
+      before_update = Time.current
+      live.update!(team_role: role_lead)
 
-    it 'records revoked_at when access is revoked' do
-      academic_access.update!(revoked_at: Time.current)
-      expect(academic_access.reload.revoked_at).not_to be_nil
+      snapshot = AcademicAccess.where(user_id: target.id, archived_at: nil).first
+      archive  = AcademicAccess.where(user_id: target.id).where.not(archived_at: nil).first
+
+      expect(snapshot).to be_present
+      expect(archive).to be_present
+      expect(archive.archived_at).to be_within(5.seconds).of(before_update)
+      expect(archive.created_at).to be_within(1.second).of(30.days.ago)
     end
 
-    it 'active scope excludes revoked accesses' do
-      active_access = AcademicAccess.create!(
-        user: user, cca: cca, team_role: team_role, assigned_by: user
-      )
-      academic_access.update!(revoked_at: Time.current)
+    it 'updating archived_at on an existing row does not trigger a fresh archive' do
+      live = AcademicAccess.create!(user: target, cca: cca, team_role: role_student, assigned_by: admin)
 
-      expect(AcademicAccess.where(revoked_at: nil)).to include(active_access)
-      expect(AcademicAccess.where(revoked_at: nil)).not_to include(academic_access)
+      expect {
+        live.update!(archived_at: Time.current)
+      }.not_to change(AcademicAccess, :count)
     end
   end
 end

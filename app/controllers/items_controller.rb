@@ -14,7 +14,7 @@ class ItemsController < ApplicationController
     @all_items = Item.active
                      .joins(purchase: :approval_steps)
                      .where(approval_steps: { stage: Stage::ORDER_PLACED })
-                     .includes(:item_categories, purchase: %i[supplier cca])
+                     .includes(:active_item_categories, purchase: [:supplier, :cca])
     set_searches
     @q = @all_items.ransack(global_search_params)
 

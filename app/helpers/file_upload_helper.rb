@@ -25,9 +25,11 @@ module FileUploadHelper
     return false unless params.key?(:upload)
     return false if params[:upload].nil?
     return false unless params[:upload].key?(:document)
-    return false if params[:upload][:document].nil?
-    return false unless params[:upload][:document].respond_to?(:path)
 
-    true
+    doc = params[:upload][:document]
+    return false if doc.nil?
+    return doc.any? { |f| f.respond_to?(:path) } if doc.is_a?(Array)
+
+    doc.respond_to?(:path)
   end
 end
