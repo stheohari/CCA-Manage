@@ -1,5 +1,16 @@
 # frozen_string_literal: true
 
+# Display + derivation helpers for the purchase pages.
+# Used by purchases/show, purchases/pending, and the CCA-purchases
+# partials.
+#
+# `get_time_waiting` formats elapsed time as "Xd Yh Zm".
+# `get_total_cost` sums the items on a purchase including VAT.
+# `get_recent_editor` works out who last touched a request and what
+# kind of action it was (review, edit, item change), used in the
+# pending list to show the latest activity.
+# `get_stage_info_for_pending` ad `get_pending_request_info` return
+# colour/icon/message tuples for the pending-list status badge.
 module PurchasesHelper
   # get the time a request has been waiting in 0d 0h 0m format
   def get_time_waiting(submission_date)

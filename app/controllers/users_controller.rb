@@ -1,7 +1,17 @@
 # frozen_string_literal: true
 
-# User controller defines how the users can be loaded. This includes loading
-# users from MUSE
+# sysadmin-only user management screens.
+#
+# `#index` renders the manage-users page with tabs for academics, staff,
+# unset (no role yet), and deactivated users. Each tab uses Ransack
+# for search and Pagy for Pagination.
+# `manual_create` looks up an identifier in LDAP and creates a User
+# record if found, copying name and email from MUSE.
+# `#destroy` soft-deletes a user after revoking their training
+# assignments, staff accesses, and academic accesses.
+# Runs inside a transaction so a connection drop cannot half-delete.
+# `#reactivate` clears the `discarded_at` flag on previously
+# soft-deleted user, restoring their acccount.
 class UsersController < ApplicationController
   include Pagy::Method
   before_action :authenticate_user!

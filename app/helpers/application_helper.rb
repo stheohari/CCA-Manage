@@ -1,5 +1,10 @@
 # frozen_string_literal: true
 
+# Layout-level helpers used across most views.
+# `get_nav_link_acvtive` highlights the currently-active nav link.
+# `bootstrap_icon` and other shared display hlpers live here.
+# Available in every controller and view via the standard Rails
+# helpers convention.
 module ApplicationHelper
   # highlights nav button linking to current page
   def get_nav_link_active(path)

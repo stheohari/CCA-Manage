@@ -1,8 +1,16 @@
 # frozen_string_literal: true
 
-# Handles CCA team information pages.
-# Show action displays CCA description, members with roles, and risk assessment link.
-
+# Public CCA team0infromation pages.
+#
+# `#show` renders the CCA overview: description, members with team
+# roles, risk-assessment link, recent activity feed, and (for users
+# with budget read access) the budget summary.
+# `#overview` is the staff per-CCA picker view where MEE staff can
+# switch between CCAs from a dropdown.
+# `#purchases` lists the CCA's purchase requests with full filter
+# /sort/search.
+# `#import_ccas` accepts XLSX uploads from sysadmins to bulk-create
+# CCAs with members, budgets, and roles.
 class CcasController < ApplicationController
   include Pagy::Method
   before_action :authenticate_user!

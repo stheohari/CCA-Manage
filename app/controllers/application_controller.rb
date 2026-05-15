@@ -1,5 +1,16 @@
 # frozen_string_literal: true
 
+# Base controller for the whole app.
+# Every other controller inherits from this and gets:
+#   - Session0based SSO authentication via epiCAS (`authenticate_user!`)
+#   - The currently-selected CCA loaded into `@user_cca`
+#   - Cache-busting headers so sensitive data is not stored client-side
+#   - A central rescue for CanCan::AccessDenied that flashes a friendly
+#     "not authorised" message instead of showing a 500.
+#
+# Also defines the shared list/search/sort/filter helper methods
+# that the various manage-page controllers (users, suppliers, manage CCAs,
+# assigned trainings) use for Ransack-backed pages.
 class ApplicationController < ActionController::Base
   include Pagy::Method
 

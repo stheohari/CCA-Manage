@@ -1,3 +1,12 @@
+# frozen_string_literal: true
+
+# Small helpers for unwrapping uploaded file params in controllers
+# that accept multi-file uploads (currently the CCA xlsx import and
+# the supplier CSV upload).
+#
+# `get_uploaded_file` returns one file path.
+# `get_uploaded_files` returns an array, tolerant of the way
+# multi-file form params sometimes include blank entries.
 module FileUploadHelper
 
   def get_uploaded_file(params)

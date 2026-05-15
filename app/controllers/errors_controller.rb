@@ -1,5 +1,9 @@
 # frozen_string_literal: true
 
+# Renders the custom 404 and 500 error pages.
+# Skips the SSO and CCA before-actions so error pages stay reachable
+# even when authentication is broken.
+# Uses the `error` layout, not the standard application layout.
 class ErrorsController < ApplicationController
   skip_before_action :authenticate_user!
   skip_before_action :set_user_cca

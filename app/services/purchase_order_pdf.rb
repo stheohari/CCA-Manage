@@ -1,7 +1,16 @@
 # frozen_string_literal: true
 
-# Generates a branded PDF for an approved or ordered purchase request.
-# Usage: PurchaseOrderPdf.new(purchase).render
+# Generates the branded purchase-order PDF for an approved or ordered
+# purchase request.
+#
+# Built on Prawn. Rendes the header, purchase details, items table,
+# totals, approval history, footer, and page numbers when
+# `.new(purchase)` is called, then the document is available via the
+# Prawn::View `render` method.
+#
+# @example Render a PDF response
+#   send_data PurchaseOrderPdf.new(@purchase).render,
+#             filename: 'CCAManage-Purchase.pdf', type: 'application/pdf'
 class PurchaseOrderPdf
   Prawn::Fonts::AFM.hide_m17n_warning = true
   include Prawn::View

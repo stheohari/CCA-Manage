@@ -1,5 +1,12 @@
 # frozen_string_literal: true
 
+# Manages the per-user notification feed.
+#
+# `#index` renders the notifications page with unread items first,
+# sorted by urgency then created_at.
+# `#update` toggles a notification's read/unread state via the
+# `#discarded_at` column on UserNotification (read = discarded).
+# `#clear_all` discards every active notification for the user.
 class UserNotificationsController < ApplicationController
   def index
     @q = current_user.user_notifications

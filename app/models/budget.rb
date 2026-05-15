@@ -89,6 +89,17 @@ class Budget < ApplicationRecord
     new_datum
   end
 
+  # Creates a new Budget plus its initial BudgetDatum and links the FK
+  # so #current_value works straight away. Use this factory rather than
+  # calling Budget.create! directly so the value history is set up.
+  #
+  # @param cost_code [String] the budget code (six-digit cost centre of X/...)
+  # @param budget_type [String] one of BudgetType::VALUES
+  # @param cca_id [Integer] the owning CCA
+  # @param initial_budget_amount [Numeric] starting allocation
+  # @param created_by_id [Integer] the user who allocated te budget
+  # @param purpose [String, nil] spending restriction text for X accounts
+  # @return [Budget] the persisted budget with its initial datum linked
   def self.create_budget(cost_code, budget_type, cca_id, initial_budget_amount, created_by_id, purpose)
     new_budget = Budget.create!(
       cca_id: cca_id,

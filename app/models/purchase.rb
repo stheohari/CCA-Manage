@@ -46,6 +46,21 @@
 #  fk_rails_...  (supplier_id => suppliers.id)
 #  fk_rails_...  (withdrawn_by_id => users.id)
 #
+# A purchase request submitted by a student for cheir CCA.
+# Tracks the request from submission through approval to ordering.
+#
+# The workflow is a state machine that uses two column together:
+# stage (held on the linked ApprovalStep, see Stage enum) and
+# reviewer_action (also on ApprovalStep, see ReviewerAction enum).
+# current_step points to the active step.
+#
+# See TRANSITIONS for valid stage moves, submit! to start the flow,
+# transition_to! for reviewer actions, withdraw!/takeover!/escalate!
+# for the side actions, and editable_statues/withdrawable_statutes/
+# takeoverable_statutes for who can do what at each stage.
+#
+# Changes are recorded via the LogChanges concern into PurchaseLog rows.
+
 class Purchase < ApplicationRecord
   # Valid stage transitions: from => [allowed next stages]
   TRANSITIONS = {
@@ -120,15 +135,16 @@ class Purchase < ApplicationRecord
     joins(:current_step).merge(ApprovalStep.open_or_recently_closed_without_withdraw)
   }
 
-  # a ridiculous translation of the method awaiting_student_response
-  # The logic looks like this ---
-  # get the approval step's purchase ID if the returned collection includes
-  # the purchase ID we are working with.
-  # this collection is defined as such:
-  #   the most recent approval step on each purchase where the action is not nil and is equal to request_more_info
-  # After comparing this to our purchase ID we have a approval step
-  # if no purchase logs or item logs for our purchase were made after the step was, we are waiting for an edit
-  # sorry yappa yappa I tried my best to make this maintainable
+  # A translation of the method awaiting_student_response
+  # The logic looks like this:
+  # Get the approval step's purchase ID if the returned collection includes
+  #   the purchase ID we are working with.
+  # This collection is defined as such:
+  # The most recent approval step on each purchase where the action is not nil 
+  #   and is equal to request_more_info
+  # After comparing this to our purchase ID we have a approval step.
+  # If no purchase logs or item logs for our purchase were made after the step was, 
+  #   we are waiting for an edit
   scope :awaiting_student_response, -> {
     latest_actioned_step_ids = ApprovalStep
                               .select('DISTINCT ON (purchase_id) id')
@@ -244,9 +260,16 @@ class Purchase < ApplicationRecord
   # Called by controller actions when a reviewer takes an action.
   #
   # For approve: next_stage must be the next stage in the workflow.
-  # For decline: terminal — no new step created.
-  # For request_more_info: stays at the same stage (new pending step).
+  # For decline: terminal, no new step created.
+  # For request_more_info: stays at the same stage with a new pending step.
   # For send_to_previous_stage: next_stage is the stage to return to.
+  #
+  # @param next_stage [String, nil] the stage to move into (Stage enum)
+  # @param reviewer [User] the user taking the action
+  # @param action [String] one of ReviewerActions::VALUES
+  # @param comment [String, nil] the reviewer's note for the audit trail
+  # @raise [RuntimeError] if no current step, the step is already reviewed,
+  #   the action is invalid, or the transition is not allowed.
   def transition_to!(next_stage:, reviewer:, action:, comment: nil)
     raise 'No current step' unless current_step.present?
     raise 'Current step already reviewed' if current_step.completed?

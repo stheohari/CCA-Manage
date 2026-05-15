@@ -1,5 +1,16 @@
 # frozen_string_literal: true
 
+# Builds the recent-activity feed used on the academic and staff
+# dashboards.
+#
+# Pulls from four sources (purchase logs, approval steps, budget
+# changes, item logs), filters so the last 30 days via the
+# ACTIVITY_WINDOW constant, caps the per-source row count, then
+# merges and sorts in Ruby to produce a unified timeline.
+#
+# `get_recent_activity_for_cca` is scoped to one CCA, used on the
+# academic dashboard. `get_recent_staff_activity` spread across
+# every CCA, used on the staff dashboard.
 module CcaActivityHelper
   ACTIVITY_WINDOW = 30.days
 

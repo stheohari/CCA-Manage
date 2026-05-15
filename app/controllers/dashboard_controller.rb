@@ -1,5 +1,17 @@
 # frozen_string_literal: true
 
+# Renders the role-appropriate landing page after sign-in.
+#
+# `#academic` shows the student/academic-lead dashboard with their
+# own purchases, CCA activity feed, training status, and quick links.
+# `#staff` renders the safety/finance/technician/sysadmin
+# dashboard with role-specific stat tiles, pending lists, and budget
+# warnings.
+# `#none` is the fallback for authenticateed users who have no role yet,
+#   they only see the global purchases page.
+#
+# PagesController#home dispatches to one of these three based on the
+# user's `user_type`.
 class DashboardController < ApplicationController
 
   include CcaActivityHelper
@@ -298,11 +310,11 @@ class DashboardController < ApplicationController
     }
   end
 
-  # Flags CCAs whose in-flight purchase value is approaching their total allocated budget.
+  # Flags CCAs whose in-progress purchase value is approaching their total allocated budget.
   #
   # Two figures are compared per CCA:
   #   * budget_total - the CCA's total allocated budget (sum of all active budget rows).
-  #   * open_total   - the value of purchases currently in flight: submitted but not yet
+  #   * open_total   - the value of purchases currently in progress: submitted but not yet
   #                    placed, declined, or withdrawn (uses ApprovalStep.open_request).
   #                    Computed from items as quantity * unit_cost * VAT factor.
   #

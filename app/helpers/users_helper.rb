@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+# Small helpers for the manage-users pages.
+# Maps user_type values onto the right tab label in the manage_users
+# UI so links land back on the correct tab after an update.
 module UsersHelper
   # returns the correct tab for the manage users page link
   def get_tab_from_user_type(user_type)

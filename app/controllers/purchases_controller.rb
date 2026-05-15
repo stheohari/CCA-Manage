@@ -1,5 +1,41 @@
 # frozen_string_literal: true
 
+# The heart of the workflow: every action on a purchase request runs
+# through here. This is the biggest controller in the project.
+#
+# REQ-09/REQ-14/REQ-17/REQ-21/REQ-24/REQ-25.
+#
+# Standard CRUD:
+# `#new` and `#create` build the purchase request form and persist
+#   the submitted form, including nested items and item categories.
+# `#create` also fires the first ApprovalStep via `Purchase#submit!`.
+# `#show` renders the full purchase detail with timeline, items, and
+#   the role-appropriate action panel.
+# `#edit` and `#update` let the requestor (and onlt the requestor)
+#   change fields and items before the request is ordered.
+#
+# Reviewer actions (safety, finance):
+# `#approve`, `#decline`, `#request_more_info`, `#send_back`,
+# `#escalate`. Each runs `Purchase#transition_to!` with a
+# ReviewerAction and notifies relevant users via NotificationService
+# and email mailers.
+#
+# Technician actions (at ORDER_APPROVED):
+# `#mark_ordered` closes the request as ORDER_PLACED.
+# `mark_unable_to_order` sends it back to MEE_FINANCE_REVIEW fro
+# alternative-suplier requests via finance.
+#
+# Other actions:
+# `#pending` is the role-aware pending requests list (student sees
+# their own, reviewers see what they can act on).
+# `#withdrawn` is the student-only cancel action.
+# `#takeover` lets elevated CCA members (Finance Officer/Safety
+# Officer/Project Lead, finance-trained) take ownership of another
+# student's request inside the same CCA.
+#
+# `block_if_awaiting_student_response` is a before-filter that stops
+# reviewers action on a request when the student has not responded to
+# the most recent "request more info" yet.
 class PurchasesController < ApplicationController
   include Pagy::Method
 

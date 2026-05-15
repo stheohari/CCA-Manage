@@ -1,5 +1,14 @@
 # frozen_string_literal: true
 
+# Sysadmin-only CCA management screens.
+#
+# `#index` lists CCAs across three tabls (CCAs, Team Roles, Upload).
+# `#show` is the per-CCA admin view showing members, budgets, and
+# role assignments inside modals.
+# `#bulk_update` (POST) saves the per-CCA member/role changes in a
+# single transaction.
+# `#destroy` soft-deletes a CCA along with its budgets and revokes
+# all member access.
 class ManageCcasController < ApplicationController
   include Pagy::Method
   before_action :authenticate_user!
