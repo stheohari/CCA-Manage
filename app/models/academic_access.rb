@@ -1,5 +1,8 @@
 # frozen_string_literal: true
-
+# Links a user to a CCA with a specific team role.
+# This is the primary membership table
+# Uses soft-revocation (revoked_at) rather than deletion.
+# Records who assigned the access (assigned_by_id) for auditing.
 # == Schema Information
 #
 # Table name: academic_accesses
@@ -27,14 +30,12 @@
 #  fk_rails_...  (team_role_id => team_roles.id) ON DELETE => nullify
 #  fk_rails_...  (user_id => users.id)
 #
-
-# Links a user to a CCA with a specific team role.
-# This is the primary membership table
-# Uses soft-revocation (revoked_at) rather than deletion.
-# Records who assigned the access (assigned_by_id) for auditing.
-
 class AcademicAccess < ApplicationRecord
-  include TrackableHistory
+
+  # Audit callbacks
+  after_create_commit :log_created
+  before_destroy :log_destroyed
+  after_update_commit :log_updated
 
   belongs_to :user
   belongs_to :cca
@@ -45,10 +46,77 @@ class AcademicAccess < ApplicationRecord
   scope :discarded, -> { where.not(revoked_at: nil) }
 
   def destroy
-    update_columns(revoked_at: Time.current)
+    run_callbacks(:destroy) do
+      update_columns(revoked_at: Time.current)
+    end
   end
 
   def destroy!
-    update_columns(revoked_at: Time.current)
+    run_callbacks(:destroy) do
+      update_columns(revoked_at: Time.current)
+    end
   end
+
+  def log_created
+    AuditLog.create!(
+      occurred_at: Time.zone.now,
+      description: "User #{self.user.username} was assigned to #{self.cca.title}
+                    with role '#{RoleTypeAcademic.humanise(self.team_role.role_type)}'",
+      actor_name: self.assigned_by.username || "System",
+      actor_type: self.assigned_by.active_staff_accesses&.first&.role || "SYSTEM",
+      actor_id: self.assigned_by.id,
+      action: "CREATE",
+      importance: "INFO",
+      effects: {user: self.user.id, cca: self.cca.id, role: self.team_role.id},
+      data: {},
+      )
+  end
+
+  def log_deleted
+    AuditLog.create!(
+      occurred_at: Time.zone.now,
+      description: "User #{self.user.username} was removed from #{self.cca.title}",
+      actor_name: Current.user&.username || "System",
+      actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
+      actor_id: Current.user&.id,
+      action: "DELETE",
+      importance: "MEDIUM",
+      effects: {user: self.user.id, cca: self.cca.id, role: self.team_role.id},
+      data: {},
+      )
+  end
+
+  def log_updated
+    if saved_change_to_team_role_id?
+      old_role_id, new_role_id = saved_change_to_team_role_id
+      roles = TeamRole.where(id: [old_role_id, new_role_id]).index_by(&:id)
+      AuditLog.create!(
+        occurred_at: Time.zone.now,
+        description: "User #{self.user.username}'s role was updated.",
+        actor_name: Current.user&.username || "System",
+        actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
+        actor_id: Current.user&.id,
+        action: "UPDATE",
+        importance: "LOW",
+        effects: {user: self.user.id, cca: self.cca.id, role: [new_role_id, old_role_id]},
+        data: {team_role: {from: roles[old_role_id].role_name, to: roles[new_role_id].role_name}},
+        )
+    end
+    if saved_change_to_cca_id?
+      old_cca_id, new_cca_id = saved_change_to_cca_id
+      ccas = Cca.where(id: [old_cca_id, new_cca_id]).index_by(&:id)
+      AuditLog.create!(
+        occurred_at: Time.zone.now,
+        description: "User #{self.user.username} changed CCAs.",
+        actor_name: Current.user&.username || "System",
+        actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
+        actor_id: Current.user&.id,
+        action: "UPDATE",
+        importance: "LOW",
+        effects: {user: self.user.id, cca: [old_cca_id, new_cca_id]},
+        data: {user_cca: {from: ccas[old_cca_id].title, to: ccas[new_cca_id].title}},
+        )
+    end
+  end
+
 end

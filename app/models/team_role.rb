@@ -1,5 +1,8 @@
 # frozen_string_literal: true
-
+# Defines a role that can be assigned to CCA members via AcademicAccess.
+# role_type is the system enum (student, project_lead, finance_officer, etc.)
+# role_name is the human-readable display name (can be customised by admin staff).
+# Uses soft-delete (discarded_at).
 # == Schema Information
 #
 # Table name: team_roles
@@ -11,13 +14,13 @@
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
 #
-
-# Defines a role that can be assigned to CCA members via AcademicAccess.
-# role_type is the system enum (student, project_lead, finance_officer, etc.)
-# role_name is the human-readable display name (can be customised by admin staff).
-# Uses soft-delete (discarded_at).
-
 class TeamRole < ApplicationRecord
+
+  # Audit callbacks
+  after_create_commit :log_created
+  before_destroy :log_destroyed
+  after_update_commit :log_updated
+
   has_many :academic_accesses
 
   validates :role_name, presence: true
@@ -50,10 +53,73 @@ class TeamRole < ApplicationRecord
   end
 
   def destroy
-    update_columns(discarded_at: Time.current)
+    run_callbacks(:destroy) do
+      update_columns(discarded_at: Time.current)
+    end
   end
 
   def destroy!
-    update_columns(discarded_at: Time.current)
+    run_callbacks(:destroy) do
+      update_columns(discarded_at: Time.current)
+    end
+  end
+
+  def log_created
+    AuditLog.create!(
+      occurred_at: Time.zone.now,
+      description: "Role #{role_name} was created with type #{RoleTypeAcademic.humanise(role_type)}",
+      actor_name: Current.user&.username || "System",
+      actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
+      actor_id: Current.user&.id,
+      action: "CREATE",
+      importance: "MEDIUM",
+      effects: {role: id},
+      data: {},
+      )
+  end
+
+  def log_deleted
+    AuditLog.create!(
+      occurred_at: Time.zone.now,
+      description: "Role #{role_name} was deleted",
+      actor_name: Current.user&.username || "System",
+      actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
+      actor_id: Current.user&.id,
+      action: "DELETE",
+      importance: "MEDIUM",
+      effects: {role: id},
+      data: {},
+      )
+  end
+
+  def log_updated
+    if saved_change_to_role_type?
+      old_type, new_type = saved_change_to_role_type
+      AuditLog.create!(
+        occurred_at: Time.zone.now,
+        description: "Role #{role_name}'s type was changed",
+        actor_name: Current.user&.username || "System",
+        actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
+        actor_id: Current.user&.id,
+        action: "UPDATE",
+        importance: "MEDIUM",
+        effects: {role: id},
+        data: {role_type: {from: RoleTypeAcademic.humanise(old_type), to: RoleTypeAcademic.humanise(new_type)}},
+        )
+    end
+    if saved_change_to_role_name?
+      old_name, new_name = saved_change_to_role_name
+      AuditLog.create!(
+        occurred_at: Time.zone.now,
+        description: "Role #{old_name}'s name was changed to #{new_name}",
+        actor_name: Current.user&.username || "System",
+        actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
+        actor_id: Current.user&.id,
+        action: "UPDATE",
+        importance: "LOW",
+        effects: {role: id},
+        data: {role_name: {from: old_name, to: new_name}},
+        )
+    end
   end
 end

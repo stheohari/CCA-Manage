@@ -1,5 +1,9 @@
 # frozen_string_literal: true
-
+# A supplier (vendor) that students can select when submitting purchase requests.
+# Trusted suppliers are imported via CSV from the university's SAP system (~18,000 entries).
+# Non-trusted suppliers are created during purchase submission with a justification reason.
+# Uses soft-delete (discarded_at). Changes tracked via SupplierLog.
+# Supplier codes are unique; names can be duplicated (e.g. same company, different regions).
 # == Schema Information
 #
 # Table name: suppliers
@@ -21,15 +25,13 @@
 #  index_suppliers_on_supplier_name_trgm          (supplier_name) USING gin
 #  index_suppliers_on_trusted                     (trusted)
 #
-
-# A supplier (vendor) that students can select when submitting purchase requests.
-# Trusted suppliers are imported via CSV from the university's SAP system (~18,000 entries).
-# Non-trusted suppliers are created during purchase submission with a justification reason.
-# Uses soft-delete (discarded_at). Changes tracked via SupplierLog.
-# Supplier codes are unique; names can be duplicated (e.g. same company, different regions).
-
 class Supplier < ApplicationRecord
   include LogChanges
+
+  # Audit callbacks
+  after_create_commit :log_created
+  before_destroy :log_destroyed
+  after_update_commit :log_updated
 
   has_many :purchases
   has_many :supplier_logs
@@ -42,11 +44,15 @@ class Supplier < ApplicationRecord
   scope :discarded, -> { where.not(discarded_at: nil) }
 
   def destroy
-    update_columns(discarded_at: Time.current)
+    run_callbacks(:destroy) do
+      update_columns(discarded_at: Time.current)
+    end
   end
 
   def destroy!
-    update_columns(discarded_at: Time.current)
+    run_callbacks(:destroy) do
+      update_columns(discarded_at: Time.current)
+    end
   end
 
   def self.search_name(name, rows)
@@ -79,4 +85,86 @@ class Supplier < ApplicationRecord
   def self.ransackable_associations(_auth_object = nil)
     %w[]
   end
+
+
+  # NOTE ---- By default, as we are using activerecord-import for bulk importing suppliers
+  # these callbacks will not be run when mass importing
+  # I believe this is good behaviour anyway as it would get messy and slow with thousands of suppliers
+  # so I don't strive to change it
+  #
+  # Should you want to, it is possible though will get messy as the objects are not stored in-memory
+  # like normal for AR-import
+  def log_created
+    AuditLog.create!(
+      occurred_at: Time.zone.now,
+      description: "Supplier '#{self.supplier_name}' (#{self.supplier_code}) was created",
+      actor_name: Current.user&.username || "System",
+      actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
+      actor_id: Current.user&.id,
+      action: "CREATE",
+      importance: "LOW",
+      effects: {supplier: self.id},
+      data: {comment: self.comment}.compact_blank,
+      )
+  end
+
+  def log_deleted
+    AuditLog.create!(
+      occurred_at: Time.zone.now,
+      description: "Supplier '#{self.supplier_name}' (#{self.supplier_code}) was disabled",
+      actor_name: Current.user&.username || "System",
+      actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
+      actor_id: Current.user&.id,
+      action: "DELETE",
+      importance: "MEDIUM",
+      effects: {supplier: self.id},
+      data: {},
+      )
+  end
+
+  def log_updated
+    if saved_change_to_trusted?
+      old_trusted, new_trusted = saved_change_to_trusted
+      AuditLog.create!(
+        occurred_at: Time.zone.now,
+        description: "Supplier '#{self.supplier_name}' (#{self.supplier_code}) trusted status was changed",
+        actor_name: Current.user&.username || "System",
+        actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
+        actor_id: Current.user&.id,
+        action: "UPDATE",
+        importance: "MEDIUM",
+        effects: {supplier: self.id},
+        data: {trusted: {from: old_trusted, to: new_trusted}},
+        )
+    end
+    if saved_change_to_supplier_name?
+      old_name, new_name = saved_change_to_supplier_name
+      AuditLog.create!(
+        occurred_at: Time.zone.now,
+        description: "Supplier with code #{self.supplier_code} name was changed",
+        actor_name: Current.user&.username || "System",
+        actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
+        actor_id: Current.user&.id,
+        action: "UPDATE",
+        importance: "LOW",
+        effects: {supplier: self.id},
+        data: {name: {from: old_name, to: new_name}},
+        )
+    end
+    if saved_change_to_comment?
+      old_comment, new_comment = saved_change_to_comment
+      AuditLog.create!(
+        occurred_at: Time.zone.now,
+        description: "Supplier '#{self.supplier_name}' (#{self.supplier_code}) usage hint comment was changed",
+        actor_name: Current.user&.username || "System",
+        actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
+        actor_id: Current.user&.id,
+        action: "UPDATE",
+        importance: "LOW",
+        effects: {supplier: self.id},
+        data: {name: {from: old_comment, to: new_comment}},
+        )
+    end
+  end
+
 end

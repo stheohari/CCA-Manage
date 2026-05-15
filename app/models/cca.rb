@@ -1,5 +1,8 @@
 # frozen_string_literal: true
-
+# A Co-Curricular Activity — a student-led engineering project team.
+# Each CCA has members (via AcademicAccess), budgets, and purchases.
+# The risk_assessment_url links to the team's general risk assessment on Google Drive.
+# Uses soft-delete (discarded_at).
 # == Schema Information
 #
 # Table name: ccas
@@ -12,13 +15,13 @@
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
 #
-
-# A Co-Curricular Activity — a student-led engineering project team.
-# Each CCA has members (via AcademicAccess), budgets, and purchases.
-# The risk_assessment_url links to the team's general risk assessment on Google Drive.
-# Uses soft-delete (discarded_at).
-
 class Cca < ApplicationRecord
+
+  # Audit callbacks
+  after_create_commit :log_created
+  before_destroy :log_destroyed
+  after_update_commit :log_updated
+
   has_many :purchases
   has_many :academic_accesses
   has_many :users, through: :academic_accesses
@@ -71,11 +74,15 @@ class Cca < ApplicationRecord
   end
 
   def destroy
-    update_columns(discarded_at: Time.current)
+    run_callbacks(:destroy) do
+      update_columns(discarded_at: Time.current)
+    end
   end
 
   def destroy!
-    update_columns(discarded_at: Time.current)
+    run_callbacks(:destroy) do
+      update_columns(discarded_at: Time.current)
+    end
   end
 
   def total_budget
@@ -91,5 +98,79 @@ class Cca < ApplicationRecord
   def self.ransackable_attributes(_auth_object = nil)
     %w[title total_members total_requests cca_created_at_date cca_discarded_at_date]
   end
+
+  def log_created
+    AuditLog.create!(
+      occurred_at: Time.zone.now,
+      description: "CCA '#{self.title}' was created",
+      actor_name: Current.user&.username || "System",
+      actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
+      actor_id: Current.user&.id,
+      action: "CREATE",
+      importance: "MEDIUM",
+      effects: {cca: self.id },
+      data: {},
+      )
+  end
+
+  def log_deleted
+    AuditLog.create!(
+      occurred_at: Time.zone.now,
+      description: "CCA #{self.title} was deleted",
+      actor_name: Current.user&.username || "System",
+      actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
+      actor_id: Current.user&.id,
+      action: "DELETE",
+      importance: "HIGH",
+      effects: {cca: self.id},
+      data: {},
+      )
+  end
+
+  def log_updated
+    if saved_change_to_title?
+      old_title, new_title = saved_change_to_title
+      AuditLog.create!(
+        occurred_at: Time.zone.now,
+        description: "CCA '#{old_title}' name was changed",
+        actor_name: Current.user&.username || "System",
+        actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
+        actor_id: Current.user&.id,
+        action: "UPDATE",
+        importance: "MEDIUM",
+        effects: {cca: self.id},
+        data: {name: {from: old_title, to: new_title}},
+        )
+    end
+    if saved_change_to_description?
+      old_description, new_description = saved_change_to_description
+      AuditLog.create!(
+        occurred_at: Time.zone.now,
+        description: "CCA '#{self.title}' description was changed",
+        actor_name: Current.user&.username || "System",
+        actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
+        actor_id: Current.user&.id,
+        action: "UPDATE",
+        importance: "LOW",
+        effects: {cca: self.id},
+        data: {description: {from: old_description, to: new_description}},
+        )
+    end
+    if saved_change_to_risk_assessment_url?
+      old_url, new_url = saved_change_to_risk_assessment_url
+      AuditLog.create!(
+        occurred_at: Time.zone.now,
+        description: "CCA '#{self.title}' risk assessment was changed",
+        actor_name: Current.user&.username || "System",
+        actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
+        actor_id: Current.user&.id,
+        action: "UPDATE",
+        importance: "LOW",
+        effects: {cca: self.id},
+        data: {risk_assessment_url: {from: old_url, to: new_url}},
+        )
+    end
+  end
+
 
 end

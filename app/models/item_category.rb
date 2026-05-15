@@ -1,5 +1,8 @@
 # frozen_string_literal: true
-
+# Join table linking items to their categories.
+# Composite primary key (item_id, category).
+# Categories are defined in the Category enum (electrical, mechanical, chemical, etc.).
+# Uses soft-delete (discarded_at). Changes tracked via ItemCategoryLogChanges.
 # == Schema Information
 #
 # Table name: item_categories
@@ -19,14 +22,12 @@
 #
 #  fk_rails_...  (item_id => items.id)
 #
-
-# Join table linking items to their categories.
-# Composite primary key (item_id, category).
-# Categories are defined in the Category enum (electrical, mechanical, chemical, etc.).
-# Uses soft-delete (discarded_at). Changes tracked via ItemCategoryLogChanges.
-
 class ItemCategory < ApplicationRecord
   include ItemCategoryLogChanges
+
+  # Audit callbacks
+  after_create_commit :log_created
+  before_destroy :log_destroyed
 
   belongs_to :item
 
@@ -51,4 +52,35 @@ class ItemCategory < ApplicationRecord
   def self.ransackable_attributes(_auth_object = nil)
     %w[category]
   end
+
+
+  def log_created
+    AuditLog.create!(
+      occurred_at: Time.zone.now,
+      description: "Category '#{Category.humanise(self.category)}' was added to item '#{self.item.description}' on purchase '#{self.item.purchase.brief_description}' for CCA '#{self.item.purchase.cca.title}'",
+      actor_name: self.item.purchase.requestor.username || "System",
+      actor_type: self.item.purchase.requestor.active_academic_accesses&.first&.team_role.role_type || "SYSTEM",
+      actor_id: self.item.purchase.requestor.id,
+      action: "CREATE",
+      importance: "LOW",
+      effects: {item: self.item.id, purchase: self.item.purchase_id},
+      data: {},
+      )
+  end
+
+  def log_deleted
+    AuditLog.create!(
+      occurred_at: Time.zone.now,
+      description: "Category '#{Category.humanise(self.category)}' was removed from item '#{self.item.description}' on purchase '#{self.item.purchase.brief_description}' for CCA '#{self.item.purchase.cca.title}'",
+      actor_name: self.item.purchase.requestor.username || "System",
+      actor_type: self.item.purchase.requestor.active_academic_accesses&.first&.team_role.role_type || "SYSTEM",
+      actor_id: self.item.purchase.requestor.id,
+      action: "DELETE",
+      importance: "LOW",
+      effects: {item: self.item.id, purchase: self.item.purchase_id},
+      data: {},
+      )
+  end
+
+
 end

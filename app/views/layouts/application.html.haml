@@ -20,10 +20,10 @@
     = csp_meta_tag
 
     = capybara_lockstep if defined?(Capybara::Lockstep)
-    -# - if Rails.env.development?
-    -#   = turbo_stream_from "dev_reloader"
-    -#   = action_cable_meta_tag
-    -# = turbo_refreshes_with method: :morph, scroll: :preserve
+    - if Rails.env.development?
+      = turbo_stream_from "dev_reloader"
+      = action_cable_meta_tag
+    = turbo_refreshes_with method: :morph, scroll: :preserve
 
     = stylesheet_pack_tag 'styles', media: 'all', 'data-turbo-track': 'reload'
     = javascript_pack_tag 'application', 'data-turbo-track': 'reload'
@@ -170,11 +170,11 @@
                     View Suppliers
 
             -# AUDIT TRAIL
-            -# - if can?(:read, :audit_trail)
-            -#   %li.nav-item
-            -#     = link_to audit_trail_path, class: get_nav_link_active(audit_trail_path) do
-            -#       = bootstrap_icon 'clock-history'
-            -#       Audit Trail
+            - if can?(:read, :audit_trail)
+              %li.nav-item
+                = link_to audit_trail_path, class: get_nav_link_active(audit_trail_path) do
+                  = bootstrap_icon 'clock-history'
+                  Audit Trail
 
         #nav-footer
           .sign-out

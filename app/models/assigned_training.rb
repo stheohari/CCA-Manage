@@ -1,4 +1,9 @@
 # frozen_string_literal: true
+# Tracks a training module assigned to a user.
+# Composite primary key (training_id, user_id).
+# completed_at is nil until staff marks it complete.
+# Finance training completion is mandatory before a student can submit purchases.
+# Records who assigned (creator_id) and who marked complete (marker_id).
 # == Schema Information
 #
 # Table name: assigned_trainings
@@ -26,23 +31,22 @@
 #  fk_rails_...  (training_id => training_modules.id)
 #  fk_rails_...  (user_id => users.id)
 #
-
-# Tracks a training module assigned to a user.
-# Composite primary key (training_id, user_id).
-# completed_at is nil until staff marks it complete.
-# Finance training completion is mandatory before a student can submit purchases.
-# Records who assigned (creator_id) and who marked complete (marker_id).
-
 class AssignedTraining < ApplicationRecord
+
+  # Audit callbacks
+  after_create_commit :log_created
+  before_destroy :log_destroyed
+  after_update_commit :log_updated
+
   belongs_to :user
   belongs_to :training_module, foreign_key: :training_id
   belongs_to :creator, class_name: 'User', optional: true
-  belongs_to :marker,  class_name: 'User', optional: true
+  belongs_to :marker, class_name: 'User', optional: true
 
-  scope :active,    -> { where(discarded_at: nil) }
+  scope :active, -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
   scope :completed, -> { where.not(completed_at: nil) }
-  scope :pending,   -> { where(completed_at: nil) }
+  scope :pending, -> { where(completed_at: nil) }
 
   # converts datetime to date for filtering
   ransacker :allocated_at_date, type: :date do
@@ -70,10 +74,72 @@ class AssignedTraining < ApplicationRecord
   end
 
   def destroy
-    update_columns(discarded_at: Time.current)
+    run_callbacks(:destroy) do
+      update_columns(discarded_at: Time.current)
+    end
   end
 
   def destroy!
-    update_columns(discarded_at: Time.current)
+    run_callbacks(:destroy) do
+      update_columns(discarded_at: Time.current)
+    end
+  end
+
+  def log_created
+    if self.completed?
+      AuditLog.create!(
+        occurred_at: Time.zone.now,
+        description: "User #{self.user.username} was assigned a completed training '#{self.training_module.title}'",
+        actor_name: self.creator.username || "System",
+        actor_type: self.creator.active_staff_accesses&.first&.role || "SYSTEM",
+        actor_id: self.creator.id,
+        action: "CREATE",
+        importance: "MEDIUM",
+        # you should be able to find this log by both the user assigned and the marker
+        effects: { training: training_id, user: [self.user_id, self.marker_id] },
+        data: {},
+      )
+    else
+      AuditLog.create!(
+        occurred_at: Time.zone.now,
+        description: "User #{self.user.username} was assigned training '#{self.training_module.title}' to complete",
+        actor_name: self.creator.username || "System",
+        actor_type: self.creator.active_staff_accesses&.first&.role || "SYSTEM",
+        actor_id: self.creator.id,
+        action: "CREATE",
+        importance: "LOW",
+        effects: { training: training_id, user: self.user_id },
+        data: {},
+      )
+    end
+  end
+
+  def log_deleted
+    AuditLog.create!(
+      occurred_at: Time.zone.now,
+      description: "User #{self.user.username}'s training '#{self.training_module.title}' was removed",
+      actor_name: Current.user&.username || "System",
+      actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
+      actor_id: Current.user&.id,
+      action: "DELETE",
+      importance: "LOW",
+      effects: { training: training_id, user: self.user_id },
+      data: {},
+    )
+  end
+
+  def log_updated
+    return unless saved_change_to_completed_at?
+    AuditLog.create!(
+      occurred_at: Time.zone.now,
+      description: "User #{self.user.username}'s training '#{self.training_module.title}' was marked as completed by #{self.marker&.username}",
+      actor_name: Current.user&.username || "System",
+      actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
+      actor_id: Current.user&.id,
+      action: "UPDATE",
+      importance: "MEDIUM",
+      effects: { training: training_id, user: [user_id, marker_id]},
+      data: {},
+    )
   end
 end
