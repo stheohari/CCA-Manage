@@ -8,6 +8,11 @@
 class ApplicationDecorator < Draper::Decorator
   delegate_all
 
+  # Tells Draper to wrap decorated collections in PaginatingDecorator
+  # so calling `.decorate` on a relation keeps Pagy's pagination
+  # metadata available in the view.
+  #
+  # @return [Class] PaginatingDecorator
   def self.collection_decorator_class
     PaginatingDecorator
   end

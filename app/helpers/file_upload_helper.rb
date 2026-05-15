@@ -1,18 +1,26 @@
 # frozen_string_literal: true
 
-# Small helpers for unwrapping uploaded file params in controllers
-# that accept multi-file uploads (currently the CCA xlsx import and
-# the supplier CSV upload).
-#
-# `get_uploaded_file` returns one file path.
-# `get_uploaded_files` returns an array, tolerant of the way
-# multi-file form params sometimes include blank entries.
+# Helpers for safely pulling uploaded files out of form params.
+# Used by the CCA-import and supplier-CSV upload flows
 module FileUploadHelper
-
+  # Returns the on disk path of a single uploaded file from the request
+  # params. Expects exactly one file under `params[:upload][:document]`.
+  # Used by single-file upload flows (e.g. the supplier CSV import).
+  #
+  # @param params [ActionController::Parameters] the request params
+  # @return [String] the temp file path of the uploaded document
   def get_uploaded_file(params)
     params[:upload][:document].path
   end
 
+  # Returns all uploaded files from a multi file form upload, filtering
+  # out any non-UploadedFile values (such as the stray blank string the
+  # framework occasionally prepends to the list during manual testing).
+  # Used by the CCA bulk-import flow.
+  #
+  # @param params [ActionController::Parameters] the request params
+  # @return [Array<ActionDispatch::Http::UploadedFile>] list of uploaded
+  #   files (may be empty)
   def get_uploaded_files(params)
     files = []
     params[:upload][:document].each do |file|
@@ -25,10 +33,14 @@ module FileUploadHelper
     files
   end
 
-  # Make sure that the uploaded file exists, as things will crash and burn if it
-  # doesn't.
-  # Takes the HTTP request parameters, and looks within them to see if there's
-  # the uploaded file and the information needed from it.
+  # Checks whether the request params contain a real uploaded file.
+  # Returns false (rather than raising) if anything along the way is
+  # missing or nil, so callers can guard against malformed uploads
+  # without `rescue`.
+  #
+  # @param params [ActionController::Parameters, nil] the request params
+  # @return [Boolean] true if a real upload exists at
+  #   `params[:upload][:document]`
   def uploaded_file_exists_in_params?(params)
     return false if params.nil?
     return false unless params.key?(:upload)

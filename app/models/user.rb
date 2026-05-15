@@ -94,11 +94,17 @@ class User < ApplicationRecord
     )
   end
 
+  # Soft deletes the user by stamping discarded_at rather than removing
+  # the row, so the audit trail stays intact. Checks for active
+  # dependents first (CCA access, staff access, and so on) and raises if
+  # any exist, so related records cannot be abandoned.
   def destroy
     raise_if_active_dependents!
     update_columns(discarded_at: Time.current)
   end
 
+  # Same as #destroy. The form exists so callers expecting the
+  # standard destroy! contract still work; both soft delete.
   def destroy!
     raise_if_active_dependents!
     update_columns(discarded_at: Time.current)

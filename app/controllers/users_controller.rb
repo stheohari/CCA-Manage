@@ -17,7 +17,8 @@ class UsersController < ApplicationController
   before_action :authenticate_user!
   before_action :set_user, only: %i[show edit update destroy reactivate]
 
-  # GET users/ (manage users page)
+  # GET /users. Branches on the active tab so each one builds its own
+  # Ransack query, sort defaults, and filter list independently.
   def index
     authorize! :read, User
 
@@ -113,14 +114,23 @@ class UsersController < ApplicationController
     end
   end
 
+  # GET /users/:id. Loads the user detail modal with their staff or
+  # academic access info depending on user_type.
   def show
     authorize! :read, @user
   end
 
+  # GET /users/:id/edit. Renders the edit user modal. For academic
+  # users it also lists their CCA memberships with quick links to the
+  # manage CCA members page.
   def edit
     authorize! :edit, User
   end
 
+  # PATCH /users/:id. Saves changes to user_type. When user_type
+  # actually changes, the controller also revokes accesses that no
+  # longer apply (e.g. removing staff accesses when changing to
+  # academic).
   def update
     authorize! :edit, User
     
@@ -155,6 +165,9 @@ class UsersController < ApplicationController
     user.save
   end
 
+  # POST /users/manual_create. Looks up a MUSE username via LDAP and
+  # creates a User row if the lookup succeeds. Falls back with an
+  # alert if the username is not found.
   def manual_create
     authorize! :create, User
 
@@ -171,6 +184,9 @@ class UsersController < ApplicationController
     end
   end
 
+  # DELETE /users/:id. Revokes the user's academic accesses, staff
+  # accesses, and training assignments, then sets discarded_at on the
+  # user. All inside one transaction.
   def destroy
     authorize! :destroy, @user
 
@@ -186,6 +202,9 @@ class UsersController < ApplicationController
                 status: :see_other
   end
 
+  # PATCH /users/:id/reactivate. Clears the discarded_at flag on a
+  # previously deactivated user so they can sign in again. Their
+  # previous accesses are not automatically restored.
   def reactivate
     authorize! :destroy, @user
 

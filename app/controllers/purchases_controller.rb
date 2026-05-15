@@ -79,6 +79,9 @@ class PurchasesController < ApplicationController
     { category: {} }
   ].freeze
 
+  # GET /purchases/:id. Loads the purchase, its items (active only),
+  # its approval steps, all change logs (purchase, item, item category),
+  # and computes the legal transitions for the current viewer.
   def show
     id = params[:id]
     @purchase = Purchase.find_by(id: id)
@@ -140,7 +143,10 @@ class PurchasesController < ApplicationController
     end
   end
 
-  # GET /purchases/pending
+  # GET /purchases/pending. For students, lists their own ongoing
+  # requests. For reviewers, lists the queue of requests waiting at
+  # their stage. Sorted oldest first with full filter, sort, and
+  # search.
   def pending
     set_searches
 
@@ -190,6 +196,9 @@ class PurchasesController < ApplicationController
     set_sorts(can?(:create, Purchase))
   end
 
+  # GET /purchases/new. Renders the purchase form with empty defaults
+  # for one starter item. Pre populates budget and supplier options
+  # based on the current user's CCA.
   def new
     @cca = session[:user_cca_id].present? ? Cca.where(id: session[:user_cca_id]).first : @user_cca
     unless @cca && can?(:create, Purchase)
@@ -206,6 +215,9 @@ class PurchasesController < ApplicationController
     @form_state = default_form_state
   end
 
+  # GET /purchases/:id/edit. Loads the existing purchase data into the
+  # same form used by new. Only callable on purchases the user has edit
+  # rights on (drafts, returned for more info, etc.).
   def edit
     @purchase = Purchase.find(params[:id])
     authorize! :update, @purchase
@@ -219,6 +231,9 @@ class PurchasesController < ApplicationController
     @form_state = build_form_state_from_purchase(@purchase)
   end
 
+  # POST /purchases. Validates the submitted purchase payload, creates
+  # the purchase along with its items and item categories, then either
+  # saves it as a draft or submits it into the approval chain.
   def create
     authorize! :create, Purchase
     @purchase = Purchase.new
@@ -331,6 +346,9 @@ class PurchasesController < ApplicationController
     render :new, status: :unprocessable_content
   end
 
+  # PATCH /purchases/:id. Persists changes to a purchase. Tracks each
+  # field change via the LogChanges concern with the current user as
+  # the editor.
   def update
     @purchase = Purchase.find(params[:id])
     authorize! :update, @purchase
@@ -473,9 +491,9 @@ class PurchasesController < ApplicationController
   # Approval workflow actions
   # ---------------------------------------------------------------
 
-  # Safety/Finance staff approve a purchase request.
-  # Safety approve -> moves to MEE Finance Review.
-  # Finance approve -> moves to Order Approved.
+  # PATCH /purchases/:id/approve. Advances the purchase to the next
+  # stage in the approval chain. Records the reviewer and optional
+  # comment on the completed approval step.
   def approve
     authorize! :approve, @purchase
 
@@ -526,8 +544,8 @@ class PurchasesController < ApplicationController
     redirect_to @purchase, alert: "Could not approve: #{e.message}"
   end
 
-  # Safety/Finance staff decline a purchase request.
-  # Comment required. Request is permanently closed.
+  # PATCH /purchases/:id/decline. Terminally closes the purchase with
+  # a required comment explaining why.
   def decline
     authorize! :decline, @purchase
 
@@ -555,8 +573,9 @@ class PurchasesController < ApplicationController
     redirect_to @purchase, alert: "Could not decline: #{e.message}"
   end
 
-  # Safety/Finance staff request more information.
-  # Comment required. Stays at the same stage with a new pending step.
+  # PATCH /purchases/:id/request_more_info. Sends the purchase back to
+  # the requestor with a required comment. The purchase stays at the
+  # current stage and re-enters review when the student responds.
   def request_more_info
     authorize! :request_more_info, @purchase
 
@@ -585,8 +604,10 @@ class PurchasesController < ApplicationController
     redirect_to @purchase, alert: "Could not request more info: #{e.message}"
   end
 
-  # Safety/Finance staff send request back to a previous stage.
-  # Comment required. Dropdown selects which stage to return to.
+  # PATCH /purchases/:id/send_back. Routes the purchase
+  # back to an earlier stage chosen via the form, with a required
+  # comment. Used when the scope of the request changes enough that an
+  # earlier review is needed.
   def send_back
     authorize! :send_back, @purchase
 
@@ -617,8 +638,9 @@ class PurchasesController < ApplicationController
     redirect_to @purchase, alert: "Could not send back: #{e.message}"
   end
 
-  # Student withdraws their own request.
-  # Brief reason required. Cannot be reactivated.
+  # PATCH /purchases/:id/withdraw. Soft closes the purchase with a
+  # brief reason. Approvers are not notified. Cannot be
+  # undone.
   def withdraw
     authorize! :withdraw, @purchase
 
@@ -635,7 +657,9 @@ class PurchasesController < ApplicationController
     redirect_to @purchase, alert: "Could not withdraw: #{e.message}"
   end
 
-  # CCA Technician marks an approved purchase as ordered.
+  # PATCH /purchases/:id/mark_ordered. CCA technician action.
+  # Terminally closes the purchase as ordered, notifies the requestor,
+  # and reflects the spend in budget figures.
   def mark_ordered
     authorize! :mark_ordered, @purchase
 
@@ -653,8 +677,10 @@ class PurchasesController < ApplicationController
     redirect_to @purchase, alert: "Could not mark as ordered: #{e.message}"
   end
 
-  # CCA Technician marks an approved purchase as unable to order.
-  # Sends request back to student to find alternative supplier.
+  # PATCH /purchases/:id/mark_unable_to_order. CCA technician action
+  # when stock is unavailable. Routes the purchase back to
+  # MEE_FINANCE_REVIEW with a comment so the student can provide an
+  # alternative supplier.
   def mark_unable_to_order
     authorize! :mark_unable_to_order, @purchase
 

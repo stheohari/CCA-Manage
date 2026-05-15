@@ -241,6 +241,10 @@ class Purchase < ApplicationRecord
   # Submit a new purchase request (REQ-09, REQ-26).
   # Creates the initial REQUESTED record and the first pending
   # MEE_SAFETY_REVIEW step.
+  #
+  # @param user [User] the requestor submitting the purchase
+  # @return [void]
+  # @raise [RuntimeError] if the purchase has already been submitted
   def submit!(user:)
     raise 'Purchase already submitted' if current_step.present?
 
@@ -309,6 +313,16 @@ class Purchase < ApplicationRecord
     end
   end
 
+  # Withdraw a request before it is ordered. Soft closes the
+  # purchase by stamping withdrawn_by and setting the current step's
+  # action to withdraw. Approvers are not notified, and it cannot be
+  # undone.
+  #
+  # @param user [User] the student withdrawing their request
+  # @param comment [String, nil] optional brief reason for the withdrawal
+  # @return [void]
+  # @raise [RuntimeError] if the purchase is not in a withdrawable stage,
+  #   or has already been withdrawn or declined
   def withdraw!(user:, comment: nil)
     raise 'Cannot withdraw' unless current_stage.in?(self.class.withdrawable_statuses)
     raise 'Already withdrawn' if current_step&.reviewer_action == ReviewerAction::WITHDRAW
@@ -332,6 +346,12 @@ class Purchase < ApplicationRecord
   # Updates requestor_id, preserves the previous requestor for the audit
   # trail, writes a PurchaseLog row with the reason via LogChanges, and
   # returns the displaced requestor's id so the caller can notify them.
+  #
+  # @param new_requestor [User] the elevated student taking the request over
+  # @param comment [String] required reason for the takeover
+  # @return [Integer] the id of the displaced (original) requestor
+  # @raise [RuntimeError] if taking over your own request, the request is
+  #   closed or completed, or no reason was given
   def takeover!(new_requestor:, comment:)
     raise 'Cannot take over your own request' if requestor_id == new_requestor.id
     raise 'Cannot take over a closed or completed request' unless current_stage.in?(self.class.takeoverable_statuses)

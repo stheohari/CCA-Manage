@@ -63,6 +63,8 @@ class Budget < ApplicationRecord
   # Every consumer that needs a budget's current allocation should go through
   # this method (or BudgetDecorator#current_value) so the dashboard, the
   # purchase form, the CCA total, and the PDF cannot drift apart again.
+  #
+  # @return [BigDecimal] the current allocation, or 0 if no datum exists
   def current_value
     current_value_record&.value || BigDecimal('0')
   end
@@ -70,10 +72,21 @@ class Budget < ApplicationRecord
   # The BudgetDatum that backs #current_value. Exposed so callers that need
   # the comment/changer/created_at metadata (e.g. activity feeds) can reach it
   # without rolling their own ordering.
+  #
+  # @return [BudgetDatum, nil] the latest datum, or nil if none exists
   def current_value_record
     budget_data.max_by(&:id)
   end
 
+  # Records a new allocation for this budget by creating a fresh
+  # BudgetDatum and pointing the budget at it. This is the only way the
+  # headline budget figure changes (purchases never touch it). The
+  # comment explains why finance changed the figure, for the audit trail.
+  #
+  # @param updated_budget_amount [Numeric] the new allocation value
+  # @param changed_by_id [Integer] the finance user making the change
+  # @param comment [String] reason for the change, shown in activity feeds
+  # @return [BudgetDatum] the newly created datum
   def update_budget(updated_budget_amount, changed_by_id, comment)
     new_datum = BudgetDatum.create!(
       value: updated_budget_amount,

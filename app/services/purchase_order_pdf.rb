@@ -18,6 +18,12 @@ class PurchaseOrderPdf
   UOS_PURPLE = '440099'
   LIGHT_BG = 'F2EEFA'
 
+  # Builds the full PDF document for the given purchase as soon as the
+  # object is constructed. After `.new(purchase)`, call `.render` (from
+  # Prawn::View) to get the PDF bytes. Uses only active items and the
+  # most recent budget datum for the totals section.
+  #
+  # @param purchase [Purchase] an approved or ordered purchase request
   def initialize(purchase)
     @purchase = purchase
     @items = purchase.items.active

@@ -8,6 +8,9 @@
 # `#discarded_at` column on UserNotification (read = discarded).
 # `#clear_all` discards every active notification for the user.
 class UserNotificationsController < ApplicationController
+  # GET /notifications. Renders the notifications page with unread
+  # items first, then read items underneath. Each group is sorted by
+  # priority (high, medium, low) and then by created_at descending.
   def index
     @q = current_user.user_notifications
                      .includes(:notification)
@@ -27,6 +30,9 @@ class UserNotificationsController < ApplicationController
     @pagy, @user_notifications = pagy(@q.result, limit: result_limit)
   end
 
+  # PATCH /notifications/:id. Toggles a notification's read state by
+  # flipping its discarded_at column (read = discarded). Redirects
+  # back with a confirming flash.
   def update
     @user_notification = current_user.user_notifications.find_by!(notification_id: params[:id])
 
@@ -40,6 +46,8 @@ class UserNotificationsController < ApplicationController
     redirect_to user_notifications_path, notice: notice_msg
   end
 
+  # POST /notifications/clear_all. Marks every active notification as
+  # read by setting discarded_at on each one.
   def clear_all
     current_user.user_notifications.active.update_all(discarded_at: Time.current)
     redirect_back_or_to(user_notifications_path, notice: 'All cleared')

@@ -10,6 +10,9 @@
 class ApprovalStageBadgeDecorator < Draper::Decorator
   delegate_all
 
+  # Maps each ReviewerAction to its [css_class, label] pair. A nil key
+  # is the "pending review" case. Anything not in here falls back to a
+  # grey Unknown Status badge in #badge.
   BADGE_BY_ACTION = {
     nil => ['badge bg-warning text-dark', 'Pending'],
     ReviewerAction::APPROVE => ['badge bg-success', 'Approved'],

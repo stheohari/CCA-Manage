@@ -1,13 +1,14 @@
 # frozen_string_literal: true
 
-# Tiny display helper for item categories on purchase show/items
-# index pages.
+# View layer helpers for rendering item info in tables and detail views.
 module ItemsHelper
-  # Titleizes each category name and joins them with a comma.
-  # Used in compact rows where the badges would take too much space.
+  # Titleises each ItemCategory's category string and joins them with a comma.
+  # Example: `[ic("electrical"), ic("mechanical")]` -> "Electrical,
+  # Mechanical".
   #
-  # @param categories [Enumerable<ItemCategory>] the categories to render
-  # @return [String] e.g. "Mechanical, Electrical"
+  # @param categories [Enumerable<ItemCategory>] the categories to format
+  # @return [String] comma-separated titleised list,
+  #   e.g. "Electrical, Mechanical"
   def format_categories(categories)
     categories.map{ |c| c.category.titleize }.join(', ')
   end

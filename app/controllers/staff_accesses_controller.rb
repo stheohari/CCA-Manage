@@ -9,7 +9,9 @@
 class StaffAccessesController < ApplicationController
   before_action :authenticate_user!
 
-  # POST method
+  # POST /staff_accesses/bulk_update. Adds new staff role rows and
+  # soft deletes removed ones in one transaction. Redirects back to
+  # the staff roles tab with a success flash.
   def bulk_update
     authorize! :manage, StaffAccess
 

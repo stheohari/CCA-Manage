@@ -8,6 +8,9 @@
 # Verifies the user actually has access to the requested CCA before
 # switching, falling back with a flash alert if not.
 class CurrentCcaController < ApplicationController
+  # PATCH /current_cca. Sets the session's CCA id to the requested one
+  # if the user is a member, then redirects to the dashboard. Falls
+  # through with an alert otherwise.
   def update
     cca_id = params[:cca_id]
     

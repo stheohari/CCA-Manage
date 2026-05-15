@@ -31,6 +31,11 @@
 class Ability
   include CanCan::Ability
 
+  # Builds the full CanCanCan permission set for the given user based on
+  # every role they hold. Called once per request by CanCanCan. A blank
+  # user (guest) returns early with no abilities granted.
+  #
+  # @param user [User, nil] the signed in user, or nil for guests
   def initialize(user)
     return if user.blank?
 

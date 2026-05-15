@@ -9,14 +9,19 @@ class TeamRolesController < ApplicationController
   before_action :authenticate_user!
   before_action :set_team_role, only: %i[show edit update destroy]
 
+  # GET /team_roles/:id. Renders the team role detail modal.
   def show
     authorize! :read, TeamRole
   end
 
+  # GET /team_roles/:id/edit. Renders the inline edit modal for a
+  # role's name and type.
   def edit
     authorize! :edit, TeamRole
   end
 
+  # PATCH /team_roles/:id. Saves the edited role. Re-renders the form
+  # with errors if validation fails.
   def update
     authorize! :edit, TeamRole
     
@@ -29,11 +34,15 @@ class TeamRolesController < ApplicationController
     end
   end
 
+  # GET /team_roles/new. Renders the create role modal with empty
+  # defaults.
   def new
     authorize! :create, TeamRole
     @team_role = TeamRole.new
   end
 
+  # POST /team_roles. Creates a new role. Falls back to re-rendering
+  # the new modal with errors on validation failure.
   def create
     authorize! :create, TeamRole
 
@@ -47,6 +56,8 @@ class TeamRolesController < ApplicationController
     end
   end
 
+  # DELETE /team_roles/:id. Soft deletes the role. Members currently
+  # holding it have their team_role_id nullified via the foreign key.
   def destroy
     authorize! :destroy, TeamRole
 
