@@ -59,7 +59,7 @@ class UserNotification < ApplicationRecord
       )
   end
 
-  def log_deleted
+  def log_destroyed
     receiver_type = "SYSTEM"
     if self.receiver.user_type == UserType::ACADEMIC
       receiver_type = self.receiver.active_academic_accesses&.first&.team_role.role_type

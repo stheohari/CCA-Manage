@@ -289,13 +289,13 @@ class User < ApplicationRecord
       actor_type: "SYSTEM",
       actor_id: nil,
       action: "CREATE",
-      importance: "INFO",
+      importance: "LOW",
       effects: {user: self.id},
       data: {},
     )
   end
 
-  def log_deleted
+  def log_destroyed
     AuditLog.create!(
       occurred_at: Time.zone.now,
       description: "User #{self.username} was deleted",
@@ -319,7 +319,7 @@ class User < ApplicationRecord
       actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
       actor_id: Current.user&.id,
       action: "UPDATE",
-      importance: "LOW",
+      importance: "MEDIUM",
       effects: {user: self.id},
       data: {user_type: {from: old_type, to: new_type}},
       )

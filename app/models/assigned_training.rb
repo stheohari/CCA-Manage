@@ -114,7 +114,7 @@ class AssignedTraining < ApplicationRecord
     end
   end
 
-  def log_deleted
+  def log_destroyed
     AuditLog.create!(
       occurred_at: Time.zone.now,
       description: "User #{self.user.username}'s training '#{self.training_module.title}' was removed",

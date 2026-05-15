@@ -73,7 +73,7 @@ class StaffAccess < ApplicationRecord
     )
   end
 
-  def log_deleted
+  def log_destroyed
     AuditLog.create!(
       occurred_at: Time.zone.now,
       description: "Staff member #{self.user.username}'s MEE role #{RoleMee.humanise(self.role)} was removed",

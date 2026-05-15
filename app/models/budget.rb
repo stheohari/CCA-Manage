@@ -128,7 +128,7 @@ class Budget < ApplicationRecord
       )
   end
 
-  def log_deleted
+  def log_destroyed
     AuditLog.create!(
       occurred_at: Time.zone.now,
       description: "Budget '#{self.cost_code}' was deleted from CCA #{self.cca.id}",

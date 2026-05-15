@@ -72,7 +72,7 @@ class AcademicAccess < ApplicationRecord
       )
   end
 
-  def log_deleted
+  def log_destroyed
     AuditLog.create!(
       occurred_at: Time.zone.now,
       description: "User #{self.user.username} was removed from #{self.cca.title}",

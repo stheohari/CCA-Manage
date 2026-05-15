@@ -107,7 +107,7 @@ class Item < ApplicationRecord
       )
   end
 
-  def log_deleted
+  def log_destroyed
     AuditLog.create!(
       occurred_at: Time.zone.now,
       description: "Item '#{self.description}' on purchase '#{self.purchase.brief_description}' for CCA '#{self.purchase.cca.title}' was removed",

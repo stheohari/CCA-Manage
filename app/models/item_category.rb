@@ -68,7 +68,7 @@ class ItemCategory < ApplicationRecord
       )
   end
 
-  def log_deleted
+  def log_destroyed
     AuditLog.create!(
       occurred_at: Time.zone.now,
       description: "Category '#{Category.humanise(self.category)}' was removed from item '#{self.item.description}' on purchase '#{self.item.purchase.brief_description}' for CCA '#{self.item.purchase.cca.title}'",
