@@ -8,13 +8,13 @@
       .budgets-column{ style: 'padding-left: 0.5rem;' }
         %h4 Initial Budget Make Up
         %p Make up of overall initial budget from each of this CCA's budgets, value not including spent or pending amounts.
-        = pie_chart @budget_data, prefix: "£", donut: true, thousands: ",", colors: @pie_colours, height: "30vh"
+        = pie_chart @budget_data, prefix: "£", donut: true, thousands: ",", colors: @pie_colours, height: "30vh", download: { filename: "#{@cca.title.gsub(/\s+/, "")}_Budgets_InitialMakeup" }
         %p Total Initial Budget: £#{@total_budget}
 
       .budgets-column
         %h4 Budgets Amount Remaining
         %p Including complete and pending purchases.
-        = column_chart @budgets_spending, prefix: '£', thousands: ',', colors: @pie_colours, xtitle: 'Cost Code', ytitle: 'Value Remaining'
+        = column_chart @budgets_spending, prefix: '£', thousands: ',', colors: @pie_colours, xtitle: 'Cost Code', ytitle: 'Net Value Remaining', download: { filename: "#{@cca.title.gsub(/\s+/, "")}_Budgets_RemainingValues" }
     - else
       .budgets-column{ style: 'width: 100%' }
         %p This CCA currently has no related budgets.
@@ -29,7 +29,7 @@
               %th Cost Code
               %th Type
               %th Purpose
-              %th Value (£)
+              %th Initial Value
               %th Actions
           %tbody
             - @budgets.each do |budget|
@@ -37,22 +37,22 @@
                 %td= budget.cost_code
                 %td= BudgetType.humanise budget.budget_type
                 %td= budget.purpose.presence || '--'
-                %td= budget.current_value
-                %td
+                %td= number_to_currency(budget.current_value, unit: '£')
+                %td{ style: 'width: 10%;' }
                   .actions
-                    = link_to cca_budget_path(@cca, budget), class: 'badge badge-info btn' do
-                      = bootstrap_icon 'eye-fill'
-                    = link_to edit_cca_budget_path(@cca, budget), class: 'badge badge-warning btn' do
-                      = bootstrap_icon 'pencil'
-                    = link_to cca_budget_path(@cca, budget), class: 'badge badge-danger btn', data: { turbo_method: :delete, turbo_confirm: 'Are you sure you want to delete this budget?' } do
-                      = bootstrap_icon 'trash'
+                    = link_to cca_budget_path(@cca, budget), class: 'table-link' do
+                      = bootstrap_icon 'eye-fill', class: 'table-icon'
+                    = link_to edit_cca_budget_path(@cca, budget), class: 'table-link' do
+                      = bootstrap_icon 'pencil-square', class: 'table-icon'
+                    = link_to cca_budget_path(@cca, budget), class: 'table-link', data: { turbo_method: :delete, turbo_confirm: 'Are you sure you want to delete this budget?' } do
+                      = bootstrap_icon 'trash-fill', class: 'table-icon'
 
   .budgets-row
     .budgets-column#bottom-left
-      = link_to cca_path(@cca), class: "btn btn-back half" do
+      = link_to cca_path(@cca), class: "btn half" do
         = bootstrap_icon 'arrow-left'
         Back to CCA
     .budgets-column#bottom-right
-      = link_to new_cca_budget_path(@cca), class: "btn btn-edit half" do
+      = link_to new_cca_budget_path(@cca), class: "btn half" do
         New Budget
         = bootstrap_icon 'plus-lg'

@@ -8,7 +8,7 @@
         = @cca.title
       %p
         = @cca.description
-    .cca-column#bottom-right{ style: "gap: 0; justify-content: flex-start; height: fit-content;" }
+    .cca-column#bottom-right{ style: "margin-top: 1rem; gap: 0; justify-content: flex-start; height: fit-content;" }
       %p.cca-link{ style: 'wrap-text: nowrap;' }
         - if @cca.risk_assessment_url.present?
           = link_to @cca.risk_assessment_url, target: '_blank', class: 'btn-link', rel: 'noopener' do
@@ -227,6 +227,6 @@
           Manage CCAs
           = bootstrap_icon 'pencil'
       - if can?(:destroy, @cca)
-        = link_to cca_path(@cca), data: { confirm: 'Are you sure you want to delete this CCA?', turbo_method: :delete, turbo_frame: '_top' }, class: 'del-btn-link', rel: 'noopener' do
+        = link_to cca_path(@cca), data: { turbo_confirm: 'Are you sure you want to delete this CCA?', turbo_method: :delete, turbo_frame: '_top' }, class: 'del-btn-link', rel: 'noopener' do
           Delete CCA
           = bootstrap_icon 'trash'
