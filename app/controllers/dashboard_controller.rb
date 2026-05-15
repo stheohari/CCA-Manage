@@ -10,14 +10,10 @@ class DashboardController < ApplicationController
       return
     end
 
-    unless @user_cca
-      # added this so that users with no cca can log in and still view the minimal info
-      # i understand this probably isn't a fantastic fix, so feel free to change it
-      @user_purchases = []
-      @cca_activity = []
-      @user_training = []
-      @user_tasks = []
-      flash.now[:alert] = 'You are not assigned to any CCAs, please contact an admin if this is unexpected.'
+    unless @user_cca || current_user.academic_accesses.any?
+      # this fix might be better?
+      redirect_to '/dashboard/none',
+                  alert: 'You are not assigned to any CCAs, please contact an admin if this is unexpected.'
       return
     end
 
@@ -42,19 +38,21 @@ class DashboardController < ApplicationController
     @technician_widgets = init_technician_widgets if current_user.cca_technician?
     @sysadmin_widgets   = init_sysadmin_widgets   if current_user.system_admin?
 
-    @unread_notification_count = current_user.user_notifications.active.count
+    @unread_notification_count = current_unread_notification_count
 
     @staff_type = get_staff_type
   end
 
+  def global_manager
+    authorize! :read, :global_manager_dashboard
+    @widgets = init_global_manager_widgets
+  end
+
   def none
-    if current_user.user_type == 'none'
-      redirect_to items_path
-      return
-    else
-      redirect_to root_path
-      return
-    end
+    return if current_user.user_type == 'none' || @user_cca.nil? || current_user.academic_accesses.none?
+
+    redirect_to root_path
+    nil
   end
 
   private
@@ -68,9 +66,18 @@ class DashboardController < ApplicationController
   end
 
   def init_academic_dashboard_data
-    @user_purchases = Purchase.where(requestor_id: current_user.id).includes(:approval_steps).order(:created_at).last(10)
-    @cca_activity = get_recent_activity_for_cca(@user_cca.id)
-    @user_training = current_user.assigned_trainings.active
+    @user_purchases = Purchase.where(
+      requestor_id: current_user.id
+    ).includes(
+      :approval_steps
+    ).order(
+      :created_at
+    ).last(
+      3
+    )
+
+    @cca_activity = get_recent_activity_for_cca(@user_cca.id, 3)
+    @user_trainings = current_user.assigned_trainings.active&.first(3)
     @user_tasks = user_tasks
   end
 
@@ -79,14 +86,15 @@ class DashboardController < ApplicationController
   #     - any unread notifications
   #     - any uncompleted trainings
   def user_tasks
-    purchases_need_info = Purchase.joins(:approval_steps)
-                                  .where(
-                                    approval_steps: {
-                                      reviewer_action: ReviewerAction::REQUEST_MORE_INFO
-                                    },
-                                    requestor_id: current_user.id
-                                  )
-                                  .distinct
+    purchases_need_info = Purchase
+                          .joins(:approval_steps)
+                          .where(
+                            approval_steps: {
+                              reviewer_action: ReviewerAction::REQUEST_MORE_INFO
+                            },
+                            requestor_id: current_user.id
+                          )
+                          .distinct
 
     unread_notifications = UserNotification
                            .where(
@@ -95,12 +103,20 @@ class DashboardController < ApplicationController
                            )
                            .includes(:notification)
 
-    uncompleted_trainings = @user_training.where(completed_at: nil).includes(:training_module)
+    uncompleted_trainings = current_user
+                            .assigned_trainings
+                            .active
+                            &.where(
+                              completed_at: nil
+                            )
+                            &.includes(
+                              :training_module
+                            )
 
     (purchases_need_info + unread_notifications + uncompleted_trainings)
       .sort_by(&:updated_at)
       .reverse
-      .take(10)
+      .take(3)
   end
 
   # =================================================================
@@ -222,6 +238,62 @@ class DashboardController < ApplicationController
         { label: 'Active CCAs',      value: cca_count,             path: manage_ccas_path,        icon: 'diagram-3' },
         { label: 'Open purchases',   value: open_purchase_count,   path: purchases_ccas_path,     icon: 'basket' },
         { label: 'Training modules', value: training_module_count, path: assigned_trainings_path, icon: 'mortarboard' }
+      ]
+    }
+  end
+
+  def init_global_manager_widgets
+    active_cca_count    = Cca.active.count
+    active_member_count = AcademicAccess.active.distinct.count(:user_id)
+
+    total_budget = BudgetDatum.where(id: Budget.active.select(:budget_data_id)).sum(:value)
+
+    spend_sql = 'items.quantity * items.unit_cost'
+
+    total_spend = Item.joins(purchase: :current_step)
+                      .where(approval_steps: { stage: Stage::ORDER_PLACED })
+                      .where(items: { discarded_at: nil })
+                      .sum(spend_sql)
+
+    by_stage = ApprovalStep.joins(:purchase)
+                           .where(id: Purchase.select(:approval_step_id))
+                           .group(:stage)
+                           .count
+
+    pending_count   = ApprovalStep.pending.joins(:purchase).where(id: Purchase.select(:approval_step_id)).count
+    declined_count  = ApprovalStep.joins(:purchase).where(id: Purchase.select(:approval_step_id), reviewer_action: ReviewerAction::DECLINE).count
+    withdrawn_count = ApprovalStep.joins(:purchase).where(id: Purchase.select(:approval_step_id), reviewer_action: ReviewerAction::WITHDRAW).count
+    ordered_count   = by_stage[Stage::ORDER_PLACED] || 0
+
+    top_ccas_by_spend = Cca.active
+                           .joins(purchases: [:current_step, :items])
+                           .where(approval_steps: { stage: Stage::ORDER_PLACED })
+                           .where(items: { discarded_at: nil })
+                           .group('ccas.id', 'ccas.title')
+                           .order(Arel.sql("SUM(#{spend_sql}) DESC"))
+                           .limit(5)
+                           .pluck('ccas.id', 'ccas.title', Arel.sql("SUM(#{spend_sql})"))
+
+    {
+      total_budget: total_budget,
+      total_spend: total_spend,
+      total_remaining: total_budget - total_spend,
+      active_cca_count: active_cca_count,
+      active_member_count: active_member_count,
+      pending_count: pending_count,
+      ordered_count: ordered_count,
+      declined_count: declined_count,
+      withdrawn_count: withdrawn_count,
+      top_ccas_by_spend: top_ccas_by_spend,
+      stats: [
+        { label: 'Total Budget',   value: total_budget,               icon: 'wallet2',         format: :currency },
+        { label: 'Total Spend',    value: total_spend,                icon: 'graph-up',        format: :currency },
+        { label: 'Remaining',      value: total_budget - total_spend, icon: 'piggy-bank',      format: :currency },
+        { label: 'Active CCAs',    value: active_cca_count,           icon: 'diagram-3',       format: :integer  },
+        { label: 'Active Members', value: active_member_count,        icon: 'people',          format: :integer  },
+        { label: 'Pending',        value: pending_count,              icon: 'hourglass-split', format: :integer  },
+        { label: 'Ordered',        value: ordered_count,              icon: 'basket',          format: :integer  },
+        { label: 'Declined',       value: declined_count,             icon: 'x-circle',        format: :integer  }
       ]
     }
   end

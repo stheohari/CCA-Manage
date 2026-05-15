@@ -30,10 +30,9 @@ Rails.application.routes.draw do
   # post 'ccas/import', to: 'ccas#import_ccas'
   # get 'ccas/import-example', to: 'ccas#import_example'
   # get 'ccas/import-template', to: 'ccas#import_template'
-  resources :ccas, only: %i[index show] do
+  resources :ccas, only: %i[index show destroy] do
     collection do
       get :purchases
-      get :overview
       post :import_ccas
     end
     resources :budgets
@@ -111,6 +110,7 @@ Rails.application.routes.draw do
       get :academic
       get :staff
       get :none
+      get :global_manager
     end
   end
 

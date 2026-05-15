@@ -3,17 +3,18 @@
 #
 # Table name: items
 #
-#  id           :bigint           not null, primary key
-#  description  :string           not null
-#  discarded_at :datetime
-#  product_code :string           not null
-#  product_url  :string           not null
-#  quantity     :decimal(, )      not null
-#  unit_cost    :decimal(, )      not null
-#  vat_included :boolean          not null
-#  created_at   :datetime         not null
-#  updated_at   :datetime         not null
-#  purchase_id  :bigint           not null
+#  id              :bigint           not null, primary key
+#  custom_category :string
+#  description     :string           not null
+#  discarded_at    :datetime
+#  product_code    :string           not null
+#  product_url     :string           not null
+#  quantity        :decimal(, )      not null
+#  unit_cost       :decimal(, )      not null
+#  vat_included    :boolean          not null
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  purchase_id     :bigint           not null
 #
 # Indexes
 #
@@ -104,6 +105,26 @@ RSpec.describe Item do
       i = build_item(vat_included: nil)
       expect(i).not_to be_valid
       expect(i.errors[:vat_included]).to include('is not included in the list')
+    end
+  end
+
+  describe 'custom_category' do
+    let(:purchase) { create(:purchase) }
+
+    it 'allows blank' do
+      item = build(:item, purchase: purchase, custom_category: nil)
+      expect(item).to be_valid
+    end
+
+    it 'allows up to 50 characters' do
+      item = build(:item, purchase: purchase, custom_category: 'a' * 50)
+      expect(item).to be_valid
+    end
+
+    it 'rejects values longer than 50 characters' do
+      item = build(:item, purchase: purchase, custom_category: 'a' * 51)
+      expect(item).not_to be_valid
+      expect(item.errors[:custom_category]).to be_present
     end
   end
 

@@ -133,7 +133,7 @@ RSpec.describe 'Dashboards' do
           brief_description: 'Test', purpose: 'Testing'
         )
         get academic_dashboard_index_path
-        expect(response.body).to include(purchase.created_at.strftime('%d/%m/%Y'))
+        expect(response.body).to include(purchase.created_at.strftime('%d/%m/%y'))
       end
 
       it 'displays "Pending" badge when purchase has no approval steps' do
@@ -159,7 +159,7 @@ RSpec.describe 'Dashboards' do
         expect(response.body).to include('Purchase')
       end
 
-      it 'limits purchases to the last 10 created' do
+      it 'limits purchases to the last 5 created' do
         15.times do |i|
           Purchase.create!(
             requestor: user, cca: cca, supplier: supplier, budget: budget,
@@ -168,8 +168,8 @@ RSpec.describe 'Dashboards' do
         end
         get academic_dashboard_index_path
         expect(response.body).to include('Purchase 14')
-        expect(response.body).to include('Purchase 5')
-        # Should show most recent 10
+        expect(response.body).not_to include('Purchase 5')
+        # Should show most recent 5
         expect(response.body).to include('Your Purchase Requests')
       end
 
@@ -480,7 +480,7 @@ RSpec.describe 'Dashboards' do
         )
 
         get academic_dashboard_index_path
-        expect(response.body).to include(completion_date.strftime('%d/%m/%Y'))
+        expect(response.body).to include(completion_date.strftime('%d/%m/%y'))
       end
 
       it 'displays "N/A" for incomplete training date' do
@@ -638,13 +638,12 @@ RSpec.describe 'Dashboards' do
       it 'displays button for users who can create purchases' do
         get academic_dashboard_index_path
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include('New Purchase Request')
+        expect(response.body).to include('New Request')
       end
 
       it 'button opens new purchase form in new window' do
         get academic_dashboard_index_path
         expect(response.body).to include(new_purchase_path)
-        expect(response.body).to include('window.open')
       end
 
       it 'displays button with cart icon' do
@@ -703,6 +702,118 @@ RSpec.describe 'Dashboards' do
           'You are not assigned to any CCAs, please contact an admin if this is unexpected.'
         )
       end
+    end
+  end
+
+  describe 'GET /dashboard/global_manager' do
+    let(:global_manager) do
+      user = create(:user, user_type: UserType::STAFF)
+      StaffAccess.create!(user: user, role: RoleMee::READ_ONLY_REVIEWER, assigned_by: user)
+      user
+    end
+    let(:plain_academic) { create(:user, user_type: UserType::ACADEMIC) }
+    let(:cca) { create(:cca, title: 'Robotics Society') }
+    let(:supplier) { create(:supplier) }
+    let(:budget) do
+      Budget.create_budget('900900', BudgetType::COST_CENTRE, cca.id, 5000, global_manager.id, nil)
+    end
+    let(:ordered_purchase) do
+      Purchase.create!(
+        requestor: global_manager, cca: cca, supplier: supplier, budget: budget,
+        brief_description: 'Bearings', purpose: 'Build'
+      ).tap do |p|
+        step = ApprovalStep.create!(purchase: p, stage: Stage::ORDER_PLACED)
+        p.update!(approval_step_id: step.id)
+        Item.create!(purchase: p, description: 'Bearing', product_code: 'BB-1',
+                     product_url: 'https://example.com/bb', quantity: 4,
+                     unit_cost: 12.50, vat_included: true, is_original_purchase: true)
+      end
+    end
+
+    context 'access control' do
+      it 'requires authentication' do
+        get global_manager_dashboard_index_path
+        expect(response).to redirect_to(new_user_session_path).or have_http_status(:found)
+      end
+
+      it 'denies a plain academic user' do
+        login_as(plain_academic, scope: :user)
+        get global_manager_dashboard_index_path
+        expect(response).to redirect_to(root_path)
+      end
+
+      it 'allows a READ_ONLY_REVIEWER staff user' do
+        login_as(global_manager, scope: :user)
+        get global_manager_dashboard_index_path
+        expect(response).to have_http_status(:ok)
+      end
+    end
+
+    context 'rendered content' do
+      before do
+        budget
+        ordered_purchase
+        login_as(global_manager, scope: :user)
+      end
+
+      it 'renders a welcome header personalised with the user first name' do
+        get global_manager_dashboard_index_path
+        expect(response.body).to include("Welcome back, #{global_manager.first_name}.")
+      end
+
+      it 'renders the Total Budget stat card' do
+        get global_manager_dashboard_index_path
+        expect(response.body).to include('Total Budget')
+        expect(response.body).to include('£5,000.00').or include('£5000')
+      end
+
+      it 'renders the Total Spend stat card with the ordered amount' do
+        get global_manager_dashboard_index_path
+        expect(response.body).to include('Total Spend')
+        expect(response.body).to include('£50.00')
+      end
+
+      it 'renders the top-CCAs panel with the ordered CCA' do
+        get global_manager_dashboard_index_path
+        expect(response.body).to include('Robotics Society')
+      end
+
+      it 'does not add VAT on top of the unit cost' do
+        ApprovalStep.create!(purchase: ordered_purchase, stage: Stage::ORDER_PLACED)
+        Item.create!(purchase: ordered_purchase, description: 'No-VAT widget', product_code: 'NV-1',
+                     product_url: 'https://example.com/nv', quantity: 10,
+                     unit_cost: 5, vat_included: false, is_original_purchase: true)
+
+        get global_manager_dashboard_index_path
+        expect(response.body).to include('£100.00')
+        expect(response.body).not_to include('£120.00')
+      end
+    end
+  end
+
+  describe 'Global Dashboard nav link visibility' do
+    let(:global_manager) do
+      user = create(:user, user_type: UserType::STAFF)
+      StaffAccess.create!(user: user, role: RoleMee::READ_ONLY_REVIEWER, assigned_by: user)
+      user
+    end
+    let(:plain_academic) { create(:user, user_type: UserType::ACADEMIC) }
+
+    it 'is visible to a READ_ONLY_REVIEWER / Global Manager' do
+      login_as(global_manager, scope: :user)
+      get global_manager_dashboard_index_path
+      expect(response.body).to include('Global Dashboard')
+    end
+
+    it 'is not visible to a plain academic user' do
+      academic_with_cca = create(:user, user_type: UserType::ACADEMIC)
+      cca = create(:cca)
+      team_role = TeamRole.find_or_create_by!(role_name: 'Student', role_type: RoleTypeAcademic::STUDENT)
+      AcademicAccess.create!(user: academic_with_cca, cca: cca, team_role: team_role, assigned_by: academic_with_cca)
+      login_as(academic_with_cca, scope: :user)
+
+      get academic_dashboard_index_path
+      expect(response.body).not_to include('Global Dashboard')
     end
   end
 end

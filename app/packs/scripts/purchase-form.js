@@ -41,64 +41,86 @@ function addItemPanel() {
         .map((match) => Number.parseInt(match[1], 10));
     const index = (Math.max(0, ...existingIndexes) || 0) + 1;
 
-    const newPanel = document.createElement("div");
-    const categories = window.categories
-    newPanel.id = `item-panel-${index}`;
-    newPanel.classList.add("item-panel");
-    newPanel.innerHTML = `
-    <h2>Item ${index}</h2>
-    <div class="form-row">
-        <div class="form-column">
-            <label for="description_${index}">Brief Item Description:</label>
-            <textarea class="form-textarea-sm" name="item_${index}[description]" id="description_${index}" placeholder="Enter item description"></textarea>
-        </div>
-        <div class="form-column">
-                <label id="category-select">
-                    Item Categories (select all that apply):
-                </label>
-                <div class="categories"  id="categories_${index}">
-                    ${categories.map(category => 
-                       `<input class="btn-check" type="checkbox" name="item_${index}[category][${category.value}]" id="item_${index}_${category.value}" value="${category.value}"/>
-                        <label class="btn" for="item_${index}_${category.value}">
-                            ${category.text}
-                        </label>`).join("")}
-                </div>
-        </div>
-    </div>
-    <div class="form-row">
-        <div class="form-column">
-            <label for="item_cost_${index}">Product code:</label>
-            <input class="form-input-sm" type="text" name="item_${index}[item_cost]" id="item_cost_${index}" placeholder="Enter product code">
-        </div>
-        <div class="form-column">
-            <label for="item_url_${index}">Item URL:</label>
-            <input class="form-input-sm" type="text" name="item_${index}[item_url]" id="item_url_${index}" placeholder="Enter item URL">
-        </div>
-    </div>
-    <div class="form-row">
-        <div class="form-column">
-            <label for="quantity_${index}">Quantity:</label>
-            <input class="form-input-sm" type="number" name="item_${index}[quantity]" id="quantity_${index}" placeholder="Enter quantity">
-        </div>
-        <div class="form-column">
-            <label for="unit_cost_${index}">Unit cost (£):</label>
-            <input class="form-input-sm" type="number" name="item_${index}[unit_cost]" id="unit_cost_${index}" placeholder="Enter unit cost">
-        </div>
-        <div class="form-column">
-            <label for="vat_included_${index}">VAT included in unit cost (or not necessary for this item):</label>
-            <select class="form-select-sm" name="item_${index}[vat_included]" id="vat_included_${index}">
-                <option value="" selected>Choose option</option>
-                <option value="yes">Yes</option>
-                <option value="no">No</option>
-            </select>
-        </div>
-    </div>
-    <div class="form-column">
-        <button type="button" id="rm-panel-btn-${index}" class="rm-item-btn">Remove this item</button>
-    </div>
+    // add header tab to row
+    const newHeader = document.createElement("li");
+    newHeader.classList.add("nav-item");
+    newHeader.setAttribute("role", "presentation");
+    newHeader.id = `header-${index}`;
+    newHeader.innerHTML = `
+        <button id="activer-${index}" class="nav-link" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#id${index}">
+            Item ${index}
+        </button>
     `;
+    const headerContainer = document.getElementById("item-panels-header");
+    if (headerContainer) {
+        headerContainer.appendChild(newHeader);
+    }
 
-    form.insertBefore(newPanel, addItemButton);
+    // add item panel attached to header
+    const newItemPanel = document.createElement("div");
+    newItemPanel.classList.add("tab-pane", "fade");
+    newItemPanel.setAttribute("role", "tabpanel");
+    newItemPanel.id = `id${index}`;
+    newItemPanel.innerHTML = `
+        <div class="item-panel" id="item-panel-${index}">
+            <div class="form-row">
+                <div class="form-column">
+                    <label for="description_${index}">Brief Item Description:</label>
+                    <textarea class="form-textarea-sm" name="item_${index}[description]" id="description_${index}" placeholder="Enter item description"></textarea>
+                </div>
+                <div class="form-column">
+                    <label id="category-select">Item Categories (select all that apply):</label>
+                    <div class="categories" id="categories_${index}">
+                        ${window.categories.map(category => `
+                            <input class="btn-check" type="checkbox" name="item_${index}[category][${category.value}]"
+                                id="item_${index}_${category.value}" value="${category.value}">
+                            <label class="btn" for="item_${index}_${category.value}">${category.text}</label>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-column">
+                    <label for="item_cost_${index}">Product code:</label>
+                    <input class="form-input-sm" type="text" name="item_${index}[item_cost]" id="item_cost_${index}" placeholder="Enter product code">
+                </div>
+                <div class="form-column">
+                    <label for="item_url_${index}">Item URL:</label>
+                    <input class="form-input-sm" type="text" name="item_${index}[item_url]" id="item_url_${index}" placeholder="Enter item URL">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-column">
+                    <label for="quantity_${index}">Quantity:</label>
+                    <input class="form-input-sm" type="number" name="item_${index}[quantity]" id="quantity_${index}" placeholder="Enter quantity" min="0" step="any">
+                </div>
+                <div class="form-column">
+                    <label for="unit_cost_${index}">Unit cost (£):</label>
+                    <input class="form-input-sm" type="number" name="item_${index}[unit_cost]" id="unit_cost_${index}" placeholder="Enter unit cost" min="0" step="any">
+                </div>
+                <div class="form-column">
+                    <label for="vat_included_${index}">VAT included in unit cost (or not necessary for this item):</label>
+                    <select class="form-select-sm" name="item_${index}[vat_included]" id="vat_included_${index}">
+                        <option value="" selected>Choose option</option>
+                        <option value="yes">Yes</option>
+                        <option value="no">No</option>
+                    </select>
+                </div>
+            </div>
+            ${index > 1 ? `
+                <div class="form-row">
+                    <div class="form-column">
+                        <button class="rm-item-btn" type="button" id="rm-panel-btn-${index}">Remove this item</button>
+                    </div>
+                </div>
+            ` : ''}
+        </div>
+    `;
+    const panelContainer = document.getElementById("item-panels-container");
+    if (panelContainer) {
+        panelContainer.appendChild(newItemPanel);
+    }
+
     addFlashMessage("notice", "New Item Panel added. Please fill out the details for this item.");
 }
 
@@ -106,16 +128,36 @@ function removeItemPanelOnClick(e) {
     const target = e.target.closest(".rm-item-btn"); // Or any other selector.
 
     if(target){
-        const panelId = target.id.replace("rm-panel-btn-", "item-panel-");
-        const panelNo = panelId.replace("item-panel-", "");
+        const panelId = target.id.replace("rm-panel-btn-", "id");
+        const panelNo = panelId.replace("id", "");
         const panel = document.getElementById(panelId);
         if (!panel) {
             return;
         }
 
+        const headerId = target.id.replace("rm-panel-btn-", "header-");
+        const header = document.getElementById(headerId);
+        if (!header) {
+            console.log("header id: " + headerId);
+            return;
+        }
+
         panel.remove();
+        header.remove();
+
+        // get id of first item panel to select first remaining item panel when this one is deleted
+        firstItemPanel = document.querySelector(".item-panel");
+        if (!firstItemPanel) {
+            return;
+        }
+        const firstPanelNo = firstItemPanel.id.replace("item-panel-", "");
+        const initHeader = document.getElementById(`activer-${firstPanelNo}`);
+        initHeader.classList.add("active");
+        const initPanel = document.getElementById(`id${firstPanelNo}`);
+        initPanel.classList.add("active", "show");
+
         updateTotalQuantity();
-        addFlashMessage("alert", `Item Panel ${panelNo} Removed.`);
+        addFlashMessage("alert", `Item ${panelNo} Removed.`);
     }
 }
 
@@ -142,7 +184,7 @@ const debouncedSupplierSearch = debounce(function() {
             .then((json) => {
                 let options = [];
                 if (json.length !== 0) {
-                    // html will be json rows of id, name, code, trusted (true / false):
+                    // HTML will be json rows of id, name, code, trusted (true / false):
                     options = json.map(supplier => {
                         let option = new Option();
                         option.id = supplier.id;
@@ -241,6 +283,37 @@ function handleTechFileChange() {
     }
 }
 
+function displayPurposeOnBudgetSelection() {
+    const budgetSelect = document.getElementById("budget");
+    if (!budgetSelect) {
+        return;
+    }
+
+    const selectedBudgetId = parseInt(budgetSelect.value, 10);
+    const purposeContainer = document.getElementById("budget-purpose");
+    const purposeText = document.getElementById("budget-purpose-text");
+    
+    if (!purposeContainer || !purposeText) {
+        return;
+    }
+
+    if (!selectedBudgetId || !window.budgets) {
+        purposeContainer.style.display = "none";
+        purposeText.textContent = "";
+        return;
+    }
+
+    const selectedBudget = window.budgets.find(budget => budget.id === selectedBudgetId);
+    
+    if (selectedBudget && selectedBudget.purpose) {
+        purposeText.textContent = selectedBudget.purpose;
+        purposeContainer.style.display = "flex";
+    } else {
+        purposeContainer.style.display = "none";
+        purposeText.textContent = "";
+    }
+}
+
 function bindOnceForElement(element, eventName, handler, key) {
     if (!element || element.dataset[key] === "true") {
         return;
@@ -260,6 +333,10 @@ function initializePurchaseForm() {
     const supplierInput = document.getElementById("supplier");
     bindOnceForElement(supplierInput, "input", debouncedSupplierSearch, "supplierSearchBound");
     bindOnceForElement(supplierInput, "input", debouncedElemUpdate, "supplierToggleBound");
+
+    const budgetSelect = document.getElementById("budget");
+    bindOnceForElement(budgetSelect, "change", displayPurposeOnBudgetSelection, "budgetPurposeBound");
+    displayPurposeOnBudgetSelection();
 
     const riskAssessmentSelect = document.getElementById("risk-ass-covered");
     bindOnceForElement(riskAssessmentSelect, "change", handleRiskAssessmentChange, "riskBound");
@@ -281,11 +358,11 @@ function initializePurchaseForm() {
     }
 
     document.getElementById("new-purchase-form")
-    ?.addEventListener("input", function(e) {
-        if (e.target.matches('input[id^="quantity_"]')) {
-            updateTotalQuantity();
-        }
-    });
+        ?.addEventListener("input", function(e) {
+            if (e.target.matches('input[id^="quantity_"]')) {
+                updateTotalQuantity();
+            }
+        });
 
     updateTotalQuantity();
 }
@@ -307,3 +384,40 @@ function updateTotalQuantity() {
 
 document.addEventListener("turbo:load", initializePurchaseForm);
 document.addEventListener("turbo:render", initializePurchaseForm)
+
+// REQ-09A: show/hide the custom category row when "Other" is toggled
+document.addEventListener('change', (event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement)) return;
+  if (target.type !== 'checkbox') return;
+
+  const match = target.id.match(/^item_(\d+)_other$/);
+  if (!match) return;
+
+  const index = match[1];
+  const row = document.getElementById(`custom_category_row_${index}`);
+  if (!row) return;
+
+  if (target.checked) {
+    row.style.display = '';
+  } else {
+    row.style.display = 'none';
+    const input = document.getElementById(`custom_category_${index}`);
+    if (input) input.value = '';
+  }
+});
+
+// Clear stale tech-file / risk-ass URL when the user toggles the dropdown back
+document.addEventListener('change', (event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLSelectElement)) return;
+
+  if (target.id === 'tech-file-needed' && target.value === 'no') {
+    const input = document.getElementById('tech-file-url');
+    if (input) input.value = '';
+  }
+  if (target.id === 'risk-ass-covered' && target.value === 'yes') {
+    const input = document.getElementById('risk-ass-url');
+    if (input) input.value = '';
+  }
+});

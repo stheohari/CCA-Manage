@@ -8,6 +8,7 @@
 # Table name: academic_accesses
 #
 #  id             :bigint           not null, primary key
+#  archived_at    :datetime
 #  revoked_at     :datetime
 #  created_at     :datetime         not null
 #  updated_at     :datetime         not null
@@ -18,6 +19,7 @@
 #
 # Indexes
 #
+#  index_academic_accesses_on_archived_at     (archived_at)
 #  index_academic_accesses_on_assigned_by_id  (assigned_by_id)
 #  index_academic_accesses_on_cca_id          (cca_id)
 #  index_academic_accesses_on_revoked_at      (revoked_at)
@@ -55,6 +57,13 @@ class AcademicAccess < ApplicationRecord
     run_callbacks(:destroy) do
       update_columns(revoked_at: Time.current)
     end
+  end
+  def self.ransackable_attributes(auth_object = nil)
+    %w[assigned_by_id cca_id created_at id revoked_at team_role_id updated_at user_id]
+  end
+
+  def self.ransackable_associations(auth_object = nil)
+    %w[assigned_by team_role cca]
   end
 
   def log_created

@@ -10,6 +10,7 @@
 # Table name: staff_accesses
 #
 #  id             :bigint           not null, primary key
+#  archived_at    :datetime
 #  revoked_at     :datetime
 #  role           :string           not null
 #  created_at     :datetime         not null
@@ -19,6 +20,7 @@
 #
 # Indexes
 #
+#  index_staff_accesses_on_archived_at     (archived_at)
 #  index_staff_accesses_on_assigned_by_id  (assigned_by_id)
 #  index_staff_accesses_on_revoked_at      (revoked_at)
 #  index_staff_accesses_on_role            (role)

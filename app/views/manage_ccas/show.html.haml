@@ -6,8 +6,7 @@
           .p-1
             %h1.modal-title.d-flex.flex-row.gap-2
               #{@cca.title}
-              -# TODO CHANGE LINK WHEN THIS LINK CHANGES
-              = link_to "/ccas/overview?cca_id=#{@cca.id}", 
+              = link_to cca_path(@cca), 
                 target: '_blank', 
                 class: 'access-card-link d-flex align-items-center',
                 rel: 'noopener' do

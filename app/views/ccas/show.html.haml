@@ -1,6 +1,232 @@
 .page-header-container
   = render 'shared/page_header', title: 'CCA Overview', small_text: 'An overview of your CCA team.'
 
-= turbo_frame_tag 'cca-overview', data: { turbo_action: 'advance' } do
-  
-  = render 'ccas/partials/show_cca_overview', cca: @cca, budgets: @budgets, accesses: @accesses, recent_activity: @recent_activity
+.content-container#cca
+  .cca-row.cca-header-row
+    .cca-column{ style: "gap: 0; justify-content: flex-start; height: fit-content;" }
+      %h1
+        = @cca.title
+      %p
+        = @cca.description
+    .cca-column#bottom-right{ style: "gap: 0; justify-content: flex-start; height: fit-content;" }
+      %p.cca-link{ style: 'wrap-text: nowrap;' }
+        - if @cca.risk_assessment_url.present?
+          = link_to @cca.risk_assessment_url, target: '_blank', class: 'btn-link', rel: 'noopener' do
+            Risk assessment link for this CCA
+            = bootstrap_icon 'file-earmark-text'
+        - else
+          No risk assessment uploaded for this CCA.
+      - if can?(:read, Budget)
+        .cca-link{ style: 'margin-top: 1rem;' }
+          %p
+            = link_to cca_budgets_path(@cca), class: 'btn-link', rel: 'noopener' do
+              View Budgets
+              = bootstrap_icon 'piggy-bank'
+
+  -# tabs
+  .cca-row
+    .card.custom-card
+      .card-header
+        %ul.card-header-tabs.nav-tabs.nav{ role: 'tablist' }
+          - if @show_budgets
+            %li.nav-item{ role: 'presentation' }
+              %button.nav-link{ type: 'button', role: 'tab', class: 'active', data: { bs_toggle: 'tab', bs_target: '#id1' } }
+                Budgets
+          %li.nav-item{ role: 'presentation' }
+            %button.nav-link{ type: 'button', role: 'tab', class: @show_budgets ? '' : 'active', data: { bs_toggle: 'tab', bs_target: '#id2' } }
+              Leads & Officers
+          %li.nav-item{ role: 'presentation' }
+            %button.nav-link{ type: 'button', role: 'tab', class: '', data: { bs_toggle: 'tab', bs_target: '#id3' } }
+              Non-Role Members
+          %li.nav-item{ role: 'presentation' }
+            %button.nav-link{ type: 'button', role: 'tab', class: '', data: { bs_toggle: 'tab', bs_target: '#id4' } }
+              Recent Activity
+      .card-body
+        .tab-content
+          - if @show_budgets
+            .tab-pane.fade#id1{ role: 'tabpanel', class: 'active show' }
+              .table-container.cca-table
+                %table.table
+                  %thead
+                    %tr
+                      %th
+                        Budget Type
+                      %th
+                        Cost Code
+                      %th
+                        Value
+                  %tbody
+                    - @budgets.each do |budget|
+                      %tr
+                        %td
+                          = BudgetType.humanise(budget.budget_type)
+                        %td
+                          = budget.cost_code
+                        %td
+                          = number_to_currency(budget.budget_data.last.value, unit: '£')
+
+          .tab-pane.fade#id2{ role: 'tabpanel', class: @show_budgets ? '' : 'active show' }
+            .table-container.cca-table
+              %table.table
+                - if @roled_members.any?
+                  %thead
+                    %tr
+                      %th
+                        Username
+                      %th
+                        Name
+                      - if can?(:read, User)
+                        %th
+                          Email
+                  %tbody
+                    - @roled_members.each do |membership|
+                      %tr
+                        %td
+                          = membership.user.username
+                        %td
+                          = membership.user.first_name + " " + membership.user.surname
+                          - role = membership.team_role.role_type
+                          - role_name = membership.team_role.role_name
+                          - case role
+                            - when RoleTypeAcademic::PROJECT_LEAD
+                              %span.badge.badge-info{ style: 'margin-left: 0.5rem;' }
+                                = role_name
+                            - when RoleTypeAcademic::FINANCE_OFFICER
+                              %span.badge.badge-success{ style: 'margin-left: 0.5rem;' }
+                                = role_name
+                            - when RoleTypeAcademic::ACADEMIC_LEAD
+                              %span.badge.badge-warning{ style: 'margin-left: 0.5rem;' }
+                                = role_name
+                            - when RoleTypeAcademic::SAFETY_OFFICER
+                              %span.badge.badge-danger{ style: 'margin-left: 0.5rem;' }
+                                = role_name
+                        - if can?(:read, User)
+                          %td
+                            = membership.user.email
+                - else
+                  %tr
+                    %td.centered{colspan: "2"}
+                      No leads or officers assigned to this CCA
+
+          .tab-pane.fade#id3{ role: 'tabpanel', class: '' }
+            .table-container.cca-table
+              %table.table
+                - if @non_roled_members.any?
+                  %thead
+                    %tr
+                      %th
+                        Username
+                      %th
+                        Name
+                      - if can?(:read, User)
+                        %th
+                          Email
+                  %tbody
+                    -@non_roled_members.each do |membership|
+                      - role = membership.team_role.role_type
+                      - role_name = membership.team_role.role_name
+                      %tr
+                        %td
+                          = membership.user.username
+                        %td
+                          = membership.user.first_name + " " + membership.user.surname
+                          - unless role == RoleTypeAcademic::STUDENT
+                            %span.badge.bg-secondary{ style: 'margin-left: 0.5rem;' }
+                              #{role_name}
+                        - if can?(:read, User)
+                          %td
+                            = membership.user.email
+
+                - else
+                  %tr
+                    %td.centered
+                      No non-role members
+
+          .tab-pane.fade#id4{ role: 'tabpanel', class: '' }
+            .table-container.cca-table
+              %table.table
+                %thead
+                  %tr
+                    %th
+                      Activity
+                    %th
+                      Link to View
+                    %th
+                      Date
+                %tbody
+                  - if @recent_activity.any?
+                    - @recent_activity.each do |activity|
+                      %tr
+                        %td
+                          - if activity.is_a?(PurchaseLog)
+                            = "Purchase (#{activity.purchase.brief_description.downcase}):"
+                            %br
+                            = activity.field_changed.to_s.gsub('_', ' ').strip.squish.titleize
+                            (
+                            = activity.old_value.to_s.gsub('_', ' ').strip.squish.capitalize
+                            →
+                            = activity.new_value.to_s.gsub('_', ' ').strip.squish.capitalize
+                            )
+                          - elsif activity.is_a?(ApprovalStep)
+                            = "Purchase (#{activity.purchase.brief_description.downcase}) approval status changed to:"
+                            %br
+                            = ApprovalStageBadgeDecorator.decorate(activity).badge
+                          - elsif activity.is_a?(BudgetDatum)
+                            Budget updated:
+                            = number_to_currency(activity.value, unit: '£')
+                            - if activity.comment.present?
+                              (
+                              = activity.comment.to_s.gsub('_', ' ').strip.squish.capitalize
+                              )
+                          - elsif activity.is_a?(ItemLog)
+                            Item (#{activity.item.description.downcase}):
+                            %br
+                            = activity.field_changed.to_s.gsub('_', ' ').strip.squish.titleize
+                            - unless activity.field_changed == "item_removed" || activity.field_changed == "categories"
+                              (
+                              = activity.old_value.to_s.gsub('_', ' ').strip.squish.capitalize
+                              →
+                              = activity.new_value.to_s.gsub('_', ' ').strip.squish.capitalize
+                              )
+                            - if activity.field_changed == "categories"
+                              (
+                              = activity.old_value.to_s.gsub('_', ' ').strip.squish.titleize
+                              →
+                              = activity.new_value.to_s.gsub('_', ' ').strip.squish.titleize
+                              )
+                        %td.centered
+                          - if activity.is_a?(PurchaseLog) || activity.is_a?(ApprovalStep)
+                            = link_to purchase_path(activity.purchase), class: 'table-link', rel: 'noopener' do
+                              = bootstrap_icon 'box-arrow-up-right'
+                          - elsif activity.is_a?(BudgetDatum)
+                            = link_to cca_budgets_path(@cca, activity.budget), class: 'table-link', rel: 'noopener' do
+                              = bootstrap_icon 'box-arrow-up-right'
+                          - elsif activity.is_a?(ItemLog)
+                            = link_to purchase_path(activity.item.purchase), class: 'table-link', rel: 'noopener' do
+                              = bootstrap_icon 'box-arrow-up-right'
+                        %td.centered
+                          = activity.created_at.strftime('%d/%m/%y %H:%M')
+                  - else
+                    %tr
+                      %td.centered{colspan: "2"}
+                        No recent activity
+
+  .cca-row.space-between
+    .cca-column#bottom-left
+      - if current_user.user_type == UserType::STAFF || (current_user.user_type == UserType::ACADEMIC && can?(:edit, Cca))
+        = link_to ccas_path, class: 'btn-link', rel: 'noopener' do
+          = bootstrap_icon 'arrow-left'
+          Back to CCAs
+      - if !(current_user.user_type == UserType::NONE || (current_user.user_type == UserType::ACADEMIC && @user_cca.blank?))
+        = link_to purchases_ccas_path, class: 'btn-link', rel: 'noopener' do
+          = bootstrap_icon 'basket'
+          View all CCA purchases
+    .cca-column#bottom-right
+      - if can?(:update, @cca)
+        = link_to manage_ccas_path, class: 'btn-link', rel: 'noopener' do
+          Manage CCAs
+          = bootstrap_icon 'pencil'
+      - if can?(:destroy, @cca)
+        = link_to cca_path(@cca), data: { confirm: 'Are you sure you want to delete this CCA?', turbo_method: :delete, turbo_frame: '_top' }, class: 'del-btn-link', rel: 'noopener' do
+          Delete CCA
+          = bootstrap_icon 'trash'

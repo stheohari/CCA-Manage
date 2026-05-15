@@ -29,6 +29,14 @@ class ApplicationController < ActionController::Base
                 alert: 'You are not authorised to perform that action.'
   end
 
+  helper_method :current_unread_notification_count
+
+  def current_unread_notification_count
+    return 0 unless user_signed_in?
+
+    @current_unread_notification_count ||= current_user.user_notifications.active.count
+  end
+
   private
 
   def update_headers_to_disable_caching

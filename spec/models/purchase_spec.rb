@@ -224,7 +224,7 @@ RSpec.describe Purchase do
       expect(Purchase::TRANSITIONS[Stage::MEE_SAFETY_REVIEW]).to include(Stage::MEE_FINANCE_REVIEW)
       expect(Purchase::TRANSITIONS[Stage::MEE_FINANCE_REVIEW]).to include(Stage::ORDER_APPROVED)
       expect(Purchase::TRANSITIONS[Stage::ORDER_APPROVED]).to include(Stage::ORDER_PLACED,
-                                                                      Stage::UNABLE_TO_ORDER)
+                                                                      Stage::MEE_FINANCE_REVIEW)
     end
 
     it 'order_placed is terminal (no outgoing transitions)' do

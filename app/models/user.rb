@@ -177,6 +177,7 @@ class User < ApplicationRecord
   def self.ransackable_associations(auth_object = nil)
     %w[
       academic_accesses
+      active_academic_accesses
       approval_steps
       assigned_trainings
       ccas

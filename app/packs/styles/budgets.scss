@@ -2,12 +2,10 @@
    CSS Custom Properties
    ============================================= */
 :root {
-  --uos-purple: #73509e;
-  --uos-purple-dark: #5a2d8f;
-  --uos-purple-alpha-10: rgba(115, 80, 158, 0.1);
-  --uos-purple-alpha-20: rgba(115, 80, 158, 0.2);
-
-  --font-base: 'Open Sans', 'Helvetica', 'Arial', sans-serif;
+  //--UOS-purple: #73509e;
+  --UOS-purple-dark: #5a2d8f;
+  --UOS-purple-alpha-10: rgba(115, 80, 158, 0.1);
+  --UOS-purple-alpha-20: rgba(115, 80, 158, 0.2);
 
   --color-muted: #6c757d;
   --color-label: #495057;
@@ -15,23 +13,240 @@
   --radius-sm: 4px;
   --radius-md: 8px;
 
-  --shadow-sm: 0 0 10px var(--uos-purple-alpha-10);
-  --shadow-md: 0 0 15px var(--uos-purple-alpha-10);
+  --shadow-sm: 0 0 10px var(--UOS-purple-alpha-10);
+  --shadow-md: 0 0 15px var(--UOS-purple-alpha-10);
 
   --transition-fast: 0.2s ease;
 }
 
 /* =============================================
+   Budgets Views
+   ============================================= */
+.budgets-views {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  width: 100%;
+
+  background: white;
+  border: 3px solid var(--UOS-purple);
+  border-radius: 8px;
+  padding: 0.5rem;
+
+  .budgets-row {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    max-width: 100%;
+    gap: 1rem;
+
+    @media (min-width: 769px) {
+      flex-direction: row;
+      justify-content: space-between;
+    }
+
+    .btn {
+      max-width: fit-content;
+      line-height: 1rem;
+      text-wrap: nowrap;
+
+      @media (min-width: 769px) {
+        padding: 1rem;
+      }
+    }
+
+    .half {
+      max-width: 45% !important;
+      width: 45% !important;
+      text-wrap: wrap;
+      height: 2rem;
+      line-height: 0.8rem;
+      font-size:0.8rem;
+
+      @media (min-width: 769px) {
+        max-width: fit-content;
+        width: 100%;
+      }
+    }
+
+    + .budgets-row {
+      margin-top: 1rem;
+    }
+  }
+
+  .budgets-column {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    text-align: center;
+
+    max-width: 100%;
+
+    @media (min-width: 769px) {
+      width: 45%;
+    }
+  }
+
+  #bottom-right {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+
+    @media (min-width: 769px) {
+      flex-direction: column;
+      flex-wrap: nowrap;
+    }
+  }
+
+  #bottom-left {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+
+    @media (min-width: 769px) {
+      flex-direction: column;
+      flex-wrap: nowrap;
+    }
+  }
+
+  #small-table {
+    @media (min-width: 769px) {
+      max-height: 20vh;
+    }
+  }
+
+  .table-container {
+    width: 100%;
+    overflow-y: auto;
+    max-height: 50vh;
+
+    .actions {
+      margin: 0;
+    }
+  }
+
+  .details-row {
+    width: 100%;
+    justify-content: space-between;
+    text-wrap: nowrap;
+  }
+
+  /* =============================================
+     Tabbed Interface
+     ============================================= */
+  .custom-card {
+    border: none;
+    background: none;
+    border-radius: 8px;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+
+    .card-header {
+      padding: 0;
+      border: none;
+      background: none;
+
+      .card-header-tabs {
+        margin-left: 3%;
+        max-width: 92%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+
+        @media(min-width: 769px) {
+          margin-left: 0.5%;
+          max-width: 98%;
+        }
+
+        .nav-item {
+          margin-left: 0.2rem;
+        }
+
+        .nav-link {
+          font-size: 0.8rem;
+          padding: 0.5rem;
+          border: none;
+          color: var(--UOS-purple);
+          margin: 0;
+          text-wrap: nowrap;
+
+          @media(min-width: 769px) {
+            font-size: 1.2rem;
+            padding: 0.5rem 1rem;
+          }
+
+          &:not(.active) {
+            color: var(--UOS-purple);
+            background-color: var(--low-contrast-purple);
+
+            border: 3px solid var(--low-contrast-purple);
+
+            margin-bottom: -3px;
+
+            &:hover {
+              color: var(--UOS-purple);
+              background: #E6E1F2FF;
+
+              border: 3px solid var(--UOS-purple);
+              border-bottom: 3px solid #E6E1F2FF;
+
+              margin-bottom: -3px;
+            }
+          }
+
+          &.active {
+            background: var(--UOS-purple);
+            color: white;
+
+            border: 3px solid var(--UOS-purple);
+          }
+        }
+      }
+    }
+
+    .card-body {
+      height: 100%;
+      padding: 0.5rem 0 0;
+    }
+
+    .tab-content {
+      height: 100%;
+
+      .tab-pane {
+        height: 100%;
+        padding: 1rem;
+        border: 3px solid var(--UOS-purple);
+        border-radius: 8px;
+        background: #E6E1F2FF;
+      }
+
+      #id2 {
+        padding: 0;
+      }
+
+      .table-container {
+        border-radius: 0;
+        border: none;
+      }
+    }
+  }
+
+  /* =============================================
    Animations
    ============================================= */
-@keyframes slide-down-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  @keyframes slide-down-fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 }
 
@@ -41,7 +256,7 @@
 .page-header-container-budgets {
   background-color: var(--background);
   padding: 10px;
-  border-bottom: 2px solid var(--uos-purple-alpha-20);
+  border-bottom: 3px solid var(--uos-purple-alpha-20);
   animation: slide-down-fade-in 0.4s ease;
 
   h1 {
@@ -49,7 +264,7 @@
     color: var(--uos-purple);
     margin-bottom: 0.5rem;
   }
-  
+
   small {
     font-size: 0.9rem;
     color: var(--color-muted);
@@ -73,122 +288,8 @@
   }
 }
 
-/* =============================================
-   Budgets Views
-   ============================================= */
-.budgets-views {
-  margin-top: 20px;
-  display: flex; 
-  flex-direction: column;
-  flex-wrap: nowrap; 
-  align-items: stretch; 
-  width: 100%;   
-}
 
-.budgets-views .badge {
-  font-family: var(--font-base);
-  padding: 0.5em 1em;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: background-color var(--transition-fast), transform 0.1s;
-}
-
-.budgets-views .badge:hover {
-  background-color: var(--uos-purple-alpha-10);
-  transform: scale(1.02);
-}
-
-/* =============================================
-   Table
-   ============================================= */
-#index-budgets .table-container {
-  height: auto;        /* Overrides any fixed height */
-  max-height: none;    /* Removes the 610px cap or any max-height */
-  flex: none;          /* Stops it from squishing or stretching awkwardly */
-  overflow-y: visible; /* Allows the table to grow naturally down the page */
-}
-
-.budget-table {
-  width: 100%;
-  border-collapse: collapse;
-  background-color: #fff;
-  font-family: var(--font-base);
-}
-
-.budget-table th {
-	background-color: #f1edf5; /* Solid light purple */
-  padding: 15px;
-  font-weight: 600;
-  font-size: 0.95rem;
-  color: var(--uos-purple);
-  position: sticky; 
-  top: 0; 
-  z-index: 10;
-}
-
-.budget-table td {
-  padding: 12px 15px;
-  border-top: 1px solid var(--uos-purple-alpha-10);
-}
-
-/* =============================================
-   Action Badges
-   ============================================= */
-.actions {
-  display: flex;
-  gap: 8px;
-}
-
-.actions .badge {
-  padding: 8px 12px;
-  font-size: 0.9rem;
-  font-family: var(--font-base);
-  border: none;
-  color: #fff;
-}
-
-.actions a.badge.badge-info.btn { background-color: var(--uos-purple); }
-.actions a.badge.badge-warning { background-color: #ffc107; color: #212529; }
-.actions a.badge.badge-danger { background-color: #dc3545; }
-
-.actions .badge.badge-info:hover { 
-  background-color: var(--uos-purple-dark); 
-}
-
-.actions .badge.badge-warning:hover { 
-  background-color: #e0a800; 
-}
-
-.actions .badge.badge-danger:hover { 
-  background-color: #c82333; 
-}
-
-/* =============================================
-   Shared Card Layout (form + details)
-   ============================================= */
-.budget-form,
-.budget-details {
-  max-width: 700px;
-  margin: 30px auto;
-  padding: 25px;
-  background-color: #fff;
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
-  animation: slide-down-fade-in 0.4s ease;
-  font-family: var(--font-base);
-}
-
-.budget-form h2,
-.budget-details h2 {
-  text-align: center;
-  color: var(--uos-purple);
-  margin-bottom: 20px;
-}
-
-.budget-form h2  { font-size: 1.75rem; }
-.budget-details h2 { font-size: 2rem; }
-
-/* =============================================
+  /* =============================================
    Budget Form
    ============================================= */
 #budget-form {
@@ -211,7 +312,6 @@
     padding: 10px;
     border: 1px solid #ced4da;
     border-radius: var(--radius-sm);
-    font-family: var(--font-base);
     font-size: 1rem;
     transition: border-color var(--transition-fast);
   }
@@ -220,89 +320,179 @@
   input[type='number']:focus,
   textarea:focus,
   select:focus {
-    border-color: var(--uos-purple);
+    border-color: var(--UOS-purple);
     outline: none;
   }
 
   input[type='submit'] {
-    background-color: var(--uos-purple);
+    background-color: var(--UOS-purple);
     color: #fff;
-    padding: 10px 25px;
+    padding: 0 0.5rem;
     border: none;
     border-radius: var(--radius-sm);
     font-size: 1rem;
     cursor: pointer;
-    transition: background-color var(--transition-fast);
   }
 
   input[type='submit']:hover {
-    background-color: var(--uos-purple-dark);
+    background-color: var(--UOS-purple-dark);
   }
 }
 
-/* =============================================
-   Budget Details
-   ============================================= */
-.budget-details p {
-  font-size: 1.1rem;
-  margin-bottom: 10px;
-  display: flex;
-  align-items: center;
+  /* =============================================
+     Budget Details
+     ============================================= */
+.budget-details {
+  p {
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+  }
+
+  strong {
+    width: 150px;
+    display: inline-block;
+    font-weight: 600;
+    color: var(--color-label);
+  }
 }
 
-.budget-details strong {
-  width: 150px;
-  display: inline-block;
-  font-weight: 600;
-  color: var(--color-label);
-}
+  /* =============================================
+     Buttons
+     ============================================= */
+.budgets-views {
+  .actions,
+  .budget-actions {
+    margin-top: 20px;
+    display: flex;
+    justify-content: flex-start;
+    gap: 15px;
+  }
 
-/* =============================================
-   Buttons
-   ============================================= */
-.actions,
-.budget-actions {
-  margin-top: 20px;
-  display: flex;
-  justify-content: flex-start; 
-  gap: 15px;
-}
+  .btn {
+    font-size: 1rem;
+    transition: opacity var(--transition-fast);
+    color: #fff;
+    text-decoration: none;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1rem;
+    max-height: fit-content;
+  }
 
-.actions .btn, .budget-actions .btn {
-  font-family: var(--font-base);
-  font-size: 1rem;
-  transition: opacity var(--transition-fast);
-  color: #fff;
-	text-decoration: none;
-  display: inline-block; 
-	padding: 8px 16px;
-  border-radius: var(--radius-sm);
-  align-self: center; 
-  display: inline-flex;
-  align-items: bottom;
-  justify-content: bottom;
-}
+  .btn:hover,
+  a:hover {
+    opacity: 0.9;
+  }
 
-.btn-budgets-edit:hover, .budgets-a:hover { opacity: 0.9; }
+  .btn.btn-edit,
+  .edit-link {
+    background-color: var(--UOS-purple);
+    border: none;
+  }
 
-.btn.btn-budgets-edit, .edit-link { 
-  background-color: var(--uos-purple-dark);
-	border: none;
-}
+  .btn.btn-edit:hover {
+    background-color: var(--UOS-purple);
+  }
 
-.btn.btn-budgets-edit:hover{
-	background-color: var(--uos-purple);
-}
+  .btn.btn-back,
+  .back-link {
+    background-color: rgb(97, 96, 96);
+  }
 
-.btn.btn-budgets-back, .back-link { 
-  background-color: rgb(97, 96, 96);
-}
+  .btn.btn-back:hover {
+    background-color: rgb(82, 81, 81);
+  }
 
-.btn.btn-budgets-back:hover{
-	background-color: rgb(82, 81, 81);
-}
+  .btn.btn-discard,
+  .delete-link {
+    background-color: #dc3545;
+    border: none;
+  }
 
-.btn.btn-budgets-discard,
-.delete-link { background-color: #dc3545;
-	border: none;
+  .budgets-views .badge {
+    padding: 0.5em 1em;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color var(--transition-fast), transform 0.1s;
+  }
+
+  .budgets-views .badge:hover {
+    background-color: var(--UOS-purple-alpha-10);
+    transform: scale(1.02);
+  }
+
+  /* =============================================
+     Action Badges
+     ============================================= */
+  .actions {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+
+    .badge {
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      border: none;
+      color: #fff;
+    }
+
+    a.badge.badge-info.btn {
+      background-color: var(--UOS-purple);
+    }
+
+    a.badge.badge-warning {
+      background-color: #ffc107;
+      color: #212529;
+    }
+
+    a.badge.badge-danger {
+      background-color: #dc3545;
+    }
+
+    .badge.badge-info:hover {
+      background-color: var(--UOS-purple-dark);
+    }
+
+    .badge.badge-warning:hover {
+      background-color: #e0a800;
+    }
+
+    .badge.badge-danger:hover {
+      background-color: #c82333;
+    }
+  }
+
+  /* =============================================
+     Shared Card Layout (form + details)
+     ============================================= */
+  .budget-form,
+  .budget-details {
+    max-width: 700px;
+    margin: 30px auto;
+    padding: 25px;
+    background-color: #fff;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    animation: slide-down-fade-in 0.4s ease;
+  }
+
+  .budget-form h2,
+  .budget-details h2 {
+    text-align: center;
+    color: var(--UOS-purple);
+    margin-bottom: 20px;
+  }
+
+  .budget-form h2 {
+    font-size: 1.75rem;
+  }
+
+  .budget-details h2 {
+    font-size: 2rem;
+  }
 }

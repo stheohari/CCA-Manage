@@ -20,4 +20,5 @@ class Notification < ApplicationRecord
 
   validates :title, presence: true
   validates :message, presence: true
+  validates :priority, inclusion: { in: Priority::VALUES }
 end

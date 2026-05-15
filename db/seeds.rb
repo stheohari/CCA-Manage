@@ -53,7 +53,7 @@ conrad = User.find_or_create_by!(username: 'aca24cr') do |u|
 end
 saul = User.find_or_create_by!(username: 'ace23st') do |u|
   u.first_name = 'Saul'; u.surname = 'Theohari'
-  u.email = 's.theohari@sheffield.ac.uk'; u.user_type = UserType::ACADEMIC
+  u.email = 'stheohari@sheffield.ac.uk'; u.user_type = UserType::ACADEMIC
 end
 estella = User.find_or_create_by!(username: 'acb23ep') do |u|
   u.first_name = 'Estella'; u.surname = 'Perkons'
@@ -185,7 +185,8 @@ staff_assignments = [
   [jordan.id, RoleMee::CCA_TECHNICIAN],
   [estella.id, RoleMee::ADMIN_TEAM],
   [james.id, RoleMee::FINANCE_TEAM],
-  [conrad.id, RoleMee::FINANCE_TEAM]
+  [conrad.id, RoleMee::FINANCE_TEAM],
+  [anna.id,    RoleMee::SAFETY_COORDINATOR]
 ]
 staff_assignments.each do |user_id, role|
   StaffAccess.find_or_create_by!(user_id: user_id, role: role) do |sa|
@@ -217,7 +218,7 @@ end
 # ==========================================================================
 puts '[5/13] assigned trainings...'
 
-finance_completed = [alex, conrad, anna, eve, tom]
+finance_completed = [alex, conrad, saul, anna, eve, tom]
 finance_completed.each do |user|
   AssignedTraining.find_or_create_by!(user_id: user.id, training_id: finance.id) do |at|
     at.creator_id = david.id
@@ -294,10 +295,14 @@ fs_x_account = Budget.find_by(cost_code: 'X/016712-04') ||
 physics_budget = Budget.find_by(cost_code: 'C003') ||
                  Budget.create_budget('C003', BudgetType::COST_CENTRE, physics.id, 1000.0, david.id, 'Physics budget')
 
-# ==========================================================================
-# Section 8: Team roles
-# ==========================================================================
-puts '[8/13] team roles...'
+  # legacy budget aliases used by older filler purchases
+  comp_sci_budget     = Budget.find_by(cost_code: 'C001') || srl_cost_centre
+  comp_sci_more_money = Budget.find_by(cost_code: 'X123') || srl_x_account
+
+  # ==========================================================================
+  # Section 8: Team roles
+  # ==========================================================================
+  puts '[8/13] team roles...'
 
 team_roles_data = [
   { role_name: 'Project Lead', role_type: RoleTypeAcademic::PROJECT_LEAD },

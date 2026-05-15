@@ -39,6 +39,7 @@ class PurchasesController < ApplicationController
     :quantity,
     :unit_cost,
     :vat_included,
+    :custom_category,
     { category: {} }
   ].freeze
 
@@ -154,8 +155,8 @@ class PurchasesController < ApplicationController
   end
 
   def new
-    cca = @user_cca
-    unless cca && can?(:create, Purchase)
+    @cca = session[:user_cca_id].present? ? Cca.where(id: session[:user_cca_id]).first : @user_cca
+    unless @cca && can?(:create, Purchase)
       redirect_to(
         '/',
         alert: 'You are not currently authorised to make purchase requests.
@@ -183,6 +184,7 @@ class PurchasesController < ApplicationController
   end
 
   def create
+    authorize! :create, Purchase
     @purchase = Purchase.new
     load_categories
 
@@ -199,10 +201,17 @@ class PurchasesController < ApplicationController
     risk_ass_covered = normalise_text(purchase_field(:risk_ass_covered))&.downcase
     tech_file_needed = normalise_text(purchase_field(:tech_file_needed))&.downcase
 
-    risk_assessment_url = parse_optional_http_url(purchase_field(:risk_ass_url), field_name: 'Risk assessment URL',
-                                                                                 errors: errors)
-    technical_file_url = parse_optional_http_url(purchase_field(:tech_file_url), field_name: 'Technical file URL',
-                                                                                 errors: errors)
+    risk_assessment_url = if risk_ass_covered == 'no'
+                            parse_optional_http_url(purchase_field(:risk_ass_url),
+                                                    field_name: 'Risk assessment URL',
+                                                    errors: errors)
+                          end
+
+    technical_file_url = if tech_file_needed == 'yes'
+                           parse_optional_http_url(purchase_field(:tech_file_url),
+                                                   field_name: 'Technical file URL',
+                                                   errors: errors)
+                         end
 
     if risk_ass_covered == 'no' && risk_assessment_url.blank?
       errors << 'Risk assessment URL is required for items not covered by CCA risk assessment.'
@@ -265,6 +274,7 @@ class PurchasesController < ApplicationController
           quantity: item_payload[:quantity],
           unit_cost: item_payload[:unit_cost],
           vat_included: item_payload[:vat_included],
+          custom_category: item_payload[:custom_category],
           is_original_purchase: true
         )
 
@@ -309,10 +319,17 @@ class PurchasesController < ApplicationController
     risk_ass_covered = normalise_text(purchase_field(:risk_ass_covered))&.downcase
     tech_file_needed = normalise_text(purchase_field(:tech_file_needed))&.downcase
 
-    risk_assessment_url = parse_optional_http_url(purchase_field(:risk_ass_url), field_name: 'Risk assessment URL',
-                                                                                 errors: errors)
-    technical_file_url = parse_optional_http_url(purchase_field(:tech_file_url), field_name: 'Technical file URL',
-                                                                                 errors: errors)
+    risk_assessment_url = if risk_ass_covered == 'no'
+                            parse_optional_http_url(purchase_field(:risk_ass_url),
+                                                    field_name: 'Risk assessment URL',
+                                                    errors: errors)
+                          end
+
+    technical_file_url = if tech_file_needed == 'yes'
+                           parse_optional_http_url(purchase_field(:tech_file_url),
+                                                   field_name: 'Technical file URL',
+                                                   errors: errors)
+                         end
 
     if risk_ass_covered == 'no' && risk_assessment_url.blank?
       errors << 'Risk assessment URL is required for items not covered by CCA risk assessment.'
@@ -366,7 +383,8 @@ class PurchasesController < ApplicationController
             product_url: item_payload[:product_url],
             quantity: item_payload[:quantity],
             unit_cost: item_payload[:unit_cost],
-            vat_included: item_payload[:vat_included]
+            vat_included: item_payload[:vat_included],
+            custom_category: item_payload[:custom_category]
           )
 
           current_cats = item.item_categories.active.map(&:category)
@@ -391,6 +409,7 @@ class PurchasesController < ApplicationController
             quantity: item_payload[:quantity],
             unit_cost: item_payload[:unit_cost],
             vat_included: item_payload[:vat_included],
+            custom_category: item_payload[:custom_category],
             log_creator_id: current_user.id
           )
 
@@ -611,15 +630,25 @@ class PurchasesController < ApplicationController
 
     @purchase.mark_unable_to_order!(user: current_user, comment: comment)
 
+    finance_reviewers = User.joins(:staff_accesses)
+                            .where(staff_accesses: { role: [RoleMee::FINANCE_TEAM, RoleMee::FINANCE_COORDINATOR],
+                                                     revoked_at: nil })
+                            .distinct
+    NotificationService.send_to(
+      users: finance_reviewers,
+      title: 'Purchase Unable to be Ordered',
+      message: 'A purchase could not be ordered. Please review and request an alternative supplier from the student.',
+      priority: Priority::URGENT
+    )
     NotificationService.send_to(
       users: @purchase.requestor,
       title: 'Purchase Unable to be Ordered',
-      message: 'Your purchase request could not be ordered. Please review the comments and provide an alternative supplier.',
-      priority: Priority::URGENT
+      message: 'Your purchase could not be ordered. Finance review will follow up about an alternative supplier.',
+      priority: Priority::NOT_URGENT
     )
 
     redirect_to @purchase,
-                notice: 'Purchase marked as unable to order. Student will be asked to provide an alternative supplier.'
+                notice: 'Purchase marked as unable to order. Finance will follow up with the student about an alternative supplier.'
   rescue ActiveRecord::RecordInvalid, RuntimeError => e
     redirect_to @purchase, alert: "Could not mark as unable to order: #{e.message}"
   end
@@ -651,6 +680,14 @@ class PurchasesController < ApplicationController
     recipients = @purchase.escalation_recipients(excluding: current_user)
 
     @purchase.escalate!(escalator: current_user, comment: comment)
+
+    NotificationService.send_to(
+      users: recipients,
+      title: "Purchase escalated: #{@purchase.brief_description}",
+      message: "#{current_user.full_name} escalated this purchase request. Reason: #{comment}",
+      priority: Priority::HIGH
+    )
+
     EscalationMailer.notify_academic_leads(@purchase, recipients).deliver_later
 
     redirect_to @purchase,
@@ -714,6 +751,20 @@ class PurchasesController < ApplicationController
         text: Category.humanise(value)
       }
     end
+
+    @budgets = if @user_cca
+                 @user_cca.budgets.active.with_current_value.map do |budget|
+                   {
+                     id: budget.id,
+                     cost_code: budget.cost_code,
+                     budget_type: BudgetType.humanise(budget.budget_type),
+                     purpose: budget.purpose,
+                     current_value: budget.current_value
+                   }
+                 end
+               else
+                 []
+               end
   end
 
   def fetch_budget_for_current_user(errors)
@@ -798,6 +849,7 @@ class PurchasesController < ApplicationController
       unit_cost = decimal_param(item_params[:unit_cost])
       vat_included = yes_no_param(item_params[:vat_included])
       categories = normalise_categories(item_params[:category])
+      custom_category = normalise_text(item_params[:custom_category], max_length: 50)
 
       item_errors << "Item #{index}: description is required." if description.blank?
       item_errors << "Item #{index}: product code is required." if product_code.blank?
@@ -807,7 +859,9 @@ class PurchasesController < ApplicationController
         item_errors << "Item #{index}: unit cost must be a valid non-negative number."
       end
       item_errors << "Item #{index}: VAT included must be yes or no." if vat_included.nil?
-      item_errors << "Item #{index}: at least one valid category must be selected." if categories.empty?
+      if categories.empty? && custom_category.blank?
+        item_errors << "Item #{index}: at least one category must be selected, or a custom category provided."
+      end
 
       if item_errors.any?
         errors.concat(item_errors)
@@ -822,7 +876,8 @@ class PurchasesController < ApplicationController
         quantity: quantity,
         unit_cost: unit_cost,
         vat_included: vat_included,
-        categories: categories
+        categories: categories,
+        custom_category: custom_category
       }
     end
 
@@ -964,6 +1019,7 @@ class PurchasesController < ApplicationController
           index: 1,
           description: nil,
           categories: [],
+          custom_category: nil,
           item_cost: nil,
           item_url: nil,
           quantity: nil,
@@ -1004,6 +1060,7 @@ class PurchasesController < ApplicationController
         index: index.to_i,
         description: normalise_text(item_params[:description], max_length: 1000),
         categories: normalise_categories(item_params[:category]),
+        custom_category: normalise_text(item_params[:custom_category], max_length: 50),
         item_cost: normalise_text(item_params[:item_cost], max_length: 255),
         item_url: normalise_text(item_params[:item_url], max_length: 2000),
         quantity: normalise_text(item_params[:quantity], max_length: 50),
@@ -1041,6 +1098,7 @@ class PurchasesController < ApplicationController
           index: i + 1,
           description: item.description,
           categories: item.item_categories.active.map(&:category),
+          custom_category: item.custom_category,
           item_cost: item.product_code,
           item_url: item.product_url,
           quantity: item.quantity.to_s,

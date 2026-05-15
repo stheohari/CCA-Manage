@@ -68,7 +68,7 @@ class Ability
       # cca_id: cca_ids condition would be `cca_id: []`, which blocks
       # instance-level checks but NOT class-level `can?(:create, Purchase)`,
       # so the "New Request" button still renders. Guard explicitly.
-      can :create, Purchase, cca_id: cca_ids if cca_ids.any?
+      can :create, Purchase, cca_id: cca_ids if cca_ids.any? && user.finance_trained?
       can :read, Purchase, requestor_id: user.id
 
       # Edit own requests before ordered (REQ-20)
@@ -195,8 +195,11 @@ class Ability
     # Order placement (REQ-24)
     can :mark_ordered,          Purchase, current_step: { stage: Stage::ORDER_APPROVED }
 
-    # Unable to order — stock shortage (REQ-25)
+    # Unable to order — sends back to finance for review
     can :mark_unable_to_order,  Purchase, current_step: { stage: Stage::ORDER_APPROVED }
+
+    # Decline at order stage — used when an order is impossible to make
+    can :decline,               Purchase, current_step: { stage: Stage::ORDER_APPROVED }
 
     # CCA academic access management (REQ-04)
     # Client requested change, CCA management now only for system admins

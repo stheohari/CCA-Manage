@@ -163,6 +163,7 @@ GEM
       activesupport (>= 7.0)
       capybara (>= 3.0)
     cgi (0.5.1)
+    chartkick (5.2.1)
     childprocess (5.1.0)
       logger (~> 1.5)
     chronic (0.10.2)
@@ -560,6 +561,7 @@ DEPENDENCIES
   capistrano-yarn
   capybara
   capybara-lockstep
+  chartkick
   daemons
   database_cleaner
   debug

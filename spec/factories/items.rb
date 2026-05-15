@@ -3,17 +3,18 @@
 #
 # Table name: items
 #
-#  id           :bigint           not null, primary key
-#  description  :string           not null
-#  discarded_at :datetime
-#  product_code :string           not null
-#  product_url  :string           not null
-#  quantity     :decimal(, )      not null
-#  unit_cost    :decimal(, )      not null
-#  vat_included :boolean          not null
-#  created_at   :datetime         not null
-#  updated_at   :datetime         not null
-#  purchase_id  :bigint           not null
+#  id              :bigint           not null, primary key
+#  custom_category :string
+#  description     :string           not null
+#  discarded_at    :datetime
+#  product_code    :string           not null
+#  product_url     :string           not null
+#  quantity        :decimal(, )      not null
+#  unit_cost       :decimal(, )      not null
+#  vat_included    :boolean          not null
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  purchase_id     :bigint           not null
 #
 # Indexes
 #

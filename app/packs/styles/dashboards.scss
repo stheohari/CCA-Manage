@@ -1,26 +1,25 @@
-.dashboard-container {
-  margin: 3vw;
-  padding: 1vw;
+.content-container {
+  width: 100%;
+  overflow: hidden;
 
   display: flex;
   flex-direction: column;
   flex-wrap: wrap;
   gap: 2vh;
 
-  border: 2px solid var(--UOS-purple);
-  border-radius: 25px;
-
-  background: ghostwhite;
-
   .table-container {
     max-width: 100%;
-    max-height: 25vh;
-    overflow-y: scroll;
+    max-height: 35vh;
+    overflow-y: auto;
   }
 
   th {
     position: sticky;
     top: 0;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-size: 1.2rem;
   }
 
   .table-link {
@@ -39,35 +38,51 @@
   .dashboard-row {
     display: flex;
     flex-direction: row;
-    justify-content: flex-start;
-
-    @media (max-width: 1100px) {
-      flex-direction: column;
-      align-items: center;
-    }
-
-    gap: 5%;
-    max-width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    width: 100%;
     padding: 0.5vw;
     margin: 0;
+
+    @media (max-width: 769px) {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: center;
+    }
   }
 
   .dashboard-column {
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
 
     gap: 1vh;
     margin: 0;
 
-    max-width: 100%;
+    width: 100%;
+    height: 40vh;
 
-    @media(min-width: 1100px) {
-      max-width: 45%;
+    border: 3px solid var(--UOS-purple);
+    border-radius: 12px;
+    padding: 1vw;
+
+    // #E6E1F2FF
+    background: white;
+
+    + .dashboard-column {
+      margin-top: 4vh;
+    }
+
+    @media(min-width: 769px) {
+      max-width: 49%;
       flex-grow: 1;
       flex-shrink: 0;
       flex-basis: auto;
+
+      + .dashboard-column {
+        margin: 0;
+      }
     }
   }
 
@@ -81,22 +96,22 @@
 
   .badge-warning {
     background-color: orange;
-    color: ghostwhite;
+    color: black !important;
   }
 
   .badge-success {
     background-color: green;
-    color: ghostwhite;
+    color: white;
   }
 
   .badge-danger {
     background-color: red;
-    color: ghostwhite;
+    color: white;
   }
 
   .badge-info {
     background-color: dodgerblue;
-    color: ghostwhite;
+    color: white;
   }
 }
 
@@ -121,3 +136,50 @@
     }
   }
 }
+
+@keyframes slide-down-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// ── Page Header ────────────────────────────────────────────────────────────────
+
+// .page-header-container {
+//   background-color: var(--background);
+//   padding: 20px;
+//   border-bottom: 2px solid rgba(115, 80, 158, 0.2);
+//   animation: slide-down-fade-in 0.4s ease;
+
+//   h1 {
+//     font-size: 2rem;
+//     color: var(--UOS-purple);
+//     margin-bottom: 0.5rem;
+//   }
+
+//   h3 {
+//     font-size: 1.5rem;
+//     margin-top: 30px;
+//     color: var(--UOS-purple);
+//   }
+
+//   small {
+//     font-size: 0.9rem;
+//     color: var(--color-muted, #6c757d);
+//   }
+
+//   .page-actions {
+//     margin-top: 10px;
+//     display: flex;
+//     gap: 10px;
+//   }
+
+//   .badge {
+//     font-weight: 600;
+//   }
+// }

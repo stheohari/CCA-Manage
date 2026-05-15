@@ -8,17 +8,18 @@
 #
 # Table name: items
 #
-#  id           :bigint           not null, primary key
-#  description  :string           not null
-#  discarded_at :datetime
-#  product_code :string           not null
-#  product_url  :string           not null
-#  quantity     :decimal(, )      not null
-#  unit_cost    :decimal(, )      not null
-#  vat_included :boolean          not null
-#  created_at   :datetime         not null
-#  updated_at   :datetime         not null
-#  purchase_id  :bigint           not null
+#  id              :bigint           not null, primary key
+#  custom_category :string
+#  description     :string           not null
+#  discarded_at    :datetime
+#  product_code    :string           not null
+#  product_url     :string           not null
+#  quantity        :decimal(, )      not null
+#  unit_cost       :decimal(, )      not null
+#  vat_included    :boolean          not null
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  purchase_id     :bigint           not null
 #
 # Indexes
 #
@@ -52,6 +53,7 @@ class Item < ApplicationRecord
   validates :quantity, presence: true, numericality: { greater_than: 0 }
   validates :unit_cost, presence: true, numericality: { greater_than_or_equal_to: 0 }
   validates :vat_included, inclusion: { in: [true, false] }
+  validates :custom_category, length: { maximum: 50 }, allow_blank: true
 
   scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }

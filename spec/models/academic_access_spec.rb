@@ -4,6 +4,7 @@
 # Table name: academic_accesses
 #
 #  id             :bigint           not null, primary key
+#  archived_at    :datetime
 #  revoked_at     :datetime
 #  created_at     :datetime         not null
 #  updated_at     :datetime         not null
@@ -14,6 +15,7 @@
 #
 # Indexes
 #
+#  index_academic_accesses_on_archived_at     (archived_at)
 #  index_academic_accesses_on_assigned_by_id  (assigned_by_id)
 #  index_academic_accesses_on_cca_id          (cca_id)
 #  index_academic_accesses_on_revoked_at      (revoked_at)

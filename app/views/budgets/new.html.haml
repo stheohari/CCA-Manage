@@ -1,3 +1,5 @@
-%h2 New Budget
-= render 'form'
-= link_to 'Back', cca_budgets_path(@cca), class: 'budgets-a'
+.page-header-container
+  = render 'shared/page_header', title: "New #{@cca.title} Budget", small_text: "Create new budget for the #{@cca.title} CCA."
+
+.budgets-views
+  = render 'form'

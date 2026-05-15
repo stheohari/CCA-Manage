@@ -20,6 +20,7 @@ class UsersController < ApplicationController
 
       @q = User.active
                .where(user_type: UserType::ACADEMIC)
+               .includes(academic_accesses: :cca)
                .ransack(global_search_params)
       @q.sorts = 'username asc' if @q.sorts.empty?
       @pagy, @users = pagy(@q.result, limit: result_limit)
@@ -114,6 +115,21 @@ class UsersController < ApplicationController
     authorize! :edit, User
     
     if @user.update(user_type_params)
+
+      # remove staff accesses if new user type is academic / none
+      if @user.user_type != UserType::STAFF
+        User.transaction do
+          StaffAccess.active.where(user_id: @user.id).find_each(&:destroy!)
+        end
+      end
+
+      # remove academic accesses if new user type is staff / none
+      if @user.user_type != UserType::ACADEMIC
+        User.transaction do
+          AcademicAccess.active.where(user_id: @user.id).find_each(&:destroy!)
+        end
+      end
+
       redirect_to users_path(list_params), 
                   notice: I18n.t('users.update.success'),
                   status: :see_other
@@ -234,6 +250,13 @@ class UsersController < ApplicationController
           label: 'Date Created',
           type: :date_range,
           attribute: :user_created_at_date
+        },
+        {
+          label: 'CCA Membership',
+          type: :select,
+          attribute: :active_academic_accesses_cca_title_in,
+          leave_format: true,
+          collection: Cca.active.distinct.order(:title).pluck(:title)
         }
       ]
     when 'staff'

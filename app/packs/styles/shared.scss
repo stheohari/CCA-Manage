@@ -60,7 +60,6 @@ input[type=number]::-webkit-outer-spin-button {
       overflow: hidden;
       text-overflow: ellipsis;
       min-width: 0;
-      margin-right: 45px;
 
       @media (max-width: 991.9px) {
         white-space: wrap;
@@ -501,6 +500,15 @@ input[type=number]::-webkit-outer-spin-button {
   }
 }
 
+// Page header responsive spacing -> margin = 50 * (n + 1) where n = number of extra icons
+@media(min-width: 991.9px) {
+  @for $i from 0 through 10 {
+    .mr-icons-#{$i} {
+      margin-right: #{50 * ($i + 1)}px !important;
+    }
+  }
+}
+
 // prevent horizontal overflow on very small screens
 // .filter-form, .pending-container, .page-header-container {
 //   max-width: 100%;
@@ -512,4 +520,24 @@ input[type=number]::-webkit-outer-spin-button {
 .title-container {
   max-width: 100%;
   overflow-x: hidden;
+}
+
+.badge-warning {
+  background-color: orange;
+  color: black !important;
+}
+
+.badge-success {
+  background-color: green;
+  color: white;
+}
+
+.badge-danger {
+  background-color: red;
+  color: white;
+}
+
+.badge-info {
+  background-color: var(--UOS-purple);
+  color: white;
 }
