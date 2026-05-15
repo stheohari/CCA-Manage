@@ -9,7 +9,7 @@
 # `get_recent_editor` works out who last touched a request and what
 # kind of action it was (review, edit, item change), used in the
 # pending list to show the latest activity.
-# `get_stage_info_for_pending` ad `get_pending_request_info` return
+# `get_stage_info_for_pending` and `get_pending_request_info` return
 # colour/icon/message tuples for the pending-list status badge.
 module PurchasesHelper
   # get the time a request has been waiting in 0d 0h 0m format

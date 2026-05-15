@@ -3,7 +3,7 @@
 # Generates the branded purchase-order PDF for an approved or ordered
 # purchase request.
 #
-# Built on Prawn. Rendes the header, purchase details, items table,
+# Built on Prawn. Renders the header, purchase details, items table,
 # totals, approval history, footer, and page numbers when
 # `.new(purchase)` is called, then the document is available via the
 # Prawn::View `render` method.

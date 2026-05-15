@@ -2,7 +2,7 @@
 
 # Sysadmin-only CCA management screens.
 #
-# `#index` lists CCAs across three tabls (CCAs, Team Roles, Upload).
+# `#index` lists CCAs across three tabs (CCAs, Team Roles, Upload).
 # `#show` is the per-CCA admin view showing members, budgets, and
 # role assignments inside modals.
 # `#bulk_update` (POST) saves the per-CCA member/role changes in a

@@ -97,7 +97,7 @@ class Budget < ApplicationRecord
   # @param budget_type [String] one of BudgetType::VALUES
   # @param cca_id [Integer] the owning CCA
   # @param initial_budget_amount [Numeric] starting allocation
-  # @param created_by_id [Integer] the user who allocated te budget
+  # @param created_by_id [Integer] the user who allocated the budget
   # @param purpose [String, nil] spending restriction text for X accounts
   # @return [Budget] the persisted budget with its initial datum linked
   def self.create_budget(cost_code, budget_type, cca_id, initial_budget_amount, created_by_id, purpose)

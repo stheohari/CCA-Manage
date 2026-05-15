@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Public CCA team0infromation pages.
+# Public CCA team information pages.
 #
 # `#show` renders the CCA overview: description, members with team
 # roles, risk-assessment link, recent activity feed, and (for users

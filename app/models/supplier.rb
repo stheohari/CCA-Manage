@@ -55,7 +55,7 @@ class Supplier < ApplicationRecord
   #
   # @param name [String] the user's typed search prefix
   # @param rows [Integer] how many results to return
-  # @return pActiveRecord::Relation<supplier>] matching active suppliers
+  # @return [ActiveRecord::Relation<Supplier>] matching active suppliers
   def self.search_name(name, rows)
     safe_name = sanitize_sql_like(name.to_s.strip)
     return [] if safe_name.blank?
@@ -69,7 +69,7 @@ class Supplier < ApplicationRecord
       .limit(rows)
   end
 
-  # The most recently updated purchase that used this upplier (REQ-10D).
+  # The most recently updated purchase that used this supplier (REQ-10D).
   # Shown on the supplier detail view to indicate recency of use.
   # Returns nil if no purchase has ever used this supplier.
   #

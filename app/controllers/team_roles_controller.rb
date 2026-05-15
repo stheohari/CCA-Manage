@@ -3,7 +3,7 @@
 # Manages CCA team-role definitions (Student, Finance Officer, Safety
 # Officer, Project Lead, plus any custom roles).
 # Used from the manage_ccas index/show pages to add, edit, or
-# remove reole types that can then be assigned to CCA members.
+# remove role types that can then be assigned to CCA members.
 # Only system administrators can manage these.
 class TeamRolesController < ApplicationController
   before_action :authenticate_user!

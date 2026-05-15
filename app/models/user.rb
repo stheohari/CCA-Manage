@@ -163,7 +163,7 @@ class User < ApplicationRecord
 
   def account_type; end
 
-  # Concatenates first_name and surname for displau in tables and emails.
+  # Concatenates first_name and surname for display in tables and emails.
   #
   # @return [String] "Anna Pakhaliuk"
   def full_name

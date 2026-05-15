@@ -11,7 +11,7 @@
 # `#create` also fires the first ApprovalStep via `Purchase#submit!`.
 # `#show` renders the full purchase detail with timeline, items, and
 #   the role-appropriate action panel.
-# `#edit` and `#update` let the requestor (and onlt the requestor)
+# `#edit` and `#update` let the requestor (and only the requestor)
 #   change fields and items before the request is ordered.
 #
 # Reviewer actions (safety, finance):
@@ -22,8 +22,8 @@
 #
 # Technician actions (at ORDER_APPROVED):
 # `#mark_ordered` closes the request as ORDER_PLACED.
-# `mark_unable_to_order` sends it back to MEE_FINANCE_REVIEW fro
-# alternative-suplier requests via finance.
+# `mark_unable_to_order` sends it back to MEE_FINANCE_REVIEW for
+# alternative-supplier requests via finance.
 #
 # Other actions:
 # `#pending` is the role-aware pending requests list (student sees

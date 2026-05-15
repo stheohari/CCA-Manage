@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Central authorisation rules for the enitre app, used by CanCanCan.
+# Central authorisation rules for the entire app, used by CanCanCan.
 # Every controller calls `authorize!` which consults this class to decide
 # whether the current user can perform the requested action on a resource.
 #
@@ -14,7 +14,7 @@
 # - Student: member of one or more CCAs. Elevated team roles
 #   (finance_officer, safety_officer, project_lead) unlock takeover.
 #   Finance training is required to submit or edit purchases.
-# - Academic LEad: oversees assigned CCAs, view-only..
+# - Academic Lead: oversees assigned CCAs, view-only..
 # - Academic Coordinator: view-only across all CCAs.
 # - Safety Team/Safety Coordinator: equal permissions at the safety
 #   review stage, no tiered access.

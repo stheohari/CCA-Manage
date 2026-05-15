@@ -4,7 +4,7 @@
 # Used from the manage_users staff tab: admins tick/untick the
 # roles they want a user to hold (safety_team, finance_team, etc.)
 # and submit, which routes through `#bulk_update` here.
-# Add.renove iperations run inside a single DB transaction so a
+# Add/remove operations run inside a single DB transaction so a
 # partial update cannot leave a user half-modified.
 class StaffAccessesController < ApplicationController
   before_action :authenticate_user!

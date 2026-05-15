@@ -2,7 +2,7 @@
 
 # Base controller for the whole app.
 # Every other controller inherits from this and gets:
-#   - Session0based SSO authentication via epiCAS (`authenticate_user!`)
+#   - Session-based SSO authentication via epiCAS (`authenticate_user!`)
 #   - The currently-selected CCA loaded into `@user_cca`
 #   - Cache-busting headers so sensitive data is not stored client-side
 #   - A central rescue for CanCan::AccessDenied that flashes a friendly

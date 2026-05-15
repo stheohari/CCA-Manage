@@ -9,8 +9,9 @@
 # Used by CcasController#import_ccas.
 #
 # @note Looks up members via Sheffield LDAP; rows for usernames
-#   that are not in MUSE are skipped an reported back to the
+#   that are not in MUSE are skipped and reported back to the
 #   uploader via NotificationService.
+module CcaImportHelper
   def process_cca_xlsx_file(file)
     xlsx = Roo::Spreadsheet.open(file.path, extension: :xlsx)
     cca = process_cca_info(xlsx.sheet('CCA Overview'))
