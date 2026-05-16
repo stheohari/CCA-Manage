@@ -52,25 +52,28 @@
               %td
                 = supplier.supplier_name
               %td
-                = bootstrap_icon (supplier.trusted ? 'check' : 'x'), class: 'table-icon'
+                = labelled_icon (supplier.trusted ? 'check' : 'x'), label: (supplier.trusted ? 'Trusted supplier' : 'Not a trusted supplier'), class: 'table-icon'
               %td
                 = supplier.comment
               %td
                 .btn-toolbar.flex-nowrap.gap-3.justify-content-center
                   = link_to supplier, 
-                  class: 'table-link table-icon', 
+                  class: 'table-link table-icon',
+                  aria: { label: "View #{supplier.supplier_name}" },
                   data: { turbo_frame: 'remote_modal' } do
-                    = bootstrap_icon('eye-fill')
+                    = decorative_icon('eye-fill')
                   - if can?(:import, Supplier)
                     = link_to edit_supplier_path(supplier, **list_params), 
-                    class: 'table-link table-icon', 
+                    class: 'table-link table-icon',
+                    aria: { label: "Edit #{supplier.supplier_name}" },
                     data: { turbo_frame: 'remote_modal' } do
-                      = bootstrap_icon('pencil-square')
+                      = decorative_icon('pencil-square')
                     = link_to supplier_path(supplier, **list_params), 
-                    class: 'table-link table-icon', 
+                    class: 'table-link table-icon',
+                    aria: { label: "Delete #{supplier.supplier_name}" },
                     data: { confirm: 'Are you sure you want to delete this supplier?', turbo_method: :delete, turbo_frame: '_top' },
                     method: :delete do
-                      = bootstrap_icon('trash-fill')
+                      = decorative_icon('trash-fill')
 
     = render 'shared/pagy_nav'
 

@@ -79,25 +79,24 @@
                           %td.min-last
                             .btn-toolbar.flex-nowrap.gap-3.justify-content-center
                               = link_to manage_cca_path(cca),
-                              class: 'table-link table-icon', 
+                              class: 'table-link table-icon',
+                              aria: { label: "View #{cca.title}" },
                               data: { turbo_frame: 'remote_modal' } do
-                                = bootstrap_icon('eye-fill')
-
+                                = decorative_icon('eye-fill')
                               = link_to edit_manage_cca_path(cca, **list_params),
                               class: 'table-link table-icon',
+                              aria: { label: "Edit #{cca.title}" },
                               data: { turbo_frame: 'remote_modal' } do
-                                = bootstrap_icon 'pencil-square'
-
-                              = link_to manage_ccas_path(cca_lookup: cca.title, tab: 'cca-members'), 
-                              target: '_blank', 
-                              class: 'access-card-link',
-                              rel: 'noopener' do
-                                = bootstrap_icon 'person-fill-gear', class: 'table-link table-icon'
-
+                                = decorative_icon 'pencil-square'
+                              = link_to manage_ccas_path(cca_lookup: cca.title, tab: 'cca-members'),
+                              class: 'table-link table-icon',
+                              aria: { label: "Manage members of #{cca.title}" } do
+                                = decorative_icon 'person-fill-gear'
                               = link_to manage_cca_path(cca, **list_params), 
-                              class: 'table-link table-icon', 
-                              data: { confirm: "Are you sure you want to deactivate this CCA? This will revoke all memberships for that CCA.", turbo_method: :delete, turbo_frame: '_top' } do
-                                = bootstrap_icon 'trash-fill'
+                              class: 'table-link table-icon',
+                              aria: { label: "Delete #{cca.title}" },
+                              data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' } do
+                                = decorative_icon 'trash-fill'
                 
                 = render 'shared/pagy_nav'
 
@@ -449,25 +448,28 @@
                           %td.min-last
                             .btn-toolbar.flex-nowrap.gap-3.justify-content-center
                               = link_to team_role_path(team_role),
-                              class: 'table-link table-icon', 
+                              class: 'table-link table-icon',
+                              aria: { label: "View #{team_role.role_name}" },
                               data: { turbo_frame: 'remote_modal' } do
-                                = bootstrap_icon 'eye-fill'
+                                = decorative_icon 'eye-fill'
 
                               - if team_role.role_name != 'Student' || team_role.role_type != RoleTypeAcademic::STUDENT
                                 = link_to edit_team_role_path(team_role, **list_params),
                                 class: 'table-link table-icon',
+                                aria: { label: "Edit #{team_role.role_name}" },
                                 data: { turbo_frame: 'remote_modal' } do
-                                  = bootstrap_icon 'pencil-square'
+                                  = decorative_icon 'pencil-square'
 
                                 = link_to team_role_path(team_role, **list_params), 
-                                class: 'table-link table-icon', 
+                                class: 'table-link table-icon',
+                                aria: { label: "Delete #{team_role.role_name}" },
                                 data: { confirm: "Are you sure you want to delete this team role? Doing so will set the role of all members who have this role to student.", turbo_method: :delete, turbo_frame: '_top' } do
-                                  = bootstrap_icon 'trash-fill'
+                                  = decorative_icon 'trash-fill'
                               - else
                                 .table-link.table-icon
-                                  = bootstrap_icon 'pencil-square', class: 'disabled'
+                                  = decorative_icon 'pencil-square', class: 'disabled'
                                 .table-link.table-icon
-                                  = bootstrap_icon 'trash-fill', class: 'disabled'
+                                  = decorative_icon 'trash-fill', class: 'disabled'
 
                 
                 = render 'shared/pagy_nav'
