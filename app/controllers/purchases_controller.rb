@@ -47,8 +47,8 @@ class PurchasesController < ApplicationController
     id = params[:id]
     @purchase = Purchase.find_by(id: id)
     if @purchase.nil?
-     not_found
-     return
+      not_found
+      return
     end
     authorize! :read, @purchase
 
@@ -62,7 +62,7 @@ class PurchasesController < ApplicationController
 
       # for every situation except this one case, all steps should be shown
       if @steps.length > 0 && @current_step.pending? && @steps[-1].reviewer_action == ReviewerAction::REQUEST_MORE_INFO
-       @asked_for_changes = true
+        @asked_for_changes = true
       end
 
       # @steps = @steps[...-1]
@@ -1320,22 +1320,23 @@ class PurchasesController < ApplicationController
   end
 
   def notify_stage_reviewers(stage)
-   roles = case stage
-           when Stage::MEE_SAFETY_REVIEW then [RoleMee::SAFETY_TEAM, RoleMee::SAFETY_COORDINATOR]
-           when Stage::MEE_FINANCE_REVIEW then [RoleMee::FINANCE_TEAM, RoleMee::FINANCE_COORDINATOR]
-           else return
-           end
+    roles = case stage
+            when Stage::MEE_SAFETY_REVIEW then [RoleMee::SAFETY_TEAM, RoleMee::SAFETY_COORDINATOR]
+            when Stage::MEE_FINANCE_REVIEW then [RoleMee::FINANCE_TEAM, RoleMee::FINANCE_COORDINATOR]
+            else return
+            end
 
-   reviewers = User.joins(:staff_accesses)
-                   .where(staff_accesses: { role: roles, revoked_at: nil })
-                   .distinct
+    reviewers = User
+                  .joins(:staff_accesses)
+                  .where(staff_accesses: { role: roles, revoked_at: nil })
+                  .distinct
 
-   NotificationService.send_to(
-     users: reviewers,
-     title: 'Purchase Request Returned to Your Stage',
-     message: "A purchase request has been sent back to #{Stage.humanise(stage)} and requires your attention.",
-     priority: Priority::URGENT
-   )
+    NotificationService.send_to(
+      users: reviewers,
+      title: 'Purchase Request Returned to Your Stage',
+      message: "A purchase request has been sent back to #{Stage.humanise(stage)} and requires your attention.",
+      priority: Priority::URGENT
+    )
   end
 
   # Check if the current purchase would cause the CCA to overspend when reviewed.
@@ -1358,7 +1359,8 @@ class PurchasesController < ApplicationController
 
     if overage
       affected_requests = budget.other_pending_requests(@purchase.total_cost)
-      message = "⚠️ Budget Warning: Approving this purchase would cause the budget to be exceeded by £#{format_currency(overage)}."
+      message = "⚠️ Budget Warning: Approving this purchase would cause the budget " \
+                "to be exceeded by £#{format_currency(overage)}."
 
       if affected_requests[:count].positive?
         message += " This would prevent #{affected_requests[:count]} pending request(s) " \
@@ -1381,8 +1383,13 @@ class PurchasesController < ApplicationController
     return unless overage
 
     finance_reviewers = User.joins(:staff_accesses)
-                            .where(staff_accesses: { role: [RoleMee::FINANCE_TEAM, RoleMee::FINANCE_COORDINATOR],
-                                                     revoked_at: nil })
+                            .where(
+                              staff_accesses:
+                                {
+                                  role: [RoleMee::FINANCE_TEAM, RoleMee::FINANCE_COORDINATOR],
+                                  revoked_at: nil
+                                }
+                            )
                             .distinct
 
     NotificationService.send_to(
