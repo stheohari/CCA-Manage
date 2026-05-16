@@ -43,52 +43,52 @@ class PurchasesController < ApplicationController
     { custom_categories: [] }
   ].freeze
 
-def show
- id = params[:id]
- @purchase = Purchase.find_by(id: id)
- if @purchase.nil?
-   not_found
-   return
- end
- authorize! :read, @purchase
+  def show
+    id = params[:id]
+    @purchase = Purchase.find_by(id: id)
+    if @purchase.nil?
+     not_found
+     return
+    end
+    authorize! :read, @purchase
 
- @budget_data = BudgetDatum.find(@purchase.budget.budget_data_id)
- @steps = ApprovalStep.where(purchase_id: id)
- @current_step = nil
- @asked_for_changes = nil
- if @steps.length.positive?
-   @current_step = @steps[-1]
-   @steps = @steps[...-1]
+    @budget_data = BudgetDatum.find(@purchase.budget.budget_data_id)
+    @steps = ApprovalStep.where(purchase_id: id)
+    @current_step = nil
+    @asked_for_changes = nil
+    if @steps.length.positive?
+      @current_step = @steps[-1]
+      @steps = @steps[...-1]
 
-   # for every situation except this one case, all steps should be shown
-   if @steps.length > 0 && @current_step.pending? && @steps[-1].reviewer_action == ReviewerAction::REQUEST_MORE_INFO
-     @asked_for_changes = true
-   end
+      # for every situation except this one case, all steps should be shown
+      if @steps.length > 0 && @current_step.pending? && @steps[-1].reviewer_action == ReviewerAction::REQUEST_MORE_INFO
+       @asked_for_changes = true
+      end
 
-   # @steps = @steps[...-1]
- end
+      # @steps = @steps[...-1]
+    end
 
- @items = @purchase.items.active
- @item_logs = @purchase.item_logs
- @purchase_logs = @purchase.purchase_logs
- @timeline_data = (@item_logs + @purchase_logs + @steps).sort_by(&:updated_at)
- @stages = Stage.values
+    @items = @purchase.items.active
+    @item_logs = @purchase.item_logs
+    @purchase_logs = @purchase.purchase_logs
+    @timeline_data = (@item_logs + @purchase_logs + @steps).sort_by(&:updated_at)
+    @stages = Stage.values
 
- # the legal transitions we can send back to are the ones before our current stage
- # & the total set of legal transitions
- @legal_transitions = []
- @stages.each do |stage|
-   break if stage == @current_step.stage
+    # the legal transitions we can send back to are the ones before our current stage
+    # & the total set of legal transitions
+    @legal_transitions = []
+    @stages.each do |stage|
+      break if stage == @current_step.stage
 
-   @legal_transitions.push stage
- end
- @legal_transitions &= Purchase::TRANSITIONS[@current_step.stage]
+      @legal_transitions.push stage
+    end
+    @legal_transitions &= Purchase::TRANSITIONS[@current_step.stage]
 
- @item_total_cost = @items.reduce(0) { |sum, item| sum + item.total_cost }
- @total_number_items = @items.reduce(0) { |sum, item| sum + item.quantity }
+    @item_total_cost = @items.reduce(0) { |sum, item| sum + item.total_cost }
+    @total_number_items = @items.reduce(0) { |sum, item| sum + item.quantity }
 
- # Check for budget overspend warnings during review stages
- check_and_set_budget_warnings
+    # Check for budget overspend warnings during review stages
+    check_and_set_budget_warnings
 
     respond_to do |format|
       format.html
@@ -463,65 +463,65 @@ def show
   # Approval workflow actions
   # ---------------------------------------------------------------
 
-    # Safety/Finance staff approve a purchase request.
-    # Safety approve -> moves to MEE Finance Review.
-    # Finance approve -> moves to Order Approved.
-    def approve
-      authorize! :approve, @purchase
+  # Safety/Finance staff approve a purchase request.
+  # Safety approve -> moves to MEE Finance Review.
+  # Finance approve -> moves to Order Approved.
+  def approve
+    authorize! :approve, @purchase
 
-      next_stage = determine_next_stage_for_approve(@purchase)
-      @purchase.transition_to!(
-        next_stage: next_stage,
-        reviewer: current_user,
-        action: ReviewerAction::APPROVE,
-        comment: params[:comment].presence
+    next_stage = determine_next_stage_for_approve(@purchase)
+    @purchase.transition_to!(
+      next_stage: next_stage,
+      reviewer: current_user,
+      action: ReviewerAction::APPROVE,
+      comment: params[:comment].presence
+    )
+
+    # Check for budget overspend warnings when transitioning to ORDER_APPROVED
+    check_and_set_finance_approval_warnings(next_stage)
+
+    # Notify finance team if safety approval would cause budget overspend
+    notify_finance_of_budget_overspend(next_stage)
+
+    case next_stage
+    when Stage::MEE_FINANCE_REVIEW
+      finance_reviewers = User.joins(:staff_accesses)
+                              .where(staff_accesses: { role: [RoleMee::FINANCE_TEAM, RoleMee::FINANCE_COORDINATOR],
+                                                       revoked_at: nil })
+                              .distinct
+      NotificationService.send_to(
+        users: finance_reviewers,
+        title: 'Purchase Request Awaiting Finance Review',
+        message: 'A purchase request has passed safety review and requires your review.',
+        priority: Priority::URGENT
       )
-
-      # Check for budget overspend warnings when transitioning to ORDER_APPROVED
-      check_and_set_finance_approval_warnings(next_stage)
-      
-      # Notify finance team if safety approval would cause budget overspend
-      notify_finance_of_budget_overspend(next_stage)
-
-      case next_stage
-      when Stage::MEE_FINANCE_REVIEW
-        finance_reviewers = User.joins(:staff_accesses)
-                                .where(staff_accesses: { role: [RoleMee::FINANCE_TEAM, RoleMee::FINANCE_COORDINATOR],
-                                                         revoked_at: nil })
-                                .distinct
-        NotificationService.send_to(
-          users: finance_reviewers,
-          title: 'Purchase Request Awaiting Finance Review',
-          message: 'A purchase request has passed safety review and requires your review.',
-          priority: Priority::URGENT
-        )
-        NotificationService.send_to(
-          users: @purchase.requestor,
-          title: 'Purchase Request Update',
-          message: 'Your purchase request has passed safety review and is now awaiting finance review.',
-          priority: Priority::NOT_URGENT
-        )
-      when Stage::ORDER_APPROVED
-        technicians = User.joins(:staff_accesses)
-                          .where(staff_accesses: { role: RoleMee::CCA_TECHNICIAN, revoked_at: nil })
-        NotificationService.send_to(
-          users: technicians,
-          title: 'Purchase Request Approved',
-          message: 'A purchase request has been approved and is ready to be ordered.',
-          priority: Priority::URGENT
-        )
-        NotificationService.send_to(
-          users: @purchase.requestor,
-          title: 'Purchase Request Approved',
-          message: 'Your purchase request has been approved and will be ordered shortly.',
-          priority: Priority::NOT_URGENT
-        )
-      end
-
-      redirect_to @purchase, notice: 'Purchase request approved.'
-    rescue ActiveRecord::RecordInvalid, RuntimeError => e
-      redirect_to @purchase, alert: "Could not approve: #{e.message}"
+      NotificationService.send_to(
+        users: @purchase.requestor,
+        title: 'Purchase Request Update',
+        message: 'Your purchase request has passed safety review and is now awaiting finance review.',
+        priority: Priority::NOT_URGENT
+      )
+    when Stage::ORDER_APPROVED
+      technicians = User.joins(:staff_accesses)
+                        .where(staff_accesses: { role: RoleMee::CCA_TECHNICIAN, revoked_at: nil })
+      NotificationService.send_to(
+        users: technicians,
+        title: 'Purchase Request Approved',
+        message: 'A purchase request has been approved and is ready to be ordered.',
+        priority: Priority::URGENT
+      )
+      NotificationService.send_to(
+        users: @purchase.requestor,
+        title: 'Purchase Request Approved',
+        message: 'Your purchase request has been approved and will be ordered shortly.',
+        priority: Priority::NOT_URGENT
+      )
     end
+
+    redirect_to @purchase, notice: 'Purchase request approved.'
+  rescue ActiveRecord::RecordInvalid, RuntimeError => e
+    redirect_to @purchase, alert: "Could not approve: #{e.message}"
+  end
 
   # Safety/Finance staff decline a purchase request.
   # Comment required. Request is permanently closed.
@@ -775,31 +775,28 @@ def show
     end
   end
 
-   private
+  def load_categories
+    @categories = Category.all.map do |value|
+      {
+        value: value,
+        text: Category.humanise(value)
+      }
+    end
 
-   def load_categories
-     @categories = Category.all.map do |value|
-       {
-         value: value,
-         text: Category.humanise(value)
-       }
-     end
-
-     @budgets = if @user_cca
-                  @user_cca.budgets.active.with_current_value.map do |budget|
-                    {
-                      id: budget.id,
-                      cost_code: budget.cost_code,
-                      budget_type: BudgetType.humanise(budget.budget_type),
-                      purpose: budget.purpose,
-                      current_value: budget.current_value,
-                      remaining_budget: budget.remaining_budget
-                    }
-                  end
-                else
-                  []
-                end
-   end
+    @budgets = if @user_cca
+                 @user_cca.budgets.active.with_current_value.map do |budget|
+                   {
+                     id: budget.id,
+                     cost_code: budget.cost_code,
+                     budget_type: BudgetType.humanise(budget.budget_type),
+                     purpose: budget.purpose,
+                     current_value: budget.current_value
+                   }
+                 end
+               else
+                 []
+               end
+  end
 
   def fetch_budget_for_current_user(errors)
     budget_id = integer_param(purchase_field(:budget))
@@ -1341,67 +1338,66 @@ def show
    )
   end
 
-    # Check if the current purchase would cause the CCA to overspend when reviewed.
-    # Sets flash alert if overspend detected.
-    def check_and_set_budget_warnings
-      return if @purchase.budget.nil?
+  # Check if the current purchase would cause the CCA to overspend when reviewed.
+  # Sets flash alert if overspend detected.
+  def check_and_set_budget_warnings
+    return unless @purchase && @purchase.budget
 
-      budget = @purchase.budget
-      @overage = budget.would_overspend?(@purchase.total_cost)
-    end
-
-    # Check if approving a purchase to ORDER_APPROVED would cause budget overspend
-    # and surface warnings about other pending requests that won't fit.
-    def check_and_set_finance_approval_warnings(next_stage)
-      return unless next_stage == Stage::ORDER_APPROVED
-      return if @purchase.budget.nil?
-
-      budget = @purchase.budget
-      overage = budget.would_overspend?(@purchase.total_cost)
-
-      if overage
-        affected_requests = budget.other_pending_requests(@purchase.total_cost)
-        message = "⚠️ Budget Warning: Approving this purchase would cause the budget to be exceeded by £#{format_currency(overage)}."
-
-        if affected_requests[:count].positive?
-          message += " This would prevent #{affected_requests[:count]} pending request(s) " \
-                     "(total: £#{format_currency(affected_requests[:total])}) from fitting in the remaining budget."
-        end
-
-        flash[:warning] = message
-      end
-    end
-
-    # Send notification to finance staff if a safety-approved purchase would cause budget overspend
-    # This alerts finance reviewers to the budget impact of the safety team's approval
-    def notify_finance_of_budget_overspend(next_stage)
-      return unless next_stage == Stage::MEE_FINANCE_REVIEW
-      return unless @purchase && @purchase.budget
-
-      budget = @purchase.budget
-      overage = budget.would_overspend?(@purchase.total_cost)
-
-      return unless overage
-
-      finance_reviewers = User.joins(:staff_accesses)
-                              .where(staff_accesses: { role: [RoleMee::FINANCE_TEAM, RoleMee::FINANCE_COORDINATOR],
-                                                       revoked_at: nil })
-                              .distinct
-
-      NotificationService.send_to(
-        users: finance_reviewers,
-        title: "⚠️ Budget Alert: Overspend Risk on Purchase #{@purchase.brief_description}",
-        message: "A purchase request (#{@purchase.brief_description.truncate(50)}) approved by safety will cause " \
-                 "the CCA's budget to overspend by £#{format_currency(overage)} if financial approval is granted. " \
-                 "Remaining budget available: £#{format_currency(budget.remaining_budget)}",
-        priority: Priority::HIGH
-      )
-    end
-
-    # Format a numeric value as currency string
-    def format_currency(value)
-      return '0.00' if value.nil? || value.zero?
-      sprintf('%.2f', value)
-    end
-
+    budget = @purchase.budget
+    @overage = budget.would_overspend?(@purchase.total_cost)
   end
+
+  # Check if approving a purchase to ORDER_APPROVED would cause budget overspend
+  # and surface warnings about other pending requests that won't fit.
+  def check_and_set_finance_approval_warnings(next_stage)
+    return unless next_stage == Stage::ORDER_APPROVED
+    return unless @purchase && @purchase.budget
+
+    budget = @purchase.budget
+    overage = budget.would_overspend?(@purchase.total_cost)
+
+    if overage
+      affected_requests = budget.other_pending_requests(@purchase.total_cost)
+      message = "⚠️ Budget Warning: Approving this purchase would cause the budget to be exceeded by £#{format_currency(overage)}."
+
+      if affected_requests[:count].positive?
+        message += " This would prevent #{affected_requests[:count]} pending request(s) " \
+                   "(total: £#{format_currency(affected_requests[:total])}) from fitting in the remaining budget."
+      end
+
+      flash[:warning] = message
+    end
+  end
+
+  # Send notification to finance staff if a safety-approved purchase would cause budget overspend
+  # This alerts finance reviewers to the budget impact of the safety team's approval
+  def notify_finance_of_budget_overspend(next_stage)
+    return unless next_stage == Stage::MEE_FINANCE_REVIEW
+    return unless @purchase && @purchase.budget
+
+    budget = @purchase.budget
+    overage = budget.would_overspend?(@purchase.total_cost)
+
+    return unless overage
+
+    finance_reviewers = User.joins(:staff_accesses)
+                            .where(staff_accesses: { role: [RoleMee::FINANCE_TEAM, RoleMee::FINANCE_COORDINATOR],
+                                                     revoked_at: nil })
+                            .distinct
+
+    NotificationService.send_to(
+      users: finance_reviewers,
+      title: "⚠️ Budget Alert: Overspend Risk on Purchase #{@purchase.brief_description}",
+      message: "A purchase request (#{@purchase.brief_description.truncate(50)}) approved by safety will cause " \
+               "the CCA's budget to overspend by £#{format_currency(overage)} if financial approval is granted. " \
+               "Remaining budget available: £#{format_currency(budget.remaining_budget)}",
+      priority: Priority::HIGH
+    )
+  end
+
+  # Format a numeric value as currency string
+  def format_currency(value)
+    return '0.00' if value.nil? || value.zero?
+    sprintf('%.2f', value)
+  end
+end
