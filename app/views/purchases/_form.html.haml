@@ -121,6 +121,8 @@
               - selected_categories = Array(item[:categories]).map(&:to_s)
               .tab-pane.fade{ role: 'tabpanel', class: index == 1 ? 'active show' : '', id: "id#{index}" }
                 .item-panel{ id: "item-panel-#{index}" }
+                  - if item[:id].present?
+                    = hidden_field_tag "item_#{index}[id]", item[:id]
                   .form-row
                     .form-column
                       %label{ for: "description_#{index}" } Brief Item Description:
