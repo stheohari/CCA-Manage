@@ -131,16 +131,22 @@
                           %label.btn{for: "item_#{index}_#{category}"}
                             = Category.humanise(category)
 
-                  - show_custom = selected_categories.include?(Category::OTHER)
-                  .form-row.custom-category-row{ id: "custom_category_row_#{index}", style: (show_custom ? nil : 'display: none;') }
+                  .form-row
                     .form-column
-                      %label{ for: "custom_category_#{index}" } Custom category (optional):
-                      %input.form-input-sm{ type: 'text',
-                                            name: "item_#{index}[custom_category]",
-                                            id: "custom_category_#{index}",
-                                            placeholder: "Describe the category that doesn't fit the predefined list",
-                                            value: item[:custom_category].to_s,
-                                            maxlength: 50 }
+                      %label{ for: "custom_category_input_#{index}" } Custom categories (optional):
+                      .custom-category-field{ id: "custom_category_field_#{index}" }
+                        .custom-category-chips{ id: "custom_category_chips_#{index}" }
+                          - Array(item[:custom_categories]).each do |custom|
+                            %span.custom-category-chip
+                              %span.chip-label= custom
+                              %button.chip-remove{ type: 'button', aria: { label: "Remove #{custom}" } } ×
+                              %input{ type: 'hidden', name: "item_#{index}[custom_categories][]", value: custom }
+                        %input.form-input-sm.custom-category-entry{ type: 'text',
+                                              id: "custom_category_input_#{index}",
+                                              data: { index: index },
+                                              placeholder: 'Type a category and press Enter',
+                                              maxlength: 50 }
+                        %small.text-muted Press Enter or comma to add. Custom categories show alongside the predefined ones.
 
                   .form-row
                     .form-column

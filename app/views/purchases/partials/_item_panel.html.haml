@@ -8,18 +8,17 @@
     %p
       %span.text-muted.small Product Code:
       %code.bg-body-secondary.rounded-2.p-1= item.product_code
-    - predefined_categories = item.item_categories.active
-    - custom_label = item.custom_category.presence
-    - visible_predefined_categories = custom_label ? predefined_categories.reject { |ic| ic.category == Category::OTHER } : predefined_categories
-    - if visible_predefined_categories.any? || custom_label
+    - predefined_categories = item.item_categories.active.predefined
+    - custom_categories = item.item_categories.active.custom
+    - if predefined_categories.any? || custom_categories.any?
       %p
         = bootstrap_icon 'tag', class: 'text-muted small'
-        - visible_predefined_categories.each do |item_category|
+        - predefined_categories.each do |item_category|
           %span.bg-secondary.text-white.fw-bold.rounded-2.small.p-1.me-1
-            = Category.humanise(item_category.category)
-        - if custom_label
-          %span.bg-secondary.text-white.fw-bold.rounded-2.small.p-1.me-1
-            = custom_label
+            = item_category.display_name
+        - custom_categories.each do |item_category|
+          %span.category-custom.fw-bold.rounded-2.small.p-1.me-1
+            = item_category.display_name
     %hr
     .item-container
       .row
