@@ -1,0 +1,50 @@
+# frozen_string_literal: true
+
+# Worth noting that the "method could produce NoMethodError" is handled
+# the controller, rather than here
+
+wb = xlsx_package.workbook
+
+wb.add_worksheet(name: 'Overview') do |sheet|
+  sheet.add_row [
+    'CCA Title',
+    'Total Requests',
+    'Total Approved',
+    'Total Declined',
+    'Total Withdrawn',
+    'Total Spend'
+  ]
+
+  Cca.active.each do |cca|
+    sheet.add_row [
+      cca.title,
+      cca.purchases.size, # is total requests
+      cca.purchases.completed.count, # all successful
+      # get the amount of declined requests for this CCA
+      # copied and modified from the dashboard controller
+      ApprovalStep.joins(:purchase).where(
+        id: Purchase.select(:approval_step_id),
+        reviewer_action: ReviewerAction::DECLINE,
+        purchases: { cca_id: cca.id }
+      ).count,
+
+      # total withdrawn, unsure if useful, but I found it, so I'll use it
+      ApprovalStep.joins(:purchase).where(
+        id: Purchase.select(:approval_step_id),
+        reviewer_action: ReviewerAction::WITHDRAW,
+        purchases: { cca_id: cca.id }
+      ).count,
+
+      # once again copied from the dashboard with minor modifications, i don't
+      # really know how to get the results any other way
+      Purchase.joins(:items, :current_step)
+              .merge(ApprovalStep.completed)
+              .where(items: { discarded_at: nil })
+              .group(:cca_id)
+              .sum(<<~SQL.squish)
+                items.quantity * items.unit_cost *
+                CASE WHEN items.vat_included THEN 1.0 ELSE 1.2 END
+              SQL
+    ]
+  end
+end

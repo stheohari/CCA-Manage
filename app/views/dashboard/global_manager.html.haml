@@ -1,3 +1,11 @@
+- content_for :extra_icons do
+  = link_to global_manager_dashboard_index_path(format: :xlsx), data: { turbo_frame: 'remote_modal' }, id: 'export-btn',
+  class: 'sliding-container' do
+    .icon-btn
+      = bootstrap_icon 'download'
+    .span-container
+      %span Export
+
 .page-header-container
   = render 'shared/page_header', title: "Welcome back, #{current_user.first_name}.",
       small_text: 'Cross-CCA summary of budgets, requests, and spend across all CCAs.'

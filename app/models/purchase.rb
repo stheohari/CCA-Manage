@@ -14,7 +14,7 @@
 #  untrusted_supplier_reason :string
 #  created_at                :datetime         not null
 #  updated_at                :datetime         not null
-#  approval_step_id          :bigint
+#  appd          :bigint
 #  budget_id                 :bigint           not null
 #  cca_id                    :bigint           not null
 #  escalated_by_id           :bigint

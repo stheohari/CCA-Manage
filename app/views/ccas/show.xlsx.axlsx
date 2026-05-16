@@ -14,7 +14,11 @@ end
 
 wb.add_worksheet(name: 'Roles') do |sheet|
   sheet.add_row ['Role Title', 'Role Type']
-  # TODO: role type lookup for the CCA...
+
+  AcademicAccess.where(cca_id: @cca.id).find_each do |access|
+    tr = TeamRole.where(id: access.id)
+    sheet.add_row [tr.role_name, tr.role_type]
+  end
 end
 
 # Don't allow a member of staff to export the budget data from a CCA if

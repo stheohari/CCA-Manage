@@ -6,15 +6,15 @@
           .p-1
             %h1.modal-title.d-flex.flex-row.gap-2
               #{@cca.title}
-            = link_to cca_path(@cca), 
-                target: '_blank', 
+            = link_to cca_path(@cca),
+                target: '_blank',
                 class: 'access-card-link d-flex align-items-center',
                 rel: 'noopener' do
               = bootstrap_icon 'link', class: 'icon'
             %p
               Showing information about this CCA.
           %button.btn-close{ type: 'button', data: { bs_dismiss: 'modal' }, aria: { label: 'Close' } }
-  
+
         .modal-body
           .row.g-4
 
@@ -28,19 +28,19 @@
                 .card-body
                   %ul.list-group.list-group-flush
                     %li.list-group-item
-                      %span.list-title 
+                      %span.list-title
                         Title
                       %span.list-info
                         = @cca.title
 
                     %li.list-group-item
-                      %span.list-title 
+                      %span.list-title
                         Description
                       %span.list-info
                         = @cca.description
 
                     %li.list-group-item
-                      %span.list-title 
+                      %span.list-title
                         Risk Assessment URL
                       %span.list-info
                         = link_to @cca.risk_assessment_url, target: '_blank', class: 'access-card-link d-flex align-items-center', rel: 'noopener' do
@@ -48,13 +48,13 @@
                           Link to risk assessment
 
                     %li.list-group-item
-                      %span.list-title 
+                      %span.list-title
                         Date Created
                       %span.list-info
                         = get_datetime_numerical(@cca.created_at)
 
                     %li.list-group-item
-                      %span.list-title 
+                      %span.list-title
                         Date Updated
                       %span.list-info
                         = get_datetime_numerical(@cca.updated_at)
@@ -68,14 +68,14 @@
 
                 .card-body.py-0
                   .mt-1
-                    = link_to manage_ccas_path(cca_lookup: @cca.title, tab: 'cca-members'), 
-                      target: '_blank', 
+                    = link_to manage_ccas_path(cca_lookup: @cca.title, tab: 'cca-members'),
+                      target: '_blank',
                       class: 'access-card-link',
                       rel: 'noopener' do
                       Manage Memberships
                       = bootstrap_icon 'box-arrow-right', class: 'icon ms-2'
 
-                  %ul.list-group.list-group-flush.modal-scroll     
+                  %ul.list-group.list-group-flush.modal-scroll
                     %li.list-group-item
                       %span.list-title
                       - if @cca.academic_accesses.active.size > 0
