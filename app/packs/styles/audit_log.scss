@@ -1,0 +1,22 @@
+
+
+.audit-table td:nth-last-child(2), th:nth-last-child(2) {
+  border: none !important;
+}
+//.audit-table td, th {
+//  border: none !important;
+//}
+.expand-changes-btn:hover .text-secondary {
+  text-decoration: underline;
+}
+.expand-changes-btn:hover {
+  background-color: #00000010 !important;
+}
+
+.collapse-icon {
+  transition: transform .3s ease-in-out;
+}
+
+.expand-changes-btn:not(.collapsed) .collapse-icon {
+  transform: rotate(90deg);
+}

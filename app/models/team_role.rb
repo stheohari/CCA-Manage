@@ -67,12 +67,13 @@ class TeamRole < ApplicationRecord
   def log_created
     AuditLog.create!(
       occurred_at: Time.zone.now,
-      description: "Role #{role_name} was created with type #{RoleTypeAcademic.humanise(role_type)}",
+      description: "Academic role was created",
       actor_name: Current.user&.username || "System",
       actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
       actor_id: Current.user&.id,
       action: "CREATE",
       importance: "MEDIUM",
+      associated: {primary: {role: role_name}, role_type: RoleTypeAcademic.humanise(role_type)},
       effects: {role: id},
       data: {},
       )
@@ -81,12 +82,13 @@ class TeamRole < ApplicationRecord
   def log_destroyed
     AuditLog.create!(
       occurred_at: Time.zone.now,
-      description: "Role #{role_name} was deleted",
+      description: "Academic role was deleted",
       actor_name: Current.user&.username || "System",
       actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
       actor_id: Current.user&.id,
       action: "DELETE",
       importance: "MEDIUM",
+      associated: {primary: {role: role_name}},
       effects: {role: id},
       data: {},
       )
@@ -97,12 +99,13 @@ class TeamRole < ApplicationRecord
       old_type, new_type = saved_change_to_role_type
       AuditLog.create!(
         occurred_at: Time.zone.now,
-        description: "Role #{role_name}'s type was changed",
+        description: "Academic role's type was changed",
         actor_name: Current.user&.username || "System",
         actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
         actor_id: Current.user&.id,
         action: "UPDATE",
         importance: "MEDIUM",
+        associated: {primary: {role: role_name}},
         effects: {role: id},
         data: {role_type: {from: RoleTypeAcademic.humanise(old_type), to: RoleTypeAcademic.humanise(new_type)}},
         )
@@ -111,12 +114,13 @@ class TeamRole < ApplicationRecord
       old_name, new_name = saved_change_to_role_name
       AuditLog.create!(
         occurred_at: Time.zone.now,
-        description: "Role #{old_name}'s name was changed to #{new_name}",
+        description: "Academic role's name was changed",
         actor_name: Current.user&.username || "System",
         actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
         actor_id: Current.user&.id,
         action: "UPDATE",
         importance: "LOW",
+        associated: {primary: {role: role_name}},
         effects: {role: id},
         data: {role_name: {from: old_name, to: new_name}},
         )

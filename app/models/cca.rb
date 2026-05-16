@@ -111,12 +111,13 @@ class Cca < ApplicationRecord
   def log_created
     AuditLog.create!(
       occurred_at: Time.zone.now,
-      description: "CCA '#{self.title}' was created",
+      description: "CCA was created",
       actor_name: Current.user&.username || "System",
       actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
       actor_id: Current.user&.id,
       action: "CREATE",
       importance: "MEDIUM",
+      associated: {primary: {cca: self.title}},
       effects: {cca: self.id },
       data: {},
       )
@@ -125,12 +126,13 @@ class Cca < ApplicationRecord
   def log_destroyed
     AuditLog.create!(
       occurred_at: Time.zone.now,
-      description: "CCA #{self.title} was deleted",
+      description: "CCA was deleted",
       actor_name: Current.user&.username || "System",
       actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
       actor_id: Current.user&.id,
       action: "DELETE",
       importance: "HIGH",
+      associated: {primary: {cca: self.title}},
       effects: {cca: self.id},
       data: {},
       )
@@ -141,12 +143,13 @@ class Cca < ApplicationRecord
       old_title, new_title = saved_change_to_title
       AuditLog.create!(
         occurred_at: Time.zone.now,
-        description: "CCA '#{old_title}' name was changed",
+        description: "CCA's name was changed",
         actor_name: Current.user&.username || "System",
         actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
         actor_id: Current.user&.id,
         action: "UPDATE",
         importance: "MEDIUM",
+        associated: {primary: {cca: old_title}},
         effects: {cca: self.id},
         data: {name: {from: old_title, to: new_title}},
         )
@@ -155,12 +158,13 @@ class Cca < ApplicationRecord
       old_description, new_description = saved_change_to_description
       AuditLog.create!(
         occurred_at: Time.zone.now,
-        description: "CCA '#{self.title}' description was changed",
+        description: "CCA's description was changed",
         actor_name: Current.user&.username || "System",
         actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
         actor_id: Current.user&.id,
         action: "UPDATE",
         importance: "LOW",
+        associated: {primary: {cca: self.title}},
         effects: {cca: self.id},
         data: {description: {from: old_description, to: new_description}},
         )
@@ -169,12 +173,13 @@ class Cca < ApplicationRecord
       old_url, new_url = saved_change_to_risk_assessment_url
       AuditLog.create!(
         occurred_at: Time.zone.now,
-        description: "CCA '#{self.title}' risk assessment was changed",
+        description: "CCA's risk assessment was changed",
         actor_name: Current.user&.username || "System",
         actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
         actor_id: Current.user&.id,
         action: "UPDATE",
         importance: "LOW",
+        associated: {primary: {cca: self.title}},
         effects: {cca: self.id},
         data: {risk_assessment_url: {from: old_url, to: new_url}},
         )

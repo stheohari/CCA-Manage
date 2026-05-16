@@ -48,12 +48,13 @@ class UserNotification < ApplicationRecord
   def log_created
     AuditLog.create!(
       occurred_at: Time.zone.now,
-      description: "Notification '#{self.notification.title}' was sent to user #{self.receiver.username}",
+      description: "Notification was sent to user",
       actor_name: "System",
       actor_type: "SYSTEM",
       actor_id: nil,
       action: "CREATE",
       importance: "LOW",
+      associated: {primary: {notification: self.notification.title}, user: self.receiver.username},
       effects: {user: self.receiver_id},
       data: {},
       )
@@ -69,12 +70,13 @@ class UserNotification < ApplicationRecord
     end
     AuditLog.create!(
       occurred_at: Time.zone.now,
-      description: "Notification '#{self.notification.title}' was read by to user #{self.receiver.username}",
+      description: "Notification was read by to user",
       actor_name: self.receiver.username || "System",
       actor_type: receiver_type,
       actor_id: self.receiver_id,
       action: "DELETE",
       importance: "LOW",
+      associated: {primary: {notification: self.notification.title}, user: self.receiver.username},
       effects: {user: self.receiver_id},
       data: {},
       )

@@ -117,12 +117,13 @@ class Budget < ApplicationRecord
   def log_created
     AuditLog.create!(
       occurred_at: Time.zone.now,
-      description: "Budget '#{cost_code}' was created for CCA #{self.cca.title}",
+      description: "Budget was created",
       actor_name: Current.user&.username || "System",
       actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
       actor_id: Current.user&.id,
       action: "CREATE",
       importance: "MEDIUM",
+      associated: {primary: {budget: cost_code}, cca: self.cca.title},
       effects: {budget: self.id, cca: self.cca.id},
       data: {},
       )
@@ -131,12 +132,13 @@ class Budget < ApplicationRecord
   def log_destroyed
     AuditLog.create!(
       occurred_at: Time.zone.now,
-      description: "Budget '#{self.cost_code}' was deleted from CCA #{self.cca.id}",
+      description: "Budget was deleted",
       actor_name: Current.user&.username || "System",
       actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
       actor_id: Current.user&.id,
       action: "DELETE",
       importance: "MEDIUM",
+      associated: {primary: {budget: cost_code}, cca: self.cca.title},
       effects: {cca: self.cca.id, budget: self.id},
       data: {},
       )
@@ -147,12 +149,13 @@ class Budget < ApplicationRecord
       old_purpose, new_purpose = saved_change_to_purpose
       AuditLog.create!(
         occurred_at: Time.zone.now,
-        description: "Budget '#{self.cost_code}' purpose was changed",
+        description: "Budget's purpose was changed",
         actor_name: Current.user&.username || "System",
         actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
         actor_id: Current.user&.id,
         action: "UPDATE",
         importance: "LOW",
+        associated: {primary: {budget: cost_code}, cca: self.cca.title},
         effects: {budget: self.id, cca: self.cca.id},
         data: {purpose: {from: old_purpose, to: new_purpose}},
         )
@@ -162,14 +165,16 @@ class Budget < ApplicationRecord
       budget_data = BudgetDatum.where(id: [old_budget_data_id, new_budget_data_id]).index_by(&:id)
       AuditLog.create!(
         occurred_at: Time.zone.now,
-        description: "Budget '#{self.cost_code}' total amount was updated",
+        description: "Budget's total amount was changed",
         actor_name: budget_data[new_budget_data_id]&.changer&.username || "System",
         actor_type: budget_data[new_budget_data_id]&.changer&.active_staff_accesses&.first&.role || "SYSTEM",
         actor_id: budget_data[new_budget_data_id]&.changer_id,
         action: "UPDATE",
         importance: "LOW",
+        associated: {primary: {budget: cost_code}, cca: self.cca.title},
         effects: {budget: self.id},
-        data: {amount: {from: budget_data[old_budget_data_id]&.value, to: budget_data[new_budget_data_id]&.value},
+        data: {amount: {from: ActionController::Base.helpers.number_to_currency(budget_data[old_budget_data_id]&.value, unit: "£"),
+                        to: ActionController::Base.helpers.number_to_currency(budget_data[new_budget_data_id]&.value, unit: "£")},
                comment: budget_data[new_budget_data_id].comment}.compact_blank,
         )
     end

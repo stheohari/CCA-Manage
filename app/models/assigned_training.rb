@@ -89,12 +89,13 @@ class AssignedTraining < ApplicationRecord
     if self.completed?
       AuditLog.create!(
         occurred_at: Time.zone.now,
-        description: "User #{self.user.username} was assigned a completed training '#{self.training_module.title}'",
+        description: "User was assigned a completed training",
         actor_name: self.creator.username || "System",
         actor_type: self.creator.active_staff_accesses&.first&.role || "SYSTEM",
         actor_id: self.creator.id,
         action: "CREATE",
         importance: "MEDIUM",
+        associated: {primary: {user: self.user.username}, training: self.training_module.title},
         # you should be able to find this log by both the user assigned and the marker
         effects: { training: training_id, user: [self.user_id, self.marker_id] },
         data: {},
@@ -102,12 +103,13 @@ class AssignedTraining < ApplicationRecord
     else
       AuditLog.create!(
         occurred_at: Time.zone.now,
-        description: "User #{self.user.username} was assigned training '#{self.training_module.title}' to complete",
+        description: "User was assigned training to complete",
         actor_name: self.creator.username || "System",
         actor_type: self.creator.active_staff_accesses&.first&.role || "SYSTEM",
         actor_id: self.creator.id,
         action: "CREATE",
         importance: "LOW",
+        associated: {primary: {user: self.user.username}, training: self.training_module.title},
         effects: { training: training_id, user: self.user_id },
         data: {},
       )
@@ -117,12 +119,13 @@ class AssignedTraining < ApplicationRecord
   def log_destroyed
     AuditLog.create!(
       occurred_at: Time.zone.now,
-      description: "User #{self.user.username}'s training '#{self.training_module.title}' was removed",
+      description: "User's training was removed",
       actor_name: Current.user&.username || "System",
       actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
       actor_id: Current.user&.id,
       action: "DELETE",
       importance: "LOW",
+      associated: {primary: {user: self.user.username}, training: self.training_module.title},
       effects: { training: training_id, user: self.user_id },
       data: {},
     )
@@ -132,12 +135,13 @@ class AssignedTraining < ApplicationRecord
     return unless saved_change_to_completed_at?
     AuditLog.create!(
       occurred_at: Time.zone.now,
-      description: "User #{self.user.username}'s training '#{self.training_module.title}' was marked as completed by #{self.marker&.username}",
+      description: "User's training was marked as completed",
       actor_name: Current.user&.username || "System",
       actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
       actor_id: Current.user&.id,
       action: "UPDATE",
       importance: "MEDIUM",
+      associated: {primary: {user: self.user.username}, marker: self.marker&.username, training: self.training_module.title},
       effects: { training: training_id, user: [user_id, marker_id]},
       data: {},
     )

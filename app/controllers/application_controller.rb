@@ -81,7 +81,6 @@ class ApplicationController < ActionController::Base
       clean_query = params[:search_query].delete(' ')
       base_filters[ransack_key] = [raw_query, clean_query].uniq
     end
-
     base_filters
   end
 end

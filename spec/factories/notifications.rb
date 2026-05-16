@@ -6,7 +6,7 @@
 #  id         :bigint           not null, primary key
 #  cleared    :boolean          default(FALSE)
 #  message    :string           not null
-#  priority   :string           default("not_urgent"), not null
+#  priority   :string           default("medium"), not null
 #  title      :string           not null
 #  created_at :datetime         not null
 #  updated_at :datetime         not null

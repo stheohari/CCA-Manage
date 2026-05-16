@@ -397,13 +397,14 @@ class Purchase < ApplicationRecord
   def log_created
     AuditLog.create!(
       occurred_at: Time.zone.now,
-      description: "Purchase '#{self.brief_description}' for CCA '#{self.cca.title}' has been created",
+      description: "Purchase has been created",
       actor_name: self.requestor&.username || "System",
       actor_type: self.requestor&.active_academic_accesses&.
         find_by(cca_id: self.cca_id)&.team_role.role_type || "SYSTEM",
       actor_id: self.requestor_id,
       action: "CREATE",
       importance: "LOW",
+      associated: {primary: {purchase: self.brief_description}, cca: self.cca.title},
       effects: {user: self.requestor_id, cca: self.cca_id, purchase: self.id,
                 supplier: self.supplier_id, budget: self.budget_id},
       data: {},
@@ -418,12 +419,13 @@ class Purchase < ApplicationRecord
       old_purpose, new_purpose = saved_change_to_purpose
       AuditLog.create!(
         occurred_at: Time.zone.now,
-        description: "Purchase '#{self.brief_description}' for CCA '#{self.cca.title}' purpose was changed",
+        description: "Purchase purpose was changed",
         actor_name: Current.user&.username || "System",
         actor_type: Current.user&.staff_accesses&.first&.role || "SYSTEM",
         actor_id: Current.user&.id,
         action: "UPDATE",
         importance: "LOW",
+        associated: {primary: {purchase: self.brief_description}, cca: self.cca.title},
         effects: {user: self.requestor_id, purchase: self.id},
         data: {purpose: {from: old_purpose, to: new_purpose}},
         )
@@ -433,12 +435,13 @@ class Purchase < ApplicationRecord
       old_description, new_description = saved_change_to_brief_description
       AuditLog.create!(
         occurred_at: Time.zone.now,
-        description: "Purchase '#{old_description}' for CCA '#{self.cca.title}' title was changed",
+        description: "Purchase title was changed",
         actor_name: Current.user&.username || "System",
         actor_type: Current.user&.staff_accesses&.first&.role || "SYSTEM",
         actor_id: Current.user&.id,
         action: "UPDATE",
         importance: "LOW",
+        associated: {primary: {purchase: self.brief_description}, cca: self.cca.title},
         effects: {user: self.requestor_id, purchase: self.id},
         data: {description: {from: old_description, to: new_description}},
         )
@@ -448,12 +451,13 @@ class Purchase < ApplicationRecord
       old_url, new_url = saved_change_to_risk_assessment_url
       AuditLog.create!(
         occurred_at: Time.zone.now,
-        description: "Purchase '#{self.brief_description}' for CCA '#{self.cca.title}' risk assessment was changed",
+        description: "Purchase risk assessment was changed",
         actor_name: Current.user&.username || "System",
         actor_type: Current.user&.staff_accesses&.first&.role || "SYSTEM",
         actor_id: Current.user&.id,
         action: "UPDATE",
         importance: "LOW",
+        associated: {primary: {purchase: self.brief_description}, cca: self.cca.title},
         effects: {user: self.requestor_id, purchase: self.id},
         data: {risk_assessment: {from: old_url, to: new_url}},
         )
@@ -463,12 +467,13 @@ class Purchase < ApplicationRecord
       old_url, new_url = saved_change_to_technical_file_url
       AuditLog.create!(
         occurred_at: Time.zone.now,
-        description: "Purchase '#{self.brief_description}' for CCA '#{self.cca.title}' technical file was changed",
+        description: "Purchase technical file was changed",
         actor_name: Current.user&.username || "System",
         actor_type: Current.user&.staff_accesses&.first&.role || "SYSTEM",
         actor_id: Current.user&.id,
         action: "UPDATE",
         importance: "LOW",
+        associated: {primary: {purchase: self.brief_description}, cca: self.cca.title},
         effects: {user: self.requestor_id, purchase: self.id},
         data: {technical_file: {from: old_url, to: new_url}},
         )
@@ -478,12 +483,13 @@ class Purchase < ApplicationRecord
       old_reason, new_reason = saved_change_to_untrusted_supplier_reason
       AuditLog.create!(
         occurred_at: Time.zone.now,
-        description: "Purchase '#{self.brief_description}' for CCA ''#{self.cca.title}' untrusted supplier reason was changed",
+        description: "Purchase untrusted supplier reason was changed",
         actor_name: Current.user&.username || "System",
         actor_type: Current.user&.staff_accesses&.first&.role || "SYSTEM",
         actor_id: Current.user&.id,
         action: "UPDATE",
         importance: "LOW",
+        associated: {primary: {purchase: self.brief_description}, cca: self.cca.title},
         effects: {user: self.requestor_id, purchase: self.id, supplier: self.supplier_id},
         data: {untrusted_supplier_reason: {from: old_reason, to: new_reason}},
         )
@@ -494,12 +500,13 @@ class Purchase < ApplicationRecord
       suppliers = Supplier.where(id: [old_supplier_id, new_supplier_id]).index_by(&:id)
       AuditLog.create!(
         occurred_at: Time.zone.now,
-        description: "Purchase '#{self.brief_description}' for CCA '#{self.cca.title}' supplier was changed",
+        description: "Purchase supplier was changed",
         actor_name: Current.user&.username || "System",
         actor_type: Current.user&.staff_accesses&.first&.role || "SYSTEM",
         actor_id: Current.user&.id,
         action: "UPDATE",
         importance: "LOW",
+        associated: {primary: {purchase: self.brief_description}, cca: self.cca.title},
         effects: {user: self.requestor_id, purchase: self.id, supplier: [old_supplier_id, new_supplier_id]},
         data: {supplier: {
           from: "#{suppliers[old_supplier_id].supplier_name} (#{suppliers[old_supplier_id].supplier_code})",
@@ -512,12 +519,13 @@ class Purchase < ApplicationRecord
       budgets = Budget.where(id: [old_budget_id, new_budget_id]).index_by(&:id)
       AuditLog.create!(
         occurred_at: Time.zone.now,
-        description: "Purchase '#{self.brief_description}' for CCA '#{self.cca.title}' budget was changed",
+        description: "Purchase budget was changed",
         actor_name: Current.user&.username || "System",
         actor_type: Current.user&.staff_accesses&.first&.role || "SYSTEM",
         actor_id: Current.user&.id,
         action: "UPDATE",
         importance: "LOW",
+        associated: {primary: {purchase: self.brief_description}, cca: self.cca.title},
         effects: {user: self.requestor_id, purchase: self.id, budget: [old_budget_id, new_budget_id]},
         data: {budget: {
           from: "#{budgets[old_budget_id].cost_code}",
@@ -528,12 +536,13 @@ class Purchase < ApplicationRecord
     if saved_change_to_requestor_id?
       AuditLog.create!(
         occurred_at: Time.zone.now,
-        description: "Purchase '#{self.brief_description}' for CCA '#{self.cca.title}' was taken over",
+        description: "Purchase was taken over",
         actor_name: self.requestor.username || "System",
         actor_type: self.requestor.active_academic_accesses&.first&.team_role.role_type || "SYSTEM",
         actor_id: self.requestor.id,
         action: "UPDATE",
         importance: "LOW",
+        associated: {primary: {purchase: self.brief_description}, cca: self.cca.title},
         effects: {user: [self.requestor_id, self.previous_requestor_id].compact, purchase: self.id},
         data: {requestor: {from: self.previous_requestor.username, to: self.requestor.username}},
         )
@@ -549,12 +558,13 @@ class Purchase < ApplicationRecord
       end
       AuditLog.create!(
         occurred_at: Time.zone.now,
-        description: "Purchase '#{self.brief_description}' for CCA '#{self.cca.title}' was escalated",
+        description: "Purchase was escalated",
         actor_name: self.escalated_by.username || "System",
         actor_type: escalator_type,
         actor_id: self.escalated_by&.id,
         action: "UPDATE",
         importance: "MEDIUM",
+        associated: {primary: {purchase: self.brief_description}, cca: self.cca.title},
         effects: {user: [self.requestor_id, self.escalated_by_id].uniq, purchase: self.id},
         # presumed to only ever go from nil to value, can change
         data: {escalator: {from: nil, to: self.escalated_by_id}},

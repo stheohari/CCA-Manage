@@ -285,12 +285,13 @@ class User < ApplicationRecord
   def log_created
     AuditLog.create!(
       occurred_at: Time.zone.now,
-      description: "User #{self.username} was created",
+      description: "User was created",
       actor_name: "System",
       actor_type: "SYSTEM",
       actor_id: nil,
       action: "CREATE",
       importance: "LOW",
+      associated: {primary: {user: self.username}},
       effects: {user: self.id},
       data: {},
     )
@@ -299,12 +300,13 @@ class User < ApplicationRecord
   def log_destroyed
     AuditLog.create!(
       occurred_at: Time.zone.now,
-      description: "User #{self.username} was deleted",
+      description: "User was deleted",
       actor_name: Current.user&.username || "System",
       actor_type: Current.user&.staff_accesses&.first&.role || "SYSTEM",
       actor_id: Current.user&.id,
       action: "DELETE",
       importance: "MEDIUM",
+      associated: {primary: {user: self.username}},
       effects: {user: self.id},
       data: {},
       )
@@ -315,12 +317,13 @@ class User < ApplicationRecord
     old_type, new_type = saved_change_to_user_type
     AuditLog.create!(
       occurred_at: Time.zone.now,
-      description: "User #{self.username}'s access type was changed",
+      description: "User's access type was changed",
       actor_name: Current.user&.username || "System",
       actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
       actor_id: Current.user&.id,
       action: "UPDATE",
       importance: "MEDIUM",
+      associated: {primary: {user: self.username}},
       effects: {user: self.id},
       data: {user_type: {from: old_type, to: new_type}},
       )

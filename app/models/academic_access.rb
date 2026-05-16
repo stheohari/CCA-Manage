@@ -69,13 +69,13 @@ class AcademicAccess < ApplicationRecord
   def log_created
     AuditLog.create!(
       occurred_at: Time.zone.now,
-      description: "User #{self.user.username} was assigned to #{self.cca.title}
-                    with role '#{RoleTypeAcademic.humanise(self.team_role.role_type)}'",
+      description: "User assigned to CCA",
       actor_name: self.assigned_by.username || "System",
       actor_type: self.assigned_by.active_staff_accesses&.first&.role || "SYSTEM",
       actor_id: self.assigned_by.id,
       action: "CREATE",
       importance: "INFO",
+      associated: {primary: {user: self.user.username}, cca: self.cca.title, role: RoleTypeAcademic.humanise(self.team_role.role_type)},
       effects: {user: self.user.id, cca: self.cca.id, role: self.team_role.id},
       data: {},
       )
@@ -84,12 +84,13 @@ class AcademicAccess < ApplicationRecord
   def log_destroyed
     AuditLog.create!(
       occurred_at: Time.zone.now,
-      description: "User #{self.user.username} was removed from #{self.cca.title}",
+      description: "User was removed from CCA",
       actor_name: Current.user&.username || "System",
       actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
       actor_id: Current.user&.id,
       action: "DELETE",
       importance: "MEDIUM",
+      associated: {primary: {user: self.user.username}, cca: self.cca.title},
       effects: {user: self.user.id, cca: self.cca.id, role: self.team_role.id},
       data: {},
       )
@@ -101,12 +102,13 @@ class AcademicAccess < ApplicationRecord
       roles = TeamRole.where(id: [old_role_id, new_role_id]).index_by(&:id)
       AuditLog.create!(
         occurred_at: Time.zone.now,
-        description: "User #{self.user.username}'s role was updated.",
+        description: "Role was updated",
         actor_name: Current.user&.username || "System",
         actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
         actor_id: Current.user&.id,
         action: "UPDATE",
         importance: "LOW",
+        associated: {primary: {user: self.user.username}, cca: self.cca.title},
         effects: {user: self.user.id, cca: self.cca.id, role: [new_role_id, old_role_id]},
         data: {team_role: {from: roles[old_role_id].role_name, to: roles[new_role_id].role_name}},
         )
@@ -116,12 +118,13 @@ class AcademicAccess < ApplicationRecord
       ccas = Cca.where(id: [old_cca_id, new_cca_id]).index_by(&:id)
       AuditLog.create!(
         occurred_at: Time.zone.now,
-        description: "User #{self.user.username} changed CCAs.",
+        description: "User changed CCA",
         actor_name: Current.user&.username || "System",
         actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
         actor_id: Current.user&.id,
         action: "UPDATE",
         importance: "LOW",
+        associated: {primary: {user: self.user.username}, cca: self.cca.title},
         effects: {user: self.user.id, cca: [old_cca_id, new_cca_id]},
         data: {user_cca: {from: ccas[old_cca_id].title, to: ccas[new_cca_id].title}},
         )

@@ -6,6 +6,7 @@
 #  action      :string
 #  actor_name  :string
 #  actor_type  :string
+#  associated  :jsonb
 #  data        :jsonb
 #  description :text
 #  effects     :jsonb

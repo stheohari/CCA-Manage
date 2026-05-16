@@ -97,12 +97,13 @@ class Supplier < ApplicationRecord
   def log_created
     AuditLog.create!(
       occurred_at: Time.zone.now,
-      description: "Supplier '#{self.supplier_name}' (#{self.supplier_code}) was created",
+      description: "Supplier was created",
       actor_name: Current.user&.username || "System",
       actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
       actor_id: Current.user&.id,
       action: "CREATE",
       importance: "LOW",
+      associated: {primary: {supplier: self.supplier_name}},
       effects: {supplier: self.id},
       data: {comment: self.comment}.compact_blank,
       )
@@ -111,12 +112,13 @@ class Supplier < ApplicationRecord
   def log_destroyed
     AuditLog.create!(
       occurred_at: Time.zone.now,
-      description: "Supplier '#{self.supplier_name}' (#{self.supplier_code}) was disabled",
+      description: "Supplier was deleted",
       actor_name: Current.user&.username || "System",
       actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
       actor_id: Current.user&.id,
       action: "DELETE",
       importance: "MEDIUM",
+      associated: {primary: {supplier: self.supplier_name}},
       effects: {supplier: self.id},
       data: {},
       )
@@ -127,12 +129,13 @@ class Supplier < ApplicationRecord
       old_trusted, new_trusted = saved_change_to_trusted
       AuditLog.create!(
         occurred_at: Time.zone.now,
-        description: "Supplier '#{self.supplier_name}' (#{self.supplier_code}) trusted status was changed",
+        description: "Supplier's trusted status was changed",
         actor_name: Current.user&.username || "System",
         actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
         actor_id: Current.user&.id,
         action: "UPDATE",
         importance: "MEDIUM",
+        associated: {primary: {supplier: self.supplier_name}},
         effects: {supplier: self.id},
         data: {trusted: {from: old_trusted, to: new_trusted}},
         )
@@ -141,12 +144,13 @@ class Supplier < ApplicationRecord
       old_name, new_name = saved_change_to_supplier_name
       AuditLog.create!(
         occurred_at: Time.zone.now,
-        description: "Supplier with code #{self.supplier_code} name was changed",
+        description: "Supplier name was changed",
         actor_name: Current.user&.username || "System",
         actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
         actor_id: Current.user&.id,
         action: "UPDATE",
         importance: "LOW",
+        associated: {primary: {supplier: self.supplier_code}},
         effects: {supplier: self.id},
         data: {name: {from: old_name, to: new_name}},
         )
@@ -155,12 +159,13 @@ class Supplier < ApplicationRecord
       old_comment, new_comment = saved_change_to_comment
       AuditLog.create!(
         occurred_at: Time.zone.now,
-        description: "Supplier '#{self.supplier_name}' (#{self.supplier_code}) usage hint comment was changed",
+        description: "Supplier's comment was changed",
         actor_name: Current.user&.username || "System",
         actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
         actor_id: Current.user&.id,
         action: "UPDATE",
         importance: "LOW",
+        associated: {primary: {supplier: self.supplier_name}},
         effects: {supplier: self.id},
         data: {name: {from: old_comment, to: new_comment}},
         )

@@ -79,12 +79,13 @@ class TrainingModule < ApplicationRecord
   def log_created
     AuditLog.create!(
       occurred_at: Time.zone.now,
-      description: "Training '#{self.title}' was created",
+      description: "Training was created",
       actor_name: Current.user&.username || "System",
       actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
       actor_id: Current.user&.id,
       action: "CREATE",
       importance: "LOW",
+      associated: {primary: {training: self.title}},
       effects: {training: self.id},
       data: {},
       )
@@ -93,12 +94,13 @@ class TrainingModule < ApplicationRecord
   def log_deleted
     AuditLog.create!(
       occurred_at: Time.zone.now,
-      description: "Training '#{self.title}' was deleted",
+      description: "Training was deleted",
       actor_name: Current.user&.username || "System",
       actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
       actor_id: Current.user&.id,
       action: "DELETE",
       importance: "LOW",
+      associated: {primary: {training: self.title}},
       effects: {training: self.id},
       data: {},
       )
@@ -109,12 +111,13 @@ class TrainingModule < ApplicationRecord
       old_type, new_type = saved_change_to_training_type
       AuditLog.create!(
         occurred_at: Time.zone.now,
-        description: "Training '#{self.title}' type was changed",
+        description: "Training's type was changed",
         actor_name: Current.user&.username || "System",
         actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
         actor_id: Current.user&.id,
         action: "UPDATE",
         importance: "LOW",
+        associated: {primary: {training: self.title}},
         effects: {training: self.id},
         data: {training_type: {from: TrainingType.humanise(old_type), to: TrainingType.humanise(new_type)}},
         )
@@ -123,12 +126,13 @@ class TrainingModule < ApplicationRecord
       old_description, new_description = saved_change_to_description
       AuditLog.create!(
         occurred_at: Time.zone.now,
-        description: "Training '#{self.title}' description was changed",
+        description: "Training's description was changed",
         actor_name: Current.user&.username || "System",
         actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
         actor_id: Current.user&.id,
         action: "UPDATE",
         importance: "LOW",
+        associated: {primary: {training: self.title}},
         effects: {training: self.id},
         data: {training_description: {from: old_description, to: new_description}},
         )
@@ -137,12 +141,13 @@ class TrainingModule < ApplicationRecord
       old_title, new_title = saved_change_to_title
       AuditLog.create!(
         occurred_at: Time.zone.now,
-        description: "Training '#{old_title}' title was changed to '#{new_title}'",
+        description: "Training's title was changed",
         actor_name: Current.user&.username || "System",
         actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
         actor_id: Current.user&.id,
         action: "UPDATE",
         importance: "LOW",
+        associated: {primary: {training: self.title}},
         effects: {training: self.id},
         data: {training_title: {from: old_title, to: new_title}},
         )

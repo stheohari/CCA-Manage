@@ -1,6 +1,4 @@
-import Rails from "@rails/ujs";
 import "@hotwired/turbo-rails";
-import "@popperjs/core";
 import "bootstrap";
 
 // layout / partials
@@ -29,4 +27,4 @@ import '../scripts/turbo_confirm';
 import '../scripts/purchase-form';
 import '../scripts/manage_roles';
 
-Rails.start();
+// Rails.start();

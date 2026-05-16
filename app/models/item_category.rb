@@ -57,12 +57,13 @@ class ItemCategory < ApplicationRecord
   def log_created
     AuditLog.create!(
       occurred_at: Time.zone.now,
-      description: "Category '#{Category.humanise(self.category)}' was added to item '#{self.item.description}' on purchase '#{self.item.purchase.brief_description}' for CCA '#{self.item.purchase.cca.title}'",
+      description: "Category was added",
       actor_name: self.item.purchase.requestor.username || "System",
       actor_type: self.item.purchase.requestor.active_academic_accesses&.first&.team_role.role_type || "SYSTEM",
       actor_id: self.item.purchase.requestor.id,
       action: "CREATE",
       importance: "LOW",
+      associated: {primary: {category: Category.humanise(self.category), item: self.item.description}, purchase: self.item.purchase.brief_description, cca: self.item.purchase.cca.title},
       effects: {item: self.item.id, purchase: self.item.purchase_id},
       data: {},
       )
@@ -71,12 +72,13 @@ class ItemCategory < ApplicationRecord
   def log_destroyed
     AuditLog.create!(
       occurred_at: Time.zone.now,
-      description: "Category '#{Category.humanise(self.category)}' was removed from item '#{self.item.description}' on purchase '#{self.item.purchase.brief_description}' for CCA '#{self.item.purchase.cca.title}'",
+      description: "Category was removed",
       actor_name: self.item.purchase.requestor.username || "System",
       actor_type: self.item.purchase.requestor.active_academic_accesses&.first&.team_role.role_type || "SYSTEM",
       actor_id: self.item.purchase.requestor.id,
       action: "DELETE",
       importance: "LOW",
+      associated: {primary: {category: Category.humanise(self.category), item: self.item.description}, purchase: self.item.purchase.brief_description, cca: self.item.purchase.cca.title},
       effects: {item: self.item.id, purchase: self.item.purchase_id},
       data: {},
       )

@@ -21,14 +21,15 @@
 
     = capybara_lockstep if defined?(Capybara::Lockstep)
     - if Rails.env.development?
-      = turbo_stream_from "dev_reloader"
       = action_cable_meta_tag
     = turbo_refreshes_with method: :morph, scroll: :preserve
 
     = stylesheet_pack_tag 'styles', media: 'all', 'data-turbo-track': 'reload'
-    = javascript_pack_tag 'application', 'data-turbo-track': 'reload'
+    = javascript_pack_tag 'application', 'data-turbo-track': 'reload', defer: true
 
   %body
+    - if Rails.env.development?
+      = turbo_stream_from "dev_reloader"
     -# Skip to main content link for keyboard users
     = link_to 'Skip to main content', '#main-content', class: 'skip-to-content'
 
@@ -65,7 +66,7 @@
                 %ul.dropdown-menu{ aria: { labelledby: 'cca-dropdown-toggle' } }
                   - current_user.ccas.each do |cca|
                     %li
-                      = link_to current_cca_path(cca_id: cca.id), method: :patch, class: get_active_cca(cca.id) do
+                      = link_to current_cca_path(cca_id: cca.id), data: { turbo_method: :patch}, class: get_active_cca(cca.id) do
                         = cca.title
 
           -# actual nav links
@@ -186,7 +187,7 @@
 
         #nav-footer
           .sign-out
-            = link_to destroy_user_session_path, method: :delete do
+            = link_to destroy_user_session_path, data: {turbo_method: :delete} do
               = bootstrap_icon 'box-arrow-right'
               Sign Out
           .footnotes

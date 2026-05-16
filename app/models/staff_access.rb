@@ -64,12 +64,13 @@ class StaffAccess < ApplicationRecord
   def log_created
     AuditLog.create!(
       occurred_at: Time.zone.now,
-      description: "Staff member #{self.user.username} was assigned MEE role #{RoleMee.humanise(self.role)}",
+      description: "Staff member was assigned role",
       actor_name: self.assigned_by.username || "System",
       actor_type: self.assigned_by.active_staff_accesses&.first&.role || "SYSTEM",
       actor_id: self.assigned_by.id,
       action: "CREATE",
       importance: "MEDIUM",
+      associated: {primary: {user: self.user.username, mee_role: RoleMee.humanise(self.role)}},
       effects: { user: self.user.id },
       data: {},
     )
@@ -78,12 +79,13 @@ class StaffAccess < ApplicationRecord
   def log_destroyed
     AuditLog.create!(
       occurred_at: Time.zone.now,
-      description: "Staff member #{self.user.username}'s MEE role #{RoleMee.humanise(self.role)} was removed",
+      description: "Staff member's role was revoked",
       actor_name: Current.user&.username || "System",
       actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
       actor_id: Current.user&.id,
       action: "DELETE",
       importance: "MEDIUM",
+      associated: {primary: {user: self.user.username, mee_role: RoleMee.humanise(self.role)}},
       effects: { user: self.user.id },
       data: {},
     )
@@ -94,12 +96,13 @@ class StaffAccess < ApplicationRecord
     old_role, new_role = saved_change_to_role?
     AuditLog.create!(
       occurred_at: Time.zone.now,
-      description: "Staff member #{self.user.username}'s MEE role was changed",
+      description: "Staff member's role was changed",
       actor_name: Current.user&.username || "System",
       actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
       actor_id: Current.user&.id,
       action: "UPDATE",
       importance: "MEDIUM",
+      associated: {primary: {user: self.user.username, mee_role: RoleMee.humanise(self.role)}},
       effects: {user: self.user.id},
       data: { mee_role: { from: RoleMee.humanise(old_role), to: RoleMee.humanise(new_role) } },
     )
