@@ -1101,6 +1101,7 @@ class PurchasesController < ApplicationController
     state[:items] = item_indices.map do |index|
       item_params = item_params_for_index(permitted_nested_items, index)
       {
+        id: item_params[:id].presence,
         index: index.to_i,
         description: normalise_text(item_params[:description], max_length: 1000),
         categories: normalise_categories(item_params[:category]),

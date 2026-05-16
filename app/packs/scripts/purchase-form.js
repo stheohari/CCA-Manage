@@ -81,6 +81,18 @@ function addItemPanel() {
             </div>
             <div class="form-row">
                 <div class="form-column">
+                    <label for="custom_category_input_${index}">Custom categories (optional):</label>
+                    <div class="custom-category-field" id="custom_category_field_${index}">
+                        <div class="custom-category-chips" id="custom_category_chips_${index}"></div>
+                        <input class="form-input-sm custom-category-entry" type="text"
+                               id="custom_category_input_${index}" data-index="${index}"
+                               placeholder="Type a category and press Enter" maxlength="50">
+                        <small class="text-muted">Press Enter or comma to add. Custom categories show alongside the predefined ones.</small>
+                    </div>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-column">
                     <label for="item_cost_${index}">Product code:</label>
                     <input class="form-input-sm" type="text" name="item_${index}[item_cost]" id="item_cost_${index}" placeholder="Enter product code">
                 </div>
