@@ -9,8 +9,12 @@
 - show_supplier_reason = show_other_supplier_fields || form_state[:supplier_trusted] == false
 - items = form_state[:items].presence || [{ index: 1, categories: [] }]
 
+-# Convert budgets to a data attribute for easy access by JavaScript
+- budgets_data = @budgets.each_with_object({}) do |budget, hash|
+  - hash[budget[:id].to_s] = { remaining: budget[:remaining_budget].to_f }
+
 .div
-  %form{ id: 'new-purchase-form', action: form_action, method: 'post' }
+  %form{ id: 'new-purchase-form', action: form_action, method: 'post', data: { budgets: budgets_data.to_json } }
     .new-purchase-form
       = hidden_field_tag :authenticity_token, form_authenticity_token
       - if method_override
@@ -33,7 +37,7 @@
             %option{ value: '', selected: selected_budget.blank? } Choose Budget
             - @budgets.each do |budget|
               - budget_value = budget[:id].to_s
-              - label = "#{budget[:cost_code]} #{budget[:budget_type]} #{number_to_currency(budget[:current_value], unit: '£')}"
+              - label = "#{budget[:cost_code]} #{budget[:budget_type]} #{number_to_currency(budget[:remaining_budget], unit: '£')}"
               %option{ value: budget[:id], selected: selected_budget == budget_value }= label
 
       .form-row{ style: 'height: fit-content;' }

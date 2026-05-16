@@ -214,10 +214,232 @@ RSpec.describe Budget do
       expect(BudgetDatum.find(budget.budget_data_id).value).to eq(0)
     end
 
-    it 'persists purpose and budget_type on the new budget' do
-      budget = described_class.create_budget('888888', BudgetType::X_ACCOUNT, cca.id, 250, user.id, 'competitions only')
-      expect(budget.purpose).to     eq('competitions only')
-      expect(budget.budget_type).to eq(BudgetType::X_ACCOUNT)
-    end
-  end
+     it 'persists purpose and budget_type on the new budget' do
+       budget = described_class.create_budget('888888', BudgetType::X_ACCOUNT, cca.id, 250, user.id, 'competitions only')
+       expect(budget.purpose).to     eq('competitions only')
+       expect(budget.budget_type).to eq(BudgetType::X_ACCOUNT)
+     end
+   end
+
+   # REQ-30 Budget overspend warning methods
+   describe '#spent_amount' do
+     it 'returns 0 when there are no purchases' do
+       budget = create(:budget, cca: cca)
+       expect(budget.spent_amount).to eq(BigDecimal('0'))
+     end
+
+     it 'sums ORDER_PLACED purchases only' do
+       budget = create(:budget, cca: cca)
+       supplier = create(:supplier)
+
+       placed_purchase = create(:purchase, budget: budget, supplier: supplier, cca: cca)
+       placed_purchase.items.create!(description: 'Item', product_code: 'CODE', product_url: 'http://example.com', 
+                                     quantity: 2, unit_cost: 50, vat_included: true, log_creator_id: user.id)
+       create_approval_step(placed_purchase, Stage::ORDER_PLACED)
+
+       pending_purchase = create(:purchase, budget: budget, supplier: supplier, cca: cca)
+       pending_purchase.items.create!(description: 'Item2', product_code: 'CODE2', product_url: 'http://example.com',
+                                      quantity: 1, unit_cost: 100, vat_included: true, log_creator_id: user.id)
+       create_approval_step(pending_purchase, Stage::MEE_FINANCE_REVIEW)
+
+       expect(budget.spent_amount).to eq(BigDecimal('100')) # 2 * 50
+     end
+
+     it 'applies VAT multiplier correctly' do
+       budget = create(:budget, cca: cca)
+       supplier = create(:supplier)
+
+       purchase = create(:purchase, budget: budget, supplier: supplier, cca: cca)
+       purchase.items.create!(description: 'Item', product_code: 'CODE', product_url: 'http://example.com',
+                             quantity: 1, unit_cost: 100, vat_included: false, log_creator_id: user.id)
+       create_approval_step(purchase, Stage::ORDER_PLACED)
+
+       expect(budget.spent_amount).to eq(BigDecimal('120')) # 100 * 1.2
+     end
+   end
+
+   describe '#committed_amount' do
+     it 'returns 0 when there are no committed purchases' do
+       budget = create(:budget, cca: cca)
+       expect(budget.committed_amount).to eq(BigDecimal('0'))
+     end
+
+     it 'sums ORDER_APPROVED purchases only' do
+       budget = create(:budget, cca: cca)
+       supplier = create(:supplier)
+
+       approved_purchase = create(:purchase, budget: budget, supplier: supplier, cca: cca)
+       approved_purchase.items.create!(description: 'Item', product_code: 'CODE', product_url: 'http://example.com',
+                                       quantity: 3, unit_cost: 25, vat_included: true, log_creator_id: user.id)
+       create_approval_step(approved_purchase, Stage::ORDER_APPROVED)
+
+       pending_purchase = create(:purchase, budget: budget, supplier: supplier, cca: cca)
+       pending_purchase.items.create!(description: 'Item2', product_code: 'CODE2', product_url: 'http://example.com',
+                                      quantity: 2, unit_cost: 50, vat_included: true, log_creator_id: user.id)
+       create_approval_step(pending_purchase, Stage::MEE_FINANCE_REVIEW)
+
+       expect(budget.committed_amount).to eq(BigDecimal('75')) # 3 * 25
+     end
+   end
+
+   describe '#pending_amount' do
+     it 'returns 0 when there are no pending purchases' do
+       budget = create(:budget, cca: cca)
+       expect(budget.pending_amount).to eq(BigDecimal('0'))
+     end
+
+     it 'sums purchases in REQUESTED, MEE_SAFETY_REVIEW, and MEE_FINANCE_REVIEW stages' do
+       budget = create(:budget, cca: cca)
+       supplier = create(:supplier)
+
+       # REQUESTED
+       req_purchase = create(:purchase, budget: budget, supplier: supplier, cca: cca)
+       req_purchase.items.create!(description: 'Item', product_code: 'CODE', product_url: 'http://example.com',
+                                  quantity: 1, unit_cost: 100, vat_included: true, log_creator_id: user.id)
+       create_approval_step(req_purchase, Stage::REQUESTED)
+
+       # MEE_SAFETY_REVIEW
+       safety_purchase = create(:purchase, budget: budget, supplier: supplier, cca: cca)
+       safety_purchase.items.create!(description: 'Item2', product_code: 'CODE2', product_url: 'http://example.com',
+                                     quantity: 2, unit_cost: 50, vat_included: true, log_creator_id: user.id)
+       create_approval_step(safety_purchase, Stage::MEE_SAFETY_REVIEW)
+
+       # MEE_FINANCE_REVIEW
+       finance_purchase = create(:purchase, budget: budget, supplier: supplier, cca: cca)
+       finance_purchase.items.create!(description: 'Item3', product_code: 'CODE3', product_url: 'http://example.com',
+                                      quantity: 1, unit_cost: 30, vat_included: true, log_creator_id: user.id)
+       create_approval_step(finance_purchase, Stage::MEE_FINANCE_REVIEW)
+
+       expect(budget.pending_amount).to eq(BigDecimal('230')) # 100 + 100 + 30
+     end
+   end
+
+   describe '#remaining_budget' do
+     it 'returns current_value when there are no purchases' do
+       budget = described_class.create_budget('999999', BudgetType::COST_CENTRE, cca.id, 1000, user.id, nil)
+       expect(budget.remaining_budget).to eq(BigDecimal('1000'))
+     end
+
+     it 'calculates remaining as current_value minus all allocated amounts' do
+       budget = described_class.create_budget('100100', BudgetType::COST_CENTRE, cca.id, 1000, user.id, nil)
+       supplier = create(:supplier)
+
+       # Spent: 100
+       spent_purchase = create(:purchase, budget: budget, supplier: supplier, cca: cca)
+       spent_purchase.items.create!(description: 'Item', product_code: 'CODE', product_url: 'http://example.com',
+                                    quantity: 1, unit_cost: 100, vat_included: true, log_creator_id: user.id)
+       create_approval_step(spent_purchase, Stage::ORDER_PLACED)
+
+       # Committed: 150
+       committed_purchase = create(:purchase, budget: budget, supplier: supplier, cca: cca)
+       committed_purchase.items.create!(description: 'Item2', product_code: 'CODE2', product_url: 'http://example.com',
+                                        quantity: 3, unit_cost: 50, vat_included: true, log_creator_id: user.id)
+       create_approval_step(committed_purchase, Stage::ORDER_APPROVED)
+
+       # Pending: 200
+       pending_purchase = create(:purchase, budget: budget, supplier: supplier, cca: cca)
+       pending_purchase.items.create!(description: 'Item3', product_code: 'CODE3', product_url: 'http://example.com',
+                                      quantity: 2, unit_cost: 100, vat_included: true, log_creator_id: user.id)
+       create_approval_step(pending_purchase, Stage::MEE_FINANCE_REVIEW)
+
+       # remaining = 1000 - (100 + 150 + 200) = 550
+       expect(budget.remaining_budget).to eq(BigDecimal('550'))
+     end
+   end
+
+   describe '#would_overspend?' do
+     it 'returns nil when purchase would fit' do
+       budget = described_class.create_budget('100101', BudgetType::COST_CENTRE, cca.id, 1000, user.id, nil)
+       expect(budget.would_overspend?(100)).to be_nil
+     end
+
+     it 'returns overage amount when purchase would exceed budget' do
+       budget = described_class.create_budget('100102', BudgetType::COST_CENTRE, cca.id, 1000, user.id, nil)
+       supplier = create(:supplier)
+
+       # 900 already spent
+       purchase = create(:purchase, budget: budget, supplier: supplier, cca: cca)
+       purchase.items.create!(description: 'Item', product_code: 'CODE', product_url: 'http://example.com',
+                             quantity: 1, unit_cost: 900, vat_included: true, log_creator_id: user.id)
+       create_approval_step(purchase, Stage::ORDER_PLACED)
+
+       # Trying to add 200 more would exceed by 100
+       overage = budget.would_overspend?(200)
+       expect(overage).to eq(BigDecimal('100'))
+     end
+
+     it 'handles boundary case where purchase exactly fits' do
+       budget = described_class.create_budget('100103', BudgetType::COST_CENTRE, cca.id, 1000, user.id, nil)
+       supplier = create(:supplier)
+
+       purchase = create(:purchase, budget: budget, supplier: supplier, cca: cca)
+       purchase.items.create!(description: 'Item', product_code: 'CODE', product_url: 'http://example.com',
+                             quantity: 1, unit_cost: 500, vat_included: true, log_creator_id: user.id)
+       create_approval_step(purchase, Stage::ORDER_PLACED)
+
+       # Remaining is 500, adding 500 should not overspend
+       expect(budget.would_overspend?(500)).to be_nil
+     end
+
+     it 'returns nil for zero budgets when purchase is zero' do
+       budget = described_class.create_budget('100104', BudgetType::COST_CENTRE, cca.id, 0, user.id, nil)
+       expect(budget.would_overspend?(0)).to be_nil
+     end
+
+     it 'returns overage for zero budgets when purchase is positive' do
+       budget = described_class.create_budget('100105', BudgetType::COST_CENTRE, cca.id, 0, user.id, nil)
+       overage = budget.would_overspend?(100)
+       expect(overage).to eq(BigDecimal('100'))
+     end
+   end
+
+   describe '#other_pending_requests' do
+     it 'returns empty result when there is plenty of space' do
+       budget = described_class.create_budget('100106', BudgetType::COST_CENTRE, cca.id, 10000, user.id, nil)
+       result = budget.other_pending_requests(100)
+       expect(result).to eq({ count: 0, total: BigDecimal('0') })
+     end
+
+     it 'identifies pending requests that would not fit after committing a purchase' do
+       budget = described_class.create_budget('100107', BudgetType::COST_CENTRE, cca.id, 500, user.id, nil)
+       supplier = create(:supplier)
+
+       # Add only one large pending request
+       pending_1 = create(:purchase, budget: budget, supplier: supplier, cca: cca)
+       pending_1.items.create!(description: 'Item', product_code: 'CODE', product_url: 'http://example.com',
+                              quantity: 1, unit_cost: 300, vat_included: true, log_creator_id: user.id)
+       create_approval_step(pending_1, Stage::MEE_FINANCE_REVIEW)
+
+       # If we commit a 250 purchase, remaining would be 250
+       # pending_1 (300) does not fit (300 > 250)
+       result = budget.other_pending_requests(250)
+       expect(result[:count]).to be >= 1
+       expect(result[:total]).to be >= BigDecimal('300')
+     end
+
+     it 'returns count and total of affected pending requests' do
+       budget = described_class.create_budget('100108', BudgetType::COST_CENTRE, cca.id, 1000, user.id, nil)
+       supplier = create(:supplier)
+
+       # Add 3 pending requests
+       (1..3).each do |i|
+         pending = create(:purchase, budget: budget, supplier: supplier, cca: cca)
+         pending.items.create!(description: "Item#{i}", product_code: "CODE#{i}", product_url: 'http://example.com',
+                              quantity: 1, unit_cost: 150, vat_included: true, log_creator_id: user.id)
+         create_approval_step(pending, Stage::MEE_FINANCE_REVIEW)
+       end
+
+       # Remaining after committing 800 is 200
+       # All 3 pending requests (150 each) would not fit in 200
+       result = budget.other_pending_requests(800)
+       expect(result[:count]).to eq(3)
+       expect(result[:total]).to eq(BigDecimal('450'))
+     end
+   end
+
+   # Helper to create an approval step for a purchase
+   def create_approval_step(purchase, stage)
+     step = ApprovalStep.create!(purchase: purchase, stage: stage)
+     purchase.update!(approval_step_id: step.id)
+   end
 end

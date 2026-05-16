@@ -196,8 +196,15 @@
     - if flash.present?
       .flash-messages{ role: 'alert', aria: { live: 'polite' } }
         - flash.each do |message_type, message|
-          - next unless %w[alert notice].include?(message_type)
-          .alert{ class: "fade show alert-#{message_type == 'notice' ? 'success' : 'danger'}", role: 'alert' }
+          - next unless %w[alert notice warning].include?(message_type)
+          - alert_class = case message_type
+            - when 'notice'
+              - 'alert-success'
+            - when 'warning'
+              - 'alert-warning'
+            - else
+              - 'alert-danger'
+          .alert{ class: "fade show #{alert_class}", role: 'alert' }
             = message
             %button.btn-close.ms-1.m-auto{ type: 'button', data: { bs_dismiss: 'alert' }, aria: { label: 'Dismiss' } }
 

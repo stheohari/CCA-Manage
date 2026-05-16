@@ -2,7 +2,7 @@ function addFlashMessage(type, message) {
     const body = document.querySelector('body');
     const flashContainer = document.querySelector('.flash-messages');
 
-    const alertClass = type === 'notice' ? 'alert-success' : 'alert-danger';
+    const alertClass = type === 'notice' ? 'alert-success' : (type === 'warning' ? 'alert-warning' : 'alert-danger');
 
     const alertDiv = document.createElement('div');
     alertDiv.className = `alert ${alertClass} alert-dismissible fade show`;
@@ -17,6 +17,8 @@ function addFlashMessage(type, message) {
     } else {
         const newFlashContainer = document.createElement('div');
         newFlashContainer.className = 'flash-messages';
+        newFlashContainer.setAttribute('role', 'alert');
+        newFlashContainer.setAttribute('aria-live', 'polite');
         newFlashContainer.appendChild(alertDiv);
         body.appendChild(newFlashContainer);
     }
@@ -325,7 +327,106 @@ function bindOnceForElement(element, eventName, handler, key) {
 
 let delegatedRemoveHandlerBound = false;
 
-// Initialize event listeners for the purchase form, ensuring each is only bound once.
+// Calculate total cost from all items in the form
+function calculateTotalCost() {
+    const form = document.getElementById("new-purchase-form");
+    if (!form) return 0;
+
+    let total = 0;
+    const itemPanels = form.querySelectorAll('.item-panel');
+
+    itemPanels.forEach(panel => {
+        const match = panel.id.match(/item-panel-(\d+)/);
+        if (!match) return;
+
+        const index = match[1];
+        const quantity = parseFloat(document.getElementById(`quantity_${index}`)?.value || 0);
+        const unitCost = parseFloat(document.getElementById(`unit_cost_${index}`)?.value || 0);
+        const vatIncluded = document.getElementById(`vat_included_${index}`)?.value;
+
+        if (!isNaN(quantity) && !isNaN(unitCost) && quantity > 0 && unitCost >= 0) {
+            let itemTotal = quantity * unitCost;
+            // Apply VAT multiplier if not included
+            if (vatIncluded === 'no') {
+                itemTotal *= 1.2;
+            }
+            total += itemTotal;
+        }
+    });
+
+    return total;
+}
+
+// Check if submitting the form would overspend the selected budget
+function checkBudgetOverspend() {
+    const form = document.getElementById("new-purchase-form");
+    if (!form) return null;
+
+    const budgetSelect = document.getElementById("budget");
+    if (!budgetSelect || !budgetSelect.value) return null;
+
+    const selectedBudgetId = budgetSelect.value;
+    const budgetsData = form.dataset.budgets;
+    if (!budgetsData) return null;
+
+    try {
+        const budgets = JSON.parse(budgetsData);
+        const budget = budgets[selectedBudgetId];
+        if (!budget) return null;
+
+        const totalCost = calculateTotalCost();
+        const remainingBudget = budget.remaining;
+
+        if (totalCost > remainingBudget) {
+            return {
+                overage: totalCost - remainingBudget,
+                remaining: remainingBudget,
+                cost: totalCost
+            };
+        }
+    } catch (e) {
+        console.error("Error parsing budgets data:", e);
+    }
+
+    return null;
+}
+
+// Handle form submission with overspend confirmation
+function handleFormSubmit(e) {
+    const overspend = checkBudgetOverspend();
+
+    if (overspend) {
+        e.preventDefault();
+
+        const formattedOverage = new Intl.NumberFormat('en-GB', {
+            style: 'currency',
+            currency: 'GBP'
+        }).format(overspend.overage);
+
+        const formattedRemaining = new Intl.NumberFormat('en-GB', {
+            style: 'currency',
+            currency: 'GBP'
+        }).format(overspend.remaining);
+
+        const formattedCost = new Intl.NumberFormat('en-GB', {
+            style: 'currency',
+            currency: 'GBP'
+        }).format(overspend.cost);
+
+        const message = `⚠️ Budget Warning!\n\n` +
+                       `This purchase (${formattedCost}) would exceed your selected budget by ${formattedOverage}.\n` +
+                       `Remaining budget available: ${formattedRemaining}\n\n` +
+                       `Do you want to continue anyway?`;
+
+        if (confirm(message)) {
+            // User confirmed, submit the form
+            e.target.removeEventListener('submit', handleFormSubmit);
+            e.target.submit();
+        }
+    }
+}
+
+
 function initializePurchaseForm() {
     const addItemButton = document.getElementById("add-item-btn");
     bindOnceForElement(addItemButton, "click", addItemPanel, "addItemBound");
@@ -363,6 +464,13 @@ function initializePurchaseForm() {
                 updateTotalQuantity();
             }
         });
+
+    // Add submit handler for overspend check
+    const form = document.getElementById("new-purchase-form");
+    if (form && !form.dataset.overspendCheckBound) {
+        form.addEventListener("submit", handleFormSubmit);
+        form.dataset.overspendCheckBound = "true";
+    }
 
     updateTotalQuantity();
 }
