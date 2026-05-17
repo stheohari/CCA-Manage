@@ -257,6 +257,15 @@
   align-self: center;
 }
 
+.btn-check:focus-visible + .btn,
+.btn-check:focus + .btn {
+  outline: 3px solid var(--UOS-purple);
+  outline-offset: -3px;          /* inset so the scrollable .categories box can't clip it */
+  background-color: #E6E1F2;     /* visible even if ring is clipped */
+  position: relative;
+  z-index: 1;
+}
+
 .rm-item-btn {
   width: fit-content;
   align-self: center;
