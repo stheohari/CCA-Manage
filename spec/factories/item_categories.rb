@@ -6,6 +6,7 @@
 #
 #  category     :string           not null, primary key
 #  discarded_at :datetime
+#  kind         :string           default("predefined"), not null
 #  created_at   :datetime         not null
 #  updated_at   :datetime         not null
 #  item_id      :bigint           not null, primary key
@@ -14,6 +15,7 @@
 #
 #  index_item_categories_on_category  (category)
 #  index_item_categories_on_item_id   (item_id)
+#  index_item_categories_on_kind      (kind)
 #
 # Foreign Keys
 #
@@ -23,6 +25,7 @@ FactoryBot.define do
   factory :item_category do
     item
     category { Category::ELECTRICAL }
+    kind { 'predefined' }
 
     # log_creator_id is a virtual attribute (attr_accessor) required by
     # the ItemCategoryLogChanges concern. Its before_create callback
@@ -66,8 +69,9 @@ FactoryBot.define do
       category { Category::SOFTWARE }
     end
 
-    trait :other do
-      category { Category::OTHER }
+    trait :custom do
+      kind { 'custom' }
+      sequence(:category) { |n| "Custom Category #{n}" }
     end
   end
 end

@@ -53,7 +53,7 @@ RSpec.describe 'Enums' do
 
   describe Category do
     it 'has all expected values' do
-      expect(Category::VALUES).to include('electrical', 'mechanical', 'chemical', 'software', 'other')
+      expect(Category::VALUES).to include('electrical', 'mechanical', 'chemical', 'software')
     end
 
     it 'validates values' do
