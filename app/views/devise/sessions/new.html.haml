@@ -4,6 +4,7 @@
   .col-lg-4
     .card.card-light
       = simple_form_for(resource, as: resource_name, url: session_path(resource_name)) do |f|
+        = render 'shared/error_summary', model: resource
         .card-header
           Log In to MUSE
         .card-body

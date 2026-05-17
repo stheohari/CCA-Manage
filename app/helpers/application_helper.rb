@@ -69,4 +69,19 @@ module ApplicationHelper
   def labelled_icon(name, label:, **opts)
     bootstrap_icon(name, opts.merge(role: 'img', aria: { label: label }))
   end
+
+  # Visually-hidden data table giving a chart SVG/canvas a text
+  # alternative for screen-reader users (WCAG 1.1.1). Charts can't be
+  # made accessible directly, so we render the same numbers as a real
+  # table alongside them.
+  def chart_data_table(caption:, headers:, rows:)
+    content_tag(:table, class: 'visually-hidden') do
+      concat content_tag(:caption, caption)
+      concat content_tag(:thead,
+        content_tag(:tr, safe_join(headers.map { |h| content_tag(:th, h, scope: 'col') })))
+      concat content_tag(:tbody, safe_join(rows.map { |cells|
+        content_tag(:tr, safe_join(cells.map { |c| content_tag(:td, c) }))
+      }))
+    end
+  end
 end

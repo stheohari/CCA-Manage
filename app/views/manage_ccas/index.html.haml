@@ -58,17 +58,17 @@
                   %table.table
                     %thead
                       %tr
-                        %th Title
-                        %th.min-last Members
-                        %th.min-last
+                        %th(scope="col") Title
+                        %th.min-last(scope="col") Members
+                        %th.min-last(scope="col")
                           .d-flex.gap-2
                             Requests
                             = render 'shared/tooltip_table_header', text: 'The total number of purchase requests, including approved and bought purchases, made by members of this CCA.'
-                        %th.min-last
+                        %th.min-last(scope="col")
                           .d-flex.gap-2
                             Purchases
                             = render 'shared/tooltip_table_header', text: 'The total number of purchase requests that have been approved and bought for this CCA.'
-                        %th.min-last Actions
+                        %th.min-last(scope="col") Actions
                     %tbody
                       - @ccas.each do |cca|
                         %tr
@@ -257,7 +257,8 @@
                           class: 'form-control bg-white', 
                           placeholder: 'Enter CCA title...', 
                           required: true,
-                          autocomplete: 'off'
+                          autocomplete: 'off',
+                          aria: { label: 'Search by CCA title' }
                         = f.submit 'Find', class: 'btn btn-secondary'
 
               -# CCA basic information
@@ -315,7 +316,8 @@
                               value: params[:user_search], 
                               class: 'form-control', 
                               placeholder: 'Search name, username, or email...', 
-                              autocomplete: 'off'
+                              autocomplete: 'off',
+                              aria: { label: 'Search name, username, or email...' }
                             = s.submit 'Search', class: 'btn btn-secondary'
 
                   -# form that wraps the add new members and manage existing members elements
@@ -432,13 +434,13 @@
                   %table.table
                     %thead
                       %tr
-                        %th Role Name
-                        %th Role Type
-                        %th.min-last
+                        %th(scope="col") Role Name
+                        %th(scope="col") Role Type
+                        %th.min-last(scope="col")
                           .d-flex.gap-2
                             Used By
                             = render 'shared/tooltip_table_header', text: 'The number of CCA members who have this team role.'
-                        %th.min-last Actions
+                        %th.min-last(scope="col") Actions
                     %tbody
                       - @team_roles.each do |team_role|
                         %tr

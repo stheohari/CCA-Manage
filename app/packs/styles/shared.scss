@@ -519,7 +519,6 @@ input[type=number]::-webkit-outer-spin-button {
 
 .title-container {
   max-width: 100%;
-  overflow-x: hidden;
 }
 
 .badge-warning {
@@ -533,12 +532,12 @@ input[type=number]::-webkit-outer-spin-button {
 }
 
 .badge-danger {
-  background-color: red;
+  background-color: #b00020;
   color: white;
 }
 
 .badge-info {
-  background-color: var(--UOS-purple);
+  background-color: #0b5ed7;
   color: white;
 }
 /* =============================================

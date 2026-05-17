@@ -12,6 +12,7 @@
           %button.btn-close{ type: 'button', data: { bs_dismiss: 'modal' }, aria: { label: 'Close' } }
   
         = simple_form_for @user do |f|
+          = render 'shared/error_summary', model: @user
 
           -# so that sorts/searches/filters are retained on any actions
           - if params[:q].present?

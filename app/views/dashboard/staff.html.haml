@@ -172,8 +172,8 @@
               %h5.fs-6.mb-0.d-flex.align-items-center
                 = bootstrap_icon 'exclamation-triangle', class: 'me-2', style: 'color: var(--UOS-purple);', 'aria-hidden': true
                 Budget Warnings
-              %button.btn.tooltip-container{ data: { bs_toggle: 'tooltip', bs_placement: 'top', bs_custom_class: 'custom-tooltip', bs_title: 'Open value vs. total allocation.' } }
-                = bootstrap_icon 'question-circle', style: 'color: var(--UOS-purple) !important; height: 1.13rem; width: 1.2rem;'
+              %button.btn.tooltip-container{ type: 'button', aria: { label: 'Open value vs. total allocation.' }, data: { bs_toggle: 'tooltip', bs_placement: 'top', bs_custom_class: 'custom-tooltip', bs_title: 'Open value vs. total allocation.' } }
+                = bootstrap_icon 'question-circle', style: 'color: var(--UOS-purple) !important; height: 1.13rem; width: 1.2rem;', 'aria-hidden': true
               -# %span.text-muted.small (open value vs total allocation)
             .card-body.p-0
               - if @finance_widgets[:budget_warnings].any?

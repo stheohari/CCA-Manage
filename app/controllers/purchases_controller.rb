@@ -229,7 +229,7 @@ class PurchasesController < ApplicationController
 
     if errors.any?
       @form_state = build_form_state_from_params(params)
-      flash.now[:alert] = errors.join("\n")
+      @form_errors = errors
       return render :new, status: :unprocessable_content
     end
 
@@ -291,7 +291,7 @@ class PurchasesController < ApplicationController
     redirect_to(root_path, notice: 'Purchase request submitted successfully.')
   rescue ActiveRecord::RecordInvalid => e
     @form_state = build_form_state_from_params(params)
-    flash.now[:alert] = e.record.errors.full_messages.to_sentence
+    @form_errors = e.record.errors.full_messages
     render :new, status: :unprocessable_content
   end
 
@@ -347,7 +347,7 @@ class PurchasesController < ApplicationController
 
     if errors.any?
       @form_state = build_form_state_from_params(params)
-      flash.now[:alert] = errors.join("\n")
+      @form_errors = errors
       return render :edit, status: :unprocessable_content
     end
 
@@ -429,7 +429,7 @@ class PurchasesController < ApplicationController
     redirect_to @purchase, notice: 'Purchase request updated successfully.'
   rescue ActiveRecord::RecordInvalid => e
     @form_state = build_form_state_from_params(params)
-    flash.now[:alert] = e.record.errors.full_messages.to_sentence
+    @form_errors = e.record.errors.full_messages
     render :edit, status: :unprocessable_content
   end
 

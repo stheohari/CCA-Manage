@@ -29,17 +29,17 @@
       %table.table
         %thead
           %tr
-            %th
+            %th(scope="col")
               Supplier Code
-            %th
+            %th(scope="col")
               Supplier Name
-            %th
+            %th(scope="col")
               Trusted?
-            %th
+            %th(scope="col")
               .d-flex.gap-2
                 Comment
                 = render 'shared/tooltip_table_header', text: 'Supplier comments are visible to all CCA members; students can see them.'
-            %th.min-last
+            %th.min-last(scope="col")
               - if can?(:import, Supplier)
                 Actions
               - else

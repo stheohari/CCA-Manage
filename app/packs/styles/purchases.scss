@@ -133,7 +133,8 @@
   }
 
   input::placeholder {
-    color: #F8F8FFAA;
+    opacity: 1;
+    color: rgba(255, 255, 255, 0.85);
     font-size: 0.875rem;
   }
 
@@ -441,7 +442,7 @@
   background-color: var(--bs-secondary);
 }
 .request-warning {
-  background-color: rgb(245, 144, 12);
+  background-color: #9a6700;
 }
 .request-declined {
   background-color: rgb(224, 74, 64);

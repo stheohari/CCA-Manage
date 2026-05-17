@@ -13,19 +13,19 @@
     %table.table
       %thead
         %tr
-          %th
+          %th(scope="col")
             Title
-          %th
+          %th(scope="col")
             Description
-          %th.min-last 
+          %th.min-last(scope="col") 
             Members
-          %th
+          %th(scope="col")
             Academic Leads
-          %th
+          %th(scope="col")
             .d-flex.gap-2
               RA Link
               = render 'shared/tooltip_table_header', text: "An external link to this CCA's main risk assessment."
-          %th.min-last
+          %th.min-last(scope="col")
             Actions
 
       %tbody

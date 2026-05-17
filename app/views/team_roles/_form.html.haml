@@ -11,6 +11,7 @@
   = hidden_field_tag :tab, params[:tab] if params[:tab].present?
 
   .modal-body
+    = render 'shared/error_summary', model: team_role
     = f.input :role_name, label: 'Role Name', wrapper_html: { class: 'mb-3' }
     = f.input :role_type, label: 'Role Type', as: :select, 
       collection: RoleTypeAcademic::VALUES.map { |type| [RoleTypeAcademic.humanise(type), type] }, 

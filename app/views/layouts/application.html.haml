@@ -31,7 +31,7 @@
     = link_to 'Skip to main content', '#main-content', class: 'skip-to-content'
 
     -# mobile-only header
-    - unless devise_controller?
+    - if user_signed_in? && !devise_controller?
       %header.d-md-none
         - unread_count = current_unread_notification_count
         = link_to '/', class: 'site-logo' do
@@ -207,7 +207,7 @@
             %button.btn-close.ms-1.m-auto{ type: 'button', data: { bs_dismiss: 'alert' }, aria: { label: 'Dismiss' } }
 
     - unless devise_controller?
-      %main#main-content.offset-main{ tabindex: -1 }
+      %main#main-content{ class: ('offset-main' if user_signed_in?), tabindex: -1 }
         .icons-container.d-none.d-md-flex
           = yield :extra_icons
 
