@@ -48,7 +48,8 @@ RSpec.describe 'UserNotifications#open' do
     other = create(:user)
     notification = notify_user(other, notifiable: purchase)
 
-    expect { get open_user_notification_path(notification.id) }
-      .to raise_error(ActiveRecord::RecordNotFound)
+    get open_user_notification_path(notification.id)
+
+    expect(response).to have_http_status(:not_found)
   end
 end

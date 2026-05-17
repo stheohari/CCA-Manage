@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_05_18_090000) do
+ActiveRecord::Schema[8.0].define(version: 2026_05_18_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -155,7 +155,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_18_090000) do
     t.boolean "cleared", default: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "priority", default: "not_urgent", null: false
+    t.string "priority", default: "medium", null: false
     t.string "notifiable_type"
     t.bigint "notifiable_id"
     t.index ["notifiable_type", "notifiable_id"], name: "index_notifications_on_notifiable"

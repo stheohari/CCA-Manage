@@ -1,5 +1,23 @@
 # frozen_string_literal: true
 
+# == Schema Information
+#
+# Table name: notifications
+#
+#  id              :bigint           not null, primary key
+#  cleared         :boolean          default(FALSE)
+#  message         :string           not null
+#  notifiable_type :string
+#  priority        :string           default("medium"), not null
+#  title           :string           not null
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  notifiable_id   :bigint
+#
+# Indexes
+#
+#  index_notifications_on_notifiable  (notifiable_type,notifiable_id)
+#
 require 'rails_helper'
 
 RSpec.describe Notification do
