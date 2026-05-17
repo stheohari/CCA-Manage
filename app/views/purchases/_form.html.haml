@@ -37,7 +37,7 @@
             %option{ value: '', selected: selected_budget.blank? } Choose Budget
             - @budgets.each do |budget|
               - budget_value = budget[:id].to_s
-              - label = "#{budget[:cost_code]} #{budget[:budget_type]} #{number_to_currency(budget[:remaining_budget], unit: '£')}"
+              - label = "#{budget[:cost_code]} #{budget[:budget_type]} #{number_to_currency(budget[:remaining_budget].to_f, unit: '£')}"
               %option{ value: budget[:id], selected: selected_budget == budget_value }= label
 
       .form-row{ style: 'height: fit-content;' }

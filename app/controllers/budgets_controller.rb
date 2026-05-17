@@ -155,11 +155,10 @@ class BudgetsController < ApplicationController
   #   - amount pending approval
   #   - remaining amount (if negative, don't display on chart?)
   def get_data_for_budget(budget)
-    budget_figures = BudgetFigures.new(budget)
     budget_total = budget.current_value
-    spent = budget_figures.spent_amount
-    pending = budget_figures.pending_amount + budget_figures.committed_amount
-    remaining = budget_figures.remaining_budget
+    spent = budget.spent_amount
+    pending = budget.pending_amount + budget.committed_amount
+    remaining = budget.remaining_budget
 
     [
       {

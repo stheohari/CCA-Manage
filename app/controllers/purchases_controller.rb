@@ -790,7 +790,8 @@ class PurchasesController < ApplicationController
                      cost_code: budget.cost_code,
                      budget_type: BudgetType.humanise(budget.budget_type),
                      purpose: budget.purpose,
-                     current_value: budget.current_value
+                     current_value: budget.current_value,
+                     remaining_budget: budget.remaining_budget
                    }
                  end
                else
