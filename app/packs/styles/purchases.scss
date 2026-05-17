@@ -602,14 +602,9 @@
 // Display badge for a custom category (used on purchase show, global
 // purchases, and CCA purchases lists).
 .category-custom {
-  display: inline-block;
-  padding: 0.2rem 0.5rem;
+  color: #fff;
+  background-color: var(--UOS-purple);
   margin-right: 0.25rem;
-  font-size: 0.8rem;
-  color: var(--UOS-purple);
-  background-color: rgba(var(--UOS-purple-rgb), 0.08);
-  border: 1px dashed rgba(var(--UOS-purple-rgb), 0.5);
-  border-radius: 0.375rem;
   vertical-align: middle;
 }
 
