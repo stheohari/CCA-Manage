@@ -11,7 +11,8 @@ class FieldChangedPurchase
     TECHNICAL_FILE_URL = 'technical_file_url',
     BRIEF_DESCRIPTION = 'brief_description',
     PURPOSE = 'purpose',
-    ESCALATED = 'escalated'
+    ESCALATED = 'escalated',
+    PRIORITY_WEIGHTING = 'priority_weighting'
   ].freeze
 
   def self.values
@@ -51,6 +52,8 @@ class FieldChangedPurchase
       'Purpose'
     when 'escalated'
       'Escalation'
+    when 'priority_weighting'
+      'Priority Weighting'
     else
       raise(ArgumentError, "Invalid value for humanisation: #{value}")
     end

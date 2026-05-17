@@ -7,7 +7,7 @@ class PurchasesController < ApplicationController
   # load_and_authorize_resource except: %i[pending]
   before_action :load_purchase,
                 only: %i[approve decline request_more_info send_back withdraw mark_ordered mark_unable_to_order
-                         takeover escalate]
+                         takeover escalate prioritise]
   before_action :block_if_awaiting_student_response, only: %i[approve decline request_more_info send_back]
 
   PURCHASE_FIELDS = %i[
@@ -620,6 +620,26 @@ class PurchasesController < ApplicationController
     redirect_to root_path, notice: 'Purchase request withdrawn.'
   rescue ActiveRecord::RecordInvalid, RuntimeError => e
     redirect_to @purchase, alert: "Could not withdraw: #{e.message}"
+  end
+
+  # REQ-15A: Project Lead sets or raises a request's priority weighting.
+  # Setting log_creator_id before update! makes LogChanges write the
+  # change to the audit trail automatically.
+  def prioritise
+    authorize! :prioritise, @purchase
+
+    weighting = params[:priority_weighting].to_i
+    if weighting < 1
+      redirect_to @purchase, alert: 'Priority weighting must be a whole number of 1 or more.'
+      return
+    end
+
+    @purchase.log_creator_id = current_user.id
+    @purchase.update!(priority_weighting: weighting)
+
+    redirect_to @purchase, notice: 'Priority weighting updated.'
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to @purchase, alert: "Could not update priority: #{e.record.errors.full_messages.to_sentence}"
   end
 
   # CCA Technician marks an approved purchase as ordered.
@@ -1280,6 +1300,7 @@ class PurchasesController < ApplicationController
                ]
              else
                [
+                 ['Highest Priority', 'priority_weighting desc'],
                  ['Waiting Longest', 'updated_at asc'],
                  ['Waiting Shortest', 'updated_at desc'],
                  ['Recently Submitted', 'created_at desc'],

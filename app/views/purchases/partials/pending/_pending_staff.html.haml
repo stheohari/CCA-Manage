@@ -20,6 +20,8 @@
           %th
             Recent Editor
           %th
+            Priority
+          %th
             .d-flex.gap-2
               Waiting
               = render 'shared/tooltip_table_header', text: 'The time since the request was most recently changed, including edits to the request and changes to its approval status.'
@@ -42,6 +44,8 @@
               = format_value_as_gbp(get_total_cost(request.items.active))
             %td
               = get_recent_editor(request)
+            %td
+              = request.priority_weighting
             %td
               = get_time_waiting(request.updated_at)
             %td

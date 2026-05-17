@@ -8,6 +8,7 @@
 #  brief_description         :string           not null
 #  escalated_at              :datetime
 #  escalation_reason         :string
+#  priority_weighting        :integer          default(1), not null
 #  purpose                   :string           not null
 #  risk_assessment_url       :string
 #  technical_file_url        :string
@@ -31,6 +32,7 @@
 #  index_purchases_on_cca_id                  (cca_id)
 #  index_purchases_on_escalated_by_id         (escalated_by_id)
 #  index_purchases_on_previous_requestor_id   (previous_requestor_id)
+#  index_purchases_on_priority_weighting      (priority_weighting)
 #  index_purchases_on_requestor_id            (requestor_id)
 #  index_purchases_on_supplier_id             (supplier_id)
 #  index_purchases_on_withdrawn_by_id         (withdrawn_by_id)
@@ -206,9 +208,9 @@ RSpec.describe Purchase do
   end
 
   describe '.ransackable_attributes' do
-    it 'whitelists description, timestamps and the date and cost ransackers' do
+    it 'whitelists description, timestamps, cost and the priority weighting ransackers' do
       expect(described_class.ransackable_attributes)
-        .to match_array(%w[brief_description updated_at created_at created_at_date total_cost])
+        .to match_array(%w[brief_description updated_at created_at created_at_date total_cost priority_weighting])
     end
   end
 

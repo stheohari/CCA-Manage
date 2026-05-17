@@ -77,6 +77,17 @@ module T05Permissions
       .pluck(:cca_id)
   end
 
+  # CCAs where the user is specifically the Project Lead. Used by
+  # REQ-15A so only the Project Lead can change a request's priority
+  # weighting within their CCA. No finance-training gate here:
+  # prioritising is about review ordering, not submitting.
+  def project_lead_cca_ids
+    AcademicAccess
+      .joins(:team_role)
+      .where(user_id: id, revoked_at: nil, team_roles: { role_type: RoleTypeAcademic::PROJECT_LEAD })
+      .pluck(:cca_id)
+  end
+
   def cca_roles
     AcademicAccess
       .joins(:team_role)
