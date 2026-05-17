@@ -66,7 +66,7 @@ function addItemPanel() {
             <div class="form-row">
                 <div class="form-column">
                     <label for="description_${index}">Brief Item Description:</label>
-                    <textarea class="form-textarea-sm" name="item_${index}[description]" id="description_${index}" placeholder="Enter item description"></textarea>
+                    <textarea class="form-textarea-sm" name="item_${index}[description]" id="description_${index}" placeholder="Enter item description" aria-required="true"></textarea>
                 </div>
                 <fieldset class="form-column">
                     <legend>Item Categories (select all that apply):</legend>
@@ -82,25 +82,25 @@ function addItemPanel() {
             <div class="form-row">
                 <div class="form-column">
                     <label for="item_cost_${index}">Product code:</label>
-                    <input class="form-input-sm" type="text" name="item_${index}[item_cost]" id="item_cost_${index}" placeholder="Enter product code">
+                    <input class="form-input-sm" type="text" name="item_${index}[item_cost]" id="item_cost_${index}" placeholder="Enter product code" aria-required="true">
                 </div>
                 <div class="form-column">
                     <label for="item_url_${index}">Item URL:</label>
-                    <input class="form-input-sm" type="text" name="item_${index}[item_url]" id="item_url_${index}" placeholder="Enter item URL">
+                    <input class="form-input-sm" type="text" name="item_${index}[item_url]" id="item_url_${index}" placeholder="Enter item URL" aria-required="true">
                 </div>
             </div>
             <div class="form-row">
                 <div class="form-column">
                     <label for="quantity_${index}">Quantity:</label>
-                    <input class="form-input-sm" type="number" name="item_${index}[quantity]" id="quantity_${index}" placeholder="Enter quantity" min="0" step="any">
+                    <input class="form-input-sm" type="number" name="item_${index}[quantity]" id="quantity_${index}" placeholder="Enter quantity" min="0" step="any" aria-required="true">
                 </div>
                 <div class="form-column">
                     <label for="unit_cost_${index}">Unit cost (£):</label>
-                    <input class="form-input-sm" type="number" name="item_${index}[unit_cost]" id="unit_cost_${index}" placeholder="Enter unit cost" min="0" step="any">
+                    <input class="form-input-sm" type="number" name="item_${index}[unit_cost]" id="unit_cost_${index}" placeholder="Enter unit cost" min="0" step="any" aria-required="true">
                 </div>
                 <div class="form-column">
                     <label for="vat_included_${index}">VAT included in unit cost (or not necessary for this item):</label>
-                    <select class="form-select-sm" name="item_${index}[vat_included]" id="vat_included_${index}">
+                    <select class="form-select-sm" name="item_${index}[vat_included]" id="vat_included_${index}" aria-required="true">
                         <option value="" selected>Choose option</option>
                         <option value="yes">Yes</option>
                         <option value="no">No</option>
