@@ -34,8 +34,8 @@ module FilterPartialHelper
     params_list = []
 
     parameters.to_unsafe_h.each do |param, val|
-      next if val.blank? || param == 's' || param == 'search_query'
-
+      next if val.blank? || param == 's' || param == 'search_query' || param == ''
+      next if val.blank? || param.in?(%w(s search_query occurred_at_gteq occurred_at_lteq))
       if val.is_a?(Array)
         val.uniq.each do |unique_val|
           params_list.append([param, unique_val])

@@ -1,11 +1,11 @@
 
 
-.audit-table td:nth-last-child(2), th:nth-last-child(2) {
-  border: none !important;
-}
-//.audit-table td, th {
+//.audit-table td:nth-last-child(2), th:nth-last-child(2) {
 //  border: none !important;
 //}
+.audit-table td, th {
+  border: none !important;
+}
 .expand-changes-btn:hover .text-secondary {
   text-decoration: underline;
 }
@@ -19,4 +19,85 @@
 
 .expand-changes-btn:not(.collapsed) .collapse-icon {
   transform: rotate(90deg);
+}
+
+.audit-table td {
+  height: 5.6rem !important;
+}
+.audit-table {
+  table-layout: fixed !important;
+}
+.fit-content {
+  width: fit-content;
+}
+
+.secondary-context {
+  border-width: 1px;
+  border-style: solid;
+  border-color: black;
+}
+.primary-context {
+  background-color: #676767;
+}
+
+.supplier-primary {
+  background-color: #ffaa1d !important;
+  color: black !important;
+}
+.supplier-secondary {
+  border-color: #ffaa1d !important;
+}
+.purchase-primary {
+  background-color: #b71f30 !important;
+}
+.purchase-secondary {
+  border-color: #b71f30 !important;
+}
+.cca-primary {
+  background-color: #45a2c5 !important;
+}
+.cca-secondary {
+  border-color: #45a2c5 !important;
+}
+.budget-primary {
+  background-color: #207722 !important;
+}
+.budget-secondary {
+  border-color: #207722 !important;
+}
+.user-primary {
+  background-color: var(--UOS-purple) !important;
+}
+.user-secondary {
+  border-color: var(--UOS-purple) !important;
+}
+.training-primary {
+  background-color: #a22b61 !important;
+}
+.training-secondary {
+  border-color: #a22b61 !important;
+}
+.item-primary {
+  background-color: #da2438 !important;
+}
+.item-secondary {
+  border-color: #da2438 !important;
+}
+.category-primary {
+  background-color: #da2438 !important;
+}
+.category-secondary {
+  border-color: #da2438 !important;
+}
+.mee-role-primary {
+  background-color: #2f206c !important;
+}
+.mee-role-secondary {
+  border-color: #2f206c !important;
+}
+.role-primary {
+  background-color: #2f206c !important;
+}
+.role-secondary {
+  border-color: #2f206c !important;
 }

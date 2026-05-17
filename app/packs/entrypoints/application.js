@@ -22,9 +22,12 @@ import '../scripts/upload_handler';
 import '../scripts/persist_pagy_limit';
 import "chartkick/chart.js";
 import '../scripts/turbo_confirm';
+import "../scripts/audit_utils"
+
 
 // page-specific scripts
 import '../scripts/purchase-form';
 import '../scripts/manage_roles';
+import {Chart} from "chart.js";
 
 // Rails.start();

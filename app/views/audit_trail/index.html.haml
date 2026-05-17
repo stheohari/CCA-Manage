@@ -1,7 +1,39 @@
-
 .page-header-container
   = render 'shared/page_header', title: 'Audit Trail', small_text: 'All information about the system'
+  -# timeline chart
+  .card.mb-2
+    .card-body.d-flex.flex-row.w-100.justify-content-start
+      .d-flex.flex-column{style: "width: 100%;"}
+        .d-flex.flex-row.justify-content-between
+          %h5.fw-bold Events Timeline
+          .d-flex.flex-row.gap-2.mb-2
+            -# presets
+            %button.time-preset.badge.text-bg-light.border.border-black.p-1.pe-2.ps-2.d-flex.align-items-center{data: {start: 6.months.ago.to_i, end: Time.now.to_i}} Past 6 Months
+            %button.time-preset.badge.text-bg-light.border.border-black.p-1.pe-2.ps-2.d-flex.align-items-center{data: {start: 4.weeks.ago.to_i, end: Time.now.to_i}} Past Month
+            %button.time-preset.badge.text-bg-light.border.border-black.p-1.pe-2.ps-2.d-flex.align-items-center{data: {start: 7.days.ago.to_i, end: Time.now.to_i}} Past 7 Days
+            %button.time-preset.badge.text-bg-light.border.border-black.p-1.pe-2.ps-2.d-flex.align-items-center{data: {start: 24.hours.ago.to_i, end: Time.now.to_i}} Past Day
+            %button.time-preset.badge.text-bg-light.border.border-black.p-1.pe-2.ps-2.d-flex.align-items-center{data: {initial_start: @initial_timestamps[0].strftime('%Y-%m-%dT%H:%M'),
+                                                                                                                       initial_end: Time.now.strftime('%Y-%m-%dT%H:%M')}} All Time
+            %button.time-preset.badge.text-bg-light.border.border-black.p-1.pe-2.ps-2.d-flex.align-items-center{data: {end: Time.now.to_i}} Until Now
+            %input.small.rounded-2.border-2.border-black.border#audit-start-date-input{type: "datetime-local", name: "start-date", value: @initial_timestamps[0].strftime('%Y-%m-%dT%H:%M')}
+            .fw-bold &ndash;
+            %input.small.rounded-2.border-2.border-black.border#audit-end-date-input{type: "datetime-local", name: "end-date", value: Time.now.strftime('%Y-%m-%dT%H:%M')}
+
+        %div.border.border-black.border-2.rounded-2{style: "height: 8rem;"}
+          = column_chart @chart_data, id: "interactive-timeline", height: "100%", library: {borderSkipped: true,
+                                                   plugins: {selectdrag: {enabled: true, output: "value", highlight: true,
+                                                   colors: {selected: "#440099",
+                                                            unselected: "#a8a8a8",
+                                                            selection: "#e8eff6"}}},
+                                                   scales: {x: {type: 'time', offset: true, time: {stepSize: 1, unit: 'week'},
+                                                                ticks: {source: 'data', autoSkip: true, maxTicksLimit: 12}}}}
+
+  -# and then the default stuff
   = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'audit-index', extend_search: true
+  -# these 2 attach the timeline values to the existing search form
+  -# fortunately does not need to be nested inside so no code mingling
+  = hidden_field_tag "q[occurred_at_gteq]", params.dig(:q, :occurred_at_gteq), id: "timeline-start-date", form: "search-form"
+  = hidden_field_tag "q[occurred_at_lteq]", params.dig(:q, :occurred_at_lteq), id: "timeline-end-date", form: "search-form"
 
 = turbo_frame_tag 'audit-index', data: { turbo_action: 'advance' } do
 
@@ -9,21 +41,21 @@
 
 
   - if @logs.any?
-    .table-container.audit-table
-      %table.table
+    .table-container
+      %table.table.audit-table
         %thead
           %tr
-            %th
+            %th{style: "width: 13%"}
               Occurred At
-            %th
+            %th{style: "width: 10%;"}
               Actor
-            %th
+            %th{style: "width: 35%;"}
               Action
-            %th
+            %th{style: "width: 30%;"}
               Context
-            %th
+            %th{style: "width: 6%"}
               Details
-            %th.pe-4
+            %th.pe-4{style: "width: 6%"}
               Trace
         %tbody
           - @logs.each_with_index do |log, index|
@@ -31,77 +63,86 @@
               -# =========
               -# TIMESTAMP
               -# =========
-              %td.align-middle.pe-4{style: "width: 1%; white-space: nowrap;"}
+              %td.align-middle.pe-4{style: "white-space: nowrap;"}
                 %code.text-body= log.occurred_at.strftime(" %d/%m/%Y %H:%M")
               -# =====
               -# ACTOR
               -# =====
-              %td.align-middle.pe-4{style: "width: 1%;"}
-                = log.actor_name
-              -# ===========
-              -# DESCRIPTION
-              -# ===========
-              %td{style: "width: 28%;"}
-                = log.description
-              -# ====
+              %td.align-middle
+                %div
+                  = log.actor_name
+              -# ======
+              -# ACTION
+              -# ======
+              %td
+                .d-flex.flex-column.align-items-start.h-100.w-100
+                  .d-flex.flex-row.align-items-center
+                    = bootstrap_icon "card-text"
+                    .ms-2.text-black= log.description
+                  .d-flex.flex-column
+                    - log.associated["primary"].each_pair do |key_p, value_p|
+                      %div.me-11{style: "white-space: nowrap;"}
+                        .small.badge.text-white.border.ms-1.fw-bold.primary-context{class: "#{key_p.gsub('_', '-')}-primary"}="#{humanise_effect(key_p)}"
+                        %span.fw-normal.text-body.ps-0{style: "font-size: 0.9rem;", title: value_p}=truncate(value_p, length: 25)
+              -# =======
               -# CONTEXT
-              -# ====
-              %td{style: "width: 35%; white-space: nowrap;"}
-                - characters_shown = 30
-                -# As long as there are never more than 2 primary items
-                -# Cannot be bothered to work out how it works for >2 primary
-                -# it's 2am
-                - items_left = 2-log.associated["primary"].count
-                - items_hidden = (log.associated.count-1) - items_left
-                .d-flex.flex-row.flex-wrap
-                  - log.associated["primary"].each_pair do |key_p, value_p|
-                    %div.bg-white.border-black.border-1.border.rounded-1.me-1.pb-1.pt-1
-                      .small.badge.text-bg-secondary.border.ms-1.fw-bold="#{humanise_effect(key_p)}"
-                      %span.fw-normal.text-body.ps-0{style: "font-size: 0.9rem;", title: value_p}=truncate(value_p, length: characters_shown)
-                  - log.associated.each_with_index do |(key, value), context_index|
-                    - if key == "primary"
-                      - next
-                    - if items_left - (context_index+1) >= 0
-                      %div.bg-white.border-black.border-1.border.rounded-1.me-1.pb-1.pt-1
-                        .small.badge.text-bg-light.border.border-black.border-opacity-25.ms-1.fw-normal="#{humanise_effect(key)}"
-                        %span.fw-normal.text-body.ps-0{style: "font-size: 0.9rem;", title: value}=truncate(value, length: characters_shown)
-                  - if items_hidden > 0
-                    %div
-                      .small.badge.text-bg-dark.border.h-100.d-flex.align-items-center.justify-content-center{style: "line-height: var(--bs-body-line-height)"}="+#{items_hidden} more"
+              -# =======
+              %td.align-top{style: "white-space: nowrap;"}
+                - secondary_items_count = log.associated.count-1
+                - max_items_shown = 2
+                - items_shown = 0
+                - items_hidden = secondary_items_count - max_items_shown
+                - if secondary_items_count > 0
+                  .d-inline-flex.flex-column.row-gap-1.align-items-start.h-100.fit-content{style: "min-width: 1px;"}
+                    - log.associated.each_with_index do |(key, value), associated_index|
+                      - if key == "primary"
+                        - next
+                      - if items_shown < max_items_shown
+                        - items_shown += 1
+                        %div.rounded-2.pb-1.pt-1.me-4.d-flex.align-items-center{style: "background-color: #00000010;"}
+                          .me-2.small.badge.text-black.border-opacity-25.ms-1.secondary-context.fw-normal{class: "#{key.gsub('_', '-')}-secondary"}="#{humanise_effect(key)}"
+                          %span.fw-normal.text-body.ps-0{style: "font-size: 0.9rem;", title: value}=truncate(value, length: 35)
+                          - if associated_index == max_items_shown - 1
+                            - if items_hidden > 0
+                              %div
+                                .small.badge.text-bg-dark.border.h-100.d-flex.align-items-center.justify-content-center{style: "line-height: var(--bs-body-line-height)"}="+#{items_hidden} more"
+
               -# =======
               -# DETAILS
               -# =======
-              %td.align-middle.p-2
-                - if log.data.empty?
-                  .ms-4 &mdash;
-                - log.data.each_pair do |key, value|
-                  -# COMMENT
-                  - if key == "comment"
-                    .fst-italic.small.text-body= "\"#{truncate(value, length: 40)}\""
-                    - next
-                  -# CHANGES
-                  .d-flex.flex-column
-                    .d-flex.flex-row.align-items-center
-                      .pe-2= humanise_effect(key)
-                      %button.pt-1.pb-1.border-0.d-flex.flex-row.align-items-center.expand-changes-btn.collapsed.rounded-1{style: "background-color: #FFFFFF00;",
-                       data: {bs_toggle: "collapse", bs_target: "#collapsible-changes-#{index}"}, aria: {expanded: false, controls: "collapsible-changes-#{index}"}}
-                        = bootstrap_icon 'chevron-right', style: "width: 20px; height: 20px;", class: "collapse-icon"
-                        .text-secondary.ms-1{style: "font-size: 0.75rem;"} View changes
-                    -# COLLAPSIBLE CHANGES
-                    .collapse{id: "collapsible-changes-#{index}"}
-                      .d-flex.flex-column.gap-2.mt-1
-                        - if value.has_key?("from") and value["from"].present?
-                          %div.flex-row.d-flex.align-items-start
-                            .small.ms-2{style: "color: #3b4045"} From:
-                            .small.ms-1.text-body.rounded-1.pt-0.pb-0.bg-danger.bg-opacity-25{style: "padding: 0.25rem;"}= value["from"]
-                        - if value.has_key?("to") and value["to"].present?
-                          %div.flex-row.d-flex.align-items-start{style: "width: fit-content;"}
-                            .small.ms-2{style: "color: #3b4045"} To:
-                            .small.ms-1.text-body.rounded-1.pt-0.pb-0.bg-success.bg-opacity-25{style: "padding: 0.25rem;"}= value["to"]
+              %td.align-middle
+                .d-flex.w-100.flex-row.justify-content-center
+                  = bootstrap_icon "three-dots", style: "width: 20px; height: 20px; color: var(--UOS-purple);"
+                -# - if log.data.empty?
+                -#   &mdash;
+                -# - log.data.each_pair do |key, value|
+                -#   -# COMMENT
+                -#   - if key == "comment"
+                -#     .fst-italic.small.text-body= "\"#{truncate(value, length: 40)}\""
+                -#     - next
+                -#   -# CHANGES
+                -#   .d-flex.flex-column
+                -#     .d-flex.flex-row.align-items-center
+                -#       .pe-2= humanise_effect(key)
+                -#       %button.pt-1.pb-1.border-0.d-flex.flex-row.align-items-center.expand-changes-btn.collapsed.rounded-1{style: "background-color: #FFFFFF00;",
+                -#        data: {bs_toggle: "collapse", bs_target: "#collapsible-changes-#{index}"}, aria: {expanded: false, controls: "collapsible-changes-#{index}"}}
+                -#         = bootstrap_icon 'chevron-right', style: "width: 20px; height: 20px;", class: "collapse-icon"
+                -#         .text-secondary.ms-1{style: "font-size: 0.75rem;"} View changes
+                -#     -# COLLAPSIBLE CHANGES
+                -#     .collapse{id: "collapsible-changes-#{index}"}
+                -#       .d-flex.flex-column.gap-2.mt-1
+                -#         - if value.has_key?("from") and value["from"].present?
+                -#           %div.flex-row.d-flex.align-items-start
+                -#             .small.ms-2{style: "color: #3b4045"} From:
+                -#             .small.ms-1.text-body.rounded-1.pt-0.pb-0.bg-danger.bg-opacity-25{style: "padding: 0.25rem;"}= value["from"]
+                -#         - if value.has_key?("to") and value["to"].present?
+                -#           %div.flex-row.d-flex.align-items-start{style: "width: fit-content;"}
+                -#             .small.ms-2{style: "color: #3b4045"} To:
+                -#             .small.ms-1.text-body.rounded-1.pt-0.pb-0.bg-success.bg-opacity-25{style: "padding: 0.25rem;"}= value["to"]
               -# =====
               -# TRACE
               -# =====
-              %td.align-middle{style: "width: 1%;"}
+              %td.align-middle
                 .d-flex.flex-row.justify-content-center
-                  = bootstrap_icon "eye", style: "width: 24px; height: 24px;"
+                  = bootstrap_icon "search", style: "width: 20px; height: 20px; color: var(--UOS-purple);"
     = render 'shared/pagy_nav'

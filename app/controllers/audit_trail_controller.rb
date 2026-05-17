@@ -7,9 +7,30 @@ class AuditTrailController < ApplicationController
       @q = AuditLog.ransack(global_search_params)
       @q.sorts = @sorts[0][1] if @q.sorts.empty?
       @logs = @q.result
-      result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 10
+      result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 5
       @pagy, @logs = pagy(@logs, limit: result_limit)
 
+      #   timeline
+      timestamps = AuditLog.pluck("MIN(occurred_at)", "MAX(occurred_at)").first
+      duration = ActiveSupport::Duration.build(timestamps.last - timestamps.first)
+      @time_unit = "day"
+      if duration.in_days < 75
+        @time_unit = "day"
+      else
+        if duration.in_weeks < 50
+          @time_unit = "week"
+        else
+          if duration.in_months < 30
+            @time_unit = "month"
+          else
+            @time_unit = "year"
+          end
+        end
+      end
+      @timeline_data = AuditLog.group("DATE_TRUNC('#{@time_unit}', occurred_at)").count
+      @chart_data = @timeline_data.map { |date, count| [date.to_time.to_i * 1000, count] }
+      @initial_timestamps = [@timeline_data.keys.sort.first, timestamps.last]
+      puts @initial_timestamps
     else
       raise CanCan::AccessDenied.new(
         'You are not authorized to access this page.', :read, :audit_trail
