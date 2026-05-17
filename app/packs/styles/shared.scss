@@ -14,6 +14,15 @@ input[type=number]::-webkit-outer-spin-button {
   margin-bottom: 8px;
 }
 
+// The notification bell is position:absolute (top:12.5px) inside #main-content
+// and shows on md+ only. Reserve clearance so page content/header never sits
+// jammed against it.
+@media (min-width: 768px) {
+  .top-container {
+    margin-top: 0.75rem;
+  }
+}
+
 // container for individual top-of-page partials
 .top-container {
   display: flex;

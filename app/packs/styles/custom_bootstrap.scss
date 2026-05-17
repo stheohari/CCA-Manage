@@ -79,13 +79,22 @@
 .custom-modal {
   .modal-content {
     border: none;
+    border-radius: 14px;
+    overflow: hidden;
     box-shadow: 0 0 10px rgba(var(--UOS-purple-rgb), 0.3);
 
     .modal-header {
-      align-items: start;
-      background-color: var(--low-contrast-purple);
-      border-bottom-color: var(--less-contrast-purple);
-      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background-color: var(--background);
+      border-bottom: 1px solid rgba(var(--UOS-purple-rgb), 0.10);
+      padding: 1.25rem 1.5rem;
+
+      .p-1 {
+        flex: 1;
+        min-width: 0;
+      }
 
       .modal-title {
         font-size: 1.5rem;
@@ -99,8 +108,23 @@
         color: var(--UOS-purple);
       }
 
-      button {
-        margin-top: 0.25rem;
+      .btn-close {
+        flex-shrink: 0;
+        box-sizing: border-box;
+        width: 2.25rem;
+        height: 2.25rem;
+        margin: 0;
+        padding: 0;
+        border-radius: 50%;
+        background-size: 0.85rem;
+        opacity: 0.7;
+        transition: background-color 0.15s ease, opacity 0.15s ease;
+
+        &:hover,
+        &:focus-visible {
+          opacity: 1;
+          background-color: rgba(var(--UOS-purple-rgb), 0.18);
+        }
       }
     }
 
@@ -157,7 +181,8 @@
         .list-title {
           display: block;
           font-size: 0.9rem;
-          color: rgb(114, 114, 114);
+          color: #595959;      /* was rgb(114,114,114), now WCAG-AA contrast */
+          font-weight: 400;    /* keep regular weight now it's a <dt> */
         }
 
         &:first-child {

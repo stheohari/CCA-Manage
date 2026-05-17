@@ -8,11 +8,14 @@
       - @user_notifications.each do |un|
         - is_read = un.discarded_at.present?
         - urgency = un.notification.priority
-        
+
         %li.notification-item{ class: [urgency, ("is-read" if is_read)] }
           .content
             %h3
-              = un.notification.title
+              - if un.notification.target_path.present?
+                = link_to un.notification.title, open_user_notification_path(un.notification_id), class: 'notification-link', data: { turbo_prefetch: false }
+              - else
+                = un.notification.title
               - if urgency == Priority::HIGH && !is_read
                 %span.badge.bg-danger URGENT
             %p= un.notification.message
@@ -32,5 +35,5 @@
         clear_all_user_notifications_path,
         method: :patch,
         class: 'btn-clear-all',
-        data: { confirm: 'Are you sure?' }
+        form: { data: { turbo_confirm: 'Are you sure?' } }
       = render 'shared/pagy_nav'

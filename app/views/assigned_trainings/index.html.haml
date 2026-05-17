@@ -78,7 +78,7 @@
                               - if can?(:destroy, training)
                                 = link_to assigned_training_path(id: training.training_id, user_id: training.user_id, **list_params), 
                                 class: 'table-link table-icon', 
-                                data: { confirm: "Are you sure you want to remove this user's training?", turbo_method: :delete, turbo_frame: '_top' } do
+                                data: { turbo_confirm: "Are you sure you want to remove this user's training?", turbo_method: :delete, turbo_frame: '_top' } do
                                   = bootstrap_icon('trash-fill')
                               - else
                                 .table-link.table-icon

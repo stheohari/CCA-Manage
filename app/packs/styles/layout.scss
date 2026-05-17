@@ -326,6 +326,11 @@ header {
     justify-content: center;
     width: 45px;
     height: 45px;
+    padding: 0;                 /* + reset */
+    border: none;               /* + reset */
+    appearance: none;           /* + reset */
+    -webkit-appearance: none;   /* + reset */
+    cursor: pointer;            /* + reset */
     border-radius: 50%;
     color: var(--UOS-purple);
     background-color: white;

@@ -71,7 +71,7 @@
                     = link_to supplier_path(supplier, **list_params), 
                     class: 'table-link table-icon',
                     aria: { label: "Delete #{supplier.supplier_name}" },
-                    data: { confirm: 'Are you sure you want to delete this supplier?', turbo_method: :delete, turbo_frame: '_top' },
+                    data: { turbo_confirm: 'Are you sure you want to delete this supplier?', turbo_method: :delete, turbo_frame: '_top' },
                     method: :delete do
                       = decorative_icon('trash-fill')
 

@@ -465,7 +465,7 @@
                                 = link_to team_role_path(team_role, **list_params), 
                                 class: 'table-link table-icon',
                                 aria: { label: "Delete #{team_role.role_name}" },
-                                data: { confirm: "Are you sure you want to delete this team role? Doing so will set the role of all members who have this role to student.", turbo_method: :delete, turbo_frame: '_top' } do
+                                data: { turbo_confirm: "Are you sure you want to delete this team role? Doing so will set the role of all members who have this role to student.", turbo_method: :delete, turbo_frame: '_top' } do
                                   = decorative_icon 'trash-fill'
                               - else
                                 .table-link.table-icon
