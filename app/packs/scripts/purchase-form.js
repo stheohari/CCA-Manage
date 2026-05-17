@@ -426,7 +426,7 @@ function handleFormSubmit(e) {
     }
 }
 
-
+// Initialize event listeners for the purchase form, ensuring each is only bound once.
 function initializePurchaseForm() {
     const addItemButton = document.getElementById("add-item-btn");
     bindOnceForElement(addItemButton, "click", addItemPanel, "addItemBound");

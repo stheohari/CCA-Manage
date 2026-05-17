@@ -221,7 +221,7 @@ RSpec.describe Budget do
     end
    end
 
-   # REQ-30 Budget overspend warning methods
+  # REQ-73 Budget overspend warning methods
   describe '#spent_amount' do
     it 'returns 0 when there are no purchases' do
       budget = create(:budget, cca: cca)

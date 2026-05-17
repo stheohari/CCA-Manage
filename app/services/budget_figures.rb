@@ -2,7 +2,7 @@
 
 # Service class for calculating budget figures and allocations
 # Handles spent, committed, pending, and remaining budget amounts
-# Also provides overspend detection and impact analysis
+# Also provides overspend detection and identifies other pending requests that would be affected by a new purchase.
 #
 # Only considers purchases with active approval steps:
 # - nil (pending review)
