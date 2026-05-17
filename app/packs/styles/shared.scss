@@ -166,7 +166,14 @@ input[type=number]::-webkit-outer-spin-button {
       }
 
       // dropdown button/text
-      a.dropdown-toggle {
+      .dropdown-toggle {
+        background: none;
+        border: none;
+        padding: 0;
+        font: inherit;
+        cursor: pointer;
+        appearance: none;
+        -webkit-appearance: none;
         text-decoration: none;
         color: var(--UOS-purple);
         transition: color 0.15s ease-in-out;
@@ -309,6 +316,13 @@ input[type=number]::-webkit-outer-spin-button {
       }
 
       #sort-dropdown-toggle {
+        background: none;
+        border: none;
+        padding: 0;
+        font: inherit;
+        cursor: pointer;
+        appearance: none;
+        -webkit-appearance: none;
         text-decoration: none;
         color: var(--UOS-purple);
         transition: color 0.15s ease-in-out;
