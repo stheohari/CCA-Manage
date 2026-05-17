@@ -132,22 +132,22 @@ class Budget < ApplicationRecord
 
   # Calculate the remaining budget available for new purchases
   # Delegates to BudgetFigures service
-  def remaining_budget
-    budget_figures.remaining_budget
+  def remaining_budget(excluded_purchase = nil)
+    budget_figures.remaining_budget(excluded_purchase: excluded_purchase)
   end
 
   # Check if a proposed purchase amount would overspend the budget
   # Returns the overage amount if purchase would cause overspend, nil otherwise
   # Delegates to BudgetFigures service
-  def would_overspend?(amount)
-    budget_figures.would_overspend?(amount)
+  def would_overspend?(amount, excluded_purchase = nil)
+    budget_figures.would_overspend?(amount, excluded_purchase: excluded_purchase)
   end
 
   # Find other pending requests that would no longer fit in the budget after
   # this purchase transitions to ORDER_APPROVED (committed)
   # Delegates to BudgetFigures service
-  def other_pending_requests(current_purchase_amount)
-    budget_figures.other_pending_requests(current_purchase_amount)
+  def other_pending_requests(current_purchase_amount, excluded_purchase = nil)
+    budget_figures.other_pending_requests(current_purchase_amount, excluded_purchase: excluded_purchase)
   end
 
   private

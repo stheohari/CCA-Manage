@@ -51,14 +51,25 @@ class BudgetFigures
   end
 
   # Calculate the remaining budget available for new purchases
-  # remaining_budget = current_value - (spent + committed + pending)
-  def remaining_budget
-    @budget.current_value - total_allocated
+  # Option to exclude a purchase (eg for the show page of that purchase)
+  # remaining_budget = current_value - (spent + committed + pending - excluded_purchase)
+  def remaining_budget(excluded_purchase: nil)
+    if excluded_purchase
+      @budget.current_value - (total_allocated - excluded_purchase.total_cost)
+    else
+      @budget.current_value - total_allocated
+    end
   end
 
-  # Check if a proposed purchase amount would overspend the budget
-  # Returns the overage amount (positive number) if purchase would cause overspend, nil otherwise
-  def would_overspend?(amount)
+  # Check if a proposed amount would overspend the budget
+  # Option to exclude a purchase (eg for the show page of that purchase)
+  # Returns the overage amount (positive number) if value would cause overspend, nil otherwise
+  def would_overspend?(amount, excluded_purchase: nil)
+    if excluded_purchase
+      total_allocated = self.total_allocated - excluded_purchase.total_cost
+    else
+      total_allocated = self.total_allocated
+    end
     overage = (total_allocated + amount) - @budget.current_value
     overage.positive? ? overage : nil
   end
@@ -66,11 +77,11 @@ class BudgetFigures
   # Find other pending requests that would no longer fit in the budget after
   # this purchase transitions to ORDER_APPROVED (committed).
   # Returns a hash with count and total cost of affected purchases.
-  def other_pending_requests(current_purchase_amount)
-    return { count: 0, total: BigDecimal('0') } if remaining_budget > current_purchase_amount
+  def other_pending_requests(current_purchase_amount, excluded_purchase: nil)
+    return { count: 0, total: BigDecimal('0') } if remaining_budget(excluded_purchase: excluded_purchase) > current_purchase_amount
 
     # Calculate remaining space after this purchase becomes committed
-    space_after_commit = remaining_budget - current_purchase_amount
+    space_after_commit = remaining_budget(excluded_purchase: excluded_purchase) - current_purchase_amount
 
     # Find pending purchases that won't fit in the remaining space
     pending_stage_ids = ApprovalStep
@@ -78,7 +89,7 @@ class BudgetFigures
                         .where(reviewer_action: ACTIVE_ACTIONS)
                         .pluck(:id)
     
-    pending_purchases = @budget.purchases.where(approval_step_id: pending_stage_ids)
+    pending_purchases = excluded_purchase ? @budget.purchases.where(approval_step_id: pending_stage_ids).except(excluded_purchase) : @budget.purchases.where(approval_step_id: pending_stage_ids)
     
     affected = []
     pending_purchases.each do |purchase|

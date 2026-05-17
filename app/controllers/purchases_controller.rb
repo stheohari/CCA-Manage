@@ -88,7 +88,7 @@ class PurchasesController < ApplicationController
     @total_number_items = @items.reduce(0) { |sum, item| sum + item.quantity }
 
     # Check for budget overspend warnings during review stages
-    check_and_set_budget_warnings
+    @warning_message = check_and_set_budget_warnings
 
     respond_to do |format|
       format.html
@@ -476,9 +476,6 @@ class PurchasesController < ApplicationController
       action: ReviewerAction::APPROVE,
       comment: params[:comment].presence
     )
-
-    # Check for budget overspend warnings when transitioning to ORDER_APPROVED
-    check_and_set_finance_approval_warnings(next_stage)
 
     # Notify finance team if safety approval would cause budget overspend
     notify_finance_of_budget_overspend(next_stage)
@@ -1341,35 +1338,25 @@ class PurchasesController < ApplicationController
   end
 
   # Check if the current purchase would cause the CCA to overspend when reviewed.
-  # Sets flash alert if overspend detected.
+  # Sets warning badge in view if overspend detected.
+  # Also check if approving a purchase to ORDER_APPROVED would cause budget overspend
+  # and give warning message about other pending requests that won't fit.
   def check_and_set_budget_warnings
-    return unless @purchase && @purchase.budget
+    return unless @purchase&.budget
 
     budget = @purchase.budget
-    @overage = budget.would_overspend?(@purchase.total_cost)
-  end
+    @overage = budget.would_overspend?(@purchase.total_cost, @purchase)
 
-  # Check if approving a purchase to ORDER_APPROVED would cause budget overspend
-  # and surface warnings about other pending requests that won't fit.
-  def check_and_set_finance_approval_warnings(next_stage)
-    return unless next_stage == Stage::ORDER_APPROVED
-    return unless @purchase && @purchase.budget
-
-    budget = @purchase.budget
-    overage = budget.would_overspend?(@purchase.total_cost)
-
-    if overage
+    if @overage
+      message = "Budget Warning: Approving this purchase would cause the budget to be exceeded by £#{format_currency(@overage)}.<br>"
       affected_requests = budget.other_pending_requests(@purchase.total_cost)
-      message = "⚠️ Budget Warning: Approving this purchase would cause the budget " \
-                "to be exceeded by £#{format_currency(overage)}."
-
       if affected_requests[:count].positive?
         message += " This would prevent #{affected_requests[:count]} pending request(s) " \
-                   "(total: £#{format_currency(affected_requests[:total])}) from fitting in the remaining budget."
+          "(total: £#{format_currency(affected_requests[:total])}) from fitting in the remaining budget.<br>"
       end
-
-      flash[:warning] = message
+      message += "Current budget remaining: #{format_currency(@purchase.budget.remaining_budget(@purchase))}.<br>"
     end
+    message
   end
 
   # Send notification to finance staff if a safety-approved purchase would cause budget overspend
@@ -1379,7 +1366,7 @@ class PurchasesController < ApplicationController
     return unless @purchase && @purchase.budget
 
     budget = @purchase.budget
-    overage = budget.would_overspend?(@purchase.total_cost)
+    overage = budget.would_overspend?(@purchase.total_cost, @purchase)
 
     return unless overage
 
@@ -1398,7 +1385,7 @@ class PurchasesController < ApplicationController
       title: "⚠️ Budget Alert: Overspend Risk on Purchase #{@purchase.brief_description}",
       message: "A purchase request (#{@purchase.brief_description.truncate(50)}) approved by safety will cause " \
                "the CCA's budget to overspend by £#{format_currency(overage)} if financial approval is granted. " \
-               "Remaining budget available: £#{format_currency(budget.remaining_budget)}",
+               "Remaining budget available: £#{format_currency(budget.remaining_budget(@purchase))}",
       priority: Priority::HIGH
     )
   end

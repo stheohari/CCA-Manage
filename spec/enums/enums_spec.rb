@@ -67,8 +67,8 @@ RSpec.describe 'Enums' do
       end
     end
 
-    it 'raises on invalid humanise' do
-      expect { Category.humanise('invalid') }.to raise_error(ArgumentError)
+    it 'sanitises custom categories' do
+      expect(Category.humanise('custom_category_/.\'xyz)')).to eq('Custom Category Xyz')
     end
   end
 
