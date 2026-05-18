@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_05_12_120000) do
+ActiveRecord::Schema[8.0].define(version: 2026_05_18_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -115,8 +115,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_12_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "discarded_at", precision: nil
+    t.string "kind", default: "predefined", null: false
     t.index ["category"], name: "index_item_categories_on_category"
     t.index ["item_id"], name: "index_item_categories_on_item_id"
+    t.index ["kind"], name: "index_item_categories_on_kind"
   end
 
   create_table "item_logs", force: :cascade do |t|
@@ -142,7 +144,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_12_120000) do
     t.datetime "updated_at", null: false
     t.bigint "purchase_id", null: false
     t.datetime "discarded_at", precision: nil
-    t.string "custom_category"
     t.index ["description"], name: "index_items_on_description_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["product_code"], name: "index_items_on_product_code_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["purchase_id"], name: "index_items_on_purchase_id"
@@ -155,6 +156,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_12_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "priority", default: "medium", null: false
+    t.string "notifiable_type"
+    t.bigint "notifiable_id"
+    t.index ["notifiable_type", "notifiable_id"], name: "index_notifications_on_notifiable"
   end
 
   create_table "purchase_logs", force: :cascade do |t|
@@ -188,12 +192,14 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_12_120000) do
     t.bigint "escalated_by_id"
     t.string "escalation_reason"
     t.bigint "withdrawn_by_id"
+    t.integer "priority_weighting", default: 1, null: false
     t.index ["approval_step_id"], name: "index_purchases_on_approval_step_id"
     t.index ["brief_description"], name: "index_purchases_on_brief_description_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["budget_id"], name: "index_purchases_on_budget_id"
     t.index ["cca_id"], name: "index_purchases_on_cca_id"
     t.index ["escalated_by_id"], name: "index_purchases_on_escalated_by_id"
     t.index ["previous_requestor_id"], name: "index_purchases_on_previous_requestor_id"
+    t.index ["priority_weighting"], name: "index_purchases_on_priority_weighting"
     t.index ["requestor_id"], name: "index_purchases_on_requestor_id"
     t.index ["supplier_id"], name: "index_purchases_on_supplier_id"
     t.index ["withdrawn_by_id"], name: "index_purchases_on_withdrawn_by_id"

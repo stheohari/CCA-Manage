@@ -153,7 +153,7 @@ RSpec.describe 'Purchases' do
       end.not_to change(Purchase, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(flash[:alert]).to include('Selected budget is not available for your account.')
+      expect(response.body).to include('Selected budget is not available for your account.')
       expect(supplier.reload.purchases).to be_empty
     end
 
@@ -184,7 +184,7 @@ RSpec.describe 'Purchases' do
       end.not_to change(Purchase, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(flash[:alert]).to include('Reason for using a non-trusted supplier is required.')
+      expect(response.body).to include('Reason for using a non-trusted supplier is required.')
     end
 
     it 'rejects the purchase when the supplier is Other but no other supplier name is provided' do
@@ -214,7 +214,7 @@ RSpec.describe 'Purchases' do
       end.not_to change(Purchase, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(flash[:alert]).to include('Other supplier name is required.')
+      expect(response.body).to include('Other supplier name is required.')
     end
 
     it 'rejects the purchase when the supplier is Other but no other supplier code is provided' do
@@ -244,7 +244,7 @@ RSpec.describe 'Purchases' do
       end.not_to change(Purchase, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(flash[:alert]).to include('Other supplier code is required.')
+      expect(response.body).to include('Other supplier code is required.')
     end
 
     it 'rejects the purchase when the supplier is not trusted and no reason is provided' do
@@ -274,7 +274,7 @@ RSpec.describe 'Purchases' do
       end.not_to change(Purchase, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(flash[:alert]).to include('Reason for using a non-trusted supplier is required.')
+      expect(response.body).to include('Reason for using a non-trusted supplier is required.')
     end
 
     it 'rejects the purchase when items are not covered by risk assessment and no new url provided' do
@@ -305,7 +305,7 @@ RSpec.describe 'Purchases' do
       end.not_to change(Purchase, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(flash[:alert]).to include('Risk assessment URL is required for items not covered by CCA risk assessment.')
+      expect(response.body).to include('Risk assessment URL is required for items not covered by CCA risk assessment.')
     end
 
     it 'rejects the purchase when technical file is required and url is not provided' do
@@ -336,7 +336,7 @@ RSpec.describe 'Purchases' do
       end.not_to change(Purchase, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(flash[:alert]).to include('You\'ve indicated a technical file is necessary for items in this request, please provide the file\'s URL in the correct field.')
+      expect(response.body).to include('technical file is necessary for items in this request')
     end
 
     it 're-renders the budget dropdown after a validation error' do
@@ -363,7 +363,7 @@ RSpec.describe 'Purchases' do
   describe 'POST /purchases with a custom category' do
     let!(:supplier) { create(:supplier, supplier_code: 'SUP-1', trusted: true) }
 
-    it 'persists the custom category alongside predefined ones' do
+    it 'persists custom categories alongside predefined ones' do
       post purchases_path, params: purchase_payload(
         purchase: { no_of_items: '2', total_cost: '137.00' },
         item_1: {
@@ -373,18 +373,37 @@ RSpec.describe 'Purchases' do
           quantity: '2',
           unit_cost: '68.50',
           vat_included: 'yes',
-          custom_category: '3D printed parts',
+          custom_categories: ['3D printed parts'],
           category: nested_category_params(Category::MECHANICAL)
         }
       )
 
       created = Purchase.last.items.first
-      expect(created.custom_category).to eq('3D printed parts')
-      expect(created.item_categories.pluck(:category)).to include(Category::MECHANICAL)
+      expect(created.item_categories.predefined.pluck(:category)).to include(Category::MECHANICAL)
+      expect(created.item_categories.custom.pluck(:category)).to eq(['3D printed parts'])
+    end
+
+    it 'accepts multiple custom categories on one item' do
+      post purchases_path, params: purchase_payload(
+        purchase: { no_of_items: '2', total_cost: '137.00' },
+        item_1: {
+          description: 'Raspberry Pi 5',
+          item_cost: 'PI5-8GB',
+          item_url: 'https://example.com/pi5',
+          quantity: '2',
+          unit_cost: '68.50',
+          vat_included: 'yes',
+          custom_categories: ['3D printed parts', 'Hand soldered'],
+          category: nested_category_params(Category::MECHANICAL)
+        }
+      )
+
+      custom = Purchase.last.items.first.item_categories.custom.pluck(:category)
+      expect(custom).to match_array(['3D printed parts', 'Hand soldered'])
     end
 
     it 'accepts a custom category alone with no predefined categories' do
-      post purchases_path, params: purchase_payload(
+      payload = purchase_payload(
         purchase: { no_of_items: '1', total_cost: '5.00' },
         item_1: {
           description: 'Bespoke item',
@@ -393,12 +412,16 @@ RSpec.describe 'Purchases' do
           quantity: '1',
           unit_cost: '5.00',
           vat_included: 'yes',
-          custom_category: 'Made in-house',
-          category: {}
+          custom_categories: ['Made in-house']
         }
       )
-      
-      expect(Purchase.last.items.first.custom_category).to eq('Made in-house')
+      payload[:item_1].delete(:category)
+
+      post purchases_path, params: payload
+
+      item = Purchase.last.items.first
+      expect(item.item_categories.predefined).to be_empty
+      expect(item.item_categories.custom.pluck(:category)).to eq(['Made in-house'])
     end
   end
 

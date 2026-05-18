@@ -133,7 +133,8 @@
   }
 
   input::placeholder {
-    color: #F8F8FFAA;
+    opacity: 1;
+    color: rgba(255, 255, 255, 0.85);
     font-size: 0.875rem;
   }
 
@@ -189,7 +190,7 @@
   padding: 0.5vw;
   margin: 0;
 
-  @media (max-width: 769px) {
+  @media (max-width: 991.98px) {
     flex-direction: column;
     align-items: center;
   }
@@ -254,6 +255,15 @@
   border: 2px solid var(--UOS-purple);
   //#A6A1F2FF
   align-self: center;
+}
+
+.btn-check:focus-visible + .btn,
+.btn-check:focus + .btn {
+  outline: 3px solid var(--UOS-purple);
+  outline-offset: -3px;          /* inset so the scrollable .categories box can't clip it */
+  background-color: #E6E1F2;     /* visible even if ring is clipped */
+  position: relative;
+  z-index: 1;
 }
 
 .rm-item-btn {
@@ -387,7 +397,7 @@
       }
 
       .content {
-        font-size: 18px;
+        font-size: 1.125rem;
       }
     }
 
@@ -441,7 +451,7 @@
   background-color: var(--bs-secondary);
 }
 .request-warning {
-  background-color: rgb(245, 144, 12);
+  background-color: #9a6700;
 }
 .request-declined {
   background-color: rgb(224, 74, 64);
@@ -580,4 +590,78 @@
 .hoverable-row:hover .request-title {
   text-decoration: underline;
   color: rgb(var(--bs-primary-rgb));
+}
+
+// ---------------------------------------------------------------------------
+// Custom item categories
+// Custom categories are deliberately styled differently from the solid grey
+// predefined badges so reviewers can tell which categories are
+// typed by student rather than from the official list.
+// ---------------------------------------------------------------------------
+
+// Display badge for a custom category (used on purchase show, global
+// purchases, and CCA purchases lists).
+.category-custom {
+  color: #fff;
+  background-color: var(--UOS-purple);
+  margin-right: 0.25rem;
+  vertical-align: middle;
+}
+
+// Tag-style input on the purchase form.
+.custom-category-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+
+  .custom-category-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  .custom-category-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.85rem;
+    color: var(--UOS-purple);
+    background-color: rgba(var(--UOS-purple-rgb), 0.08);
+    border: 1px solid rgba(var(--UOS-purple-rgb), 0.4);
+    border-radius: 999px;
+
+    .chip-label {
+      line-height: 1;
+    }
+
+    .chip-remove {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.1rem;
+      height: 1.1rem;
+      padding: 0;
+      font-size: 1rem;
+      line-height: 1;
+      color: var(--UOS-purple);
+      background: transparent;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+
+      &:hover,
+      &:focus-visible {
+        background-color: rgba(var(--UOS-purple-rgb), 0.2);
+      }
+    }
+  }
+
+  .custom-category-entry {
+    max-width: 100%;
+  }
 }

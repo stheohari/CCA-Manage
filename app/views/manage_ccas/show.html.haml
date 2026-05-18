@@ -1,94 +1,86 @@
 = turbo_frame_tag 'remote_modal' do
-  .modal.custom-modal.modal-lg.fade#turbo-modal{ tabindex: -1 }
+  .modal.custom-modal.modal-lg.fade#turbo-modal{ tabindex: -1, role: 'dialog',
+    aria: { modal: 'true', labelledby: 'turbo-modal-title', describedby: 'turbo-modal-desc' } }
     .modal-dialog.modal-dialog-centered
       .modal-content
         .modal-header
           .p-1
-            %h1.modal-title.d-flex.flex-row.gap-2
+            %h2#turbo-modal-title.modal-title.d-flex.flex-row.gap-2
               #{@cca.title}
-              = link_to cca_path(@cca), 
-                target: '_blank', 
+              = link_to cca_path(@cca),
+                target: '_blank',
                 class: 'access-card-link d-flex align-items-center',
-                rel: 'noopener' do
-                = bootstrap_icon 'link', class: 'icon'
-            %p
+                rel: 'noopener',
+                aria: { label: "Open #{@cca.title} overview (opens in new tab)" } do
+                = decorative_icon 'link', class: 'icon'
+            %p#turbo-modal-desc
               Showing information about this CCA.
           %button.btn-close{ type: 'button', data: { bs_dismiss: 'modal' }, aria: { label: 'Close' } }
-  
+
         .modal-body
           .row.g-4
 
             .col-lg-6
               .card.modal-card
                 .card-header
-                  %h5.text-uppercase
-                    = bootstrap_icon 'diagram-3', class: 'me-2'
+                  %h3.h5.text-uppercase
+                    = decorative_icon 'diagram-3', class: 'me-2'
                     CCA Overview
 
                 .card-body
-                  %ul.list-group.list-group-flush
-                    %li.list-group-item
-                      %span.list-title 
-                        Title
-                      %span.list-info
-                        = @cca.title
+                  %dl.list-group.list-group-flush.mb-0
+                    .list-group-item
+                      %dt.list-title Title
+                      %dd.list-info= @cca.title
 
-                    %li.list-group-item
-                      %span.list-title 
-                        Description
-                      %span.list-info
-                        = @cca.description
+                    .list-group-item
+                      %dt.list-title Description
+                      %dd.list-info= @cca.description
 
-                    %li.list-group-item
-                      %span.list-title 
-                        Risk Assessment URL
-                      %span.list-info
+                    .list-group-item
+                      %dt.list-title Risk Assessment URL
+                      %dd.list-info
                         = link_to @cca.risk_assessment_url, target: '_blank', class: 'access-card-link d-flex align-items-center', rel: 'noopener' do
-                          = bootstrap_icon 'link', class: 'icon me-1'
+                          = decorative_icon 'link', class: 'icon me-1'
                           Link to risk assessment
 
-                    %li.list-group-item
-                      %span.list-title 
-                        Date Created
-                      %span.list-info
-                        = get_datetime_numerical(@cca.created_at)
+                    .list-group-item
+                      %dt.list-title Date Created
+                      %dd.list-info= get_datetime_numerical(@cca.created_at)
 
-                    %li.list-group-item
-                      %span.list-title 
-                        Date Updated
-                      %span.list-info
-                        = get_datetime_numerical(@cca.updated_at)
+                    .list-group-item
+                      %dt.list-title Date Updated
+                      %dd.list-info= get_datetime_numerical(@cca.updated_at)
 
             .col-lg-6
               .card.modal-card
                 .card-header
-                  %h5.text-uppercase
-                    = bootstrap_icon 'people', class: 'me-2'
+                  %h3.h5.text-uppercase
+                    = decorative_icon 'people', class: 'me-2'
                     Active Memberships
 
                 .card-body.py-0
                   .mt-1
-                    = link_to manage_ccas_path(cca_lookup: @cca.title, tab: 'cca-members'), 
-                      target: '_blank', 
+                    = link_to manage_ccas_path(cca_lookup: @cca.title, tab: 'cca-members'),
+                      target: '_blank',
                       class: 'access-card-link',
                       rel: 'noopener' do
                       Manage Memberships
-                      = bootstrap_icon 'box-arrow-right', class: 'icon ms-2'
+                      = decorative_icon 'box-arrow-right', class: 'icon ms-2'
 
-                  %ul.list-group.list-group-flush.modal-scroll     
-                    %li.list-group-item
-                      %span.list-title
-                      - if @cca.academic_accesses.active.size > 0
-                        - @cca.academic_accesses.active.each do |access|
-                          %span.list-info
-                            .access-card.bg-light.border
-                              .access-header
-                                %span.main-text
-                                  = access.user.full_name
-                                %span.secondary-text
-                                  Since #{get_date_numerical(access.created_at)}
-                              .d-flex.flex-row.justify-content-between
-                                %span.access-info
-                                  = access.team_role.role_name
-                      - else
-                        %span.list-info No active CCA memberships.
+                  - if @cca.academic_accesses.active.size.positive?
+                    %ul.list-group.list-group-flush.modal-scroll
+                      - @cca.academic_accesses.active.each do |access|
+                        %li.list-group-item
+                          .access-card.bg-light.border
+                            .access-header
+                              %span.main-text
+                                = access.user.full_name
+                              %span.secondary-text
+                                Since #{get_date_numerical(access.created_at)}
+                            .d-flex.flex-row.justify-content-between
+                              %span.access-info
+                                = access.team_role.role_name
+                  - else
+                    %p.list-info.mb-0 No active CCA memberships.
+                    

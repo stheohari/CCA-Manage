@@ -17,6 +17,10 @@ document.addEventListener('turbo:load', () => {
     const sortInput = document.getElementById('sort-input');
     const sortButtons = document.querySelectorAll('.sort-btn');
 
+    sortButtons.forEach(b => {
+      b.setAttribute('aria-pressed', b.classList.contains('active') ? 'true' : 'false');
+    });
+
     if (searchInput) {
       let timer;
 
@@ -45,8 +49,12 @@ document.addEventListener('turbo:load', () => {
             sortToggle.textContent = `Sort: ${btn.dataset.label}`;
           }
           
-          sortButtons.forEach(b => b.classList.remove('active'));
+          sortButtons.forEach(b => {
+            b.classList.remove('active');
+            b.setAttribute('aria-pressed', 'false');
+          });
           btn.classList.add('active');
+          btn.setAttribute('aria-pressed', 'true');
 
           searchForm.requestSubmit();
         });

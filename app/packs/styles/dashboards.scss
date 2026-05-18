@@ -105,12 +105,12 @@
   }
 
   .badge-danger {
-    background-color: red;
+    background-color: #b00020;
     color: white;
   }
 
   .badge-info {
-    background-color: dodgerblue;
+    background-color: #0b5ed7;
     color: white;
   }
 }
@@ -150,36 +150,36 @@
 
 // ── Page Header ────────────────────────────────────────────────────────────────
 
-.page-header-container {
-  background-color: var(--background);
-  padding: 20px;
-  border-bottom: 2px solid rgba(115, 80, 158, 0.2);
-  animation: slide-down-fade-in 0.4s ease;
+// .page-header-container {
+//   background-color: var(--background);
+//   padding: 20px;
+//   border-bottom: 2px solid rgba(115, 80, 158, 0.2);
+//   animation: slide-down-fade-in 0.4s ease;
 
-  h1 {
-    font-size: 2rem;
-    color: var(--UOS-purple);
-    margin-bottom: 0.5rem;
-  }
+//   h1 {
+//     font-size: 2rem;
+//     color: var(--UOS-purple);
+//     margin-bottom: 0.5rem;
+//   }
 
-  h3 {
-    font-size: 1.5rem;
-    margin-top: 30px;
-    color: var(--UOS-purple);
-  }
+//   h3 {
+//     font-size: 1.5rem;
+//     margin-top: 30px;
+//     color: var(--UOS-purple);
+//   }
 
-  small {
-    font-size: 0.9rem;
-    color: var(--color-muted, #6c757d);
-  }
+//   small {
+//     font-size: 0.9rem;
+//     color: var(--color-muted, #6c757d);
+//   }
 
-  .page-actions {
-    margin-top: 10px;
-    display: flex;
-    gap: 10px;
-  }
+//   .page-actions {
+//     margin-top: 10px;
+//     display: flex;
+//     gap: 10px;
+//   }
 
-  .badge {
-    font-weight: 600;
-  }
-}
+//   .badge {
+//     font-weight: 600;
+//   }
+// }

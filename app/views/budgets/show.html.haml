@@ -18,7 +18,7 @@
         .tab-content
           .tab-pane.fade#id1{ role: 'tabpanel', class: 'active show' }
             .budgets-row
-              .budgets-column{ style: "align-items: start; text-align: left;" }
+              .budgets-column{ style: "align-items: start;" }
                 %h3 Budget Details
                 %p.details-row
                   %strong Cost Code:
@@ -33,16 +33,18 @@
                   %strong Total Value:
                   £#{@budget.current_value}
 
-              .budgets-column
+              .budgets-column#pie
                 %h3 Budget Spending
                 %p Includes pending purchase requests.
-                - if @budget_data[:Remaining] <= 0
+                - if @budget_data[3][:data].values[0] <= 0
                   .badge.badge-danger{ style: "text-wrap: wrap;" }
                     Warning! Budget has been fully spent or overspent.
-                  = pie_chart @budget_data.except(:CostCode, :Total, :Remaining), prefix: "£", donut: true, thousands: ",", colors: @pie_colours, height: "30vh"
-                  %p Remaining: £#{@budget_data[:Remaining]}
+                  = column_chart @budget_data.excluding(@budget_data[3]), prefix: "£", thousands: ",", colors: @pie_colours, height: "30vh", stacked: true, download: { filename: "#{@cca.title.gsub(/\s+/, "")}_#{@budget.cost_code}_Spending" }
+                  %p Net Remaining: £#{@budget_data[3][:data].values[0]}
                 - else
-                  = pie_chart @budget_data.except(:CostCode, :Total), prefix: "£", donut: true, thousands: ",", colors: @pie_colours, height: "30vh"
+                  = column_chart @budget_data.excluding(@budget_data[3]), prefix: "£", thousands: ",", colors: @pie_colours, height: "30vh", stacked: true, download: { filename: "#{@cca.title.gsub(/\s+/, "")}_#{@budget.cost_code}_Spending" }
+                  %p Net Remaining: £#{@budget_data[3][:data].values[0]}
+                = chart_data_table caption: "Spending breakdown for budget #{@budget.cost_code}", headers: ['Measure', 'Amount'], rows: @budget_data.map { |series| [series[:name], number_to_currency(series[:data].values.first, unit: '£')] }
 
           .tab-pane.fade#id2{ role: 'tabpanel', class: '' }
             - if @purchases.any?
@@ -101,16 +103,16 @@
 
   .budgets-row
     .budgets-column#bottom-left
-      = link_to cca_budgets_path(@cca), class: 'btn btn-back half' do
+      = link_to cca_budgets_path(@cca), class: 'btn half' do
         = bootstrap_icon 'arrow-left', size: 'lg'
         Back to Budgets
-      = link_to cca_path(@cca), class: 'btn btn-back half' do
+      = link_to cca_path(@cca), class: 'btn half' do
         = bootstrap_icon 'arrow-left', size: 'lg'
         Back to CCA
     .budgets-column#bottom-right
       = link_to edit_cca_budget_path(@cca, @budget), class: 'btn btn-edit half' do
-        = bootstrap_icon 'pencil', size: 'lg'
         Edit
-      = link_to cca_budget_path(@cca, @budget), method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-discard half' do
-        = bootstrap_icon 'trash', size: 'lg'
+        = bootstrap_icon 'pencil', size: 'lg'
+      = link_to cca_budget_path(@cca, @budget), data: { turbo_method: :delete, turbo_confirm: 'Are you sure you want to delete this budget?' }, class: 'btn btn-discard half' do
         Delete
+        = bootstrap_icon 'trash', size: 'lg'

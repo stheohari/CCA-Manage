@@ -23,15 +23,18 @@ class NotificationService
   # @param title [String] short heading shown on the bell dropdown
   # @param message [String] body text shown on the notifications page
   # @param priority [String] one of Priority::VALUES
+  # @param notifiable [ActiveRecord::Base, nil] optional record the
+  #   notification is about (e.g. a Purchase), used for deep-linking
   # @return [Notification] the created notification record
-  def self.send_to(users:, title:, message:, priority:)
+  def self.send_to(users:, title:, message:, priority:, notifiable: nil)
     users = Array(users)
 
     Notification.transaction do
       notification = Notification.create!(
         title: title,
         message: message,
-        priority: priority
+        priority: priority,
+        notifiable: notifiable
       )
 
       users.each do |user|
