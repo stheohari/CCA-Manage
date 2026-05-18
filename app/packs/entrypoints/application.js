@@ -1,4 +1,6 @@
 import "@hotwired/turbo-rails";
+import {Application} from "@hotwired/stimulus";
+
 import "bootstrap";
 
 // layout / partials
@@ -25,6 +27,17 @@ import '../scripts/turbo_confirm';
 import "../scripts/audit_utils"
 
 
+// stimulus setup
+const application = Application.start()
+application.debug = false
+window.Stimulus = application
+
+import TimelineController from '../scripts/controllers/timeline_controller'
+import ChartUpdaterController from '../scripts/controllers/chart_updater_controller'
+import TraceController from "../scripts/controllers/trace_controller";
+application.register("timeline", TimelineController)
+application.register("chart-updater", ChartUpdaterController)
+application.register("trace", TraceController)
 // page-specific scripts
 import '../scripts/purchase-form';
 import '../scripts/manage_roles';

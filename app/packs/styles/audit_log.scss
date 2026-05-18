@@ -30,6 +30,11 @@
 .fit-content {
   width: fit-content;
 }
+.center-child > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
 .secondary-context {
   border-width: 1px;

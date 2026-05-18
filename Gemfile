@@ -83,6 +83,7 @@ gem 'ransack'
 gem 'turbo-rails'
 gem 'prawn'
 gem 'prawn-table'
+gem 'stimulus-rails'
 
 group :development, :test do
   gem 'factory_bot_rails'

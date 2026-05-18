@@ -1,6 +1,7 @@
 class AuditTrailController < ApplicationController
   def index
     if can?(:read, :audit_trail)
+      # ransacking
       set_searches
       set_sorts
       set_filters
@@ -11,25 +12,37 @@ class AuditTrailController < ApplicationController
       @pagy, @logs = pagy(@logs, limit: result_limit)
 
       #   timeline
-      timestamps = AuditLog.pluck("MIN(occurred_at)", "MAX(occurred_at)").first
-      duration = ActiveSupport::Duration.build(timestamps.last - timestamps.first)
-      @time_unit = "day"
-      if duration.in_days < 75
+      timeline_params = global_search_params.except(
+        :occurred_at_gteq, :occurred_at_lteq,
+        "occurred_at_gteq", "occurred_at_lteq"
+      )
+      timeline_base_query = AuditLog.ransack(timeline_params).result
+      if timeline_base_query.count > 0
+        timestamps = timeline_base_query.reorder(nil).pluck("MIN(occurred_at)", "MAX(occurred_at)").first
+        duration = ActiveSupport::Duration.build(timestamps.last - timestamps.first)
         @time_unit = "day"
-      else
-        if duration.in_weeks < 50
-          @time_unit = "week"
+        if duration.in_days < 75
+          @time_unit = "day"
         else
-          if duration.in_months < 30
-            @time_unit = "month"
+          if duration.in_weeks < 50
+            @time_unit = "week"
           else
-            @time_unit = "year"
+            if duration.in_months < 30
+              @time_unit = "month"
+            else
+              @time_unit = "year"
+            end
           end
         end
+        timeline_data = timeline_base_query.reorder(nil).group("DATE_TRUNC('#{@time_unit}', occurred_at)").count
+        @chart_data = timeline_data.map { |date, count| [date.to_time, count] }
+      else
+        @chart_data = nil
       end
-      @timeline_data = AuditLog.group("DATE_TRUNC('#{@time_unit}', occurred_at)").count
-      @chart_data = @timeline_data.map { |date, count| [date.to_time.to_i * 1000, count] }
-      @initial_timestamps = [@timeline_data.keys.sort.first, timestamps.last]
+      #no matter what, we want the bounds of the timeline to be the bounds of the entire dataset
+      full_timeline_count = AuditLog.group("DATE_TRUNC('#{@time_unit}', occurred_at)").count
+      @initial_timestamps = [full_timeline_count.keys.sort.first, Time.current]
+
     else
       raise CanCan::AccessDenied.new(
         'You are not authorized to access this page.', :read, :audit_trail
