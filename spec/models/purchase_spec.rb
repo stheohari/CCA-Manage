@@ -8,6 +8,7 @@
 #  brief_description         :string           not null
 #  escalated_at              :datetime
 #  escalation_reason         :string
+#  priority_weighting        :integer          default(1), not null
 #  purpose                   :string           not null
 #  risk_assessment_url       :string
 #  technical_file_url        :string
@@ -31,6 +32,7 @@
 #  index_purchases_on_cca_id                  (cca_id)
 #  index_purchases_on_escalated_by_id         (escalated_by_id)
 #  index_purchases_on_previous_requestor_id   (previous_requestor_id)
+#  index_purchases_on_priority_weighting      (priority_weighting)
 #  index_purchases_on_requestor_id            (requestor_id)
 #  index_purchases_on_supplier_id             (supplier_id)
 #  index_purchases_on_withdrawn_by_id         (withdrawn_by_id)
