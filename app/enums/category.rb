@@ -51,7 +51,7 @@ class Category
     when 'software'
       'Software'
     else
-      raise(ArgumentError, "Invalid value for humanisation: #{value}")
+      value.to_s.gsub(/\W/, '').squish.strip.titleize
     end
   end
 end

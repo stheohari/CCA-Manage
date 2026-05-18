@@ -47,6 +47,13 @@
     .card-title.m-0 Actions
   .card-body
 
+    - if @overage
+      .badge.badge-danger{ style: 'font-size: 1rem; font-weight: normal; line-height: 1.1rem; text-wrap: wrap; margin-bottom: 1rem; text-align: left;' }
+        = bootstrap_icon 'exclamation-triangle-fill', class: 'me-1'
+        - @warning_message.each do |message|
+          = message
+          %br
+
     - if can?(:approve, purchase)
       - if purchase.awaiting_student_response?
         .w-100.rounded-2.d-flex.align-items-center.justify-content-center{style: "height: 48px; background-color: #cbe7f5; border: 1px solid #93cfed; color: #185d80;"}

@@ -155,17 +155,11 @@ class BudgetsController < ApplicationController
   #   - amount pending approval
   #   - remaining amount (if negative, don't display on chart?)
   def get_data_for_budget(budget)
-    completed_purchases = Purchase.includes(:items).where(cca_id: @cca.id, budget_id: budget.id).completed.all
-    pending_stages = Stage::MEE_FINANCE_REVIEW, Stage::MEE_SAFETY_REVIEW, Stage::ORDER_APPROVED, Stage::REQUESTED
-    active_actions = ReviewerAction::APPROVE, ReviewerAction::REQUEST_MORE_INFO, ReviewerAction::SEND_TO_PREVIOUS_STAGE, nil
     budget_total = budget.current_value
-    pending_purchases = Purchase
-                          .includes(:items)
-                          .where(cca_id: @cca.id, budget_id: budget.id)
-                          .joins(:current_step)
-                          .where(approval_steps: { reviewer_action: active_actions })
-                          .where(approval_steps: { stage: pending_stages })
-                          .all
+    spent = budget.spent_amount
+    pending = budget.pending_amount + budget.committed_amount
+    remaining = budget.remaining_budget
+
     [
       {
         name: "Total",
@@ -174,17 +168,17 @@ class BudgetsController < ApplicationController
       },
       {
         name: "Spent",
-        data: { 'Total vs. Spent/Pending' => completed_purchases.map(&:total_cost).sum },
+        data: { 'Total vs. Spent/Pending' => spent },
         stack: '2'
       },
       {
         name: "Pending",
-        data: { 'Total vs. Spent/Pending' => pending_purchases.map(&:total_cost).sum },
+        data: { 'Total vs. Spent/Pending' => pending },
         stack: '2'
       },
       {
         name: 'Net Remaining',
-        data: { 'Total vs. Spent/Pending' => budget_total ? budget_total - completed_purchases.map(&:total_cost).sum - pending_purchases.map(&:total_cost).sum : 0 },
+        data: { 'Total vs. Spent/Pending' => remaining },
         stack: '3'
       }
     ]

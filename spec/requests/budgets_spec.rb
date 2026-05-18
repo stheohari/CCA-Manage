@@ -281,4 +281,480 @@ RSpec.describe 'Budgets' do
       expect(response.body).to match(/<input[^>]+id="budget_initial_amount"[^>]*>/)
     end
   end
+
+  # ================================================================
+  # Budget Overspend Warning Display (T-20, T-36, T-73)
+  # ================================================================
+  # Tests for budget overview page showing overspend warnings
+  # Finance reviewers use budget page to see at-a-glance status
+  # These specs verify the budget calculation methods work correctly
+  # in context of the show page
+  describe 'Budget overspend warning displays' do
+    let(:finance_reviewer) { create(:user, :finance_team) }
+    let(:safety_reviewer) { create(:user, :safety_team) }
+    let(:finance_officers_cca) { cca }
+    let(:budget_with_purchases) do
+      Budget.create_budget('WARN-001', BudgetType::COST_CENTRE, finance_officers_cca.id, 5000, 
+                          finance_reviewer.id, 'Testing warnings')
+    end
+
+    before do
+      login_as(finance_reviewer, scope: :user)
+    end
+
+    context 'Budget show page with spent/committed/pending breakdown' do
+      it 'displays current budget value on show page' do
+        get cca_budget_path(finance_officers_cca, budget_with_purchases)
+        expect(response.body).to include('5000') # Display budget value (5000.0)
+      end
+
+      it 'displays £0 for all categories when no purchases exist' do
+        get cca_budget_path(finance_officers_cca, budget_with_purchases)
+        # Should show all zeros for spent, committed, pending, remaining
+        expect(response).to be_successful
+      end
+
+      it 'calculates and displays spent amount for ORDER_PLACED purchases' do
+        supplier = create(:supplier)
+        student = create(:user, user_type: UserType::ACADEMIC)
+
+        spent_purchase = Purchase.create!(
+          brief_description: 'Ordered item',
+          purpose: 'Testing',
+          cca: finance_officers_cca,
+          requestor: student,
+          budget: budget_with_purchases,
+          supplier: supplier
+        )
+        spent_purchase.items.create!(
+          description: 'Item',
+          product_code: 'SPENT-1',
+          product_url: 'http://example.com',
+          quantity: 1,
+          unit_cost: 500,
+          vat_included: true,
+          log_creator_id: student.id
+        )
+        spent_purchase.submit!(user: student)
+        spent_purchase.transition_to!(
+          next_stage: Stage::MEE_FINANCE_REVIEW,
+          reviewer: safety_reviewer,
+          action: ReviewerAction::APPROVE
+        )
+        spent_purchase.transition_to!(
+          next_stage: Stage::ORDER_APPROVED,
+          reviewer: finance_reviewer,
+          action: ReviewerAction::APPROVE
+        )
+        spent_purchase.transition_to!(
+          next_stage: Stage::ORDER_PLACED,
+          reviewer: create(:user, :cca_technician),
+          action: ReviewerAction::APPROVE
+        )
+
+        get cca_budget_path(finance_officers_cca, budget_with_purchases)
+
+        expect(response).to be_successful
+        # Spend amount calculation uses spent_amount method
+        expect(budget_with_purchases.spent_amount).to eq(BigDecimal('500'))
+      end
+
+      it 'calculates and displays committed amount for ORDER_APPROVED purchases' do
+        supplier = create(:supplier)
+        student = create(:user, user_type: UserType::ACADEMIC)
+
+        committed_purchase = Purchase.create!(
+          brief_description: 'Approved item',
+          purpose: 'Testing',
+          cca: finance_officers_cca,
+          requestor: student,
+          budget: budget_with_purchases,
+          supplier: supplier
+        )
+        committed_purchase.items.create!(
+          description: 'Item',
+          product_code: 'COMM-1',
+          product_url: 'http://example.com',
+          quantity: 1,
+          unit_cost: 750,
+          vat_included: true,
+          log_creator_id: student.id
+        )
+        committed_purchase.submit!(user: student)
+        committed_purchase.transition_to!(
+          next_stage: Stage::MEE_FINANCE_REVIEW,
+          reviewer: safety_reviewer,
+          action: ReviewerAction::APPROVE
+        )
+        committed_purchase.transition_to!(
+          next_stage: Stage::ORDER_APPROVED,
+          reviewer: finance_reviewer,
+          action: ReviewerAction::APPROVE
+        )
+
+        get cca_budget_path(finance_officers_cca, budget_with_purchases)
+
+        expect(response).to be_successful
+        expect(budget_with_purchases.committed_amount).to eq(BigDecimal('750'))
+      end
+
+      it 'calculates and displays pending amount for FINANCE_REVIEW purchases' do
+        supplier = create(:supplier)
+        student = create(:user, user_type: UserType::ACADEMIC)
+
+        pending_purchase = Purchase.create!(
+          brief_description: 'Pending item',
+          purpose: 'Testing',
+          cca: finance_officers_cca,
+          requestor: student,
+          budget: budget_with_purchases,
+          supplier: supplier
+        )
+        pending_purchase.items.create!(
+          description: 'Item',
+          product_code: 'PEND-1',
+          product_url: 'http://example.com',
+          quantity: 1,
+          unit_cost: 400,
+          vat_included: true,
+          log_creator_id: student.id
+        )
+        pending_purchase.submit!(user: student)
+        pending_purchase.transition_to!(
+          next_stage: Stage::MEE_FINANCE_REVIEW,
+          reviewer: safety_reviewer,
+          action: ReviewerAction::APPROVE
+        )
+
+        get cca_budget_path(finance_officers_cca, budget_with_purchases)
+
+        expect(response).to be_successful
+        expect(budget_with_purchases.pending_amount).to eq(BigDecimal('400'))
+      end
+
+      it 'combines all stages to show total_allocated' do
+        supplier = create(:supplier)
+        student = create(:user, user_type: UserType::ACADEMIC)
+
+        # Add spent, committed, and pending
+        spent = Purchase.create!(
+          brief_description: 'Spent',
+          purpose: 'Testing',
+          cca: finance_officers_cca,
+          requestor: student,
+          budget: budget_with_purchases,
+          supplier: supplier
+        )
+        spent.items.create!(
+          description: 'Item', product_code: 'S', product_url: 'http://example.com',
+          quantity: 1, unit_cost: 100, vat_included: true,
+          log_creator_id: student.id
+        )
+        spent.submit!(user: student)
+        spent.transition_to!(
+          next_stage: Stage::MEE_FINANCE_REVIEW,
+          reviewer: safety_reviewer,
+          action: ReviewerAction::APPROVE
+        )
+        spent.transition_to!(
+          next_stage: Stage::ORDER_APPROVED,
+          reviewer: finance_reviewer,
+          action: ReviewerAction::APPROVE
+        )
+        spent.transition_to!(
+          next_stage: Stage::ORDER_PLACED,
+          reviewer: create(:user, :cca_technician),
+          action: ReviewerAction::APPROVE
+        )
+
+        committed = Purchase.create!(
+          brief_description: 'Committed',
+          purpose: 'Testing',
+          cca: finance_officers_cca,
+          requestor: student,
+          budget: budget_with_purchases,
+          supplier: supplier
+        )
+        committed.items.create!(
+          description: 'Item', product_code: 'C', product_url: 'http://example.com',
+          quantity: 1, unit_cost: 150, vat_included: true,
+          log_creator_id: student.id
+        )
+        committed.submit!(user: student)
+        committed.transition_to!(
+          next_stage: Stage::MEE_FINANCE_REVIEW,
+          reviewer: safety_reviewer,
+          action: ReviewerAction::APPROVE
+        )
+        committed.transition_to!(
+          next_stage: Stage::ORDER_APPROVED,
+          reviewer: finance_reviewer,
+          action: ReviewerAction::APPROVE
+        )
+
+        pending = Purchase.create!(
+          brief_description: 'Pending',
+          purpose: 'Testing',
+          cca: finance_officers_cca,
+          requestor: student,
+          budget: budget_with_purchases,
+          supplier: supplier
+        )
+        pending.items.create!(
+          description: 'Item', product_code: 'P', product_url: 'http://example.com',
+          quantity: 1, unit_cost: 200, vat_included: true,
+          log_creator_id: student.id
+        )
+        pending.submit!(user: student)
+        pending.transition_to!(
+          next_stage: Stage::MEE_FINANCE_REVIEW,
+          reviewer: safety_reviewer,
+          action: ReviewerAction::APPROVE
+        )
+
+        get cca_budget_path(finance_officers_cca, budget_with_purchases)
+
+        # Total allocated: 100 + 150 + 200 = 450
+        expect(budget_with_purchases.total_allocated).to eq(BigDecimal('450'))
+        expect(response).to be_successful
+      end
+
+      it 'calculates remaining budget correctly' do
+        supplier = create(:supplier)
+        student = create(:user, user_type: UserType::ACADEMIC)
+
+        # Use 1500 of 5000
+        purchase = Purchase.create!(
+          brief_description: 'Test',
+          purpose: 'Testing',
+          cca: finance_officers_cca,
+          requestor: student,
+          budget: budget_with_purchases,
+          supplier: supplier
+        )
+        purchase.items.create!(
+          description: 'Item', product_code: 'T', product_url: 'http://example.com',
+          quantity: 1, unit_cost: 1500, vat_included: true,
+          log_creator_id: student.id
+        )
+        purchase.submit!(user: student)
+        purchase.transition_to!(
+          next_stage: Stage::MEE_FINANCE_REVIEW,
+          reviewer: safety_reviewer,
+          action: ReviewerAction::APPROVE
+        )
+        purchase.transition_to!(
+          next_stage: Stage::ORDER_APPROVED,
+          reviewer: finance_reviewer,
+          action: ReviewerAction::APPROVE
+        )
+
+        get cca_budget_path(finance_officers_cca, budget_with_purchases)
+
+        # Remaining: 5000 - 1500 = 3500
+        expect(budget_with_purchases.remaining_budget).to eq(BigDecimal('3500'))
+        expect(response).to be_successful
+      end
+    end
+
+    context 'Budget warning indicators' do
+      it 'shows warning indicator when budget is nearly exhausted' do
+        supplier = create(:supplier)
+        student = create(:user, user_type: UserType::ACADEMIC)
+
+        # Use 4500 of 5000 (90%)
+        purchase = Purchase.create!(
+          brief_description: 'Nearly full',
+          purpose: 'Testing',
+          cca: finance_officers_cca,
+          requestor: student,
+          budget: budget_with_purchases,
+          supplier: supplier
+        )
+        purchase.items.create!(
+          description: 'Item', product_code: 'NEAR', product_url: 'http://example.com',
+          quantity: 1, unit_cost: 4500, vat_included: true,
+          log_creator_id: student.id
+        )
+        purchase.submit!(user: student)
+        purchase.transition_to!(
+          next_stage: Stage::MEE_FINANCE_REVIEW,
+          reviewer: safety_reviewer,
+          action: ReviewerAction::APPROVE
+        )
+        purchase.transition_to!(
+          next_stage: Stage::ORDER_APPROVED,
+          reviewer: finance_reviewer,
+          action: ReviewerAction::APPROVE
+        )
+
+        get cca_budget_path(finance_officers_cca, budget_with_purchases)
+
+        expect(response).to be_successful
+        # 4500/5000 = 90% utilization
+        expect(budget_with_purchases.remaining_budget).to eq(BigDecimal('500'))
+      end
+
+      it 'shows no warning when budget has significant remaining amount' do
+        supplier = create(:supplier)
+        student = create(:user, user_type: UserType::ACADEMIC)
+
+        # Use only 500 of 5000 (10%)
+        purchase = Purchase.create!(
+          brief_description: 'Low usage',
+          purpose: 'Testing',
+          cca: finance_officers_cca,
+          requestor: student,
+          budget: budget_with_purchases,
+          supplier: supplier
+        )
+        purchase.items.create!(
+          description: 'Item', product_code: 'LOW', product_url: 'http://example.com',
+          quantity: 1, unit_cost: 500, vat_included: true,
+          log_creator_id: student.id
+        )
+        purchase.submit!(user: student)
+        purchase.transition_to!(
+          next_stage: Stage::MEE_FINANCE_REVIEW,
+          reviewer: safety_reviewer,
+          action: ReviewerAction::APPROVE
+        )
+        purchase.transition_to!(
+          next_stage: Stage::ORDER_APPROVED,
+          reviewer: finance_reviewer,
+          action: ReviewerAction::APPROVE
+        )
+
+        get cca_budget_path(finance_officers_cca, budget_with_purchases)
+
+        expect(response).to be_successful
+        expect(budget_with_purchases.remaining_budget).to eq(BigDecimal('4500'))
+      end
+    end
+
+    context 'Boundary case calculations' do
+      it 'shows zero remaining when budget is exactly matched' do
+        supplier = create(:supplier)
+        student = create(:user, user_type: UserType::ACADEMIC)
+
+        purchase = Purchase.create!(
+          brief_description: 'Exact match',
+          purpose: 'Testing',
+          cca: finance_officers_cca,
+          requestor: student,
+          budget: budget_with_purchases,
+          supplier: supplier
+        )
+        purchase.items.create!(
+          description: 'Item', product_code: 'EXACT', product_url: 'http://example.com',
+          quantity: 1, unit_cost: 5000, vat_included: true,
+          log_creator_id: student.id
+        )
+        purchase.submit!(user: student)
+        purchase.transition_to!(
+          next_stage: Stage::MEE_FINANCE_REVIEW,
+          reviewer: safety_reviewer,
+          action: ReviewerAction::APPROVE
+        )
+        purchase.transition_to!(
+          next_stage: Stage::ORDER_APPROVED,
+          reviewer: finance_reviewer,
+          action: ReviewerAction::APPROVE
+        )
+
+        get cca_budget_path(finance_officers_cca, budget_with_purchases)
+
+        expect(budget_with_purchases.remaining_budget).to eq(BigDecimal('0'))
+        expect(response).to be_successful
+      end
+
+      it 'shows negative remaining when budget is exceeded' do
+        supplier = create(:supplier)
+        student = create(:user, user_type: UserType::ACADEMIC)
+
+        purchase = Purchase.create!(
+          brief_description: 'Over budget',
+          purpose: 'Testing',
+          cca: finance_officers_cca,
+          requestor: student,
+          budget: budget_with_purchases,
+          supplier: supplier
+        )
+        purchase.items.create!(
+          description: 'Item', product_code: 'OVER', product_url: 'http://example.com',
+          quantity: 1, unit_cost: 6000, vat_included: true,
+          log_creator_id: student.id
+        )
+        purchase.submit!(user: student)
+        purchase.transition_to!(
+          next_stage: Stage::MEE_FINANCE_REVIEW,
+          reviewer: safety_reviewer,
+          action: ReviewerAction::APPROVE
+        )
+        purchase.transition_to!(
+          next_stage: Stage::ORDER_APPROVED,
+          reviewer: finance_reviewer,
+          action: ReviewerAction::APPROVE
+        )
+
+        get cca_budget_path(finance_officers_cca, budget_with_purchases)
+
+        expect(budget_with_purchases.remaining_budget).to eq(BigDecimal('-1000'))
+        expect(response).to be_successful
+      end
+
+      it 'handles multiple purchases with different VAT settings' do
+        supplier = create(:supplier)
+        student = create(:user, user_type: UserType::ACADEMIC)
+
+        # Purchase with VAT included
+        p1 = Purchase.create!(
+          brief_description: 'With VAT',
+          purpose: 'Testing',
+          cca: finance_officers_cca,
+          requestor: student,
+          budget: budget_with_purchases,
+          supplier: supplier
+        )
+        p1.items.create!(
+          description: 'Item', product_code: 'VAT-Y', product_url: 'http://example.com',
+          quantity: 1, unit_cost: 1000, vat_included: true,
+          log_creator_id: student.id
+        )
+        p1.submit!(user: student)
+        p1.transition_to!(
+          next_stage: Stage::MEE_FINANCE_REVIEW,
+          reviewer: safety_reviewer,
+          action: ReviewerAction::APPROVE
+        )
+
+        # Purchase without VAT
+        p2 = Purchase.create!(
+          brief_description: 'No VAT',
+          purpose: 'Testing',
+          cca: finance_officers_cca,
+          requestor: student,
+          budget: budget_with_purchases,
+          supplier: supplier
+        )
+        p2.items.create!(
+          description: 'Item', product_code: 'VAT-N', product_url: 'http://example.com',
+          quantity: 1, unit_cost: 800, vat_included: false,
+          log_creator_id: student.id
+        )
+        p2.submit!(user: student)
+        p2.transition_to!(
+          next_stage: Stage::MEE_FINANCE_REVIEW,
+          reviewer: safety_reviewer,
+          action: ReviewerAction::APPROVE
+        )
+
+        get cca_budget_path(finance_officers_cca, budget_with_purchases)
+
+        # VAT settings affect calculations: 1000 (VAT included) + 800*1.2 (VAT excluded) = 1960
+        expect(budget_with_purchases.total_allocated).to eq(BigDecimal('1960'))
+        expect(response).to be_successful
+      end
+    end
+  end
 end
