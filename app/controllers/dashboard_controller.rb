@@ -1,9 +1,28 @@
 # frozen_string_literal: true
 
+# Renders the role appropriate landing page after sign in.
+#
+# `#academic` shows the student or academic lead dashboard with their
+# own purchases, the CCA activity feed, training status, and quick
+# links.
+#
+# `#staff` renders the safety, finance, technician, or sysadmin
+# dashboard with role specific stat tiles, pending request lists, and
+# budget warnings.
+#
+# `#none` is the fallback for authenticated users who do not have a
+# role yet. They only see the global purchases page.
+#
+# The home route dispatches to one of these three based on the user's
+# `user_type`.
 class DashboardController < ApplicationController
 
   include CcaActivityHelper
 
+  # GET /dashboard/academic. Redirects users who are not academics, or
+  # academics with no CCA membership, to the appropriate fallback.
+  # Otherwise loads the academic dashboard data via
+  # `init_academic_dashboard_data`.
   def academic
     unless current_user.user_type == 'academic'
       redirect_to root_path
@@ -25,6 +44,9 @@ class DashboardController < ApplicationController
     init_academic_dashboard_data
   end
 
+  # GET /dashboard/staff. Loads role specific tiles, pending request
+  # queues, budget warnings, and the recent staff activity feed. The
+  # tiles a user sees depend on which staff roles they hold.
   def staff
     authorize! :read, :analytics_dashboard
 
@@ -48,6 +70,9 @@ class DashboardController < ApplicationController
     @widgets = init_global_manager_widgets
   end
 
+  # GET /dashboard/none. Catch all for users with no assigned role.
+  # Renders a minimal page with a global purchases link and a
+  # "contact a sysadmin" message.
   def none
     return if current_user.user_type == 'none' || @user_cca.nil? || current_user.academic_accesses.none?
 
@@ -298,11 +323,11 @@ class DashboardController < ApplicationController
     }
   end
 
-  # Flags CCAs whose in-flight purchase value is approaching their total allocated budget.
+  # Flags CCAs whose in-progress purchase value is approaching their total allocated budget.
   #
   # Two figures are compared per CCA:
   #   * budget_total - the CCA's total allocated budget (sum of all active budget rows).
-  #   * open_total   - the value of purchases currently in flight: submitted but not yet
+  #   * open_total   - the value of purchases currently in progress: submitted but not yet
   #                    placed, declined, or withdrawn (uses ApprovalStep.open_request).
   #                    Computed from items as quantity * unit_cost * VAT factor.
   #

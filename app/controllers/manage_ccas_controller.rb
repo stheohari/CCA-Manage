@@ -1,10 +1,28 @@
 # frozen_string_literal: true
 
+# Sysadmin only CCA management screens.
+#
+# `#index` sets up whichever one of the five tabs is active, based on
+# `@active_tab`: CCAs list (Ransack search/sort/filter + Pagy), Upload
+# CCAs, Create CCA, Manage CCA Memberships, and Team Roles.
+#
+# `#show` is the per CCA admin view showing members, budgets, and role
+# assignments in modal sections.
+#
+# `#bulk_update` (POST) saves the per CCA member and role changes in a
+# single transaction so partial saves cannot happen.
+#
+# `#destroy` soft deletes a CCA, revokes its members, soft deletes its
+# budgets, and auto withdraws any in progress purchases. Mirrors the
+# logic in CcasController#destroy and wraps everything in one
+# transaction.
 class ManageCcasController < ApplicationController
   include Pagy::Method
   before_action :authenticate_user!
   before_action :set_cca, only: %i[show edit update destroy]
 
+  # GET /manage_ccas. Branches on the active tab so each one builds its
+  # own Ransack query, sort defaults, and filter list independently.
   def index
     authorize! :manage, Cca
 
@@ -79,12 +97,19 @@ class ManageCcasController < ApplicationController
     end
   end
 
+  # GET /manage_ccas/:id. Loads the CCA with its members and budgets. 
+  # The modal itself is rendered via a turbo frame from the index page.
   def show; end
 
+  # GET /manage_ccas/:id/edit. Renders the inline edit modal for a CCA's
+  # title, description, and risk assessment URL.
   def edit
     authorize! :edit, Cca
   end
 
+  # PATCH /manage_ccas/:id. Saves the CCA's editable fields. Redirects
+  # back to the list on success, re-renders the edit form with errors
+  # on failure.
   def update
     authorize! :edit, Cca
     
@@ -97,7 +122,9 @@ class ManageCcasController < ApplicationController
     end
   end
 
-  # POST method
+  # POST /manage_ccas/bulk_update. Saves a batch of member and role
+  # changes from the manage members modal. Adds new accesses, revokes
+  # removed ones, and updates changed roles inside one transaction.
   def bulk_update
     authorize! :manage, Cca
     cca = Cca.find(params[:cca_id])
@@ -175,6 +202,9 @@ class ManageCcasController < ApplicationController
     render layout: false
   end
 
+  # POST /manage_ccas. Creates a new CCA with the supplied title,
+  # description, and risk assessment URL. Falls back to re-rendering the
+  # create tab with errors if validation fails.
   def create
     authorize! :create, Cca
 
@@ -197,6 +227,10 @@ class ManageCcasController < ApplicationController
     end
   end
 
+  # DELETE /manage_ccas/:id. Same applied logic as CcasController#destroy:
+  # revoke members, soft delete budgets, auto withdraw active purchases,
+  # then soft delete the CCA. All inside one transaction so a partial
+  # state cannot stick.
   def destroy
     authorize! :destroy, Cca
 

@@ -1,5 +1,15 @@
 # frozen_string_literal: true
 
+# Adds an audit trail to models that use a `revoked_at` soft-revocation column
+# (currently AcademicAccess and StaffAccess).
+#
+# Before any updates, inserts a snapshot copy of the row with the old values
+# and `revoked_at = Time.current`, then lets the original row update with the
+# new values. That way the history of what had what role when is preserved.
+#
+# @note The snapshot insert bypasses callbacks and validations
+#   (uses ActiveRecord.insert), so model validations on the archived row are
+#   not re-run.
 module TrackableHistory
   extend ActiveSupport::Concern
 
