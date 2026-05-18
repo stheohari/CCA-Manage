@@ -2,9 +2,10 @@
 
 # sysadmin-only user management screens.
 #
-# `#index` renders the manage-users page with tabs for academics, staff,
-# unset (no role yet), and deactivated users. Each tab uses Ransack
-# for search and Pagy for Pagination.
+# `#index` renders the manage users page, setting up whichever tab is
+# active: the academics, staff, unset (no role yet), and deactivated
+# user lists (each with Ransack search + Pagy pagination), plus the
+# Create Users and Edit Staff Roles tabs (form / lookup, not lists).
 # `#manual_create` looks up an identifier in LDAP and creates a User
 # record if found, copying name and email from MUSE.
 # `#destroy` soft-deletes a user after revoking their training

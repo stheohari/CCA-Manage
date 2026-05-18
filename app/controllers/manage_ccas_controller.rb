@@ -2,8 +2,9 @@
 
 # Sysadmin only CCA management screens.
 #
-# `#index` lists CCAs across three tabs (CCAs, Team Roles, Upload),
-# each with their own search, sort, and filter setup.
+# `#index` sets up whichever one of the five tabs is active, based on
+# `@active_tab`: CCAs list (Ransack search/sort/filter + Pagy), Upload
+# CCAs, Create CCA, Manage CCA Memberships, and Team Roles.
 #
 # `#show` is the per CCA admin view showing members, budgets, and role
 # assignments in modal sections.
