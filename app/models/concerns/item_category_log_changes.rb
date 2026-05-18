@@ -1,5 +1,20 @@
 # frozen_string_literal: true
 
+# Adds category-change audit entries to ItemCategory.
+# Whenever a category is added or removed, writes an ItemLog row on the
+# parent item with field_changed = 'categories' and old/new joined
+# category lists.
+#
+# Collapses rapid edits: if another category change for the same item
+# and creator happened within the last 3 seconds, updates that log row
+# instead of creating a new one. Useful when a student toggles checkboxes
+# quickly.
+#
+# Skips the initial 'categories' log when the parent item is being
+# created as part of the original purchase submission
+# (set is_original_purchase = true on the category before saving).
+#
+# @note Set 'log_creator_id' on the ItemCategory before saving.
 module ItemCategoryLogChanges
   extend ActiveSupport::Concern
 

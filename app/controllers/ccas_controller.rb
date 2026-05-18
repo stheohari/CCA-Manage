@@ -1,8 +1,23 @@
 # frozen_string_literal: true
 
-# Handles CCA team information pages.
-# Show action displays CCA description, members with roles, and risk assessment link.
-
+# Public CCA team information pages.
+#
+# `#show` renders the CCA overview page: description, members and their
+# team roles, the risk assessment link, a recent activity feed, and the
+# budget summary if the user can read budgets.
+#
+# `#index` is the staff facing list of every CCA, with search, filters,
+# and sort.
+#
+# `#purchases` lists the CCA's purchase requests with full filter, sort,
+# and search.
+#
+# `#destroy` soft deletes a CCA, revokes its members, soft deletes its
+# budgets, and auto withdraws any in progress purchases. Everything runs
+# inside one transaction so a partial state cannot stick.
+#
+# `#import_ccas` accepts XLSX uploads from sysadmins and bulk creates
+# CCAs along with their members, budgets, and roles.
 class CcasController < ApplicationController
   include Pagy::Method
   before_action :authenticate_user!
@@ -11,6 +26,9 @@ class CcasController < ApplicationController
 
   include CcaActivityHelper
 
+  # GET /ccas. Staff and academic leads (with CCA edit permission) see
+  # the full list. Anyone else gets redirected to their own CCA's show
+  # page with a flash explaining why.
   def index
     unless current_user.user_type == UserType::STAFF || (current_user.user_type == UserType::ACADEMIC && can?(:edit, Cca))
       redirect_to(
@@ -39,6 +57,10 @@ class CcasController < ApplicationController
     set_sorts_ccas
   end
 
+  # DELETE /ccas/:id. Applies the soft delete: revokes academic
+  # accesses, soft deletes budgets, and auto withdraws any purchase
+  # still in a withdrawable stage (skipping ones already withdrawn or
+  # declined). Wrapped in a transaction so partial failure rolls back.
   def destroy
     cca = Cca.find(params[:id])
     authorize! :destroy, cca
@@ -61,7 +83,9 @@ class CcasController < ApplicationController
     redirect_to ccas_path, notice: I18n.t('ccas.delete.success')
   end
 
-  # GET ccas/[id] - academics
+  # GET /ccas/:id. For academic users, ignores the URL id and shows
+  # their currently selected CCA instead, so they cannot accidentally
+  # load a CCA they are not a member of.
   def show
     if current_user.user_type != UserType::STAFF && @user_cca.present?
       @cca = @user_cca
@@ -97,7 +121,10 @@ class CcasController < ApplicationController
     @recent_activity = get_recent_activity_for_cca(@cca.id, 20)
   end
 
-  # GET ccas/purchases
+  # GET /ccas/purchases. Staff users see purchases across every active
+  # CCA. Academic users only see purchases for their currently selected
+  # CCA. Includes the heavy associations up front so the table render
+  # does not N+1.
   def purchases
     # safe redirect
     if current_user.user_type == UserType::NONE || (current_user.user_type == UserType::ACADEMIC && @user_cca.blank?)
@@ -142,6 +169,10 @@ class CcasController < ApplicationController
     @staff_user = is_staff
   end
 
+  # POST /ccas/import. Takes one or more XLSX files (one per CCA),
+  # delegates the per file work to CcaImportHelper, and reports success
+  # and failure counts in the flash. Falls back to a generic error
+  # message if any unexpected exception escapes.
   def import_ccas
     authorize! :manage, Cca
 
