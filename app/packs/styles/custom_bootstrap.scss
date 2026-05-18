@@ -169,8 +169,13 @@
 
       &.modal-scroll {
         margin: 0.5rem 0;
-        max-height: 45vh;
+        max-height: 55vh;
         overflow-y: auto;
+
+        li, .list-group-item {
+          border: 0;
+          padding: 2px 0;
+        }
 
         &::-webkit-scrollbar {
           height: 8px;
