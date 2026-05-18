@@ -79,13 +79,22 @@
 .custom-modal {
   .modal-content {
     border: none;
+    border-radius: 14px;
+    overflow: hidden;
     box-shadow: 0 0 10px rgba(var(--UOS-purple-rgb), 0.3);
 
     .modal-header {
-      align-items: start;
-      background-color: var(--low-contrast-purple);
-      border-bottom-color: var(--less-contrast-purple);
-      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background-color: var(--background);
+      border-bottom: 1px solid rgba(var(--UOS-purple-rgb), 0.10);
+      padding: 1.25rem 1.5rem;
+
+      .p-1 {
+        flex: 1;
+        min-width: 0;
+      }
 
       .modal-title {
         font-size: 1.5rem;
@@ -99,13 +108,35 @@
         color: var(--UOS-purple);
       }
 
-      button {
-        margin-top: 0.25rem;
+      .btn-close {
+        flex-shrink: 0;
+        box-sizing: border-box;
+        width: 2.25rem;
+        height: 2.25rem;
+        margin: 0;
+        padding: 0;
+        border-radius: 50%;
+        background-size: 0.85rem;
+        opacity: 0.7;
+        transition: background-color 0.15s ease, opacity 0.15s ease;
+
+        &:hover,
+        &:focus-visible {
+          opacity: 1;
+          background-color: rgba(var(--UOS-purple-rgb), 0.18);
+        }
       }
     }
 
     .modal-body {
       padding: 1.75rem;
+      max-height: 75vh;        /* keep the whole modal within the viewport */
+      overflow-y: auto;        /* long forms scroll instead of running off-page */
+
+      textarea {
+        resize: vertical;      /* was resize: both no more horizontal/​layout-breaking drag */
+        max-height: 45vh;      /* can't be dragged tall enough to push the modal off-screen */
+      }
     }
   }
 }
@@ -122,7 +153,7 @@
     padding-top: 1rem;
     padding-bottom: 0;
 
-    h5 {
+    h5, .h5 {
       color: rgb(28, 28, 28);
       font-size: 1rem;
       font-weight: bold;
@@ -133,7 +164,8 @@
 
   .card-body {
 
-    ul {
+    ul, dl {
+      margin-bottom: 0;
 
       &.modal-scroll {
         margin: 0.5rem 0;
@@ -151,13 +183,23 @@
         }
       }
 
-      li {
+      li, .list-group-item {
         padding: 0.75rem 0;
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid var(--low-contrast-purple);
 
         .list-title {
           display: block;
           font-size: 0.9rem;
-          color: rgb(114, 114, 114);
+          color: #1c1c1c;
+          font-weight: 700;
+        }
+
+        .list-info {
+          display: block;
+          margin: 0;
+          color: #1c1c1c;
         }
 
         &:first-child {
@@ -171,4 +213,11 @@
       }
     }
   }
+}
+
+// Vertically centre icon + label inside status in modal cards
+.modal-card .badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }

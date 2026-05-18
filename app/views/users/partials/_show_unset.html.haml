@@ -2,32 +2,25 @@
 
 .card.modal-card
   .card-header
-    %h5.text-uppercase
-      = bootstrap_icon 'person-badge', class: 'me-2'
+    %h3.h5.text-uppercase
+      = decorative_icon 'person-badge', class: 'me-2'
       User Overview
 
   .card-body
-    %ul.list-group.list-group-flush
-      %li.list-group-item
-        %span.list-title 
-          Username
-        %span.list-info
-          = user.username
+    %dl.list-group.list-group-flush.mb-0
+      .list-group-item
+        %dt.list-title Username
+        %dd.list-info= user.username
 
-      %li.list-group-item
-        %span.list-title 
-          Full Name
-        %span.list-info
-          = user.full_name
+      .list-group-item
+        %dt.list-title Full Name
+        %dd.list-info= user.full_name
 
-      %li.list-group-item
-        %span.list-title 
-          Email Address
-        %span.list-info
-          = user.email
+      .list-group-item
+        %dt.list-title Email Address
+        %dd.list-info= user.email
 
-      %li.list-group-item
-        %span.list-title 
-          Date Created
-        %span.list-info
-          = get_datetime_numerical(user.created_at)
+      .list-group-item
+        %dt.list-title Date Created
+        %dd.list-info= get_datetime_numerical(user.created_at)
+        

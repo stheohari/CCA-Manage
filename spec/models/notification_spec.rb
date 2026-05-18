@@ -30,6 +30,13 @@ RSpec.describe Notification do
     expect(described_class.reflect_on_association(:user_notifications).macro).to eq(:has_many)
   end
 
+  it 'optionally belongs to a polymorphic notifiable' do
+    assoc = described_class.reflect_on_association(:notifiable)
+    expect(assoc.macro).to eq(:belongs_to)
+    expect(assoc.options[:polymorphic]).to be(true)
+    expect(assoc.options[:optional]).to be(true)
+  end
+
   describe 'three-tier priority' do
     it 'accepts high / medium / low' do
       %w[high medium low].each do |p|
@@ -41,6 +48,19 @@ RSpec.describe Notification do
       n = described_class.new(title: 'T', message: 'M', priority: 'whatever')
       expect(n).not_to be_valid
       expect(n.errors[:priority]).to include('is not included in the list')
+    end
+  end
+
+  describe '#target_path' do
+    it 'returns the purchase path when the notifiable is a Purchase' do
+      purchase = create(:purchase)
+      notification = create(:notification, notifiable: purchase, priority: Priority::LOW)
+      expect(notification.target_path).to eq("/purchases/#{purchase.id}")
+    end
+
+    it 'returns nil when there is no notifiable' do
+      notification = create(:notification, priority: Priority::LOW)
+      expect(notification.target_path).to be_nil
     end
   end
 end

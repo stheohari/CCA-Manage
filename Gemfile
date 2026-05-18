@@ -123,6 +123,7 @@ group :development do
 end
 
 group :test do
+  gem 'axe-core-rspec'
   gem 'capybara'
   gem 'capybara-lockstep'
   gem 'database_cleaner'

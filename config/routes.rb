@@ -115,8 +115,11 @@ Rails.application.routes.draw do
     end
   end
 
-  # Marking notifiactions as read
+  # Marking notifications as read
   resources :user_notifications, only: %i[index update] do
+    member do
+      get :open
+    end
     collection do
       patch :clear_all
     end

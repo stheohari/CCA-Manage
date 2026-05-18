@@ -44,6 +44,7 @@
                 - else
                   = column_chart @budget_data.excluding(@budget_data[3]), prefix: "£", thousands: ",", colors: @pie_colours, height: "30vh", stacked: true, download: { filename: "#{@cca.title.gsub(/\s+/, "")}_#{@budget.cost_code}_Spending" }
                   %p Net Remaining: £#{@budget_data[3][:data].values[0]}
+                = chart_data_table caption: "Spending breakdown for budget #{@budget.cost_code}", headers: ['Measure', 'Amount'], rows: @budget_data.map { |series| [series[:name], number_to_currency(series[:data].values.first, unit: '£')] }
 
           .tab-pane.fade#id2{ role: 'tabpanel', class: '' }
             - if @purchases.any?

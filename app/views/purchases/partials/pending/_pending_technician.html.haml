@@ -5,27 +5,23 @@
     %table.table
       %thead
         %tr
-          %th
+          %th(scope="col")
             ID
-          %th
+          %th(scope="col")
             CCA
-          -# %th
-          -#   Requestor
-          %th
+          %th(scope="col")
             Description
-          %th
+          %th(scope="col")
             Total Cost
-          -# %th
-          -#   Created
-          %th
+          %th(scope="col")
             Recent Editor
-          %th
+          %th(scope="col")
             Priority
-          %th
+          %th(scope="col")
             .d-flex.gap-2
               Waiting
               = render 'shared/tooltip_table_header', text: 'The time since the request was most recently changed, including edits to the request and changes to its approval status.'
-          %th.min-last
+          %th.min-last(scope="col")
             View
       %tbody
         - requests.each do |request|
@@ -50,8 +46,8 @@
               = get_time_waiting(request.updated_at)
             %td
               .d-flex.justify-content-center
-                = link_to purchase_path(request), data: { turbo_frame: "_top" }, class: 'table-link' do
-                  = bootstrap_icon 'box-arrow-right', class: 'table-icon'
+                = link_to purchase_path(request), data: { turbo_frame: "_top" }, class: 'table-link', aria: { label: "View request #{request.id}: #{request.brief_description}" } do
+                  = decorative_icon 'box-arrow-right', class: 'table-icon'
 
 - unless requests.any?
   .no-pending-requests

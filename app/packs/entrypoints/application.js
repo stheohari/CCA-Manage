@@ -6,6 +6,7 @@ import "bootstrap";
 // layout / partials
 import '../scripts/hamburger_menu';
 import '../scripts/dismiss_alerts';
+import '../scripts/a11y_focus_and_announce';
 import '../scripts/enable_tooltips';
 
 // filters

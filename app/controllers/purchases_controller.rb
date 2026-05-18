@@ -229,7 +229,7 @@ class PurchasesController < ApplicationController
 
     if errors.any?
       @form_state = build_form_state_from_params(params)
-      flash.now[:alert] = errors.join("\n")
+      @form_errors = errors
       return render :new, status: :unprocessable_content
     end
 
@@ -254,12 +254,14 @@ class PurchasesController < ApplicationController
                                                       revoked_at: nil })
                              .distinct
       NotificationService.send_to(
+        notifiable: @purchase,
         users: safety_reviewers,
         title: 'New Purchase Request',
         message: 'A new purchase request has been submitted and requires your review.',
         priority: Priority::URGENT
       )
       NotificationService.send_to(
+        notifiable: @purchase,
         users: @purchase.requestor,
         title: 'Purchase Request Submitted',
         message: 'Your purchase request has been submitted and is awaiting safety review.',
@@ -300,7 +302,7 @@ class PurchasesController < ApplicationController
     redirect_to(root_path, notice: 'Purchase request submitted successfully.')
   rescue ActiveRecord::RecordInvalid => e
     @form_state = build_form_state_from_params(params)
-    flash.now[:alert] = e.record.errors.full_messages.to_sentence
+    @form_errors = e.record.errors.full_messages
     render :new, status: :unprocessable_content
   end
 
@@ -356,7 +358,7 @@ class PurchasesController < ApplicationController
 
     if errors.any?
       @form_state = build_form_state_from_params(params)
-      flash.now[:alert] = errors.join("\n")
+      @form_errors = errors
       return render :edit, status: :unprocessable_content
     end
 
@@ -452,7 +454,7 @@ class PurchasesController < ApplicationController
     redirect_to @purchase, notice: 'Purchase request updated successfully.'
   rescue ActiveRecord::RecordInvalid => e
     @form_state = build_form_state_from_params(params)
-    flash.now[:alert] = e.record.errors.full_messages.to_sentence
+    @form_errors = e.record.errors.full_messages
     render :edit, status: :unprocessable_content
   end
 
@@ -480,12 +482,14 @@ class PurchasesController < ApplicationController
                                                        revoked_at: nil })
                               .distinct
       NotificationService.send_to(
+        notifiable: @purchase,
         users: finance_reviewers,
         title: 'Purchase Request Awaiting Finance Review',
         message: 'A purchase request has passed safety review and requires your review.',
         priority: Priority::URGENT
       )
       NotificationService.send_to(
+        notifiable: @purchase,
         users: @purchase.requestor,
         title: 'Purchase Request Update',
         message: 'Your purchase request has passed safety review and is now awaiting finance review.',
@@ -495,12 +499,14 @@ class PurchasesController < ApplicationController
       technicians = User.joins(:staff_accesses)
                         .where(staff_accesses: { role: RoleMee::CCA_TECHNICIAN, revoked_at: nil })
       NotificationService.send_to(
+        notifiable: @purchase,
         users: technicians,
         title: 'Purchase Request Approved',
         message: 'A purchase request has been approved and is ready to be ordered.',
         priority: Priority::URGENT
       )
       NotificationService.send_to(
+        notifiable: @purchase,
         users: @purchase.requestor,
         title: 'Purchase Request Approved',
         message: 'Your purchase request has been approved and will be ordered shortly.',
@@ -531,6 +537,7 @@ class PurchasesController < ApplicationController
       comment: comment
     )
     NotificationService.send_to(
+      notifiable: @purchase,
       users: @purchase.requestor,
       title: 'Purchase Request Declined',
       message: 'Your purchase request has been declined. Please review the comments for more information.',
@@ -561,6 +568,7 @@ class PurchasesController < ApplicationController
     )
 
     NotificationService.send_to(
+      notifiable: @purchase,
       users: @purchase.requestor,
       title: 'More Information Required',
       message: 'A reviewer has requested more information on your purchase request. Please review their comments and update your request.',
@@ -649,6 +657,7 @@ class PurchasesController < ApplicationController
     @purchase.mark_ordered!(user: current_user)
 
     NotificationService.send_to(
+      notifiable: @purchase,
       users: @purchase.requestor,
       title: 'Purchase Request Ordered',
       message: 'Your purchase request has been ordered.',
@@ -678,12 +687,14 @@ class PurchasesController < ApplicationController
                                                      revoked_at: nil })
                             .distinct
     NotificationService.send_to(
+      notifiable: @purchase,
       users: finance_reviewers,
       title: 'Purchase Unable to be Ordered',
       message: 'A purchase could not be ordered. Please review and request an alternative supplier from the student.',
       priority: Priority::URGENT
     )
     NotificationService.send_to(
+      notifiable: @purchase,
       users: @purchase.requestor,
       title: 'Purchase Unable to be Ordered',
       message: 'Your purchase could not be ordered. Finance review will follow up about an alternative supplier.',
@@ -725,6 +736,7 @@ class PurchasesController < ApplicationController
     @purchase.escalate!(escalator: current_user, comment: comment)
 
     NotificationService.send_to(
+      notifiable: @purchase,
       users: recipients,
       title: "Purchase escalated: #{@purchase.brief_description}",
       message: "#{current_user.full_name} escalated this purchase request. Reason: #{comment}",
@@ -1323,6 +1335,7 @@ class PurchasesController < ApplicationController
 
   def notify_displaced_requestor(displaced_requestor_id, reason)
     NotificationService.send_to(
+      notifiable: @purchase,
       users: User.find(displaced_requestor_id),
       title: 'Purchase request taken over',
       message: "Your purchase request \"#{@purchase.brief_description.truncate(80)}\" " \
@@ -1344,6 +1357,7 @@ class PurchasesController < ApplicationController
                     .distinct
 
     NotificationService.send_to(
+      notifiable: @purchase,
       users: reviewers,
       title: 'Purchase Request Returned to Your Stage',
       message: "A purchase request has been sent back to #{Stage.humanise(stage)} and requires your attention.",

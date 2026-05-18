@@ -54,12 +54,12 @@
                   %table.table
                     %thead
                       %tr
-                        %th Trainee
-                        %th Module Title
-                        %th Training Type
-                        %th Date Completed
-                        %th Marked By
-                        %th Actions
+                        %th(scope="col") Trainee
+                        %th(scope="col") Module Title
+                        %th(scope="col") Training Type
+                        %th(scope="col") Date Completed
+                        %th(scope="col") Marked By
+                        %th(scope="col") Actions
                     %tbody
                       - @trainings.each do |training|
                         %tr
@@ -78,7 +78,7 @@
                               - if can?(:destroy, training)
                                 = link_to assigned_training_path(id: training.training_id, user_id: training.user_id, **list_params), 
                                 class: 'table-link table-icon', 
-                                data: { confirm: "Are you sure you want to remove this user's training?", turbo_method: :delete, turbo_frame: '_top' } do
+                                data: { turbo_confirm: "Are you sure you want to remove this user's training?", turbo_method: :delete, turbo_frame: '_top' } do
                                   = bootstrap_icon('trash-fill')
                               - else
                                 .table-link.table-icon
@@ -109,12 +109,12 @@
                   %table.table
                     %thead
                       %tr
-                        %th Trainee
-                        %th Module Title
-                        %th Training Type
-                        %th Date Allocated
-                        %th Allocated By
-                        %th Actions
+                        %th(scope="col") Trainee
+                        %th(scope="col") Module Title
+                        %th(scope="col") Training Type
+                        %th(scope="col") Date Allocated
+                        %th(scope="col") Allocated By
+                        %th(scope="col") Actions
                     %tbody
                       - @trainings.each do |training|
                         %tr
@@ -182,7 +182,8 @@
                           class: 'form-control bg-white', 
                           placeholder: 'Enter username or email...', 
                           required: true,
-                          autocomplete: 'off'
+                          autocomplete: 'off',
+                          aria: { label: 'Enter username or email...' }
                         = f.submit 'Find', class: 'btn btn-secondary'
 
                     - if @search_error
@@ -298,11 +299,11 @@
                   %table.table
                     %thead
                       %tr
-                        %th Module Title
-                        %th Training Type
-                        %th Description
-                        %th Trained
-                        %th Actions
+                        %th(scope="col") Module Title
+                        %th(scope="col") Training Type
+                        %th(scope="col") Description
+                        %th(scope="col") Trained
+                        %th(scope="col") Actions
                     %tbody
                       - @modules.each do |m|
                         %tr
