@@ -33,6 +33,17 @@ class UserNotificationsController < ApplicationController
     redirect_to user_notifications_path, notice: notice_msg
   end
 
+  # Open a notification: mark it read (if unread), then go to whatever it
+  # is about (e.g. the purchase). Falls back to the list when the
+  # notification has no linkable target.
+  def open
+    user_notification = current_user.user_notifications.find_by!(notification_id: params[:id])
+    user_notification.update(discarded_at: Time.current) if user_notification.discarded_at.nil?
+
+    target = user_notification.notification.target_path
+    redirect_to(target.presence || user_notifications_path)
+  end
+
   def clear_all
     current_user.user_notifications.active.update_all(discarded_at: Time.current)
     redirect_back_or_to(user_notifications_path, notice: 'All cleared')

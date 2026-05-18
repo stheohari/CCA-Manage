@@ -11,6 +11,7 @@
   = hidden_field_tag :tab, params[:tab] if params[:tab].present?
 
   .modal-body
+    = render 'shared/error_summary', model: training_module
     = f.input :title, wrapper_html: { class: 'mb-3' }
     = f.input :training_type, label: 'Training Type', as: :select, 
       collection: TrainingType::VALUES.map { |type| [TrainingType.humanise(type), type] }, 

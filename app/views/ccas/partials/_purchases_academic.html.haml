@@ -4,25 +4,25 @@
     %table.table
       %thead
         %tr
-          %th
+          %th(scope="col")
             Description
-          %th
+          %th(scope="col")
             .d-flex.gap-2
               Supplier
               = render 'shared/tooltip_table_header', text: 'Trusted suppliers are in green, and non-trusted suppliers are in grey.'
-          %th
+          %th(scope="col")
             Categories
-          %th
+          %th(scope="col")
             Total Cost
-          %th
+          %th(scope="col")
             Requestor
-          %th
+          %th(scope="col")
             .d-flex.gap-2
               Waiting
               = render 'shared/tooltip_table_header', text: 'The time since the request was most recently changed, including edits to the request and changes to its approval status.'
-          %th
+          %th(scope="col")
             Status
-          %th.min-last
+          %th.min-last(scope="col")
             View
       %tbody
         - @purchases.each do |purchase|

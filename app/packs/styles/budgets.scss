@@ -7,7 +7,7 @@
   --UOS-purple-alpha-10: rgba(115, 80, 158, 0.1);
   --UOS-purple-alpha-20: rgba(115, 80, 158, 0.2);
 
-  --color-muted: #6c757d;
+  --color-muted: #495057;
   --color-label: #495057;
 
   --radius-sm: 4px;
@@ -395,7 +395,8 @@
   }
 
   input::placeholder {
-    color: #F8F8FFAA;
+    opacity: 1;
+    color: rgba(255, 255, 255, 0.85);
     font-size: 0.875rem;
   }
 

@@ -76,13 +76,14 @@
       - if @cca_activity&.any?
         .table-container
           %table.table
+            %caption.visually-hidden Recent activity
             %thead
               %tr
-                %th
+                %th(scope="col")
                   Changes
-                %th
+                %th(scope="col")
                   Link
-                %th
+                %th(scope="col")
                   Date
             %tbody
               - @cca_activity.each do |activity|
@@ -126,14 +127,14 @@
                         )
                   %td.centered
                     - if activity.is_a?(PurchaseLog) || activity.is_a?(ApprovalStep)
-                      = link_to purchase_path(activity.purchase), target: '_blank', class: 'table-link', rel: 'noopener' do
-                        = bootstrap_icon 'box-arrow-up-right'
+                      = link_to purchase_path(activity.purchase), target: '_blank', class: 'table-link', rel: 'noopener', aria: { label: "Open purchase: #{activity.purchase.brief_description} (opens in new tab)" } do
+                        = decorative_icon 'box-arrow-up-right'
                     - elsif activity.is_a?(BudgetDatum)
-                      = link_to root_path, target: '_blank', class: 'table-link', rel: 'noopener' do
-                        = bootstrap_icon 'box-arrow-up-right'
+                      = link_to root_path, target: '_blank', class: 'table-link', rel: 'noopener', aria: { label: 'Open dashboard (opens in new tab)' } do
+                        = decorative_icon 'box-arrow-up-right'
                     - elsif activity.is_a?(ItemLog)
-                      = link_to purchase_path(activity.item.purchase), target: '_blank', class: 'table-link', rel: 'noopener' do
-                        = bootstrap_icon 'box-arrow-up-right'
+                      = link_to purchase_path(activity.item.purchase), target: '_blank', class: 'table-link', rel: 'noopener', aria: { label: "Open purchase: #{activity.item.purchase.brief_description} (opens in new tab)" } do
+                        = decorative_icon 'box-arrow-up-right'
                   %td.centered
                     = activity.created_at.strftime('%d/%m/%y')
       - else

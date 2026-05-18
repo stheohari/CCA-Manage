@@ -163,15 +163,21 @@
       %h2.m-4.mb-2.mt-2 Items
       .card
         .card-header
-          %ul.card-header-tabs.nav-tabs.nav{role: "tablist"}
+          %ul.card-header-tabs.nav-tabs.nav{ role: 'tablist' }
             - @items.each_with_index do |item, i|
-              %li.nav-item{role: "presentation"}
-                %button.nav-link{"data-bs-toggle" => "tab", "data-bs-target" => "##{i}", type: "button", role: "tab", class: if i == 0 then "active" else "" end}= item.description
+              %li.nav-item{ role: 'presentation' }
+                %button.nav-link{ id: "item-tab-#{i}", type: 'button', role: 'tab',
+                  data: { bs_toggle: 'tab', bs_target: "#item-pane-#{i}" },
+                  aria: { controls: "item-pane-#{i}", selected: (i == 0).to_s },
+                  class: (i == 0 ? 'active' : '') }
+                  = item.description
         .card-body
           .tab-content
             - @items.each_with_index do |item, i|
-              .tab-pane.fade{id: i, role: "tabpanel", class: if i == 0 then %w(active show) else "" end}
-                = render partial: "purchases/partials/item_panel", locals: { item: item }
+              .tab-pane.fade{ id: "item-pane-#{i}", role: 'tabpanel', tabindex: 0,
+                aria: { labelledby: "item-tab-#{i}" },
+                class: (i == 0 ? 'active show' : '') }
+                = render partial: 'purchases/partials/item_panel', locals: { item: item }
 
     -# comments thread
     %section.container

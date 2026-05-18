@@ -41,7 +41,7 @@
 
       - if @active_tab == 'view-trained'
         .tab-pane.fade#view-trained{ role: 'tabpanel', class: ('active show' if @active_tab == 'view-trained') }
-          .page-header-container
+          .page-header-container.inner-title
             = render 'shared/page_header', title: 'Completed Trainings', small_text: 'Showing users who have completed a training module.'
             = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'trained-table'
           
@@ -54,12 +54,12 @@
                   %table.table
                     %thead
                       %tr
-                        %th Trainee
-                        %th Module Title
-                        %th Training Type
-                        %th Date Completed
-                        %th Marked By
-                        %th Actions
+                        %th(scope="col") Trainee
+                        %th(scope="col") Module Title
+                        %th(scope="col") Training Type
+                        %th(scope="col") Date Completed
+                        %th(scope="col") Marked By
+                        %th(scope="col") Actions
                     %tbody
                       - @trainings.each do |training|
                         %tr
@@ -78,7 +78,7 @@
                               - if can?(:destroy, training)
                                 = link_to assigned_training_path(id: training.training_id, user_id: training.user_id, **list_params), 
                                 class: 'table-link table-icon', 
-                                data: { confirm: "Are you sure you want to remove this user's training?", turbo_method: :delete, turbo_frame: '_top' } do
+                                data: { turbo_confirm: "Are you sure you want to remove this user's training?", turbo_method: :delete, turbo_frame: '_top' } do
                                   = bootstrap_icon('trash-fill')
                               - else
                                 .table-link.table-icon
@@ -96,7 +96,7 @@
 
       - if @active_tab == 'view-untrained'
         .tab-pane.fade#view-untrained{ role: 'tabpanel', class: ('active show' if @active_tab == 'view-untrained') }
-          .page-header-container
+          .page-header-container.inner-title
             = render 'shared/page_header', title: 'Pending Training', small_text: 'Showing users marked as having started training, but have not yet completed it.'
             = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'pending-training-table'
           
@@ -109,12 +109,12 @@
                   %table.table
                     %thead
                       %tr
-                        %th Trainee
-                        %th Module Title
-                        %th Training Type
-                        %th Date Allocated
-                        %th Allocated By
-                        %th Actions
+                        %th(scope="col") Trainee
+                        %th(scope="col") Module Title
+                        %th(scope="col") Training Type
+                        %th(scope="col") Date Allocated
+                        %th(scope="col") Allocated By
+                        %th(scope="col") Actions
                     %tbody
                       - @trainings.each do |training|
                         %tr
@@ -160,7 +160,7 @@
 
       - if @active_tab == 'assign'
         .tab-pane.fade#assign{ role: 'tabpanel', class: ('active show' if @active_tab == 'assign') }
-          .page-header-container
+          .page-header-container.inner-title
             = render 'shared/page_header', title: 'Assign Training', small_text: 'Assign pending or completed training to existing users.'
 
           = turbo_frame_tag 'assign-training' do
@@ -182,7 +182,8 @@
                           class: 'form-control bg-white', 
                           placeholder: 'Enter username or email...', 
                           required: true,
-                          autocomplete: 'off'
+                          autocomplete: 'off',
+                          aria: { label: 'Enter username or email...' }
                         = f.submit 'Find', class: 'btn btn-secondary'
 
                     - if @search_error
@@ -285,7 +286,7 @@
 
       - if @active_tab == 'modules'
         .tab-pane.fade#modules{ role: 'tabpanel', class: ('active show' if @active_tab == 'modules') }
-          .page-header-container
+          .page-header-container.inner-title
             = render 'shared/page_header', title: 'Training Modules', small_text: 'Showing existing training modules.'
             = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'training-modules-table'
           
@@ -298,11 +299,11 @@
                   %table.table
                     %thead
                       %tr
-                        %th Module Title
-                        %th Training Type
-                        %th Description
-                        %th Trained
-                        %th Actions
+                        %th(scope="col") Module Title
+                        %th(scope="col") Training Type
+                        %th(scope="col") Description
+                        %th(scope="col") Trained
+                        %th(scope="col") Actions
                     %tbody
                       - @modules.each do |m|
                         %tr
