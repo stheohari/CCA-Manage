@@ -31,12 +31,6 @@
     = link_to 'Skip to main content', '#main-content', class: 'skip-to-content'
 
     -# mobile-only header
-    - if user_signed_in? && !devise_controller?
-      %header.d-md-none
-        - unread_count = current_unread_notification_count
-        = link_to '/', class: 'site-logo' do
-          = image_pack_tag 'images/UOS_vector.svg', height: 32.5, alt: 'University of Sheffield logo'
-        
         -# mobile view too small for the dropdown, so this links straight to the notifications page
         .icons-container
           = link_to user_notifications_path, class: 'icon-btn dropdown-toggle', aria: { label: notifications_aria_label(unread_count) } do
@@ -210,8 +204,6 @@
       %main#main-content{ class: ('offset-main' if user_signed_in?), tabindex: -1 }
         .icons-container.d-none.d-md-flex
           = yield :extra_icons
-
-          - unread_count = current_unread_notification_count
 
           .dropdown
             %button.dropdown-toggle.icon-btn.notification-trigger#notification-dropdown{ type: 'button',

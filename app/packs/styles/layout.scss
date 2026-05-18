@@ -34,6 +34,17 @@ body {
   font-family: 'Open Sans', 'Helvetica', 'Arial', sans-serif;
 }
 
+// lock underlying page scroll while the mobile menu is open, so the
+// header can't slide up over the open menu when the user scrolls
+body.menu-open {
+  @media (max-width: 767.9px) {
+    overflow: hidden;
+    // preserve scroll position; body becomes the locked viewport
+    position: fixed;
+    width: 100%;
+  }
+}
+
 // small-screen-only header
 header {
   display: flex;
@@ -105,7 +116,8 @@ header {
     }
 
     &.open {
-      max-height: 500px;
+      max-height: calc(100vh - 72px);
+      overflow-y: auto;
     }
   }
 
@@ -273,9 +285,9 @@ header {
   }
 
   @media (max-width: 767.9px) {
-    position: fixed;
-    top: 10px;
-    right: 60px;
+    position: static;
+    margin-left: auto;
+    margin-right: 0.5rem;
   }
 
   // animation for sliding things!!
@@ -334,7 +346,9 @@ header {
     border-radius: 50%;
     color: var(--UOS-purple);
     background-color: white;
-    box-shadow: 0 5px 10px rgba(var(--UOS-purple-rgb), 0.1);
+    @media (min-width: 768px) {
+      box-shadow: 0 5px 10px rgba(var(--UOS-purple-rgb), 0.1);
+    }
 
     svg {
       width: 25px;
@@ -360,7 +374,6 @@ header {
     }
 
     @media (max-width: 767.9px) {
-      box-shadow: none;
       height: 50px;
       width: 50px;
     }
@@ -368,7 +381,7 @@ header {
 }
 
 .notifications-dropdown-menu {
-  min-width: 400px;
+  min-width: min(400px, 90vw);
   border: none;
   border-radius: 10px;
   box-shadow: 0 5px 10px rgba(var(--UOS-purple-rgb), 0.1);
@@ -537,13 +550,18 @@ textarea:focus-visible,
   outline-offset: 2px;
 }
 
+.notification-icon-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
 // Red notification badge for unread count.
 .button-badge {
   background-color: #c92a2a;
   border-radius: 999px; 
   padding: 2px 6px;
   color: white;
-  font-size: 10px;
+  font-size: 0.625rem;
   position: absolute;
   top: -3px;
   right: -3px;
