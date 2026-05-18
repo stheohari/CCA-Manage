@@ -63,4 +63,4 @@ class UserNotificationsController < ApplicationController
     current_user.user_notifications.active.update_all(discarded_at: Time.current)
     redirect_back_or_to(user_notifications_path, notice: 'All cleared')
   end
-
+end
