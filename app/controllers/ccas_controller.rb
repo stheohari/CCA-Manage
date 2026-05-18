@@ -20,20 +20,21 @@ class CcasController < ApplicationController
       return
     end
 
+    set_searches_ccas
+
     @q = Cca.active
             .includes(academic_accesses: :user)
-            .ransack(params[:q])
+            .ransack(global_search_params)
 
     @academic_lead_role = TeamRole.find_by(role_type: RoleTypeAcademic::ACADEMIC_LEAD)
 
     # sorts and pagination
     result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 10
-    @q.sorts = 'updated_at desc' if @q.sorts.empty?
+    @q.sorts = 'title asc' if @q.sorts.empty?
 
     @ccas = @q.result
     @pagy, @ccas = pagy(@ccas, limit: result_limit)
 
-    set_searches_ccas
     set_filters_ccas
     set_sorts_ccas
   end
@@ -47,16 +48,17 @@ class CcasController < ApplicationController
       AcademicAccess.active.where(cca_id: cca.id).find_each(&:destroy!)
 
       Purchase.where(cca_id: cca.id).find_each do |purchase|
-        next unless purchase.current_stage.in?(Purchase.withdrawable_statuses)
+        next unless purchase.current_stage.in?(Purchase.withdrawable_statuses) &&
+                    purchase.current_step&.reviewer_action != ReviewerAction::WITHDRAW &&
+                    purchase.current_step&.reviewer_action != ReviewerAction::DECLINE
 
-        purchase.withdraw!(user: current_user)
+        purchase.withdraw!(user: current_user, comment: 'CCA deleted.')
       end
 
       cca.destroy!
     end
 
-    redirect_to ccas_path,
-                alert: "CCA #{cca.title} has been deleted."
+    redirect_to ccas_path, notice: I18n.t('ccas.delete.success')
   end
 
   # GET ccas/[id] - academics
@@ -244,13 +246,34 @@ class CcasController < ApplicationController
 
   def set_filters_ccas
     @filters = [
-
+      {
+        label: 'Member Count',
+        type: :range,
+        attribute: :total_members
+      },
+      {
+        label: 'Date Created',
+        type: :date_range,
+        attribute: :cca_created_at_date
+      },
+      {
+        label: 'Date Updated',
+        type: :date_range,
+        attribute: :cca_updated_at_date
+      }
     ]
   end
 
   def set_sorts_ccas
     @sorts = [
-
+      ['CCA Title (A-Z)', 'title asc'],
+      ['CCA Title (Z-A)', 'title desc'],
+      ['Member Count (Low to High)', 'total_members asc'],
+      ['Member Count (High to Low)', 'total_members desc'],
+      ['Recently Updated', 'updated_at desc'],
+      ['Oldest Updated', 'updated_at asc'],
+      ['Recently Created', 'created_at desc'],
+      ['Oldest Created', 'created_at asc']
     ]
   end
 

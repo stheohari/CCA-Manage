@@ -200,23 +200,22 @@ class ManageCcasController < ApplicationController
   def destroy
     authorize! :destroy, Cca
 
-    # find all the academic accesses for that CCA
-    cca_members = AcademicAccess.active.where(cca_id: @cca.id)
-    cca_members.each do |member|
-      member.destroy!
+    Cca.transaction do
+      Budget.active.where(cca_id: @cca.id).find_each(&:destroy!)
+      AcademicAccess.active.where(cca_id: @cca.id).find_each(&:destroy!)
+
+      Purchase.where(cca_id: @cca.id).find_each do |purchase|
+        next unless purchase.current_stage.in?(Purchase.withdrawable_statuses) && 
+                    purchase.current_step&.reviewer_action != ReviewerAction::WITHDRAW && 
+                    purchase.current_step&.reviewer_action != ReviewerAction::DECLINE
+
+        purchase.withdraw!(user: current_user)
+      end
+
+      @cca.destroy!
     end
 
-    # find all the budgets for that CCA
-    budgets = Budget.active.where(cca_id: @cca.id)
-    budgets.each do |budget|
-      budget.destroy!
-    end
-
-    # only then destroy the CCA
-    @cca.destroy!
-    redirect_to manage_ccas_path(list_params),
-                notice: I18n.t('ccas.delete.success'),
-                status: :see_other
+    redirect_to manage_ccas_path(list_params), notice: I18n.t('ccas.delete.success')
   end
 
   def import_example
@@ -352,13 +351,13 @@ class ManageCcasController < ApplicationController
   end
 
   def create_student_role
-    student_role_id = TeamRole.active
+    @student_role_id = TeamRole.active
                               .where(role_type: RoleTypeAcademic::STUDENT)
                               .where(role_name: 'Student')
                               .first&.id
-    if not student_role_id.present?
+    if not @student_role_id.present?
       student_role = TeamRole.create!(role_name: 'Student', role_type: RoleTypeAcademic::STUDENT)
-      student_role_id = student_role.id
+      @student_role_id = student_role.id
     end
   end
 

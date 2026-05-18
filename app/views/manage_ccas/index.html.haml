@@ -359,7 +359,7 @@
 
                               - elsif params[:user_search].present?
                                 .pt-2.text-center
-                                  No users found for "#{params[:user_search]}"
+                                  No academic users found for "#{params[:user_search]}".
                               - else
                                 .pt-2.text-center
                                   = bootstrap_icon 'search', class: 'me-1'
@@ -482,7 +482,10 @@
 
 - if params[:id].present?
   -# if arriving from a 'go to' link on another page
-  = turbo_frame_tag 'remote_modal', src: manage_cca_path(params[:id])
+  - if params[:edit].present?
+    = turbo_frame_tag 'remote_modal', src: edit_manage_cca_path(params[:id])
+  - else
+    = turbo_frame_tag 'remote_modal', src: manage_cca_path(params[:id])
 - else
   -# standard opening via clicking on view icon
   = turbo_frame_tag 'remote_modal'

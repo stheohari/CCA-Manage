@@ -189,6 +189,7 @@ ActiveRecord::Base.transaction do
     [estella.id, RoleMee::ADMIN_TEAM],
     [james.id,   RoleMee::FINANCE_TEAM],
     [conrad.id,  RoleMee::FINANCE_TEAM],
+    [saul.id,    RoleMee::FINANCE_COORDINATOR],
     [owen.id,    RoleMee::READ_ONLY_REVIEWER]
   ]
   staff_assignments.each do |user_id, role|

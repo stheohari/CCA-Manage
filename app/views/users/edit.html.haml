@@ -27,13 +27,16 @@
               include_blank: 'Select a User Type...',
               wrapper_html: { class: 'mb-3' }
 
-            .mb-3
-              %label.form-label CCA Memberships
-              %p.form-control-plaintext
-                - if @user.ccas.any?
-                  = @user.ccas.pluck(:title).join(', ')
-                - else
-                  No active CCA memberships.
+            - if @user.user_type == UserType::ACADEMIC
+              %span Edit CCA Memberships
+              .d-flex.flex-column.pt-2.gap-2
+                - @user.academic_accesses.active.each do |access|
+                  = link_to manage_ccas_path(cca_lookup: access.cca.title, tab: 'cca-members'), 
+                    target: '_blank', 
+                    class: 'access-card-link',
+                    rel: 'noopener' do
+                    = access.cca.title
+                    = bootstrap_icon 'box-arrow-right', class: 'icon'
 
             - if @user.user_type == UserType::STAFF
               = link_to users_path(user_lookup: @user.username, tab: 'staff-roles'), 

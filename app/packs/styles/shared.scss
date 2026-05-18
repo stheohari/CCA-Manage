@@ -38,14 +38,14 @@ input[type=number]::-webkit-outer-spin-button {
     }
 
     .title {
-      font-size: 26px;
+      font-size: 1.625rem;
       font-weight: bold;
       margin: 0;
       white-space: nowrap;
       flex-shrink: 0;
 
       @media (max-width: 991.9px) {
-        font-size: 32px;
+        font-size: 2rem;
       }
 
       @media (max-width: 420px) {
@@ -179,7 +179,7 @@ input[type=number]::-webkit-outer-spin-button {
       // reset button in each dropdown section
       .reset-btn {
         padding: 0;
-        font-size: 14px;
+        font-size: 0.875rem;
         transition: opacity 0.15s ease-in-out;
         border: none;
         
@@ -520,4 +520,166 @@ input[type=number]::-webkit-outer-spin-button {
 .title-container {
   max-width: 100%;
   overflow-x: hidden;
+}
+
+.badge-warning {
+  background-color: orange;
+  color: black !important;
+}
+
+.badge-success {
+  background-color: green;
+  color: white;
+}
+
+.badge-danger {
+  background-color: red;
+  color: white;
+}
+
+.badge-info {
+  background-color: var(--UOS-purple);
+  color: white;
+}
+/* =============================================
+     Login Panel
+     ============================================= */
+#login {
+  width: fit-content;
+  height: fit-content;
+  align-self: center;
+  justify-self: center;
+
+  .new_user {
+    border-radius: 8px;
+    padding: 0.5rem;
+    background: white;
+    border: 3px solid var(--UOS-purple);
+    text-wrap: nowrap;
+    align-self: center;
+
+    @media (min-width: 769px) {
+      width: 30rem;
+    }
+
+    .card-header {
+      border-bottom: none;
+      padding: 0.5rem;
+      font-size: 1.5rem;
+      color: var(--UOS-purple);
+      background: none;
+    }
+
+    .card-body {
+      margin: 0;
+      padding: 0.5rem;
+      gap: 0.5rem;
+      text-align: left;
+      text-wrap: wrap;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      border-top: none;
+      background: none;
+      padding: 0.5rem;
+
+      .btn-primary {
+        color: white;
+        background: var(--UOS-purple);
+        border: 1px solid var(--UOS-purple);
+        text-decoration: none;
+        padding: 0.5rem;
+        border-radius: 8px;
+        max-width: 30%;
+        width: 100%;
+        text-wrap: nowrap;
+
+        &:hover {
+          color: var(--UOS-purple);
+          background: var(--low-contrast-purple);
+          border: 1px solid var(--UOS-purple);
+        }
+      }
+    }
+  }
+}
+
+
+/* =============================================
+     Turbo Delete Confirm
+     ============================================= */
+#turbo-confirm-modal {
+  .modal-dialog {
+    justify-content: center;
+
+    .modal-content {
+      border-radius: 8px;
+      padding: 0.5rem;
+      background: white;
+      border: 3px solid var(--UOS-purple);
+      max-width: 75%;
+      text-wrap: nowrap;
+
+      .modal-header {
+        border-bottom: none;
+        padding: 0;
+
+        .modal-title {
+          font-size: 1.5rem;
+          color: var(--UOS-purple);
+        }
+      }
+
+      .modal-body {
+        margin: 0;
+        padding: 0;
+        text-align: center;
+        text-wrap: wrap;
+      }
+
+      .modal-footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        border-top: none;
+        padding: 0;
+
+        .btn-primary {
+          color: white;
+          background: var(--UOS-purple);
+          border: 1px solid var(--UOS-purple);
+          text-decoration: none;
+          padding: 0.5rem;
+          border-radius: 8px;
+          max-width: fit-content;
+          text-wrap: nowrap;
+
+          &:hover {
+            color: var(--UOS-purple);
+            background: var(--low-contrast-purple);
+            border: 1px solid var(--UOS-purple);
+          }
+        }
+
+        .btn-outline-secondary {
+          color: var(--UOS-purple);
+          border: 1px solid var(--UOS-purple);
+          text-decoration: none;
+          padding: 0.5rem;
+          border-radius: 8px;
+          max-width: fit-content;
+          text-wrap: nowrap;
+
+          &:hover {
+            color: white;
+            background: var(--high-contrast-purple);
+            border: 1px solid var(--UOS-purple);
+          }
+        }
+      }
+    }
+  }
 }

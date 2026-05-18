@@ -49,12 +49,12 @@
               %td
                 = item.product_code
               %td
-                - item.active_item_categories.reject { |c| item.custom_category.present? && c.category == Category::OTHER }.each do |c|
+                - item.active_item_categories.select(&:predefined?).each do |c|
                   %span.badge.text-bg-secondary
-                    = Category.humanise(c.category)
-                - if item.custom_category.present?
-                  %span.badge.text-bg-secondary
-                    = item.custom_category
+                    = c.display_name
+                - item.active_item_categories.select(&:custom?).each do |c|
+                  %span.badge.category-custom
+                    = c.display_name
               %td
                 = format_value_as_gbp(item.unit_cost)
               %td
