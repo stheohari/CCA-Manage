@@ -153,7 +153,7 @@ RSpec.describe 'Purchases' do
       end.not_to change(Purchase, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(flash[:alert]).to include('Selected budget is not available for your account.')
+      expect(response.body).to include('Selected budget is not available for your account.')
       expect(supplier.reload.purchases).to be_empty
     end
 
@@ -184,7 +184,7 @@ RSpec.describe 'Purchases' do
       end.not_to change(Purchase, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(flash[:alert]).to include('Reason for using a non-trusted supplier is required.')
+      expect(response.body).to include('Reason for using a non-trusted supplier is required.')
     end
 
     it 'rejects the purchase when the supplier is Other but no other supplier name is provided' do
@@ -214,7 +214,7 @@ RSpec.describe 'Purchases' do
       end.not_to change(Purchase, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(flash[:alert]).to include('Other supplier name is required.')
+      expect(response.body).to include('Other supplier name is required.')
     end
 
     it 'rejects the purchase when the supplier is Other but no other supplier code is provided' do
@@ -244,7 +244,7 @@ RSpec.describe 'Purchases' do
       end.not_to change(Purchase, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(flash[:alert]).to include('Other supplier code is required.')
+      expect(response.body).to include('Other supplier code is required.')
     end
 
     it 'rejects the purchase when the supplier is not trusted and no reason is provided' do
@@ -274,7 +274,7 @@ RSpec.describe 'Purchases' do
       end.not_to change(Purchase, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(flash[:alert]).to include('Reason for using a non-trusted supplier is required.')
+      expect(response.body).to include('Reason for using a non-trusted supplier is required.')
     end
 
     it 'rejects the purchase when items are not covered by risk assessment and no new url provided' do
@@ -305,7 +305,7 @@ RSpec.describe 'Purchases' do
       end.not_to change(Purchase, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(flash[:alert]).to include('Risk assessment URL is required for items not covered by CCA risk assessment.')
+      expect(response.body).to include('Risk assessment URL is required for items not covered by CCA risk assessment.')
     end
 
     it 'rejects the purchase when technical file is required and url is not provided' do
@@ -336,7 +336,7 @@ RSpec.describe 'Purchases' do
       end.not_to change(Purchase, :count)
 
       expect(response).to have_http_status(:unprocessable_content)
-      expect(flash[:alert]).to include('You\'ve indicated a technical file is necessary for items in this request, please provide the file\'s URL in the correct field.')
+      expect(response.body).to include('technical file is necessary for items in this request')
     end
 
     it 're-renders the budget dropdown after a validation error' do

@@ -7,7 +7,8 @@
           %button.btn-close{ type: 'button', data: { bs_dismiss: 'modal' } }
 
         .modal-body
-          %label.small.fw-bold Choose Existing Role
+          = render 'shared/error_summary', model: @access if @access
+          %label.small.fw-bold{ for: 'role_select' } Choose Existing Role
           = select_tag :existing_role, 
             options_from_collection_for_select(@available_roles, :id, :role_name), 
             include_blank: 'Select a role...', 
@@ -16,20 +17,22 @@
           
           %hr
           
-          %label.small.fw-bold Create Custom Role
+          %p.small.fw-bold.mb-1 Create Custom Role
           .row.g-2
             .col-7
               = text_field_tag :custom_name, 
                 nil, 
                 class: 'form-control', 
                 placeholder: 'New Role Name', 
-                id: 'custom_name'
+                id: 'custom_name',
+                aria: { label: 'New role name' }
             .col-5
               = select_tag :custom_type, 
                 options_for_select(RoleTypeAcademic::VALUES.map { |type| [RoleTypeAcademic.humanise(type), type] }), 
                 include_blank: 'Select type...', 
                 class: 'form-select', 
-                id: 'custom_type'
+                id: 'custom_type',
+                aria: { label: 'New role type' }
         
         .modal-footer
           %button.btn.btn-primary.w-100{ type: 'button', onclick: "applyModalRole('#{@target_id}', '#{@target_type}')", data: { bs_dismiss: 'modal' } }

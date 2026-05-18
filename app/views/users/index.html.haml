@@ -36,7 +36,7 @@
 
       - if @active_tab == 'academics'
         .tab-pane.fade#academics{ role: 'tabpanel', class: ('active show' if @active_tab == 'academics') }
-          .page-header-container
+          .page-header-container.inner-title
             = render 'shared/page_header', title: 'Academic Users', small_text: 'Showing academic users, including students and academic leads.'
             = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'academics-table'
           
@@ -49,12 +49,12 @@
                   %table.table
                     %thead
                       %tr
-                        %th Username
-                        %th First Name
-                        %th Surname
-                        %th Email Address
-                        %th CCAs
-                        %th Actions
+                        %th(scope="col") Username
+                        %th(scope="col") First Name
+                        %th(scope="col") Surname
+                        %th(scope="col") Email Address
+                        %th(scope="col") CCAs
+                        %th(scope="col") Actions
                     %tbody
                       - @users.each do |user|
                         %tr
@@ -66,21 +66,22 @@
                           %td.min-last
                             .btn-toolbar.flex-nowrap.gap-3.justify-content-center
                               = link_to user_path(user),
-                              class: 'table-link table-icon', 
+                              class: 'table-link table-icon',
+                              aria: { label: "View #{user.username}" },
                               data: { turbo_frame: 'remote_modal' } do
-                                = bootstrap_icon('eye-fill')
-
+                                = decorative_icon('eye-fill')
                               - if can?(:edit, User)
-                                = link_to edit_user_path(user, **list_params), 
-                                class: 'table-link table-icon', 
+                                = link_to edit_user_path(user, **list_params),
+                                class: 'table-link table-icon',
+                                aria: { label: "Edit #{user.username}" },
                                 data: { turbo_frame: 'remote_modal' } do
-                                  = bootstrap_icon('pencil-square')
-
+                                  = decorative_icon('pencil-square')
                               - if can?(:destroy, User)
-                                = link_to user_path(user, **list_params), 
-                                class: 'table-link table-icon', 
-                                data: { turbo_confirm: "Are you sure you want to deactivate this user? They will no longer be able to access the site.", turbo_method: :delete, turbo_frame: '_top' } do
-                                  = bootstrap_icon('trash-fill')
+                                = link_to user_path(user, **list_params),
+                                class: 'table-link table-icon',
+                                aria: { label: "Deactivate #{user.username}" },
+                                data: { turbo_method: :delete, turbo_confirm: 'Are you sure you want to deactivate this user? They will no longer be able to access the site.', turbo_frame: '_top' } do
+                                  = decorative_icon('trash-fill')
                 
                 = render 'shared/pagy_nav'
 
@@ -94,7 +95,7 @@
 
       - if @active_tab == 'staff'
         .tab-pane.fade#staff{ role: 'tabpanel', class: ('active show' if @active_tab == 'staff') }
-          .page-header-container
+          .page-header-container.inner-title
             = render 'shared/page_header', title: 'Staff Users', small_text: 'Showing staff users, including MEE staff and system administrators.'
             = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'staff-table'
           
@@ -107,12 +108,12 @@
                   %table.table
                     %thead
                       %tr
-                        %th Username
-                        %th First Name
-                        %th Surname
-                        %th Email Address
-                        %th Active Staff Roles
-                        %th Actions
+                        %th(scope="col") Username
+                        %th(scope="col") First Name
+                        %th(scope="col") Surname
+                        %th(scope="col") Email Address
+                        %th(scope="col") Active Staff Roles
+                        %th(scope="col") Actions
                     %tbody
                       - @users.each do |user|
                         %tr
@@ -126,21 +127,22 @@
                           %td.min-last
                             .btn-toolbar.flex-nowrap.gap-3.justify-content-center
                               = link_to user_path(user),
-                              class: 'table-link table-icon', 
+                              class: 'table-link table-icon',
+                              aria: { label: "View #{user.username}" },
                               data: { turbo_frame: 'remote_modal' } do
-                                = bootstrap_icon('eye-fill')
-
+                                = decorative_icon('eye-fill')
                               - if can?(:edit, User)
-                                = link_to edit_user_path(user, **list_params), 
-                                class: 'table-link table-icon', 
+                                = link_to edit_user_path(user, **list_params),
+                                class: 'table-link table-icon',
+                                aria: { label: "Edit #{user.username}" },
                                 data: { turbo_frame: 'remote_modal' } do
-                                  = bootstrap_icon('pencil-square')
-
+                                  = decorative_icon('pencil-square')
                               - if can?(:destroy, User)
-                                = link_to user_path(user, **list_params), 
-                                class: 'table-link table-icon', 
-                                data: { turbo_confirm: "Are you sure you want to deactivate this user? They will no longer be able to access the site.", turbo_method: :delete, turbo_frame: '_top' } do
-                                  = bootstrap_icon('trash-fill')
+                                = link_to user_path(user, **list_params),
+                                class: 'table-link table-icon',
+                                aria: { label: "Deactivate #{user.username}" },
+                                data: { turbo_method: :delete, turbo_confirm: 'Are you sure you want to deactivate this user? They will no longer be able to access the site.', turbo_frame: '_top' } do
+                                  = decorative_icon('trash-fill')
               
                 = render 'shared/pagy_nav'
               
@@ -154,7 +156,7 @@
 
       - if @active_tab == 'unset'
         .tab-pane.fade#unset{ role: 'tabpanel', class: ('active show' if @active_tab == 'unset') }
-          .page-header-container
+          .page-header-container.inner-title
             = render 'shared/page_header', title: 'Unset Users', small_text: 'Showing users who have no assigned user type.'
             = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'unset-table'
           
@@ -167,11 +169,11 @@
                   %table.table
                     %thead
                       %tr
-                        %th Username
-                        %th First Name
-                        %th Surname
-                        %th Email Address
-                        %th Actions
+                        %th(scope="col") Username
+                        %th(scope="col") First Name
+                        %th(scope="col") Surname
+                        %th(scope="col") Email Address
+                        %th(scope="col") Actions
                     %tbody
                       - @users.each do |user|
                         %tr
@@ -182,21 +184,22 @@
                           %td.min-last
                             .btn-toolbar.flex-nowrap.gap-3.justify-content-center
                               = link_to user_path(user),
-                              class: 'table-link table-icon', 
+                              class: 'table-link table-icon',
+                              aria: { label: "View #{user.username}" },
                               data: { turbo_frame: 'remote_modal' } do
-                                = bootstrap_icon('eye-fill')
-
+                                = decorative_icon('eye-fill')
                               - if can?(:edit, User)
-                                = link_to edit_user_path(user, **list_params), 
-                                class: 'table-link table-icon', 
+                                = link_to edit_user_path(user, **list_params),
+                                class: 'table-link table-icon',
+                                aria: { label: "Edit #{user.username}" },
                                 data: { turbo_frame: 'remote_modal' } do
-                                  = bootstrap_icon('pencil-square')
-
+                                  = decorative_icon('pencil-square')
                               - if can?(:destroy, User)
-                                = link_to user_path(user, **list_params), 
-                                class: 'table-link table-icon', 
-                                data: { turbo_confirm: "Are you sure you want to deactivate this user? They will no longer be able to access the site.", turbo_method: :delete, turbo_frame: '_top' } do
-                                  = bootstrap_icon('trash-fill')
+                                = link_to user_path(user, **list_params),
+                                class: 'table-link table-icon',
+                                aria: { label: "Deactivate #{user.username}" },
+                                data: { turbo_method: :delete, turbo_confirm: 'Are you sure you want to deactivate this user? They will no longer be able to access the site.', turbo_frame: '_top' } do
+                                  = decorative_icon('trash-fill')
               
                 = render 'shared/pagy_nav'
               
@@ -210,7 +213,7 @@
 
       - if @active_tab == 'deactivated'
         .tab-pane.fade#deactivated{ role: 'tabpanel', class: ('active show' if @active_tab == 'deactivated') }
-          .page-header-container
+          .page-header-container.inner-title
             = render 'shared/page_header', title: 'Deactivated Users', small_text: 'Showing users whose accounts have been deactivated by an admin.'
             = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'deactivated-table'
           
@@ -223,13 +226,13 @@
                   %table.table
                     %thead
                       %tr
-                        %th Username
-                        %th First Name
-                        %th Surname
-                        %th Email Address
-                        %th User Type
-                        %th Date Deactivated
-                        %th Actions
+                        %th(scope="col") Username
+                        %th(scope="col") First Name
+                        %th(scope="col") Surname
+                        %th(scope="col") Email Address
+                        %th(scope="col") User Type
+                        %th(scope="col") Date Deactivated
+                        %th(scope="col") Actions
                     %tbody
                       - @users.each do |user|
                         %tr
@@ -246,15 +249,17 @@
                           %td.min-last
                             .btn-toolbar.flex-nowrap.gap-3.justify-content-center
                               = link_to user_path(user),
-                              class: 'table-link table-icon', 
+                              class: 'table-link table-icon',
+                              aria: { label: "View #{user.username}" },
                               data: { turbo_frame: 'remote_modal' } do
-                                = bootstrap_icon('eye-fill')
+                                = decorative_icon('eye-fill')
 
                               - if can?(:destroy, User)
                                 = link_to reactivate_user_path(user, **list_params), 
-                                class: 'table-link table-icon', 
+                                class: 'table-link table-icon',
+                                aria: { label: "Reactivate #{user.username}" },
                                 data: { turbo_confirm: "Are you sure you want to reactivate this user? They will be able to access the site.", turbo_method: :patch, turbo_frame: '_top' } do
-                                  = bootstrap_icon('person-fill-check')
+                                  = decorative_icon('person-fill-check')
               
                 = render 'shared/pagy_nav'
               
@@ -268,7 +273,7 @@
 
       - if @active_tab == 'create'
         .tab-pane.fade#create{ role: 'tabpanel', class: ('active show' if @active_tab == 'create') }
-          .page-header-container
+          .page-header-container.inner-title
             = render 'shared/page_header', title: 'Create Users', small_text: 'Create new users of any type.'
 
           = turbo_frame_tag 'create' do
@@ -291,7 +296,8 @@
                           class: 'form-control bg-white', 
                           placeholder: "Enter username or email...", 
                           required: true,
-                          autocomplete: 'off'
+                          autocomplete: 'off',
+                          aria: { label: 'Search by username or email' }
                         = f.submit 'Find', class: 'btn btn-secondary'
 
                     - if @search_error
@@ -377,7 +383,7 @@
 
       - if @active_tab == 'staff-roles'
         .tab-pane.fade#staff-roles{ role: 'tabpanel', class: ('active show' if @active_tab == 'staff-roles') }
-          .page-header-container
+          .page-header-container.inner-title
             = render 'shared/page_header', title: 'Edit Staff Roles', small_text: 'Change the active roles of any staff members.'
 
           = turbo_frame_tag 'staff-roles' do
@@ -399,7 +405,8 @@
                           class: 'form-control bg-white', 
                           placeholder: 'Enter username or email...', 
                           required: true,
-                          autocomplete: 'off'
+                          autocomplete: 'off',
+                          aria: { label: 'Enter username or email...' }
                         = f.submit 'Find', class: 'btn btn-secondary'
 
                     - if @search_error

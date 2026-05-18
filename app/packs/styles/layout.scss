@@ -338,6 +338,11 @@ header {
     justify-content: center;
     width: 45px;
     height: 45px;
+    padding: 0;                 /* + reset */
+    border: none;               /* + reset */
+    appearance: none;           /* + reset */
+    -webkit-appearance: none;   /* + reset */
+    cursor: pointer;            /* + reset */
     border-radius: 50%;
     color: var(--UOS-purple);
     background-color: white;
@@ -552,7 +557,7 @@ textarea:focus-visible,
 
 // Red notification badge for unread count.
 .button-badge {
-  background-color: #fa3e3e;
+  background-color: #c92a2a;
   border-radius: 999px; 
   padding: 2px 6px;
   color: white;

@@ -23,21 +23,21 @@
       %table.table
         %thead
           %tr
-            %th
+            %th(scope="col")
               Description
-            %th
+            %th(scope="col")
               Code
-            %th
+            %th(scope="col")
               Categories
-            %th
+            %th(scope="col")
               Unit Cost
-            %th
+            %th(scope="col")
               .d-flex.gap-2
                 Supplier
                 = render 'shared/tooltip_table_header', text: 'Trusted suppliers are in green, and non-trusted suppliers are in grey.'
             -# %th
             -#   Purchased By
-            %th
+            %th(scope="col")
               Link
         %tbody
           - @items.each do |item|
@@ -60,19 +60,19 @@
               %td
                 - if supplier.trusted
                   %span.badge.bg-success
-                    = bootstrap_icon 'check-lg', style: 'width: 1rem; height: 1rem;'
+                    = decorative_icon 'check-lg', style: 'width: 1rem; height: 1rem;'
                     = supplier.supplier_name
                 - else
                   %span.badge.bg-secondary
-                    = bootstrap_icon 'x-circle-fill'
+                    = decorative_icon 'x-circle-fill'
                     = supplier.supplier_name
               -# %td
               -#   = bootstrap_icon (supplier.trusted ? 'check' : 'x'), class: 'table-icon'
               -# %td
               -#   = purchase.cca.title
               %td.min-last
-                = link_to item.product_url, target: '_blank', class: 'table-link', rel: 'noopener' do
-                  = bootstrap_icon 'link', class: 'table-icon'
+                = link_to item.product_url, target: '_blank', class: 'table-link', rel: 'noopener', aria: { label: "Open product listing for #{item.description} (opens in new tab)" } do
+                  = decorative_icon 'link', class: 'table-icon'
 
     = render 'shared/pagy_nav'
 

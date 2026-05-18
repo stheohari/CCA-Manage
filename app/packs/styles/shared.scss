@@ -14,6 +14,21 @@ input[type=number]::-webkit-outer-spin-button {
   margin-bottom: 8px;
 }
 
+// The notification bell is position:absolute (top:12.5px) inside #main-content
+// and shows on md+ only. Reserve clearance on the page header only so it never
+// sits jammed against the bell (not on filter bars / other top containers).
+@media (min-width: 768px) {
+  .top-container.page-top {
+    margin-top: 0.75rem;
+  }
+  
+  .page-header-container.inner-title {
+    .top-container.page-top {
+      margin-top: 5px;
+    }
+  }
+}
+
 // container for individual top-of-page partials
 .top-container {
   display: flex;
@@ -166,7 +181,14 @@ input[type=number]::-webkit-outer-spin-button {
       }
 
       // dropdown button/text
-      a.dropdown-toggle {
+      .dropdown-toggle {
+        background: none;
+        border: none;
+        padding: 0;
+        font: inherit;
+        cursor: pointer;
+        appearance: none;
+        -webkit-appearance: none;
         text-decoration: none;
         color: var(--UOS-purple);
         transition: color 0.15s ease-in-out;
@@ -309,11 +331,19 @@ input[type=number]::-webkit-outer-spin-button {
       }
 
       #sort-dropdown-toggle {
+        background: none;
+        border: none;
+        padding: 0;
+        font: inherit;
+        cursor: pointer;
+        appearance: none;
+        -webkit-appearance: none;
         text-decoration: none;
         color: var(--UOS-purple);
         transition: color 0.15s ease-in-out;
         display: flex;
         align-items: center;
+        width: 100%;
 
         .sort-label {
           white-space: nowrap;
@@ -519,7 +549,6 @@ input[type=number]::-webkit-outer-spin-button {
 
 .title-container {
   max-width: 100%;
-  overflow-x: hidden;
 }
 
 .badge-warning {
@@ -533,12 +562,12 @@ input[type=number]::-webkit-outer-spin-button {
 }
 
 .badge-danger {
-  background-color: red;
+  background-color: #b00020;
   color: white;
 }
 
 .badge-info {
-  background-color: var(--UOS-purple);
+  background-color: #0b5ed7;
   color: white;
 }
 /* =============================================
@@ -547,6 +576,7 @@ input[type=number]::-webkit-outer-spin-button {
 #login {
   width: fit-content;
   height: fit-content;
+  margin-inline: auto;
   align-self: center;
   justify-self: center;
 
@@ -683,3 +713,4 @@ input[type=number]::-webkit-outer-spin-button {
     }
   }
 }
+  

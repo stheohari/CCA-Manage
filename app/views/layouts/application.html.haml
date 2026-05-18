@@ -1,8 +1,6 @@
 !!!
 %html{ lang: 'en-GB' }
   %head
-    %title CCA Manage
-
     %meta{ 'http-equiv': 'content-type', content: 'text/html; charset=utf-8' }
     %meta{ 'http-equiv': 'X-UA-Compatible', content: 'IE=edge' }
     %meta{ name: 'viewport', content: 'width=device-width, initial-scale=1.0, shrink-to-fit=no' }
@@ -29,24 +27,27 @@
     = javascript_pack_tag 'application', 'data-turbo-track': 'reload'
 
   %body
+    - unread_count = user_signed_in? ? current_unread_notification_count : 0
     -# Skip to main content link for keyboard users
     = link_to 'Skip to main content', '#main-content', class: 'skip-to-content'
 
     -# mobile-only header
-    - unless devise_controller?
-      - unread_count = current_user.user_notifications.active.count
-
+    - if user_signed_in? && !devise_controller?
       %header.d-md-none
+        - unread_count = current_unread_notification_count
         = link_to '/', class: 'site-logo' do
           = image_pack_tag 'images/UOS_vector.svg', height: 32.5, alt: 'University of Sheffield logo'
-        
+
+        -# mobile view too small for the dropdown, so this links straight to the notifications page
         .icons-container
-          = link_to user_notifications_path, class: 'icon-btn', aria: { label: 'Notifications' } do
-            .notification-icon-wrap
-              = bootstrap_icon 'bell-fill'
-              - if unread_count.positive?
-                %span.button-badge
-                  = unread_count > 99 ? '99+' : unread_count
+          = link_to user_notifications_path, class: 'icon-btn dropdown-toggle', aria: { label: notifications_aria_label(unread_count) } do
+            = bootstrap_icon 'bell-fill'
+            - if unread_count.positive?
+              %span.button-badge{ aria: { hidden: 'true' } }
+                = unread_count > 99 ? '99+' : unread_count
+          %span.visually-hidden{ role: 'status' }
+            - if unread_count.positive?
+              = "#{unread_count} unread notifications"
 
         -# hamburger button
         %button#nav-toggle.btn{ type: 'button', aria: { label: 'Toggle navigation menu', expanded: 'false' } }
@@ -207,24 +208,25 @@
             %button.btn-close.ms-1.m-auto{ type: 'button', data: { bs_dismiss: 'alert' }, aria: { label: 'Dismiss' } }
 
     - unless devise_controller?
-      %main#main-content.offset-main
+      %main#main-content{ class: ('offset-main' if user_signed_in?), tabindex: -1 }
         .icons-container.d-none.d-md-flex
           = yield :extra_icons
 
           .dropdown
-            = link_to '#',
-              class: 'dropdown-toggle icon-btn notification-trigger',
-              id: 'notification-dropdown',
-              role: 'button',
+            %button.dropdown-toggle.icon-btn.notification-trigger#notification-dropdown{ type: 'button',
               data: { bs_toggle: 'dropdown', bs_display: 'static' },
-              aria: { expanded: 'false', label: 'Notifications' } do
+              aria: { expanded: 'false', label: notifications_aria_label(unread_count) } }
 
               .notification-icon-wrap
                 = bootstrap_icon 'bell-fill'
 
                 - if unread_count.positive?
-                  %span.button-badge
-                    = unread_count > 99 ? "99+" : unread_count
+                  %span.button-badge{ aria: { hidden: 'true' } }
+                    = unread_count > 99 ? '99+' : unread_count
+
+            %span.visually-hidden{ role: 'status' }
+              - if unread_count.positive?
+                = "#{unread_count} unread notifications"
 
             %ul.dropdown-menu.notifications-dropdown-menu.dropdown-menu-end{ aria: { labelledby: 'notification-dropdown' } }
 
@@ -232,8 +234,9 @@
                 - preview_notifications = current_user.user_notifications.active.joins(:notification).order(Arel.sql("CASE WHEN notifications.priority = 'high' THEN 0 WHEN notifications.priority = 'medium' THEN 1 ELSE 2 END"), created_at: :desc).limit(3)
                 - preview_notifications.each do |un|
                   - urgency = un.notification.priority
+                  - preview_href = un.notification.target_path.present? ? open_user_notification_path(un.notification_id) : user_notifications_path
                   %li{class: urgency}
-                    = link_to user_notifications_path, class: 'dropdown-item notification-preview' do
+                    = link_to preview_href, class: 'dropdown-item notification-preview', data: { turbo_prefetch: false } do
                       .notification-summary
                         %strong= un.notification.title
                         - if urgency == Priority::HIGH
@@ -257,7 +260,7 @@
           = yield
 
     - if devise_controller?
-      %main#main-content.center-main
+      %main#main-content.center-main{ tabindex: -1 }
         .container-fluid
           .site-logo.mb-3
             = image_pack_tag 'images/UOS_vector.svg', height: 60, alt: 'University of Sheffield logo'

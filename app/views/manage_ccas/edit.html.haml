@@ -12,6 +12,7 @@
           %button.btn-close{ type: 'button', data: { bs_dismiss: 'modal' }, aria: { label: 'Close' } }
   
         = simple_form_for @cca, url: manage_cca_path(@cca) do |f|
+          = render 'shared/error_summary', model: @cca
 
           -# so that sorts/searches/filters are retained on any actions
           - if params[:q].present?
@@ -32,4 +33,3 @@
               Cancel
             %button.btn.btn-primary{ type: 'submit' }
               Update
-

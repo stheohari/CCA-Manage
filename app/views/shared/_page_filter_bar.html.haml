@@ -32,15 +32,15 @@
           #split-filters
             - filters.each do |filter|
               .dropdown-center 
-                %a.dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown', bs_auto_close: 'outside' }, aria: { expanded: 'false' } }
+                %button.dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown', bs_auto_close: 'outside' }, aria: { expanded: 'false' } }
                   = filter[:label]
                 .dropdown-menu.p-3
                   = render "shared/filter_#{filter[:type]}", f: f, filter: filter, id_prefix: 'split'
               
           -# on small screens/when filters wrap, one dropdown contains all filters
           #merged-filters
-            %a.dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown', bs_auto_close: 'outside' }, aria: { expanded: 'false' } }
-              = bootstrap_icon 'filter'
+            %button.dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown', bs_auto_close: 'outside' }, aria: { expanded: 'false' } }
+              = decorative_icon 'filter'
               Filters
             .dropdown-menu
               .accordion
@@ -55,7 +55,7 @@
 
       - if sorts.any?
         .sort.dropdown
-          %a.dropdown-toggle#sort-dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false' } } 
+          %button.dropdown-toggle#sort-dropdown-toggle{ type: 'button', data: { bs_toggle: 'dropdown' }, aria: { expanded: 'false' } }
             %span.sort-label
               = current_sort_label(q, sorts)
           %ul.dropdown-menu.dropdown-menu-end

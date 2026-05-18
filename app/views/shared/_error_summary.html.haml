@@ -1,0 +1,10 @@
+-# locals: (model:)
+
+- if model.errors.any?
+  .alert.alert-danger{ role: 'alert', tabindex: -1 }
+    %h2.h6.mb-2
+      = model.errors.size == 1 ? 'There is 1 problem' : "There are #{model.errors.size} problems"
+    %ul.mb-0
+      - model.errors.full_messages.each do |message|
+        %li= message
+        

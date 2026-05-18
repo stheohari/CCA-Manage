@@ -11,6 +11,7 @@
   = hidden_field_tag :page, params[:page] if params[:page].present?
 
   .modal-body
+    = render 'shared/error_summary', model: supplier
     = f.input :supplier_code, label: 'Supplier Code', wrapper_html: { class: 'mb-3' }
     = f.input :supplier_name, label: 'Supplier Name', wrapper_html: { class: 'mb-3' }
     = f.input :trusted,

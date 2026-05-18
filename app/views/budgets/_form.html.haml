@@ -1,9 +1,6 @@
 #budget-form
   = form_with(model: [@cca, @budget],local: true) do |f|
-    - if @budget.errors.any?
-      %ul
-        - @budget.errors.full_messages.each do |message|
-          %li= message
+    = render 'shared/error_summary', model: @budget
 
     .budgets-row
       .budgets-column
