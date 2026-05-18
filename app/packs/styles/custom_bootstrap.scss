@@ -157,7 +157,8 @@
 
   .card-body {
 
-    ul {
+    ul, dl {
+      margin-bottom: 0;
 
       &.modal-scroll {
         margin: 0.5rem 0;
@@ -175,14 +176,23 @@
         }
       }
 
-      li {
+      li, .list-group-item {
         padding: 0.75rem 0;
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid var(--low-contrast-purple);
 
         .list-title {
           display: block;
           font-size: 0.9rem;
-          color: #595959;      /* was rgb(114,114,114), now WCAG-AA contrast */
-          font-weight: 400;    /* keep regular weight now it's a <dt> */
+          color: #1c1c1c;
+          font-weight: 700;
+        }
+
+        .list-info {
+          display: block;
+          margin: 0;
+          color: #1c1c1c;
         }
 
         &:first-child {
@@ -196,4 +206,11 @@
       }
     }
   }
+}
+
+// Vertically centre icon + label inside status in modal cards
+.modal-card .badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
