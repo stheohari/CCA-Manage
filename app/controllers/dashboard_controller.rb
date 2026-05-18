@@ -285,7 +285,11 @@ class DashboardController < ApplicationController
                            .group(:stage)
                            .count
 
-    pending_count   = ApprovalStep.pending.joins(:purchase).where(id: Purchase.select(:approval_step_id)).count
+    pending_count   = ApprovalStep.pending
+                                   .where.not(stage: Stage::ORDER_PLACED)
+                                   .joins(:purchase)
+                                   .where(id: Purchase.select(:approval_step_id))
+                                   .count
     declined_count  = ApprovalStep.joins(:purchase).where(id: Purchase.select(:approval_step_id), reviewer_action: ReviewerAction::DECLINE).count
     withdrawn_count = ApprovalStep.joins(:purchase).where(id: Purchase.select(:approval_step_id), reviewer_action: ReviewerAction::WITHDRAW).count
     ordered_count   = by_stage[Stage::ORDER_PLACED] || 0
