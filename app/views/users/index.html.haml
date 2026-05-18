@@ -80,7 +80,7 @@
                                 = link_to user_path(user, **list_params),
                                 class: 'table-link table-icon',
                                 aria: { label: "Deactivate #{user.username}" },
-                                data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' } do
+                                data: { turbo_method: :delete, turbo_confirm: 'Are you sure you want to deactivate this user? They will no longer be able to access the site.', turbo_frame: '_top' } do
                                   = decorative_icon('trash-fill')
                 
                 = render 'shared/pagy_nav'
@@ -141,7 +141,7 @@
                                 = link_to user_path(user, **list_params),
                                 class: 'table-link table-icon',
                                 aria: { label: "Deactivate #{user.username}" },
-                                data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' } do
+                                data: { turbo_method: :delete, turbo_confirm: 'Are you sure you want to deactivate this user? They will no longer be able to access the site.', turbo_frame: '_top' } do
                                   = decorative_icon('trash-fill')
               
                 = render 'shared/pagy_nav'
@@ -198,7 +198,7 @@
                                 = link_to user_path(user, **list_params),
                                 class: 'table-link table-icon',
                                 aria: { label: "Deactivate #{user.username}" },
-                                data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' } do
+                                data: { turbo_method: :delete, turbo_confirm: 'Are you sure you want to deactivate this user? They will no longer be able to access the site.', turbo_frame: '_top' } do
                                   = decorative_icon('trash-fill')
               
                 = render 'shared/pagy_nav'
