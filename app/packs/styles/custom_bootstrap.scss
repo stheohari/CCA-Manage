@@ -169,8 +169,13 @@
 
       &.modal-scroll {
         margin: 0.5rem 0;
-        max-height: 45vh;
+        max-height: 55vh;
         overflow-y: auto;
+
+        li, .list-group-item {
+          border: 0;
+          padding: 2px 0;
+        }
 
         &::-webkit-scrollbar {
           height: 8px;
@@ -192,8 +197,8 @@
         .list-title {
           display: block;
           font-size: 0.9rem;
-          color: #1c1c1c;
-          font-weight: 700;
+          color: #727272;
+          font-weight: normal;
         }
 
         .list-info {

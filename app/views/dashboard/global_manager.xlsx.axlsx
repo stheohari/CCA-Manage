@@ -1,0 +1,65 @@
+# frozen_string_literal: true
+
+# Worth noting that the "method could produce NoMethodError" is handled
+# the controller, rather than here
+
+wb = xlsx_package.workbook
+
+wb.add_worksheet(name: 'Overview') do |sheet|
+  sheet.add_row [
+    'CCA Title',
+    'Total Requests',
+    'Total In-progress',
+    'Total Approved',
+    'Total Declined',
+    'Total Withdrawn',
+    'Total Spend'
+  ]
+
+  # once again copied from the dashboard with minor modifications, i don't
+  # really know how to get the results any other way
+  spend_sql = 'items.quantity * items.unit_cost'
+  top_ccas_by_spend = Cca.active
+                         .joins(purchases: [:current_step, :items])
+                         .where(approval_steps: { stage: Stage::ORDER_PLACED })
+                         .where(items: { discarded_at: nil })
+                         .group('ccas.id', 'ccas.title')
+                         .order(Arel.sql("SUM(#{spend_sql}) DESC"))
+                         .pluck('ccas.id', Arel.sql("SUM(#{spend_sql})"))
+  spend_per_cca = top_ccas_by_spend.to_h
+
+  Cca.active.each do |cca|
+    spend_per_cca[cca.id] = 0 if spend_per_cca[cca.id].nil?
+
+    sheet.add_row [
+      cca.title,
+      cca.purchases.size, # is total requests
+      # Total pending, stolen from the dashboard controller
+      ApprovalStep.pending
+                  .where.not(stage: Stage::ORDER_PLACED)
+                  .joins(:purchase)
+                  .where(id: Purchase.select(:approval_step_id), purchases: { cca_id: cca.id })
+                  .count,
+      cca.purchases.completed.count, # all successful
+
+      # get the amount of declined requests for this CCA
+      # copied and modified from the dashboard controller
+      ApprovalStep.joins(:purchase).where(
+        id: Purchase.select(:approval_step_id),
+        reviewer_action: ReviewerAction::DECLINE,
+        purchases: { cca_id: cca.id }
+      ).count,
+
+      # total withdrawn, unsure if useful, but I found it, so I'll use it
+      ApprovalStep.joins(:purchase).where(
+        id: Purchase.select(:approval_step_id),
+        reviewer_action: ReviewerAction::WITHDRAW,
+        purchases: { cca_id: cca.id }
+      ).count,
+
+      number_to_currency(
+        spend_per_cca[cca.id], unit: '£'
+      )
+    ]
+  end
+end

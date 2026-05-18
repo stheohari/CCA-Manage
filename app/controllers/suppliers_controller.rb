@@ -11,9 +11,9 @@ class SuppliersController < ApplicationController
   def index
     authorize! :read, Supplier
 
+    @all_suppliers = Supplier.active
     set_searches
-
-    @q = Supplier.active.ransack(global_search_params)
+    @q = @all_suppliers.ransack(global_search_params)
 
     # sorts and pagination
     result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 10
@@ -26,6 +26,16 @@ class SuppliersController < ApplicationController
     # when deleting the only supplier on a page, redirect to the previous page to avoid issues
     if @pagy && @suppliers.empty? && @pagy.count.positive? && @pagy.page > 1
       redirect_to suppliers_path(list_params.merge(page: @pagy.last)) and return
+    end
+
+    respond_to do |format|
+      format.html
+      format.xlsx {
+        authorize! :export, Supplier
+        response.headers[
+          'Content-Disposition'
+        ] = 'attachment; filename=suppliers.xlsx'
+      }
     end
   end
 

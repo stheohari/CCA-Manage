@@ -1,0 +1,33 @@
+wb = xlsx_package.workbook
+
+wb.add_worksheet(name: 'Global CCA Purchases') do |sheet|
+  sheet.add_row [
+    'Supplier Name',
+    'Supplier Trusted?',
+    'Purchasing CCA',
+    'Product Code',
+    'Description',
+    'Category',
+    'Quantity',
+    'Unit Cost',
+    'VAT Included?',
+    'URL'
+  ]
+  # Create entries for each item
+  @all_items.each do |item|
+    purchase = item.purchase
+    supplier = purchase.supplier
+    sheet.add_row [
+      supplier.supplier_name,
+      supplier.trusted,
+      purchase.cca.title,
+      item.product_code,
+      item.description,
+      item.item_categories.map(&:category).join(', '),
+      item.quantity,
+      item.unit_cost,
+      item.vat_included,
+      item.product_url
+    ]
+  end
+end

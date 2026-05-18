@@ -1,5 +1,41 @@
 # frozen_string_literal: true
 
+# The heart of the workflow: every action on a purchase request runs
+# through here. This is the biggest controller in the project.
+#
+# REQ-09/REQ-14/REQ-17/REQ-21/REQ-24/REQ-25.
+#
+# Standard CRUD:
+# `#new` and `#create` build the purchase request form and persist
+#   the submitted form, including nested items and item categories.
+# `#create` also fires the first ApprovalStep via `Purchase#submit!`.
+# `#show` renders the full purchase detail with timeline, items, and
+#   the role-appropriate action panel.
+# `#edit` and `#update` let the requestor (and only the requestor)
+#   change fields and items before the request is ordered.
+#
+# Reviewer actions (safety, finance):
+# `#approve`, `#decline`, `#request_more_info`, `#send_back`,
+# `#escalate`. Each runs `Purchase#transition_to!` with a
+# ReviewerAction and notifies relevant users via NotificationService
+# and email mailers.
+#
+# Technician actions (at ORDER_APPROVED):
+# `#mark_ordered` closes the request as ORDER_PLACED.
+# `mark_unable_to_order` sends it back to MEE_FINANCE_REVIEW for
+# alternative-supplier requests via finance.
+#
+# Other actions:
+# `#pending` is the role-aware pending requests list (student sees
+# their own, reviewers see what they can act on).
+# `#withdrawn` is the student-only cancel action.
+# `#takeover` lets elevated CCA members (Finance Officer/Safety
+# Officer/Project Lead, finance-trained) take ownership of another
+# student's request inside the same CCA.
+#
+# `block_if_awaiting_student_response` is a before-filter that stops
+# reviewers action on a request when the student has not responded to
+# the most recent "request more info" yet.
 class PurchasesController < ApplicationController
   include Pagy::Method
 
@@ -43,6 +79,9 @@ class PurchasesController < ApplicationController
     { custom_categories: [] }
   ].freeze
 
+  # GET /purchases/:id. Loads the purchase, its items (active only),
+  # its approval steps, all change logs (purchase, item, item category),
+  # and computes the legal transitions for the current viewer.
   def show
     id = params[:id]
     @purchase = Purchase.find_by(id: id)
@@ -107,7 +146,10 @@ class PurchasesController < ApplicationController
     end
   end
 
-  # GET /purchases/pending
+  # GET /purchases/pending. For students, lists their own ongoing
+  # requests. For reviewers, lists the queue of requests waiting at
+  # their stage. Sorted oldest first with full filter, sort, and
+  # search.
   def pending
     set_searches
 
@@ -157,6 +199,9 @@ class PurchasesController < ApplicationController
     set_sorts(can?(:create, Purchase))
   end
 
+  # GET /purchases/new. Renders the purchase form with empty defaults
+  # for one starter item. Pre populates budget and supplier options
+  # based on the current user's CCA.
   def new
     @cca = session[:user_cca_id].present? ? Cca.where(id: session[:user_cca_id]).first : @user_cca
     unless @cca && can?(:create, Purchase)
@@ -169,10 +214,13 @@ class PurchasesController < ApplicationController
     end
 
     @purchase = Purchase.new
-    load_categories
+    load_categories_budgets
     @form_state = default_form_state
   end
 
+  # GET /purchases/:id/edit. Loads the existing purchase data into the
+  # same form used by new. Only callable on purchases the user has edit
+  # rights on (drafts, returned for more info, etc.).
   def edit
     @purchase = Purchase.find(params[:id])
     authorize! :update, @purchase
@@ -182,14 +230,17 @@ class PurchasesController < ApplicationController
       return
     end
 
-    load_categories
+    load_categories_budgets(@purchase)
     @form_state = build_form_state_from_purchase(@purchase)
   end
 
+  # POST /purchases. Validates the submitted purchase payload, creates
+  # the purchase along with its items and item categories, then either
+  # saves it as a draft or submits it into the approval chain.
   def create
     authorize! :create, Purchase
     @purchase = Purchase.new
-    load_categories
+    load_categories_budgets
 
     errors = []
     budget = fetch_budget_for_current_user(errors)
@@ -309,6 +360,9 @@ class PurchasesController < ApplicationController
     render :new, status: :unprocessable_content
   end
 
+  # PATCH /purchases/:id. Persists changes to a purchase. Tracks each
+  # field change via the LogChanges concern with the current user as
+  # the editor.
   def update
     @purchase = Purchase.find(params[:id])
     authorize! :update, @purchase
@@ -318,7 +372,7 @@ class PurchasesController < ApplicationController
       return
     end
 
-    load_categories
+    load_categories_budgets(@purchase)
 
     errors = []
     budget = fetch_budget_for_current_user(errors)
@@ -465,9 +519,9 @@ class PurchasesController < ApplicationController
   # Approval workflow actions
   # ---------------------------------------------------------------
 
-  # Safety/Finance staff approve a purchase request.
-  # Safety approve -> moves to MEE Finance Review.
-  # Finance approve -> moves to Order Approved.
+  # PATCH /purchases/:id/approve. Advances the purchase to the next
+  # stage in the approval chain. Records the reviewer and optional
+  # comment on the completed approval step.
   def approve
     authorize! :approve, @purchase
 
@@ -526,8 +580,8 @@ class PurchasesController < ApplicationController
     redirect_to @purchase, alert: "Could not approve: #{e.message}"
   end
 
-  # Safety/Finance staff decline a purchase request.
-  # Comment required. Request is permanently closed.
+  # PATCH /purchases/:id/decline. Terminally closes the purchase with
+  # a required comment explaining why.
   def decline
     authorize! :decline, @purchase
 
@@ -556,8 +610,9 @@ class PurchasesController < ApplicationController
     redirect_to @purchase, alert: "Could not decline: #{e.message}"
   end
 
-  # Safety/Finance staff request more information.
-  # Comment required. Stays at the same stage with a new pending step.
+  # PATCH /purchases/:id/request_more_info. Sends the purchase back to
+  # the requestor with a required comment. The purchase stays at the
+  # current stage and re-enters review when the student responds.
   def request_more_info
     authorize! :request_more_info, @purchase
 
@@ -587,8 +642,10 @@ class PurchasesController < ApplicationController
     redirect_to @purchase, alert: "Could not request more info: #{e.message}"
   end
 
-  # Safety/Finance staff send request back to a previous stage.
-  # Comment required. Dropdown selects which stage to return to.
+  # PATCH /purchases/:id/send_back. Routes the purchase
+  # back to an earlier stage chosen via the form, with a required
+  # comment. Used when the scope of the request changes enough that an
+  # earlier review is needed.
   def send_back
     authorize! :send_back, @purchase
 
@@ -619,8 +676,9 @@ class PurchasesController < ApplicationController
     redirect_to @purchase, alert: "Could not send back: #{e.message}"
   end
 
-  # Student withdraws their own request.
-  # Brief reason required. Cannot be reactivated.
+  # PATCH /purchases/:id/withdraw. Soft closes the purchase with a
+  # brief reason. Approvers are not notified. Cannot be
+  # undone.
   def withdraw
     authorize! :withdraw, @purchase
 
@@ -658,7 +716,9 @@ class PurchasesController < ApplicationController
     redirect_to @purchase, alert: "Could not update priority: #{e.record.errors.full_messages.to_sentence}"
   end
 
-  # CCA Technician marks an approved purchase as ordered.
+  # PATCH /purchases/:id/mark_ordered. CCA technician action.
+  # Terminally closes the purchase as ordered, notifies the requestor,
+  # and reflects the spend in budget figures.
   def mark_ordered
     authorize! :mark_ordered, @purchase
 
@@ -677,8 +737,10 @@ class PurchasesController < ApplicationController
     redirect_to @purchase, alert: "Could not mark as ordered: #{e.message}"
   end
 
-  # CCA Technician marks an approved purchase as unable to order.
-  # Sends request back to student to find alternative supplier.
+  # PATCH /purchases/:id/mark_unable_to_order. CCA technician action
+  # when stock is unavailable. Routes the purchase back to
+  # MEE_FINANCE_REVIEW with a comment so the student can provide an
+  # alternative supplier.
   def mark_unable_to_order
     authorize! :mark_unable_to_order, @purchase
 
@@ -805,7 +867,7 @@ class PurchasesController < ApplicationController
     end
   end
 
-  def load_categories
+  def load_categories_budgets(purchase = nil)
     @categories = Category.all.map do |value|
       {
         value: value,
@@ -821,7 +883,7 @@ class PurchasesController < ApplicationController
                      budget_type: BudgetType.humanise(budget.budget_type),
                      purpose: budget.purpose,
                      current_value: budget.current_value,
-                     remaining_budget: budget.remaining_budget
+                     remaining_budget: purchase ? budget.remaining_budget + purchase.total_cost : budget.remaining_budget
                    }
                  end
                else
@@ -1140,6 +1202,7 @@ class PurchasesController < ApplicationController
     state[:items] = item_indices.map do |index|
       item_params = item_params_for_index(permitted_nested_items, index)
       {
+        id: item_params[:id].presence,
         index: index.to_i,
         description: normalise_text(item_params[:description], max_length: 1000),
         categories: normalise_categories(item_params[:category]),
@@ -1382,15 +1445,22 @@ class PurchasesController < ApplicationController
 
     budget = @purchase.budget
     @overage = budget.would_overspend?(@purchase.total_cost, @purchase)
+    message = []
 
     if @overage
+<<<<<<< app/controllers/purchases_controller.rb
       message = "Budget Warning: Approving this purchase would cause the budget to be exceeded by £#{format_currency(@overage)}.<br>"
+=======
+      message.push("Budget Warning:",  "Approving this purchase would cause the budget to be exceeded by £#{format_currency(@overage)}.")
+>>>>>>> app/controllers/purchases_controller.rb
       affected_requests = budget.other_pending_requests(@purchase.total_cost, @purchase)
       if affected_requests[:count].positive?
-        message += " This would prevent #{affected_requests[:count]} pending request(s) " \
-          "(total: £#{format_currency(affected_requests[:total])}) from fitting in the remaining budget.<br>"
+        message.push(
+          " This would prevent #{affected_requests[:count]} pending request(s)" \
+                  " (total: £#{format_currency(affected_requests[:total])}) from fitting in the remaining budget."
+        )
       end
-      message += "Current budget remaining: #{format_currency(@purchase.budget.remaining_budget(@purchase))}.<br>"
+      message.push("Current budget remaining: #{format_currency(@purchase.budget.remaining_budget(@purchase))}.")
     end
     message
   end

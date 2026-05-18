@@ -60,11 +60,18 @@ class AssignedTraining < ApplicationRecord
     %w[marker creator training_module user]
   end
 
+  # True once the training has been signed off (completed_at is set).
+  #
+  # @return [Boolean]
   def completed?
     completed_at.present?
   end
 
-  # Mark this training as complete. Sets completed_at and records who marked it.
+  # Mark this training as complete. Sets completed_at to now and records
+  # who signed it off.
+  #
+  # @param marked_by [User] the staff member marking the training complete
+  # @return [Boolean] true if the update saved
   def mark_complete!(marked_by:)
     update!(completed_at: Time.current, marker_id: marked_by.id)
   end

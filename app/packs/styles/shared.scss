@@ -21,6 +21,12 @@ input[type=number]::-webkit-outer-spin-button {
   .top-container.page-top {
     margin-top: 0.75rem;
   }
+  
+  .page-header-container.inner-title {
+    .top-container.page-top {
+      margin-top: 5px;
+    }
+  }
 }
 
 // container for individual top-of-page partials
@@ -319,7 +325,6 @@ input[type=number]::-webkit-outer-spin-button {
     .sort {
       margin-left: auto;
       min-width: 0;
-      flex-shrink: 0; 
 
       @media (max-width: 380px) {
         margin-left: 0;
@@ -338,6 +343,7 @@ input[type=number]::-webkit-outer-spin-button {
         transition: color 0.15s ease-in-out;
         display: flex;
         align-items: center;
+        width: 100%;
 
         .sort-label {
           white-space: nowrap;

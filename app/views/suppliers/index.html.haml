@@ -1,7 +1,15 @@
 -# make it so deleting or adding something doesn't reset all filters/sorts/searches
 
-- if can?(:import, Supplier)
-  - content_for :extra_icons do
+
+- content_for :extra_icons do
+  - if can?(:export, Supplier)
+    = link_to suppliers_path(format: :xlsx), data: { turbo_frame: 'remote_modal' },
+    id: 'export-btn', class: 'sliding-container' do
+      .icon-btn
+        = bootstrap_icon 'download'
+      .span-container
+        %span Export
+  - if can?(:import, Supplier)
     = link_to new_supplier_path(list_params), data: { turbo_frame: 'remote_modal' }, class: 'sliding-container' do
       .icon-btn
         = bootstrap_icon 'plus'
@@ -68,7 +76,7 @@
                     aria: { label: "Edit #{supplier.supplier_name}" },
                     data: { turbo_frame: 'remote_modal' } do
                       = decorative_icon('pencil-square')
-                    = link_to supplier_path(supplier, **list_params), 
+                    = link_to supplier_path(supplier, **list_params),
                     class: 'table-link table-icon',
                     aria: { label: "Delete #{supplier.supplier_name}" },
                     data: { turbo_confirm: 'Are you sure you want to delete this supplier?', turbo_method: :delete, turbo_frame: '_top' },
