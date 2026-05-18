@@ -45,7 +45,7 @@
 
       - if @active_tab == 'ccas'
         .tab-pane.fade#ccas{ role: 'tabpanel', class: ('active show' if @active_tab == 'ccas') }
-          .page-header-container
+          .page-header-container.inner-title
             = render 'shared/page_header', title: 'Active CCAs', small_text: 'Showing CCA overview information for all active CCAs.'
             = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'admin-ccas-table'
           
@@ -110,7 +110,7 @@
 
       - if @active_tab == 'ccas-upload'
         .tab-pane.fade#ccas-upload{ role: 'tabpanel', class: ('active show' if @active_tab == 'ccas-upload') }
-          .page-header-container
+          .page-header-container.inner-title
             = render 'shared/page_header', title: 'Upload CCAs', small_text: 'Upload CCAs to streamline the process of adding them to the system.'
 
           = turbo_frame_tag 'upload_form' do
@@ -171,7 +171,7 @@
 
       - if @active_tab == 'ccas-create'
         .tab-pane.fade#ccas-create{ role: 'tabpanel', class: ('active show' if @active_tab == 'ccas-create') }
-          .page-header-container
+          .page-header-container.inner-title
             = render 'shared/page_header', title: 'Create CCA', small_text: 'Manually create a CCA.'
 
           .row.g-4
@@ -228,7 +228,7 @@
               
       - if @active_tab == 'cca-members'
         .tab-pane.fade#cca-members{ role: 'tabpanel', class: ('active show' if @active_tab == 'cca-members') }
-          .page-header-container
+          .page-header-container.inner-title
             = render 'shared/page_header', title: 'Manage CCA Memberships', small_text: "Manage an existing CCA's memberships and roles."
 
           = turbo_frame_tag 'cca-members' do
@@ -421,7 +421,7 @@
 
       - if @active_tab == 'team-roles'
         .tab-pane.fade#team-roles{ role: 'tabpanel', class: ('active show' if @active_tab == 'team-roles') }
-          .page-header-container
+          .page-header-container.inner-title
             = render 'shared/page_header', title: 'Team Roles', small_text: 'Showing each CCA team role that exists in the system.'
             = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'team-roles-table'
           

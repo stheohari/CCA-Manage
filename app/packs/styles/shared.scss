@@ -21,6 +21,12 @@ input[type=number]::-webkit-outer-spin-button {
   .top-container.page-top {
     margin-top: 0.75rem;
   }
+  
+  .page-header-container.inner-title {
+    .top-container.page-top {
+      margin-top: 5px;
+    }
+  }
 }
 
 // container for individual top-of-page partials

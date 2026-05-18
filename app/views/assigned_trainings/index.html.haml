@@ -41,7 +41,7 @@
 
       - if @active_tab == 'view-trained'
         .tab-pane.fade#view-trained{ role: 'tabpanel', class: ('active show' if @active_tab == 'view-trained') }
-          .page-header-container
+          .page-header-container.inner-title
             = render 'shared/page_header', title: 'Completed Trainings', small_text: 'Showing users who have completed a training module.'
             = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'trained-table'
           
@@ -96,7 +96,7 @@
 
       - if @active_tab == 'view-untrained'
         .tab-pane.fade#view-untrained{ role: 'tabpanel', class: ('active show' if @active_tab == 'view-untrained') }
-          .page-header-container
+          .page-header-container.inner-title
             = render 'shared/page_header', title: 'Pending Training', small_text: 'Showing users marked as having started training, but have not yet completed it.'
             = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'pending-training-table'
           
@@ -160,7 +160,7 @@
 
       - if @active_tab == 'assign'
         .tab-pane.fade#assign{ role: 'tabpanel', class: ('active show' if @active_tab == 'assign') }
-          .page-header-container
+          .page-header-container.inner-title
             = render 'shared/page_header', title: 'Assign Training', small_text: 'Assign pending or completed training to existing users.'
 
           = turbo_frame_tag 'assign-training' do
@@ -286,7 +286,7 @@
 
       - if @active_tab == 'modules'
         .tab-pane.fade#modules{ role: 'tabpanel', class: ('active show' if @active_tab == 'modules') }
-          .page-header-container
+          .page-header-container.inner-title
             = render 'shared/page_header', title: 'Training Modules', small_text: 'Showing existing training modules.'
             = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'training-modules-table'
           
