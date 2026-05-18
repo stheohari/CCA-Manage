@@ -38,14 +38,14 @@ input[type=number]::-webkit-outer-spin-button {
     }
 
     .title {
-      font-size: 26px;
+      font-size: 1.625rem;
       font-weight: bold;
       margin: 0;
       white-space: nowrap;
       flex-shrink: 0;
 
       @media (max-width: 991.9px) {
-        font-size: 32px;
+        font-size: 2rem;
       }
 
       @media (max-width: 420px) {
@@ -179,7 +179,7 @@ input[type=number]::-webkit-outer-spin-button {
       // reset button in each dropdown section
       .reset-btn {
         padding: 0;
-        font-size: 14px;
+        font-size: 0.875rem;
         transition: opacity 0.15s ease-in-out;
         border: none;
         
@@ -611,71 +611,73 @@ input[type=number]::-webkit-outer-spin-button {
 /* =============================================
      Turbo Delete Confirm
      ============================================= */
-.modal-dialog {
-  justify-content: center;
+#turbo-confirm-modal {
+  .modal-dialog {
+    justify-content: center;
 
-  .modal-content {
-    border-radius: 8px;
-    padding: 0.5rem;
-    background: white;
-    border: 3px solid var(--UOS-purple);
-    max-width: 75%;
-    text-wrap: nowrap;
+    .modal-content {
+      border-radius: 8px;
+      padding: 0.5rem;
+      background: white;
+      border: 3px solid var(--UOS-purple);
+      max-width: 75%;
+      text-wrap: nowrap;
 
-    .modal-header {
-      border-bottom: none;
-      padding: 0;
+      .modal-header {
+        border-bottom: none;
+        padding: 0;
 
-      .modal-title {
-        font-size: 1.5rem;
-        color: var(--UOS-purple);
-      }
-    }
-
-    .modal-body {
-      margin: 0;
-      padding: 0;
-      text-align: center;
-      text-wrap: wrap;
-    }
-
-    .modal-footer {
-      display: flex;
-      justify-content: space-between;
-      gap: 15px;
-      border-top: none;
-      padding: 0;
-
-      .btn-primary {
-        color: white;
-        background: var(--UOS-purple);
-        border: 1px solid var(--UOS-purple);
-        text-decoration: none;
-        padding: 0.5rem;
-        border-radius: 8px;
-        max-width: fit-content;
-        text-wrap: nowrap;
-
-        &:hover {
+        .modal-title {
+          font-size: 1.5rem;
           color: var(--UOS-purple);
-          background: var(--low-contrast-purple);
-          border: 1px solid var(--UOS-purple);
         }
       }
 
-      .btn-outline-secondary {
-        color: var(--UOS-purple);
-        border: 1px solid var(--UOS-purple);
-        text-decoration: none;
-        padding: 0.5rem;
-        border-radius: 8px;
-        max-width: fit-content;
-        text-wrap: nowrap;
+      .modal-body {
+        margin: 0;
+        padding: 0;
+        text-align: center;
+        text-wrap: wrap;
+      }
 
-        &:hover {
+      .modal-footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        border-top: none;
+        padding: 0;
+
+        .btn-primary {
           color: white;
-          background: var(--high-contrast-purple);
+          background: var(--UOS-purple);
           border: 1px solid var(--UOS-purple);
+          text-decoration: none;
+          padding: 0.5rem;
+          border-radius: 8px;
+          max-width: fit-content;
+          text-wrap: nowrap;
+
+          &:hover {
+            color: var(--UOS-purple);
+            background: var(--low-contrast-purple);
+            border: 1px solid var(--UOS-purple);
+          }
+        }
+
+        .btn-outline-secondary {
+          color: var(--UOS-purple);
+          border: 1px solid var(--UOS-purple);
+          text-decoration: none;
+          padding: 0.5rem;
+          border-radius: 8px;
+          max-width: fit-content;
+          text-wrap: nowrap;
+
+          &:hover {
+            color: white;
+            background: var(--high-contrast-purple);
+            border: 1px solid var(--UOS-purple);
+          }
         }
       }
     }

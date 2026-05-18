@@ -26,17 +26,17 @@
 
 
 .card.overflow-hidden
-  .card-body.p-0{style: "overflow-x: scroll;"}
+  .card-body.p-0.table-responsive
     - if requests.any?
-      %table.table.m-0.cool-stripes{style: "min-width: 1090px;"}
+      %table.table.m-0.cool-stripes
         %thead
           %tr
             %th.text-white{style: "background-color: var(--UOS-purple);"}(scope="col") Status
             %th.text-white{style: "background-color: var(--UOS-purple);"}(scope="col") Purchase Description
             %th.text-white{style: "background-color: var(--UOS-purple);"}(scope="col") Stage
-            %th.text-white{style: "background-color: var(--UOS-purple);"}(scope="col") Supplier
-            %th.text-white.pe-4{style: "background-color: var(--UOS-purple); width: 1%; white-space: nowrap;"}(scope="col") Last Updated
-            %th{style: "background-color: var(--UOS-purple);"}(scope="col")
+            %th.text-white.d-none.d-md-table-cell{style: "background-color: var(--UOS-purple);"}(scope="col") Supplier
+            %th.text-white.pe-4.d-none.d-md-table-cell{style: "background-color: var(--UOS-purple); width: 1%; white-space: nowrap;"}(scope="col") Last Updated
+            %th.d-none.d-md-table-cell{style: "background-color: var(--UOS-purple);"}(scope="col")
         %tbody
           - requests.each do |request|
             - awaiting_response = request.awaiting_student_response?
@@ -87,18 +87,17 @@
                             %div.border-black.border-1.border-solid.border.rounded-circle.me-1{style: "width: 10px; height: 10px;"}
 
               -# SUPPLIER
-              %td.small.text-dark
-                -# = bootstrap_icon 'shop', class: "me-1"
+              %td.small.text-dark.d-none.d-md-table-cell
                 =request.supplier.supplier_name
                 .small.text-secondary{style: "font-size: 0.75rem;"}
                   Code:
                   =request.supplier.supplier_code
               -# LAST UPDATED
-              %td.text-dark{style: "width: 1%; white-space: nowrap;"}
+              %td.text-dark.d-none.d-md-table-cell{style: "width: 1%; white-space: nowrap;"}
                 .small= request.updated_at.strftime("%d/%m/%y")
                 .small= request.updated_at.strftime("%l:%M%P")
 
-              %td.small.ps-4.pe-4.text-secondary{style: "min-width: 0px; width: 1%; white-space: nowrap;"} Click for more info
+              %td.small.ps-4.pe-4.text-secondary.d-none.d-md-table-cell{style: "min-width: 0px; width: 1%; white-space: nowrap;"} Click for more info
 
     - unless requests.any?
       .no-pending-requests.mb-4
