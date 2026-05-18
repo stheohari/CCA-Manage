@@ -45,6 +45,19 @@
 #  fk_rails_...  (requestor_id => users.id)
 #  fk_rails_...  (supplier_id => suppliers.id)
 #  fk_rails_...  (withdrawn_by_id => users.id)
+
+## A purchase request submitted by a student for their CCA.
+# Tracks the request from submission through approval to ordering.
+#
+# The workflow is a state machine that uses two column together:
+# stage (held on the linked ApprovalStep, see Stage enum) and
+# reviewer_action (also on ApprovalStep, see ReviewerAction enum).
+# current_step points to the active step.
+#
+# See TRANSITIONS for valid stage moves, submit! to start the flow,
+# transition_to! for reviewer actions, withdraw!/takeover!/escalate!
+# for the side actions, and editable_statuses/withdrawable_statuses/
+# takeoverable_statuses for who can do what at each stage.
 #
 # Changes are recorded via the LogChanges concern into PurchaseLog rows.
 
