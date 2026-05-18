@@ -1448,11 +1448,7 @@ class PurchasesController < ApplicationController
     message = []
 
     if @overage
-<<<<<<< app/controllers/purchases_controller.rb
-      message = "Budget Warning: Approving this purchase would cause the budget to be exceeded by £#{format_currency(@overage)}.<br>"
-=======
       message.push("Budget Warning:",  "Approving this purchase would cause the budget to be exceeded by £#{format_currency(@overage)}.")
->>>>>>> app/controllers/purchases_controller.rb
       affected_requests = budget.other_pending_requests(@purchase.total_cost, @purchase)
       if affected_requests[:count].positive?
         message.push(
