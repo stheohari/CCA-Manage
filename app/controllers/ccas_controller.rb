@@ -119,6 +119,32 @@ class CcasController < ApplicationController
 
     # get recent activity for this cca, including purchase updates, budget updates, cca changes
     @recent_activity = get_recent_activity_for_cca(@cca.id, 20)
+
+    respond_to do |format|
+      format.html
+      format.xlsx {
+        if @cca.nil?
+          redirect_to cca_path(@cca), alert: 'No CCA selected!'
+        # elsif @budgets.nil?
+        #   redirect_to cca_path(@cca), alert: 'No budgets selected!'
+        else
+          authorize! :export, Cca
+          @cca_members = @cca.users
+                         .joins(academic_accesses: :team_role)
+                         .merge(AcademicAccess.active)
+                         .order('team_roles.id')
+
+          # We don't call .active as for Purchase, we don't have a way to soft-
+          # -delete them
+          @purchases = Purchase.includes(:requestor, :budget, :items, :supplier)
+                       .where(cca_id: @cca.id)
+
+          response.headers[
+            'Content-Disposition'
+          ] = 'attachment; filename=cca.xlsx'
+        end
+      }
+    end
   end
 
   # GET /ccas/purchases. Staff users see purchases across every active

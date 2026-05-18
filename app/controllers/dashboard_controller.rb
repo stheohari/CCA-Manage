@@ -66,8 +66,18 @@ class DashboardController < ApplicationController
   end
 
   def global_manager
-    authorize! :read, :global_manager_dashboard
-    @widgets = init_global_manager_widgets
+    respond_to do |format|
+      format.html {
+        authorize! :read, :global_manager_dashboard
+        @widgets = init_global_manager_widgets
+      }
+      format.xlsx {
+        authorize! :export, :global_manager_report
+        response.headers[
+          'Content-Disposition'
+        ] = 'attachment; filename=manager_report.xlsx'
+      }
+    end
   end
 
   # GET /dashboard/none. Catch all for users with no assigned role.

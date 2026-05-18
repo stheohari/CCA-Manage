@@ -165,6 +165,8 @@ class Ability
     can :read,          AssignedTraining
     can :manage,        AssignedTraining, training_module: { training_type: TrainingType::SAFETY }
     can :mark_complete, AssignedTraining, training_module: { training_type: TrainingType::SAFETY }
+
+    export_permissions
   end
 
   # =================================================================
@@ -198,6 +200,8 @@ class Ability
     # Finance Staff should still have access to all information
     can :read, TrainingModule
     can :read, AssignedTraining
+
+    export_permissions
   end
 
   # =================================================================
@@ -229,6 +233,8 @@ class Ability
     can :read,          TrainingModule
     can :manage,        AssignedTraining
     can :mark_complete, AssignedTraining
+
+    export_permissions
   end
 
   # =================================================================
@@ -260,6 +266,8 @@ class Ability
     # Supplier Import
     can :import, Supplier
     can :manage, Supplier
+
+    export_permissions
   end
 
   # =================================================================
@@ -273,5 +281,16 @@ class Ability
     can :read, Budget
     can :read, :cca_budget
     can :read, Supplier
+
+    export_permissions
+  end
+
+  private
+
+  def export_permissions
+    # Allow all MEE staff to export data
+    can :export, Supplier
+    can :export, Cca
+    can :export, Item
   end
 end
