@@ -28,9 +28,11 @@
                                                    colors: {selected: "#440099",
                                                             unselected: "#a8a8a8",
                                                             selection: "#e8eff6"}}},
-                                                   scales: {x: {min: @initial_timestamps[0], max: @initial_timestamps[1], type: 'time', time: {stepSize: 1, unit: @time_unit},
-                                                                ticks: {source: 'auto', autoSkip: true, maxRotation: 0, minRotation: 0, autoSkipPadding: 7}},
-                                                            y: {ticks: {display: false}}}}
+                                                   scales: {x: {suggestedMin: @initial_timestamps[0], suggestedMax: @initial_timestamps[1], type: 'time',
+                                                                time: {stepSize: 1, unit: @time_unit},
+                                                                ticks: {source: 'auto', autoSkip: true, maxRotation: 0, minRotation: 0, autoSkipPadding: 7},
+                                                                },
+                                                            y: {ticks: {display: false}, grace: "2%"}}}
 
   -# and then the default stuff
   = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'audit-index', extend_search: true
