@@ -67,7 +67,7 @@ ActiveRecord::Base.transaction do
   end
   owen = User.find_or_create_by!(username: 'acb23ob') do |u|
     u.first_name = 'Owen'; u.surname = 'Brooks'
-    u.email = 'obrooks1@sheffield.ac.uk'; u.user_type = UserType::NONE
+    u.email = 'obrooks1@sheffield.ac.uk'; u.user_type = UserType::STAFF
   end
   harry = User.find_or_create_by!(username: 'aca24hej') do |u|
     u.first_name = 'Harry'; u.surname = 'James'
@@ -188,7 +188,8 @@ ActiveRecord::Base.transaction do
     [anna.id,    RoleMee::SAFETY_COORDINATOR],
     [estella.id, RoleMee::ADMIN_TEAM],
     [james.id,   RoleMee::FINANCE_TEAM],
-    [conrad.id,  RoleMee::FINANCE_TEAM]
+    [conrad.id,  RoleMee::FINANCE_TEAM],
+    [owen.id,    RoleMee::READ_ONLY_REVIEWER]
   ]
   staff_assignments.each do |user_id, role|
     StaffAccess.find_or_create_by!(user_id: user_id, role: role) do |sa|
