@@ -105,4 +105,55 @@ class Budget < ApplicationRecord
     new_budget.update!(budget_data_id: budget_data.id)
     new_budget
   end
+
+  # Calculate the total spent amount (ORDER_PLACED purchases only)
+  # Delegates to BudgetFigures service
+  def spent_amount
+    budget_figures.spent_amount
+  end
+
+  # Calculate the total committed amount (ORDER_APPROVED purchases only)
+  # Delegates to BudgetFigures service
+  def committed_amount
+    budget_figures.committed_amount
+  end
+
+  # Calculate the total pending amount
+  # Delegates to BudgetFigures service
+  def pending_amount
+    budget_figures.pending_amount
+  end
+
+  # Calculate the total allocated budget (spent + committed + pending)
+  # Delegates to BudgetFigures service
+  def total_allocated
+    budget_figures.total_allocated
+  end
+
+  # Calculate the remaining budget available for new purchases
+  # Delegates to BudgetFigures service
+  def remaining_budget(excluded_purchase = nil)
+    budget_figures.remaining_budget(excluded_purchase: excluded_purchase)
+  end
+
+  # Check if a proposed purchase amount would overspend the budget
+  # Returns the overage amount if purchase would cause overspend, nil otherwise
+  # Delegates to BudgetFigures service
+  def would_overspend?(amount, excluded_purchase = nil)
+    budget_figures.would_overspend?(amount, excluded_purchase: excluded_purchase)
+  end
+
+  # Find other pending requests that would no longer fit in the budget after
+  # this purchase transitions to ORDER_APPROVED (committed)
+  # Delegates to BudgetFigures service
+  def other_pending_requests(current_purchase_amount, excluded_purchase = nil)
+    budget_figures.other_pending_requests(current_purchase_amount, excluded_purchase: excluded_purchase)
+  end
+
+  private
+
+  # Get or create the BudgetFigures service instance for this budget
+  def budget_figures
+    @budget_figures ||= BudgetFigures.new(self)
+  end
 end

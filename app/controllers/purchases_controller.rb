@@ -87,6 +87,9 @@ class PurchasesController < ApplicationController
     @item_total_cost = @items.reduce(0) { |sum, item| sum + item.total_cost }
     @total_number_items = @items.reduce(0) { |sum, item| sum + item.quantity }
 
+    # Check for budget overspend warnings during review stages
+    @warning_message = check_and_set_budget_warnings
+
     respond_to do |format|
       format.html
       format.pdf do
@@ -475,6 +478,10 @@ class PurchasesController < ApplicationController
       action: ReviewerAction::APPROVE,
       comment: params[:comment].presence
     )
+
+    # Notify finance team if safety approval would cause budget overspend
+    notify_finance_of_budget_overspend(next_stage)
+
     case next_stage
     when Stage::MEE_FINANCE_REVIEW
       finance_reviewers = User.joins(:staff_accesses)
@@ -797,8 +804,6 @@ class PurchasesController < ApplicationController
     end
   end
 
-  private
-
   def load_categories
     @categories = Category.all.map do |value|
       {
@@ -814,7 +819,8 @@ class PurchasesController < ApplicationController
                      cost_code: budget.cost_code,
                      budget_type: BudgetType.humanise(budget.budget_type),
                      purpose: budget.purpose,
-                     current_value: budget.current_value
+                     current_value: budget.current_value,
+                     remaining_budget: budget.remaining_budget
                    }
                  end
                else
@@ -1352,9 +1358,10 @@ class PurchasesController < ApplicationController
             else return
             end
 
-    reviewers = User.joins(:staff_accesses)
-                    .where(staff_accesses: { role: roles, revoked_at: nil })
-                    .distinct
+    reviewers = User
+                  .joins(:staff_accesses)
+                  .where(staff_accesses: { role: roles, revoked_at: nil })
+                  .distinct
 
     NotificationService.send_to(
       notifiable: @purchase,
@@ -1365,4 +1372,62 @@ class PurchasesController < ApplicationController
     )
   end
 
+  # Check if the current purchase would cause the CCA to overspend when reviewed.
+  # Sets warning badge in view if overspend detected.
+  # Also check if approving a purchase to ORDER_APPROVED would cause budget overspend
+  # and give warning message about other pending requests that won't fit.
+  def check_and_set_budget_warnings
+    return unless @purchase&.budget
+
+    budget = @purchase.budget
+    @overage = budget.would_overspend?(@purchase.total_cost, @purchase)
+
+    if @overage
+      message = "Budget Warning: Approving this purchase would cause the budget to be exceeded by £#{format_currency(@overage)}.<br>"
+      affected_requests = budget.other_pending_requests(@purchase.total_cost)
+      if affected_requests[:count].positive?
+        message += " This would prevent #{affected_requests[:count]} pending request(s) " \
+          "(total: £#{format_currency(affected_requests[:total])}) from fitting in the remaining budget.<br>"
+      end
+      message += "Current budget remaining: #{format_currency(@purchase.budget.remaining_budget(@purchase))}.<br>"
+    end
+    message
+  end
+
+  # Send notification to finance staff if a safety-approved purchase would cause budget overspend
+  # This alerts finance reviewers to the budget impact of the safety team's approval
+  def notify_finance_of_budget_overspend(next_stage)
+    return unless next_stage == Stage::MEE_FINANCE_REVIEW
+    return unless @purchase && @purchase.budget
+
+    budget = @purchase.budget
+    overage = budget.would_overspend?(@purchase.total_cost, @purchase)
+
+    return unless overage
+
+    finance_reviewers = User.joins(:staff_accesses)
+                            .where(
+                              staff_accesses:
+                                {
+                                  role: [RoleMee::FINANCE_TEAM, RoleMee::FINANCE_COORDINATOR],
+                                  revoked_at: nil
+                                }
+                            )
+                            .distinct
+
+    NotificationService.send_to(
+      users: finance_reviewers,
+      title: "⚠️ Budget Alert: Overspend Risk on Purchase #{@purchase.brief_description}",
+      message: "A purchase request (#{@purchase.brief_description.truncate(50)}) approved by safety will cause " \
+               "the CCA's budget to overspend by £#{format_currency(overage)} if financial approval is granted. " \
+               "Remaining budget available: £#{format_currency(budget.remaining_budget(@purchase))}",
+      priority: Priority::HIGH
+    )
+  end
+
+  # Format a numeric value as currency string
+  def format_currency(value)
+    return '0.00' if value.nil? || value.zero?
+    sprintf('%.2f', value)
+  end
 end
