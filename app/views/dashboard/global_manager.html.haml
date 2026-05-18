@@ -48,19 +48,19 @@
       .card-body
         .row.g-3.text-center
           .col-6.col-lg-3
-            .h4.fw-bold.mb-0
+            .h4.fw-bold.mb-0{ aria: { label: "#{@widgets[:pending_count]} in progress" } }
               = @widgets[:pending_count]
-            %small.text-muted In Progress
+            %small.text-muted{ aria: { hidden: 'true' } } In Progress
           .col-6.col-lg-3
-            .h4.fw-bold.mb-0
+            .h4.fw-bold.mb-0{ aria: { label: "#{@widgets[:ordered_count]} ordered" } }
               = @widgets[:ordered_count]
-            %small.text-muted Ordered
+            %small.text-muted{ aria: { hidden: 'true' } } Ordered
           .col-6.col-lg-3
-            .h4.fw-bold.mb-0
+            .h4.fw-bold.mb-0{ aria: { label: "#{@widgets[:declined_count]} declined" } }
               = @widgets[:declined_count]
-            %small.text-muted Declined
+            %small.text-muted{ aria: { hidden: 'true' } } Declined
           .col-6.col-lg-3
-            .h4.fw-bold.mb-0
+            .h4.fw-bold.mb-0{ aria: { label: "#{@widgets[:withdrawn_count]} withdrawn" } }
               = @widgets[:withdrawn_count]
-            %small.text-muted Withdrawn
+            %small.text-muted{ aria: { hidden: 'true' } } Withdrawn
             

@@ -1,9 +1,9 @@
 - safe_id = "#{id_prefix}-#{filter[:attribute]}"
 
 .range-container
-  = f.number_field "#{filter[:attribute]}_gteq", id: "#{safe_id}_gteq", class: 'form-control range-input', placeholder: 'From', step: 'any'
+  = f.number_field "#{filter[:attribute]}_gteq", id: "#{safe_id}_gteq", class: 'form-control range-input', placeholder: 'From', step: 'any', aria: { label: "#{filter[:label]} minimum" }
   %span.text-muted -
-  = f.number_field "#{filter[:attribute]}_lteq", id: "#{safe_id}_lteq", class: 'form-control range-input', placeholder: 'To', step: 'any'
+  = f.number_field "#{filter[:attribute]}_lteq", id: "#{safe_id}_lteq", class: 'form-control range-input', placeholder: 'To', step: 'any', aria: { label: "#{filter[:label]} maximum" }
 
 %hr.mb-0.mt-2
 

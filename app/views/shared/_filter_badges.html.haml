@@ -5,12 +5,14 @@
   - if active_filters.present?
     %button.badge.filter-badge#clear-all-badge{ type: 'button' }
       = "Clear All"
-      = bootstrap_icon 'x'
+      = decorative_icon 'x'
     - active_filters.each do |attribute, value|
       %button.badge.filter-badge{ type: 'button', data: { filter_attribute: attribute, filter_value: value } }
+        %span.visually-hidden Remove filter:
         - if attribute.end_with?('date_gteq') || attribute.end_with?('date_lteq')
           = "#{attr_to_label(attribute)}#{value}"
         - else
           - if attribute == 'current_step_computed_status_in' then value = humanise_computed_status_value(value) end
           = "#{attr_to_label(attribute)}#{value.downcase.titleize}"
-        = bootstrap_icon 'x'
+        = decorative_icon 'x'
+        

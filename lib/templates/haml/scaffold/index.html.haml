@@ -21,4 +21,4 @@
             .btn-toolbar.float-end
               = link_to 'Show', <%= singular_table_name %>, class: 'btn btn-outline-secondary btn-sm'
               = link_to 'Edit', edit_<%= singular_table_name %>_path(<%= singular_table_name %>), class: 'btn btn-outline-secondary ms-1 btn-sm'
-              = link_to 'Destroy', <%= singular_table_name %>, method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-outline-danger ms-1 btn-sm'
+              = link_to 'Destroy', <%= singular_table_name %>, data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' }, class: 'btn btn-outline-danger ms-1 btn-sm'

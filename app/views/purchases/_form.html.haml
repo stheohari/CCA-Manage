@@ -20,6 +20,16 @@
       - if method_override
         = hidden_field_tag '_method', method_override
 
+      - if @form_errors.present?
+        .alert.alert-danger{ role: 'alert', tabindex: -1, id: 'form-error-summary' }
+          %h2.h6.mb-2
+            = @form_errors.size == 1 ? 'There is 1 problem with this form' : "There are #{@form_errors.size} problems with this form"
+          %ul.mb-0
+            - @form_errors.each do |msg|
+              %li= msg
+        :javascript
+          requestAnimationFrame(() => document.getElementById('form-error-summary')?.focus())
+
       .form-column{ style: "padding: 0.5rem; overflow: hidden; height: fit-content;" }
         %h2 Purchase Info
         %p{ style: "width: 100%" } Please fill out all fields. To add an item type, press the button at the bottom of this panel. To remove one, select that item, and press the button at the bottom of that tab. Once done, press submit.
@@ -27,7 +37,7 @@
       .form-row
         .form-column
           %label{for: 'brief_description'} Enter a brief description for this purchase:
-          %textarea.form-textarea-sm{ name: 'purchase[brief_description]', id: 'brief_description', placeholder: 'Brief Description' }
+          %textarea.form-textarea-sm{ name: 'purchase[brief_description]', id: 'brief_description', placeholder: 'Brief Description', aria: { required: 'true' } }
             = form_state[:brief_description].to_s
 
       .form-row
@@ -72,7 +82,7 @@
       .form-row
         .form-column
           %label{for: 'purpose'} Purpose for new purchase:
-          %textarea.form-textarea-sm{ name: 'purchase[purpose]', id: 'purpose', placeholder: 'Enter purpose for new purchase' }
+          %textarea.form-textarea-sm{ name: 'purchase[purpose]', id: 'purpose', placeholder: 'Enter purpose for new purchase', aria: { required: 'true' } }
             = form_state[:purpose].to_s
 
       .form-row
@@ -118,18 +128,19 @@
                   .form-row
                     .form-column
                       %label{ for: "description_#{index}" } Brief Item Description:
-                      %textarea.form-textarea-sm{ name: "item_#{index}[description]", id: "description_#{index}", placeholder: 'Enter item description' }
+                      %textarea.form-textarea-sm{ name: "item_#{index}[description]", id: "description_#{index}", placeholder: 'Enter item description', aria: { required: 'true' } }
                         = item[:description].to_s
 
                     .form-column
-                      %label{ id: 'category-select' } Item Categories (select all that apply):
-                      .categories{ id: "categories_#{index}" }
-                        - Category.all.each do |category|
-                          %input.btn-check{ type: 'checkbox', name: "item_#{index}[category][#{category}]",
-                          id: "item_#{index}_#{category}",
-                          value: category, checked: selected_categories.include?(category.to_s) }
-                          %label.btn{for: "item_#{index}_#{category}"}
-                            = Category.humanise(category)
+                      %fieldset.categories-fieldset
+                        %legend.form-label Item Categories (select all that apply):
+                        .categories{ id: "categories_#{index}" }
+                          - Category.all.each do |category|
+                            %input.btn-check{ type: 'checkbox', name: "item_#{index}[category][#{category}]",
+                            id: "item_#{index}_#{category}",
+                            value: category, checked: selected_categories.include?(category.to_s) }
+                            %label.btn{for: "item_#{index}_#{category}"}
+                              = Category.humanise(category)
 
                   .form-row
                     .form-column
@@ -151,24 +162,24 @@
                   .form-row
                     .form-column
                       %label{ for: "item_cost_#{index}" } Product code:
-                      %input.form-input-sm{ type: 'text', name: "item_#{index}[item_cost]", id: "item_cost_#{index}", placeholder: 'Enter product code', value: item[:item_cost].to_s }
+                      %input.form-input-sm{ type: 'text', name: "item_#{index}[item_cost]", id: "item_cost_#{index}", placeholder: 'Enter product code', value: item[:item_cost].to_s, aria: { required: 'true' } }
 
                     .form-column
                       %label{ for: "item_url_#{index}" } Item URL:
-                      %input.form-input-sm{ type: 'text', name: "item_#{index}[item_url]", id: "item_url_#{index}", placeholder: 'Enter item URL', value: item[:item_url].to_s }
+                      %input.form-input-sm{ type: 'text', name: "item_#{index}[item_url]", id: "item_url_#{index}", placeholder: 'Enter item URL', value: item[:item_url].to_s, aria: { required: 'true' } }
 
                   .form-row
                     .form-column
                       %label{ for: "quantity_#{index}" } Quantity:
-                      %input.form-input-sm{ type: 'number', name: "item_#{index}[quantity]", id: "quantity_#{index}", placeholder: 'Enter quantity', value: item[:quantity].to_s, min: 0, step: 'any' }
+                      %input.form-input-sm{ type: 'number', name: "item_#{index}[quantity]", id: "quantity_#{index}", placeholder: 'Enter quantity', value: item[:quantity].to_s, min: 0, step: 'any', aria: { required: 'true' } }
 
                     .form-column
                       %label{ for: "unit_cost_#{index}" } Unit cost (£):
-                      %input.form-input-sm{ type: 'number', name: "item_#{index}[unit_cost]", id: "unit_cost_#{index}", placeholder: 'Enter unit cost', value: item[:unit_cost].to_s, min: 0, step: 'any' }
+                      %input.form-input-sm{ type: 'number', name: "item_#{index}[unit_cost]", id: "unit_cost_#{index}", placeholder: 'Enter unit cost', value: item[:unit_cost].to_s, min: 0, step: 'any', aria: { required: 'true' } }
 
                     .form-column
                       %label{ for: "vat_included_#{index}" } VAT included in unit cost (or not necessary for this item):
-                      %select.form-select-sm{ name: "item_#{index}[vat_included]", id: "vat_included_#{index}" }
+                      %select.form-select-sm{ name: "item_#{index}[vat_included]", id: "vat_included_#{index}", aria: { required: 'true' } }
                         %option{ value: '', selected: item[:vat_included].blank? } Choose option
                         %option{ value: 'yes', selected: item[:vat_included].to_s == 'yes' } Yes
                         %option{ value: 'no', selected: item[:vat_included].to_s == 'no' } No
