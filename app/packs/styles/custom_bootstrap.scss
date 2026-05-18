@@ -130,6 +130,13 @@
 
     .modal-body {
       padding: 1.75rem;
+      max-height: 75vh;        /* keep the whole modal within the viewport */
+      overflow-y: auto;        /* long forms scroll instead of running off-page */
+
+      textarea {
+        resize: vertical;      /* was resize: both no more horizontal/​layout-breaking drag */
+        max-height: 45vh;      /* can't be dragged tall enough to push the modal off-screen */
+      }
     }
   }
 }
