@@ -106,8 +106,17 @@ class Purchase < ApplicationRecord
 
   validates :brief_description, presence: true
   validates :purpose, presence: true
+
+  # REQ-15A: Project Lead priority weighting is bounded 1..10
+  MIN_PRIORITY_WEIGHTING = 1
+  MAX_PRIORITY_WEIGHTING = 10
+
   validates :priority_weighting,
-            numericality: { only_integer: true, greater_than_or_equal_to: 1 }
+            numericality: {
+              only_integer: true,
+              greater_than_or_equal_to: MIN_PRIORITY_WEIGHTING,
+              less_than_or_equal_to: MAX_PRIORITY_WEIGHTING
+            }
 
   scope :open_or_recently_closed, -> {
     joins(:current_step).merge(ApprovalStep.open_or_recently_closed)

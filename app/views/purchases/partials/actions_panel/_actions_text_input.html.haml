@@ -1,9 +1,9 @@
--# locals: (background:, button_text:, placeholder: nil, path:, icon: nil)
+-# locals: (background:, button_text:, placeholder: nil, path:, icon: nil, confirmation_message: nil)
 
 
 
 %div.mb-2
-  = form_with url: path, method: :patch do |f|
+  = form_with url: path, method: :patch, data: { turbo_confirm: confirmation_message }.compact do |f|
     %div.interactive
       .expands
         = f.text_field :comment, class: %W{ no-box-shadow form-control rounded-0},

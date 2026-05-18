@@ -134,10 +134,10 @@
                   .d-flex.flex-wrap.align-items-end.gap-2
                     .form-column
                       %label.text-muted.small{ for: 'priority_weighting' } Priority weighting
-                      %input.form-input-sm#priority_weighting{ type: 'number', name: 'priority_weighting', min: 1, step: 1, value: @purchase.priority_weighting, aria: { describedby: 'priority-weighting-help' } }
+                    %input.form-input-sm#priority_weighting{ type: 'number', name: 'priority_weighting', min: Purchase::MIN_PRIORITY_WEIGHTING, max: Purchase::MAX_PRIORITY_WEIGHTING, step: 1, value: @purchase.priority_weighting, aria: { describedby: 'priority-weighting-help' } }
                     %button.btn.btn-primary.btn-sm{ type: 'submit' } Update
                 %small#priority-weighting-help.text-muted.d-block.mt-1
-                  As Project Lead you can raise this to push the request higher in the reviewers' list.
+                As Project Lead you can raise this (1 to 10) to push the request higher in the reviewers' list.
               - else
                 .row
                   .col

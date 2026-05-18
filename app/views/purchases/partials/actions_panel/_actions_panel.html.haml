@@ -72,6 +72,7 @@
           button_text: "Decline",
           placeholder: "Reason for declining",
           path: decline_purchase_path(purchase),
+          confirmation_message: "Declining is final. The student's request will be closed and cannot be reopened. Continue?",
           icon: 'x-lg'
         = render "purchases/partials/actions_panel/actions_text_input",
           background: "neutral",

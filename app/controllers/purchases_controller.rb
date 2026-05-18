@@ -644,8 +644,9 @@ class PurchasesController < ApplicationController
     authorize! :prioritise, @purchase
 
     weighting = params[:priority_weighting].to_i
-    if weighting < 1
-      redirect_to @purchase, alert: 'Priority weighting must be a whole number of 1 or more.'
+    unless weighting.between?(Purchase::MIN_PRIORITY_WEIGHTING, Purchase::MAX_PRIORITY_WEIGHTING)
+      redirect_to @purchase,
+                  alert: "Priority weighting must be a whole number between #{Purchase::MIN_PRIORITY_WEIGHTING} and #{Purchase::MAX_PRIORITY_WEIGHTING}."
       return
     end
 

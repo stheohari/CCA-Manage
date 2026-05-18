@@ -41,6 +41,19 @@ RSpec.describe 'Purchase prioritise (REQ-15A)' do
       expect(purchase.reload.priority_weighting).to eq(1)
       expect(flash[:alert]).to be_present
     end
+
+    it 'accepts the maximum weighting of 10' do
+      patch prioritise_purchase_path(purchase), params: { priority_weighting: 10 }
+
+      expect(purchase.reload.priority_weighting).to eq(10)
+    end
+
+    it 'rejects a weighting above 10 and leaves it unchanged' do
+      patch prioritise_purchase_path(purchase), params: { priority_weighting: 11 }
+
+      expect(purchase.reload.priority_weighting).to eq(1)
+      expect(flash[:alert]).to be_present
+    end
   end
 
   context 'as a user who is not the Project Lead' do
