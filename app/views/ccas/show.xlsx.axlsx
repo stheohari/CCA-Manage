@@ -55,7 +55,8 @@ wb.add_worksheet(name: 'Purchases') do |sheet|
     sheet.add_row [
       'Name', 'Purpose', 'Risk Assessment URL',
       'Technical File URL', 'Supplier', 'Supplier Trusted?',
-      'Untrusted Supplier Reason', 'Approval Stage', 'Budget Cost Code', 'Requestor'
+      'Untrusted Supplier Reason', 'Approval Stage', 'Budget Cost Code',
+      'Purcchase Total', 'Requestor'
     ]
 
     supplier = purchase.supplier
@@ -66,6 +67,7 @@ wb.add_worksheet(name: 'Purchases') do |sheet|
       supplier.nil? ? 'No Supplier Associated' : supplier.trusted,
       purchase.untrusted_supplier_reason, Stage.humanise(purchase.current_stage),
       purchase.budget.nil? ? 'No Budget Associated' : purchase.budget.cost_code,
+      purchase.total_cost,
       purchase.requestor.full_name
     ]
 

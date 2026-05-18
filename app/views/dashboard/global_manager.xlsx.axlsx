@@ -60,13 +60,6 @@ wb.add_worksheet(name: 'Overview') do |sheet|
       number_to_currency(
         spend_per_cca[cca.id], unit: '£'
       )
-      # Purchase.joins(:items, :current_step)
-      #         .merge(ApprovalStep.completed)
-      #         .where(items: { discarded_at: nil })#, cca_id: cca.id)
-      #         .sum(<<~SQL.squish)
-      #           items.quantity * items.unit_cost *
-      #           CASE WHEN items.vat_included THEN 1.0 ELSE 1.2 END
-      #         SQL
     ]
   end
 end
