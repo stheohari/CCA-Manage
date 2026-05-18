@@ -1384,7 +1384,7 @@ class PurchasesController < ApplicationController
 
     if @overage
       message = "Budget Warning: Approving this purchase would cause the budget to be exceeded by £#{format_currency(@overage)}.<br>"
-      affected_requests = budget.other_pending_requests(@purchase.total_cost)
+      affected_requests = budget.other_pending_requests(@purchase.total_cost, @purchase)
       if affected_requests[:count].positive?
         message += " This would prevent #{affected_requests[:count]} pending request(s) " \
           "(total: £#{format_currency(affected_requests[:total])}) from fitting in the remaining budget.<br>"

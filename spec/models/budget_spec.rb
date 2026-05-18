@@ -437,6 +437,43 @@ RSpec.describe Budget do
     end
   end
 
+  describe '#other_pending_requests excluding the purchase under review' do
+    it 'does not count the excluded purchase among affected requests' do
+      budget = described_class.create_budget('100200', BudgetType::COST_CENTRE, cca.id, 500, user.id, nil)
+      supplier = create(:supplier)
+
+      being_reviewed = create(:purchase, budget: budget, supplier: supplier, cca: cca)
+      being_reviewed.items.create!(description: 'A', product_code: 'A', product_url: 'http://example.com',
+                                   quantity: 1, unit_cost: 300, vat_included: true, log_creator_id: user.id)
+      create_approval_step(being_reviewed, Stage::MEE_FINANCE_REVIEW)
+
+      other_pending = create(:purchase, budget: budget, supplier: supplier, cca: cca)
+      other_pending.items.create!(description: 'B', product_code: 'B', product_url: 'http://example.com',
+                                  quantity: 1, unit_cost: 300, vat_included: true, log_creator_id: user.id)
+      create_approval_step(other_pending, Stage::MEE_FINANCE_REVIEW)
+
+      result = budget.other_pending_requests(being_reviewed.total_cost, being_reviewed)
+
+      expect(result[:count]).to eq(1)
+      expect(result[:total]).to eq(other_pending.total_cost)
+    end
+
+    it 'counts more when nothing is excluded (guards the .except no-op bug)' do
+      budget = described_class.create_budget('100201', BudgetType::COST_CENTRE, cca.id, 500, user.id, nil)
+      supplier = create(:supplier)
+
+      being_reviewed = create(:purchase, budget: budget, supplier: supplier, cca: cca)
+      being_reviewed.items.create!(description: 'A', product_code: 'A', product_url: 'http://example.com',
+                                   quantity: 1, unit_cost: 300, vat_included: true, log_creator_id: user.id)
+      create_approval_step(being_reviewed, Stage::MEE_FINANCE_REVIEW)
+
+      without_exclusion = budget.other_pending_requests(being_reviewed.total_cost)
+      with_exclusion    = budget.other_pending_requests(being_reviewed.total_cost, being_reviewed)
+
+      expect(without_exclusion[:count]).to be > with_exclusion[:count]
+    end
+  end
+
   # Helper to create an approval step for a purchase
   def create_approval_step(purchase, stage)
     step = ApprovalStep.create!(purchase: purchase, stage: stage)
