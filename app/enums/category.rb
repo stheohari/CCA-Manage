@@ -51,7 +51,7 @@ class Category
     when 'software'
       'Software'
     else
-      value.gsub(/\W/, '').squish.strip.titleize
+      value.to_s.gsub(/\W/, '').squish.strip.titleize
     end
   end
 end

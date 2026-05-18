@@ -50,7 +50,9 @@
     - if @overage
       .badge.badge-danger{ style: 'font-size: 1rem; font-weight: normal; line-height: 1.1rem; text-wrap: wrap; margin-bottom: 1rem; text-align: left;' }
         = bootstrap_icon 'exclamation-triangle-fill', class: 'me-1'
-        != @warning_message
+        - @warning_message.each do |message|
+          = message
+          %br
 
     - if can?(:approve, purchase)
       - if purchase.awaiting_student_response?

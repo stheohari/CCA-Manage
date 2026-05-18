@@ -89,7 +89,7 @@ class BudgetFigures
                         .where(reviewer_action: ACTIVE_ACTIONS)
                         .pluck(:id)
     
-    pending_purchases = excluded_purchase ? @budget.purchases.where(approval_step_id: pending_stage_ids).except(excluded_purchase) : @budget.purchases.where(approval_step_id: pending_stage_ids)
+    pending_purchases = excluded_purchase ? @budget.purchases.where(approval_step_id: pending_stage_ids).where.not(id: excluded_purchase.id) : @budget.purchases.where(approval_step_id: pending_stage_ids)
     
     affected = []
     pending_purchases.each do |purchase|

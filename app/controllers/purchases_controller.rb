@@ -169,7 +169,7 @@ class PurchasesController < ApplicationController
     end
 
     @purchase = Purchase.new
-    load_categories
+    load_categories_budgets
     @form_state = default_form_state
   end
 
@@ -182,14 +182,14 @@ class PurchasesController < ApplicationController
       return
     end
 
-    load_categories
+    load_categories_budgets(@purchase)
     @form_state = build_form_state_from_purchase(@purchase)
   end
 
   def create
     authorize! :create, Purchase
     @purchase = Purchase.new
-    load_categories
+    load_categories_budgets
 
     errors = []
     budget = fetch_budget_for_current_user(errors)
@@ -316,7 +316,7 @@ class PurchasesController < ApplicationController
       return
     end
 
-    load_categories
+    load_categories_budgets(@purchase)
 
     errors = []
     budget = fetch_budget_for_current_user(errors)
@@ -772,7 +772,7 @@ class PurchasesController < ApplicationController
     end
   end
 
-  def load_categories
+  def load_categories_budgets(purchase = nil)
     @categories = Category.all.map do |value|
       {
         value: value,
@@ -788,7 +788,7 @@ class PurchasesController < ApplicationController
                      budget_type: BudgetType.humanise(budget.budget_type),
                      purpose: budget.purpose,
                      current_value: budget.current_value,
-                     remaining_budget: budget.remaining_budget
+                     remaining_budget: purchase ? budget.remaining_budget + purchase.total_cost : budget.remaining_budget
                    }
                  end
                else
@@ -1346,15 +1346,18 @@ class PurchasesController < ApplicationController
 
     budget = @purchase.budget
     @overage = budget.would_overspend?(@purchase.total_cost, @purchase)
+    message = []
 
     if @overage
-      message = "Budget Warning: Approving this purchase would cause the budget to be exceeded by £#{format_currency(@overage)}.<br>"
-      affected_requests = budget.other_pending_requests(@purchase.total_cost)
+      message.push("Budget Warning:",  "Approving this purchase would cause the budget to be exceeded by £#{format_currency(@overage)}.")
+      affected_requests = budget.other_pending_requests(@purchase.total_cost, @purchase)
       if affected_requests[:count].positive?
-        message += " This would prevent #{affected_requests[:count]} pending request(s) " \
-          "(total: £#{format_currency(affected_requests[:total])}) from fitting in the remaining budget.<br>"
+        message.push(
+          " This would prevent #{affected_requests[:count]} pending request(s)" \
+                  " (total: £#{format_currency(affected_requests[:total])}) from fitting in the remaining budget."
+        )
       end
-      message += "Current budget remaining: #{format_currency(@purchase.budget.remaining_budget(@purchase))}.<br>"
+      message.push("Current budget remaining: #{format_currency(@purchase.budget.remaining_budget(@purchase))}.")
     end
     message
   end
