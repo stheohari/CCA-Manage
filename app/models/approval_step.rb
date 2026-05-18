@@ -90,11 +90,18 @@ class ApprovalStep < ApplicationRecord
     %w[stage reviewer_action computed_status]
   end
 
+  # True while this step is still waiting on a reviewer decision.
+  # A pending step means the purchase is sitting at this stage for review.
+  #
+  # @return [Boolean]
   def pending?
     reviewer_action.nil?
   end
 
-
+  # True once a reviewer has actioned this step (approve, decline,
+  # request more info, and so on), so the purchase has moved past it.
+  #
+  # @return [Boolean]
   def completed?
     reviewer_action.present?
   end

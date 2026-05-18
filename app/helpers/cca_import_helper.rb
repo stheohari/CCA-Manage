@@ -1,6 +1,16 @@
 # frozen_string_literal: true
 
-# a
+# Bulk-import logic for the CCA xlsx upload.
+# Reads a multi-sheet workbook with a known layout
+# (CCA Overview, Budgets Roles, Members)
+# and creates the CCA, its budget codes, any new
+# team roles, and member access rows.
+#
+# Used by CcasController#import_ccas.
+#
+# @note Looks up members via Sheffield LDAP; rows for usernames
+#   that are not in MUSE are skipped and reported back to the
+#   uploader via NotificationService.
 module CcaImportHelper
   def process_cca_xlsx_file(file)
     xlsx = Roo::Spreadsheet.open(file.path, extension: :xlsx)

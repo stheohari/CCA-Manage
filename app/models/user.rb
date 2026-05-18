@@ -94,16 +94,30 @@ class User < ApplicationRecord
     )
   end
 
+  # Soft deletes the user by stamping discarded_at rather than removing
+  # the row, so the audit trail stays intact. Checks for active
+  # dependents first (CCA access, staff access, and so on) and raises if
+  # any exist, so related records cannot be abandoned.
   def destroy
     raise_if_active_dependents!
     update_columns(discarded_at: Time.current)
   end
 
+  # Same as #destroy. The form exists so callers expecting the
+  # standard destroy! contract still work; both soft delete.
   def destroy!
     raise_if_active_dependents!
     update_columns(discarded_at: Time.current)
   end
 
+  # LDAP password check, overriden so development mode skips the
+  # university LDAP and accepts any password for any allowlisted dev
+  # username. In production this falls through to the standard Devise
+  # LDAP behaviour.
+  #
+  # @param password [String] the password the user typed
+  # @return [Boolean] true if authentication succeeds
+  # @note Development bypass only kicks in when Rails.env.development?
   def valid_ldap_authentication?(password)
     return true if Rails.env.development?
 
@@ -155,10 +169,16 @@ class User < ApplicationRecord
 
   def account_type; end
 
+  # Concatenates first_name and surname for display in tables and emails.
+  #
+  # @return [String] "Anna Pakhaliuk"
   def full_name
     "#{first_name} #{surname}".strip
   end
 
+  # Compact name format used in dense tables (e.g. pending requests list).
+  #
+  # @return [String] "A. Pakhaliuk"
   def name_with_initial
     "#{first_name.first}. #{surname}"
   end
@@ -227,9 +247,13 @@ class User < ApplicationRecord
     user_info[:employeetype][0]
   end
 
-  # Creates a new user from their identifier, if the identifier is found. If the
-  # user already exists, it returns that user. If the identifier is invalid, it
-  # returns nil.
+  # Create a new User from an LDAP/MUSE identifier (uid, email, or username).
+  # If the user already exists in our DB, returns them as-is. If the LDAP
+  # lookup fails, returns nil so the caller can flash an error.
+  #
+  # @param identifier [String] uid, username, or email from the lookup form
+  # @param user_type [String] one of UserType::VALUES (e.g. STAFF, ACADEMIC)
+  # @return [User, nil] the new or existing user, or nil if LDAP miss
   def self.create_new_user_from_ldap(identifier, user_type)
     # If the user is already in the system, just return them.
     return User.find_by(username: identifier.downcase) if User.exists?(username: identifier.downcase)
