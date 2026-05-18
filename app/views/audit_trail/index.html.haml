@@ -12,9 +12,11 @@
             %button.time-preset.badge.text-bg-light.border.border-black.p-1.pe-2.ps-2.d-flex.align-items-center{data: {start: 4.weeks.ago.to_i, end: Time.now.to_i}} Past Month
             %button.time-preset.badge.text-bg-light.border.border-black.p-1.pe-2.ps-2.d-flex.align-items-center{data: {start: 7.days.ago.to_i, end: Time.now.to_i}} Past 7 Days
             %button.time-preset.badge.text-bg-light.border.border-black.p-1.pe-2.ps-2.d-flex.align-items-center{data: {start: 24.hours.ago.to_i, end: Time.now.to_i}} Past Day
-            %button.time-preset.badge.text-bg-light.border.border-black.p-1.pe-2.ps-2.d-flex.align-items-center{data: {initial_start: @initial_timestamps[0].strftime('%Y-%m-%dT%H:%M'),
+            %button.time-preset.badge.text-primary.bg-primary-subtle.border.border-primary.p-1.pe-2.ps-2.d-flex.align-items-center{data: {initial_start: @initial_timestamps[0].strftime('%Y-%m-%dT%H:%M'),
                                                                                                                        initial_end: Time.now.strftime('%Y-%m-%dT%H:%M')}} All Time
-            %button.time-preset.badge.text-bg-light.border.border-black.p-1.pe-2.ps-2.d-flex.align-items-center{data: {end: Time.now.to_i}} Until Now
+            %button.time-preset.badge.text-success.bg-success-subtle.border.border-success.p-1.pe-2.ps-2.d-flex.align-items-center.gap-1{data: {end: Time.now.to_i}}
+              Until Now
+              = bootstrap_icon "arrow-right-circle"
             %input.small.rounded-2.border-2.border-black.border#audit-start-date-input{type: "datetime-local", name: "start-date", value: @initial_timestamps[0].strftime('%Y-%m-%dT%H:%M')}
             .fw-bold &ndash;
             %input.small.rounded-2.border-2.border-black.border#audit-end-date-input{type: "datetime-local", name: "end-date", value: Time.now.strftime('%Y-%m-%dT%H:%M')}
@@ -143,6 +145,6 @@
               -# TRACE
               -# =====
               %td.align-middle
-                .d-flex.flex-row.justify-content-center
+                %button.d-flex.flex-row.justify-content-center.trace-btn{style: "border: none; background-color: #00000000;", data: log.effects}
                   = bootstrap_icon "search", style: "width: 20px; height: 20px; color: var(--UOS-purple);"
     = render 'shared/pagy_nav'

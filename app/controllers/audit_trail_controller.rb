@@ -7,7 +7,7 @@ class AuditTrailController < ApplicationController
       @q = AuditLog.ransack(global_search_params)
       @q.sorts = @sorts[0][1] if @q.sorts.empty?
       @logs = @q.result
-      result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 5
+      result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 10
       @pagy, @logs = pagy(@logs, limit: result_limit)
 
       #   timeline
@@ -30,7 +30,6 @@ class AuditTrailController < ApplicationController
       @timeline_data = AuditLog.group("DATE_TRUNC('#{@time_unit}', occurred_at)").count
       @chart_data = @timeline_data.map { |date, count| [date.to_time.to_i * 1000, count] }
       @initial_timestamps = [@timeline_data.keys.sort.first, timestamps.last]
-      puts @initial_timestamps
     else
       raise CanCan::AccessDenied.new(
         'You are not authorized to access this page.', :read, :audit_trail
@@ -39,9 +38,40 @@ class AuditTrailController < ApplicationController
   end
 
   def set_filters
-    @filters =
-      [
-      ]
+    @filters = [
+      {
+        label: 'Resource',
+        type: :select,
+        attribute: :with_primary_associated,
+        collection: [
+          ['CCA', 'cca'],
+          ['User', 'user'],
+          ['Role', 'role'],
+          ['Supplier', 'supplier'],
+          ['Purchase', 'purchase'],
+          ['Item', 'item'],
+          ['Category', 'category'],
+          ['Notification', 'notification'],
+          ['Training', 'training'],
+        ]
+      },
+      {
+        label: 'Context',
+        type: :select,
+        attribute: :with_secondary_associated,
+        collection: [
+          ['CCA', 'cca'],
+          ['User', 'user'],
+          ['Role', 'role'],
+          ['Supplier', 'supplier'],
+          ['Purchase', 'purchase'],
+          ['Item', 'item'],
+          ['Category', 'category'],
+          ['Notification', 'notification'],
+          ['Training', 'training'],
+        ]
+      }
+    ]
 
   end
 
@@ -58,7 +88,7 @@ class AuditTrailController < ApplicationController
 
   def set_searches
     @searches = [:description_or_actor_name_cont]
-    @search_placeholder = 'Search description...'
+    @search_placeholder = 'Search Action, Actor...'
   end
 
 end

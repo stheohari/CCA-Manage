@@ -24,6 +24,11 @@ document.addEventListener("turbo:load", (event) => {
     for (let i = 0; i < presets.length; i++) {
         presets[i].addEventListener("click", presetClickHandler)
     }
+
+    let traceButtons = document.getElementsByClassName("trace-btn")
+    for (let i = 0; i < traceButtons.length; i++) {
+        traceButtons[i].addEventListener("click", traceClickHandler)
+    }
 })
 
 
@@ -109,24 +114,24 @@ function presetClickHandler(event) {
     const startInput = document.getElementById("audit-start-date-input")
     const endInput = document.getElementById("audit-end-date-input")
     // if neither are provided, clear the selection
-    if (!event.target.dataset.start && !event.target.dataset.end) {
+    if (!event.currentTarget.dataset.start && !event.currentTarget.dataset.end) {
         clearSelection();
-        startInput.value = event.target.dataset.initialStart
-        endInput.value = event.target.dataset.initialEnd
-        submitDateForm(dateTimeLocalToDate(event.target.dataset.initialStart), dateTimeLocalToDate(event.target.dataset.initialEnd))
+        startInput.value = event.currentTarget.dataset.initialStart
+        endInput.value = event.currentTarget.dataset.initialEnd
+        submitDateForm(dateTimeLocalToDate(event.currentTarget.dataset.initialStart), dateTimeLocalToDate(event.currentTarget.dataset.initialEnd))
         return;
     }
     // for either/both end, if not present then use the value in the input
     let startDate = new Date()
     let endDate = new Date()
-    if (event.target.dataset.start) {
-        startDate = new Date(event.target.dataset.start*1000)
+    if (event.currentTarget.dataset.start) {
+        startDate = new Date(event.currentTarget.dataset.start*1000)
         startInput.value = dateToDateTimeLocal(startDate)
     } else {
         startDate = dateTimeLocalToDate(startInput.value)
     }
-    if (event.target.dataset.end) {
-        endDate = new Date(event.target.dataset.end*1000)
+    if (event.currentTarget.dataset.end) {
+        endDate = new Date(event.currentTarget.dataset.end*1000)
         endInput.value = dateToDateTimeLocal(endDate)
     } else {
         endDate = dateTimeLocalToDate(endInput.value)
@@ -136,3 +141,44 @@ function presetClickHandler(event) {
     submitDateForm(startDate, endDate)
 }
 
+// Trace buttons:
+function traceClickHandler(event) {
+    const form = document.getElementById("search-form");
+    if (!form) return;
+    // dynamically create the form items from the effects data
+    const keys = Object.keys(event.currentTarget.dataset);
+    for (let i = 0; i < keys.length; i++) {
+        let value = event.currentTarget.dataset[keys[i]]
+        if (value.startsWith("[")) {
+            //the key has multiple values
+            //so we make multiple filters
+            //yes, json.parse works to format "[a,b,c]" into an array
+            let values = JSON.parse(value);
+            for (let j = 0; j < values.length; j++) {
+                addFilter(form, keys[i], values[j])
+            }
+        } else {
+            addFilter(form, keys[i], value)
+        }
+    }
+
+    form.requestSubmit()
+}
+
+function addFilter(form, key, value) {
+    //don't allow adding the same filter if it already exists obviously
+    const duplicateInput = document.querySelector(`form input[name="q[trace_${key}_eq][]"][value="${value}"]`);
+    if (duplicateInput) {
+        return;
+    }
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    //match the generated scope name in the ruby model
+    input.name = `q[trace_${key}_eq][]`
+    input.value = value
+    input.addEventListener('change', (event) => {
+        event.target.closest('form')?.requestSubmit();
+    })
+    input.classList.add("hidden-trace-input")
+    form.appendChild(input)
+}

@@ -34,10 +34,16 @@ module FilterPartialHelper
     params_list = []
 
     parameters.to_unsafe_h.each do |param, val|
-      next if val.blank? || param == 's' || param == 'search_query' || param == ''
       next if val.blank? || param.in?(%w(s search_query occurred_at_gteq occurred_at_lteq))
+      if val.is_a?(String) && val.strip.start_with?('[') && val.strip.end_with?(']')
+        begin
+          val = JSON.parse(val)
+        rescue JSON::ParserError
+          #all goodskis nothing to worry about
+        end
+      end
       if val.is_a?(Array)
-        val.uniq.each do |unique_val|
+        val.flatten.uniq.reject(&:blank?).each do |unique_val|
           params_list.append([param, unique_val])
         end
       else
@@ -74,8 +80,15 @@ module FilterPartialHelper
 
   # maps filter attributes to their category names (used for filter badges)
   def attr_to_label(attribute)
-    case attribute
 
+    case attribute
+    when /trace_(.*)_eq/
+      traced_effect = $1
+      "Tracing #{traced_effect.titleize} ID: "
+    when 'with_primary_associated'
+      'Resource: '
+    when 'with_secondary_associated'
+      'Context: '
     when 'unit_cost_gteq'
       'Unit Cost >= £'
     when 'unit_cost_lteq'
