@@ -1,3 +1,12 @@
+- if can?(:export, Item)
+  - content_for :extra_icons do
+    = link_to items_path(format: :xlsx), data: { turbo_frame: 'remote_modal' }, id: 'export-btn',
+    class: 'sliding-container' do
+      .icon-btn
+        = bootstrap_icon 'download'
+      .span-container
+        %span Export
+
 .page-header-container
   = render 'shared/page_header', title: 'Global CCA Purchases', small_text: 'Showing items successfully purchased by all (anonymous) CCAs.'
   = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'items-table'

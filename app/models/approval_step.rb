@@ -54,17 +54,16 @@ class ApprovalStep < ApplicationRecord
   scope :terminal_stage,  -> { where(stage: Stage::ORDER_PLACED) }
   scope :terminal_action_without_withdraw, -> { where(reviewer_action: ReviewerAction::DECLINE)}
 
-
-  scope :open_request, -> { 
+  scope :open_request, -> {
     where.not(reviewer_action: Purchase::TERMINAL_ACTIONS)
          .or(pending)
-         .where.not(stage: Stage::ORDER_PLACED) 
+         .where.not(stage: Stage::ORDER_PLACED)
   }
 
-  scope :open_or_recently_closed, -> { 
+  scope :open_or_recently_closed, -> {
     open_request.or(
       terminal_action.or(terminal_stage).where(updated_at: 7.days.ago..)
-    ) 
+    )
   }
   scope :open_or_recently_closed_without_withdraw, -> {
     open_request.or(
@@ -91,11 +90,18 @@ class ApprovalStep < ApplicationRecord
     %w[stage reviewer_action computed_status]
   end
 
+  # True while this step is still waiting on a reviewer decision.
+  # A pending step means the purchase is sitting at this stage for review.
+  #
+  # @return [Boolean]
   def pending?
     reviewer_action.nil?
   end
 
-
+  # True once a reviewer has actioned this step (approve, decline,
+  # request more info, and so on), so the purchase has moved past it.
+  #
+  # @return [Boolean]
   def completed?
     reviewer_action.present?
   end

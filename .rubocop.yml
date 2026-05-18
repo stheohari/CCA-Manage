@@ -29,6 +29,11 @@ RSpec/ExampleLength:
   # Default 5
   Max: 15
 
+# This is the equivalent of RuboCop saying "you have too many variables", hence,
+# it's disabled to encourage more re-use between specs.
+RSpec/MultipleMemoizedHelpers:
+  Enabled: false
+
 # Owen's personal preference - left here for ease when I want it in future
 #Layout/LineLength:
 #  # Default 120

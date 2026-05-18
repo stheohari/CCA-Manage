@@ -1,6 +1,16 @@
 # frozen_string_literal: true
 
-# a
+# Bulk-import logic for the CCA xlsx upload.
+# Reads a multi-sheet workbook with a known layout
+# (CCA Overview, Budgets Roles, Members)
+# and creates the CCA, its budget codes, any new
+# team roles, and member access rows.
+#
+# Used by CcasController#import_ccas.
+#
+# @note Looks up members via Sheffield LDAP; rows for usernames
+#   that are not in MUSE are skipped and reported back to the
+#   uploader via NotificationService.
 module CcaImportHelper
   def process_cca_xlsx_file(file)
     xlsx = Roo::Spreadsheet.open(file.path, extension: :xlsx)
@@ -13,14 +23,19 @@ module CcaImportHelper
         priority: Priority::URGENT
       )
     else
-      budget_successes, budget_failures = process_budget_info(xlsx.sheet('Budgets'), cca.id)
+      if xlsx.sheets.include?('Budgets')
+        budget_successes, budget_failures = process_budget_info(xlsx.sheet('Budgets'), cca.id)
+      else
+        budget_successes = 0
+        budget_failures = 0
+      end
       process_team_role_info(xlsx.sheet('Roles'))
       user_successes, user_failures = process_members(xlsx.sheet('Members'), cca.id)
 
       NotificationService.send_to(
         users: current_user,
         title: "Successfully imported #{file.original_filename}",
-        message: "Created CCA #{cca.description}, imported #{budget_successes} budgets and skipped #{budget_failures}, imported #{user_successes} users and skipped #{user_failures}.",
+        message: "Created CCA #{cca.title}, imported #{budget_successes} budgets and skipped #{budget_failures}, imported #{user_successes} users and skipped #{user_failures}.",
         priority: Priority::NOT_URGENT
       )
     end

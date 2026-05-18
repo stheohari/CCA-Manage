@@ -1,21 +1,41 @@
 # frozen_string_literal: true
 
-# Permissions for the CCA Management System.
+# Central authorisation rules for the entire app, used by CanCanCan.
+# Every controller calls `authorize!` which consults this class to decide
+# whether the current user can perform the requested action on a resource.
 #
-# Role reference (Section 3 of requirements):
-#   Students:             member of one or more CCAs; elevated roles: finance_officer,
-#                         safety_officer, project_lead
-#   Academic Lead:        oversees assigned CCA(s), view-only
-#   Academic Coordinator: view-only across all CCAs
-#   Safety Coordinator:   safety stage approvals (no tiered access)
-#   Finance Coordinator:  finance stage approvals, budget management
-#   CCA Technician:       order placement, CCA admin
-#   System Administrator: role/training/access admin
-#   Global Manager:       read-only summary dashboards (stretch goal)
-
+# Each role gets its own private method (student_permissions,
+# safety_permissions, etc.) that adds CanCan `can` rules. Multiple
+# methods may run for the same user (e.g. a safety_team user who is
+# also a student in a CCA gets both sets of rules).
+#
+# Role reference (Section 3 of the Requirements Specification):
+#
+# - Student: member of one or more CCAs. Elevated team roles
+#   (finance_officer, safety_officer, project_lead) unlock takeover.
+#   Finance training is required to submit or edit purchases.
+# - Academic Lead: oversees assigned CCAs, view-only..
+# - Academic Coordinator: view-only across all CCAs.
+# - Safety Team/Safety Coordinator: equal permissions at the safety
+#   review stage, no tiered access.
+# - Finance Team/Finance Coordinator: finance review stage actions,
+#   budget management, supplier import.
+# - CCA Technician: order placement and order rollback (unable_to_order),
+#   training mark-complete.
+# - System Administrator: user, CCA, role, and training admin.
+# - Global Manager: read-only summary dashboards
+#
+# @see T05Permissions for the boolean role-check methods
+#   (`user.safety_team?`, `user.system_admin?`, etc.) used to dispatch
+#   the right permission method below.
 class Ability
   include CanCan::Ability
 
+  # Builds the full CanCanCan permission set for the given user based on
+  # every role they hold. Called once per request by CanCanCan. A blank
+  # user (guest) returns early with no abilities granted.
+  #
+  # @param user [User, nil] the signed in user, or nil for guests
   def initialize(user)
     return if user.blank?
 
@@ -145,6 +165,8 @@ class Ability
     can :read,          AssignedTraining
     can :manage,        AssignedTraining, training_module: { training_type: TrainingType::SAFETY }
     can :mark_complete, AssignedTraining, training_module: { training_type: TrainingType::SAFETY }
+
+    export_permissions
   end
 
   # =================================================================
@@ -178,6 +200,8 @@ class Ability
     # Finance Staff should still have access to all information
     can :read, TrainingModule
     can :read, AssignedTraining
+
+    export_permissions
   end
 
   # =================================================================
@@ -209,6 +233,8 @@ class Ability
     can :read,          TrainingModule
     can :manage,        AssignedTraining
     can :mark_complete, AssignedTraining
+
+    export_permissions
   end
 
   # =================================================================
@@ -240,10 +266,12 @@ class Ability
     # Supplier Import
     can :import, Supplier
     can :manage, Supplier
+
+    export_permissions
   end
 
   # =================================================================
-  # Global Manager — stretch goal (Section 3.4, REQ-40)
+  # Global Manager (Section 3.4, REQ-40)
   # =================================================================
   def global_manager_permissions
     can :read, :global_manager_dashboard
@@ -253,5 +281,16 @@ class Ability
     can :read, Budget
     can :read, :cca_budget
     can :read, Supplier
+
+    export_permissions
+  end
+
+  private
+
+  def export_permissions
+    # Allow all MEE staff to export data
+    can :export, Supplier
+    can :export, Cca
+    can :export, Item
   end
 end

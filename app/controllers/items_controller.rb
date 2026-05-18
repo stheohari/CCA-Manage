@@ -11,13 +11,12 @@ class ItemsController < ApplicationController
 
   # GET items/ (global purchases page)
   def index
+    @all_items = Item.active
+                     .joins(purchase: :approval_steps)
+                     .where(approval_steps: { stage: Stage::ORDER_PLACED })
+                     .includes(:active_item_categories, purchase: [:supplier, :cca])
     set_searches
-
-    @q = Item.active
-             .joins(purchase: :approval_steps)
-             .where(approval_steps: { stage: Stage::ORDER_PLACED })
-             .includes(:active_item_categories, purchase: [:supplier, :cca])
-             .ransack(global_search_params)
+    @q = @all_items.ransack(global_search_params)
 
     # sorts and pagination
     result_limit = params[:per_page].present? ? params[:per_page].to_i.clamp(5, 50) : 10
@@ -26,6 +25,16 @@ class ItemsController < ApplicationController
 
     set_filters
     set_sorts
+
+    respond_to do |format|
+      format.html
+      format.xlsx {
+        authorize! :export, Item
+        response.headers[
+          'Content-Disposition'
+        ] = 'attachment; filename=global-purchases.xlsx'
+      }
+    end
   end
 
   private
