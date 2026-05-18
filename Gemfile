@@ -49,6 +49,8 @@ gem 'shakapacker', '9.5.0'
 gem 'cancancan'
 gem 'devise'
 
+gem 'chartkick'
+
 # Use of MUSE Login (REQ-01)
 # The system must authenticate all users via university SSO (MUSE credentials)
 # using the epiCAS gem. epiCas is a private gem so the uni VPN is required to

@@ -23,9 +23,6 @@
   -# badges displaying any active filters
   = render 'shared/filter_badges', q: @q
 
-  %p.text-muted.small
-    Supplier comments are visible to all CCA members.
-
   - if @suppliers.any?
     -# suppliers table
     .table-container
@@ -39,7 +36,9 @@
             %th
               Trusted?
             %th
-              Comment
+              .d-flex.gap-2
+                Comment
+                = render 'shared/tooltip_table_header', text: 'Supplier comments are visible to all CCA members; students can see them.'
             %th.min-last
               - if can?(:import, Supplier)
                 Actions

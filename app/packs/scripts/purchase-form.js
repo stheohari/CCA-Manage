@@ -385,27 +385,90 @@ function updateTotalQuantity() {
 document.addEventListener("turbo:load", initializePurchaseForm);
 document.addEventListener("turbo:render", initializePurchaseForm)
 
-// REQ-09A: show/hide the custom category row when "Other" is toggled
-document.addEventListener('change', (event) => {
+// REQ-09A: tag-style custom category input. Type a value, press Enter
+// or comma, and it becomes a chip. Each chip carries a hidden input so
+// it submits as item_<index>[custom_categories][].
+function addCustomCategoryChip(index, rawValue) {
+  const value = rawValue.trim().slice(0, 50);
+  if (!value) return false;
+
+  const chips = document.getElementById(`custom_category_chips_${index}`);
+  if (!chips) return false;
+
+  // no exact duplicates within the same item
+  const existing = Array.from(
+    chips.querySelectorAll('input[type="hidden"]')
+  ).map((input) => input.value);
+  if (existing.includes(value)) return false;
+
+  const chip = document.createElement('span');
+  chip.className = 'custom-category-chip';
+
+  const label = document.createElement('span');
+  label.className = 'chip-label';
+  label.textContent = value;
+
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'chip-remove';
+  remove.setAttribute('aria-label', `Remove ${value}`);
+  remove.textContent = '\u00D7';
+
+  const hidden = document.createElement('input');
+  hidden.type = 'hidden';
+  hidden.name = `item_${index}[custom_categories][]`;
+  hidden.value = value;
+
+  chip.appendChild(label);
+  chip.appendChild(remove);
+  chip.appendChild(hidden);
+  chips.appendChild(chip);
+  return true;
+}
+
+// Enter or comma turns the typed text into a chip.
+document.addEventListener('keydown', (event) => {
   const target = event.target;
   if (!(target instanceof HTMLInputElement)) return;
-  if (target.type !== 'checkbox') return;
+  if (!target.classList.contains('custom-category-entry')) return;
+  if (event.key !== 'Enter' && event.key !== ',') return;
 
-  const match = target.id.match(/^item_(\d+)_other$/);
-  if (!match) return;
-
-  const index = match[1];
-  const row = document.getElementById(`custom_category_row_${index}`);
-  if (!row) return;
-
-  if (target.checked) {
-    row.style.display = '';
-  } else {
-    row.style.display = 'none';
-    const input = document.getElementById(`custom_category_${index}`);
-    if (input) input.value = '';
+  event.preventDefault();
+  const index = target.dataset.index;
+  if (addCustomCategoryChip(index, target.value)) {
+    target.value = '';
   }
 });
+
+// Clicking the x on a chip removes it.
+document.addEventListener('click', (event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLElement)) return;
+  const removeBtn = target.closest('.chip-remove');
+  if (!removeBtn) return;
+
+  const chip = removeBtn.closest('.custom-category-chip');
+  if (chip) chip.remove();
+});
+
+// If the student typed a value but did not press Enter, keep it instead
+// of silently dropping it on submit. Capture phase so this runs before
+// Turbo serialises the form.
+document.addEventListener(
+  'submit',
+  (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement)) return;
+
+    form.querySelectorAll('.custom-category-entry').forEach((entry) => {
+      if (entry.value.trim()) {
+        addCustomCategoryChip(entry.dataset.index, entry.value);
+        entry.value = '';
+      }
+    });
+  },
+  true
+);
 
 // Clear stale tech-file / risk-ass URL when the user toggles the dropdown back
 document.addEventListener('change', (event) => {

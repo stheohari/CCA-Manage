@@ -188,7 +188,8 @@ ActiveRecord::Base.transaction do
     [anna.id,    RoleMee::SAFETY_COORDINATOR],
     [estella.id, RoleMee::ADMIN_TEAM],
     [james.id,   RoleMee::FINANCE_TEAM],
-    [conrad.id,  RoleMee::FINANCE_TEAM]
+    [conrad.id,  RoleMee::FINANCE_TEAM],
+    [saul.id,    RoleMee::FINANCE_COORDINATOR]
   ]
   staff_assignments.each do |user_id, role|
     StaffAccess.find_or_create_by!(user_id: user_id, role: role) do |sa|

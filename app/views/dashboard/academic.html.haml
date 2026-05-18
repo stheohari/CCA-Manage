@@ -70,8 +70,8 @@
       .dashboard-header-row
         %h3 CCA Activity
         #cca{ style: 'border: none; padding: 0; background: none;' }
-          = link_to cca_path(@user_cca), target: '_blank', class: 'btn-link', style: 'display: flex; max-height: 2.5rem;', rel: 'noopener' do
-            View CCA Details-
+          = link_to cca_path(@user_cca), class: 'btn-link', style: 'display: flex; max-height: 2.5rem; width: 10.5rem; justify-content: space-between;', rel: 'noopener' do
+            View CCA Details
             = bootstrap_icon 'box-arrow-up-right'
       - if @cca_activity&.any?
         .table-container

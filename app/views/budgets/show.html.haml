@@ -1,23 +1,117 @@
-%div.budget-details
-  %h2 Budget Details
+.page-header-container
+  = render 'shared/page_header', title: "#{@cca.title} Budget #{@budget.cost_code}", small_text: "Details of budget #{@budget.cost_code} for the #{@cca.title} CCA."
 
-  %p
-    %strong Cost Code:
-    = @budget.cost_code
+.budgets-views.budget-details
 
-  %p
-    %strong Type:
-    = @budget.budget_type
+  .budgets-row
+    .card.custom-card
+      .card-header
+        %ul.card-header-tabs.nav-tabs.nav{ role: 'tablist' }
+          %li.nav-item{ role: 'presentation' }
+            %button.nav-link{ type: 'button', role: 'tab', class: 'active', data: { bs_toggle: 'tab', bs_target: '#id1' } }
+              Info
+          %li.nav-item{ role: 'presentation' }
+            %button.nav-link{ type: 'button', role: 'tab', class: '', data: { bs_toggle: 'tab', bs_target: '#id2' } }
+              Purchases using this Budget
 
-  %p
-    %strong Purpose:
-    = @budget.purpose
+      .card-body
+        .tab-content
+          .tab-pane.fade#id1{ role: 'tabpanel', class: 'active show' }
+            .budgets-row
+              .budgets-column{ style: "align-items: start;" }
+                %h3 Budget Details
+                %p.details-row
+                  %strong Cost Code:
+                  = @budget.cost_code
+                %p.details-row
+                  %strong Type:
+                  = BudgetType.humanise @budget.budget_type
+                %p.details-row
+                  %strong Purpose:
+                  = @budget.purpose
+                %p.details-row
+                  %strong Total Value:
+                  £#{@budget.current_value}
 
-  %p
-    %strong Value:
-    = @budget.budget_data.last&.value
+              .budgets-column#pie
+                %h3 Budget Spending
+                %p Includes pending purchase requests.
+                - if @budget_data[3][:data].values[0] <= 0
+                  .badge.badge-danger{ style: "text-wrap: wrap;" }
+                    Warning! Budget has been fully spent or overspent.
+                  = column_chart @budget_data.excluding(@budget_data[3]), prefix: "£", thousands: ",", colors: @pie_colours, height: "30vh", stacked: true, download: { filename: "#{@cca.title.gsub(/\s+/, "")}_#{@budget.cost_code}_Spending" }
+                  %p Net Remaining: £#{@budget_data[3][:data].values[0]}
+                - else
+                  = column_chart @budget_data.excluding(@budget_data[3]), prefix: "£", thousands: ",", colors: @pie_colours, height: "30vh", stacked: true, download: { filename: "#{@cca.title.gsub(/\s+/, "")}_#{@budget.cost_code}_Spending" }
+                  %p Net Remaining: £#{@budget_data[3][:data].values[0]}
 
-  %div.budget-actions
-    = link_to 'Edit', edit_cca_budget_path(@cca, @budget), class: 'btn btn-budgets-edit'
-    = link_to 'Back', cca_budgets_path(@cca), class: 'btn btn-budgets-back'
-    = link_to 'Discard', cca_budget_path(@cca, @budget), method: :delete, data: { confirm: 'Are you sure?' }, class: 'btn btn-budgets-discard'
+          .tab-pane.fade#id2{ role: 'tabpanel', class: '' }
+            - if @purchases.any?
+              .table-container
+                %table.table
+                  %thead
+                    %tr
+                      %th ID
+                      %th Description
+                      %th Requestor
+                      %th Supplier
+                      %th Categories
+                      %th Total Cost
+                      %th Stage
+                      %th Status
+                      %th View
+                  %tbody
+                    - @purchases.each do |purchase|
+                      - supplier = purchase.supplier
+                      - step = purchase.current_step || purchase.approval_steps.order(created_at: :asc).last
+                      - awaiting_student_response = purchase.awaiting_student_response?
+                      - categories = purchase.items.active.flat_map(&:item_categories).map(&:category).uniq
+                      %tr
+                        %td
+                          = purchase.id
+                        %td
+                          = purchase.brief_description
+                        %td
+                          = purchase.requestor.name_with_initial
+                        %td.min-last
+                          - if supplier.trusted
+                            %span.badge.bg-success
+                              = bootstrap_icon 'check-lg', style: 'width: 1rem; height: 1rem;'
+                              = supplier.supplier_name
+                          - else
+                            %span.badge.bg-secondary
+                              = bootstrap_icon 'x-circle-fill'
+                              = supplier.supplier_name
+                        %td
+                          - categories.each do |category|
+                            %span.badge.text-bg-secondary
+                              = Category.humanise(category)
+                        %td
+                          = number_to_currency(get_total_cost(purchase.items.active), unit: '£')
+                        %td
+                          = Stage.humanise(step.stage)
+                        %td
+                          - stage_info = get_stage_info(step, awaiting_response: awaiting_student_response)
+                          %span.badge{ class: "request-#{stage_info[0]}" }
+                            = stage_info[1]
+                        %td.centered
+                          = link_to purchase_path(purchase), target: '_blank', class: 'table-icon', rel: 'noopener' do
+                            = bootstrap_icon 'box-arrow-right', class: 'table-icon'
+            - else
+              %p No purchase requests have been made using this budget yet.
+
+  .budgets-row
+    .budgets-column#bottom-left
+      = link_to cca_budgets_path(@cca), class: 'btn half' do
+        = bootstrap_icon 'arrow-left', size: 'lg'
+        Back to Budgets
+      = link_to cca_path(@cca), class: 'btn half' do
+        = bootstrap_icon 'arrow-left', size: 'lg'
+        Back to CCA
+    .budgets-column#bottom-right
+      = link_to edit_cca_budget_path(@cca, @budget), class: 'btn btn-edit half' do
+        Edit
+        = bootstrap_icon 'pencil', size: 'lg'
+      = link_to cca_budget_path(@cca, @budget), data: { turbo_method: :delete, turbo_confirm: 'Are you sure you want to delete this budget?' }, class: 'btn btn-discard half' do
+        Delete
+        = bootstrap_icon 'trash', size: 'lg'

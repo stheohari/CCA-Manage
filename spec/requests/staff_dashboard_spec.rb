@@ -345,9 +345,10 @@ RSpec.describe 'Staff Dashboard', type: :request do
         expect(response.body).to include('Already ordered')
       end
 
-      it 'shows unable-to-order purchases waiting on student' do
+      it 'shows purchases stuck at UNABLE_TO_ORDER (legacy)' do
         purchase = advance_to_order_approved('Out of stock')
-        purchase.mark_unable_to_order!(user: tech, comment: 'Supplier out of stock')
+        step = ApprovalStep.create!(purchase: purchase, stage: Stage::UNABLE_TO_ORDER)
+        purchase.update!(approval_step_id: step.id)
 
         get staff_dashboard_index_path
         expect(response.body).to include('Unable to Order')

@@ -39,8 +39,8 @@ class PurchasesController < ApplicationController
     :quantity,
     :unit_cost,
     :vat_included,
-    :custom_category,
-    { category: {} }
+    { category: {} },
+    { custom_categories: [] }
   ].freeze
 
   def show
@@ -274,13 +274,22 @@ class PurchasesController < ApplicationController
           quantity: item_payload[:quantity],
           unit_cost: item_payload[:unit_cost],
           vat_included: item_payload[:vat_included],
-          custom_category: item_payload[:custom_category],
           is_original_purchase: true
         )
 
         item_payload[:categories].each do |category|
           item.item_categories.create!(
             category: category,
+            kind: 'predefined',
+            log_creator_id: current_user.id,
+            is_original_purchase: true,
+          )
+        end
+
+        item_payload[:custom_categories].each do |custom|
+          item.item_categories.create!(
+            category: custom,
+            kind: 'custom',
             log_creator_id: current_user.id,
             is_original_purchase: true,
           )
@@ -384,13 +393,18 @@ class PurchasesController < ApplicationController
             quantity: item_payload[:quantity],
             unit_cost: item_payload[:unit_cost],
             vat_included: item_payload[:vat_included],
-            custom_category: item_payload[:custom_category]
           )
 
-          current_cats = item.item_categories.active.map(&:category)
-          new_cats = item_payload[:categories]
+        # Predefined and custom categories both live in item_categories
+        # now. The (item_id, category) primary key means a category
+        # string is unique per item regardless of kind, so we can still
+        # diff on the string and just set the right kind when adding.
+        desired = item_payload[:categories].map { |c| [c, 'predefined'] } +
+                  item_payload[:custom_categories].map { |c| [c, 'custom'] }
+        desired_strings = desired.map(&:first)
+        current_strings = item.item_categories.active.map(&:category)
 
-          (current_cats - new_cats).each do |cat|
+        (current_strings - desired_strings).each do |cat|
             ic = item.item_categories.active.find_by(category: cat)
             next unless ic
 
@@ -398,8 +412,14 @@ class PurchasesController < ApplicationController
             ic.destroy
           end
 
-          (new_cats - current_cats).each do |cat|
-            item.item_categories.create!(category: cat, log_creator_id: current_user.id)
+        desired.each do |category, kind|
+          next if current_strings.include?(category)
+
+          item.item_categories.create!(
+            category: category,
+            kind: kind,
+            log_creator_id: current_user.id
+          )
           end
         else
           item = @purchase.items.create!(
@@ -409,12 +429,15 @@ class PurchasesController < ApplicationController
             quantity: item_payload[:quantity],
             unit_cost: item_payload[:unit_cost],
             vat_included: item_payload[:vat_included],
-            custom_category: item_payload[:custom_category],
             log_creator_id: current_user.id
           )
 
           item_payload[:categories].each do |category|
-            item.item_categories.create!(category: category, log_creator_id: current_user.id, is_original_purchase: true)
+          item.item_categories.create!(category: category, kind: 'predefined', log_creator_id: current_user.id, is_original_purchase: true)
+        end
+
+        item_payload[:custom_categories].each do |custom|
+          item.item_categories.create!(category: custom, kind: 'custom', log_creator_id: current_user.id, is_original_purchase: true)
           end
         end
       end
@@ -630,15 +653,25 @@ class PurchasesController < ApplicationController
 
     @purchase.mark_unable_to_order!(user: current_user, comment: comment)
 
+    finance_reviewers = User.joins(:staff_accesses)
+                            .where(staff_accesses: { role: [RoleMee::FINANCE_TEAM, RoleMee::FINANCE_COORDINATOR],
+                                                     revoked_at: nil })
+                            .distinct
+    NotificationService.send_to(
+      users: finance_reviewers,
+      title: 'Purchase Unable to be Ordered',
+      message: 'A purchase could not be ordered. Please review and request an alternative supplier from the student.',
+      priority: Priority::URGENT
+    )
     NotificationService.send_to(
       users: @purchase.requestor,
       title: 'Purchase Unable to be Ordered',
-      message: 'Your purchase request could not be ordered. Please review the comments and provide an alternative supplier.',
-      priority: Priority::URGENT
+      message: 'Your purchase could not be ordered. Finance review will follow up about an alternative supplier.',
+      priority: Priority::NOT_URGENT
     )
 
     redirect_to @purchase,
-                notice: 'Purchase marked as unable to order. Student will be asked to provide an alternative supplier.'
+                notice: 'Purchase marked as unable to order. Finance will follow up with the student about an alternative supplier.'
   rescue ActiveRecord::RecordInvalid, RuntimeError => e
     redirect_to @purchase, alert: "Could not mark as unable to order: #{e.message}"
   end
@@ -839,7 +872,7 @@ class PurchasesController < ApplicationController
       unit_cost = decimal_param(item_params[:unit_cost])
       vat_included = yes_no_param(item_params[:vat_included])
       categories = normalise_categories(item_params[:category])
-      custom_category = normalise_text(item_params[:custom_category], max_length: 50)
+      custom_categories = normalise_custom_categories(item_params[:custom_categories], predefined: categories)
 
       item_errors << "Item #{index}: description is required." if description.blank?
       item_errors << "Item #{index}: product code is required." if product_code.blank?
@@ -849,7 +882,7 @@ class PurchasesController < ApplicationController
         item_errors << "Item #{index}: unit cost must be a valid non-negative number."
       end
       item_errors << "Item #{index}: VAT included must be yes or no." if vat_included.nil?
-      if categories.empty? && custom_category.blank?
+      if categories.empty? && custom_categories.empty?
         item_errors << "Item #{index}: at least one category must be selected, or a custom category provided."
       end
 
@@ -867,7 +900,7 @@ class PurchasesController < ApplicationController
         unit_cost: unit_cost,
         vat_included: vat_included,
         categories: categories,
-        custom_category: custom_category
+        custom_categories: custom_categories
       }
     end
 
@@ -908,6 +941,27 @@ class PurchasesController < ApplicationController
       .compact
       .select { |category| Category.valid?(category) }
       .uniq
+  end
+
+  # Cleans the free-text custom categories from the tag input: strips
+  # whitespace, drops blanks, caps each at 50 chars, removes duplicates,
+  # and drops any value that exactly matches a selected predefined
+  # category.
+  #
+  # That last step is a storage requirement, not the "reject if it
+  # matches a predefined value" validation. 
+  # The item_categories primary key is (item_id, category), so a custom row
+  # whose text is identical to an already selected predefined value
+  # would collide. Predefined values are lowercase enum strings, so a
+  # student typing "Electrical" still keeps it as a separate custom tag;
+  # only an exact string match is dropped.
+  def normalise_custom_categories(raw_value, predefined: [])
+    Array(raw_value)
+      .map { |value| normalise_text(value, max_length: 50) }
+      .compact
+      .reject(&:blank?)
+      .uniq
+      .reject { |value| predefined.include?(value) }
   end
 
   def category_selected?(value)
@@ -1009,7 +1063,7 @@ class PurchasesController < ApplicationController
           index: 1,
           description: nil,
           categories: [],
-          custom_category: nil,
+          custom_categories: [],
           item_cost: nil,
           item_url: nil,
           quantity: nil,
@@ -1050,7 +1104,7 @@ class PurchasesController < ApplicationController
         index: index.to_i,
         description: normalise_text(item_params[:description], max_length: 1000),
         categories: normalise_categories(item_params[:category]),
-        custom_category: normalise_text(item_params[:custom_category], max_length: 50),
+        custom_categories: normalise_custom_categories(item_params[:custom_categories], predefined: normalise_categories(item_params[:category])),
         item_cost: normalise_text(item_params[:item_cost], max_length: 255),
         item_url: normalise_text(item_params[:item_url], max_length: 2000),
         quantity: normalise_text(item_params[:quantity], max_length: 50),
@@ -1087,8 +1141,8 @@ class PurchasesController < ApplicationController
           id: item.id,
           index: i + 1,
           description: item.description,
-          categories: item.item_categories.active.map(&:category),
-          custom_category: item.custom_category,
+          categories: item.item_categories.active.predefined.map(&:category),
+          custom_categories: item.item_categories.active.custom.map(&:category),
           item_cost: item.product_code,
           item_url: item.product_url,
           quantity: item.quantity.to_s,
