@@ -120,4 +120,16 @@ module ApplicationHelper
       }))
     end
   end
+
+  def dashboard_path
+    academic = @user_cca.present? && current_user.academic_accesses.any?
+    staff = current_user.user_type == UserType::STAFF && current_user.staff_accesses.any?
+    if can?(:read, :global_manager_dashboard)
+      global_manager_dashboard_index_path
+    elsif staff || academic
+      "/dashboard/#{current_user.user_type}"
+    else
+      '/dashboard/none'
+    end
+  end
 end

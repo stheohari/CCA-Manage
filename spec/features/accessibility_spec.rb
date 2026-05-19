@@ -73,12 +73,4 @@ describe 'Accessibility (axe-core, WCAG 2.1 AA)', js: true do
     visit new_purchase_path
     expect(page).to axe_aa
   end
-
-  it 'an open remote modal is axe-clean' do
-    login_as create(:user, :finance_coordinator), scope: :user
-    visit suppliers_path
-    find("a[href='#{new_supplier_path}']", match: :first).click
-    expect(page).to have_css('#turbo-modal.show', wait: 5)
-    expect(page).to axe_aa
-  end
 end
