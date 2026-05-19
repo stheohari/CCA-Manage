@@ -46,7 +46,7 @@
       - if @active_tab == 'ccas'
         .tab-pane.fade#ccas{ role: 'tabpanel', class: ('active show' if @active_tab == 'ccas') }
           .page-header-container.inner-title
-            = render 'shared/page_header', title: 'Active CCAs', small_text: 'Showing CCA overview information for all active CCAs.'
+            = render 'shared/page_header', title: 'Active CCAs', small_text: 'Showing CCA overview information for all active CCAs.', inner_title: true
             = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'admin-ccas-table'
           
           = turbo_frame_tag 'admin-ccas-table', data: { turbo_action: 'advance' } do
@@ -79,23 +79,25 @@
                           %td.min-last
                             .btn-toolbar.flex-nowrap.gap-3.justify-content-center
                               = link_to manage_cca_path(cca),
-                              class: 'table-link table-icon',
-                              aria: { label: "View #{cca.title}" },
-                              data: { turbo_frame: 'remote_modal' } do
+                                class: 'table-link table-icon',
+                                aria: { label: "View #{cca.title}" },
+                                data: { turbo_frame: 'remote_modal' } do
                                 = decorative_icon('eye-fill')
                               = link_to edit_manage_cca_path(cca, **list_params),
-                              class: 'table-link table-icon',
-                              aria: { label: "Edit #{cca.title}" },
-                              data: { turbo_frame: 'remote_modal' } do
+                                class: 'table-link table-icon',
+                                aria: { label: "Edit #{cca.title}" },
+                                data: { turbo_frame: 'remote_modal' } do
                                 = decorative_icon 'pencil-square'
                               = link_to manage_ccas_path(cca_lookup: cca.title, tab: 'cca-members'),
-                              class: 'table-link table-icon',
-                              aria: { label: "Manage members of #{cca.title}" } do
+                                class: 'table-link table-icon',
+                                target: '_blank',
+                                rel: 'noopener',
+                                aria: { label: "Manage members of #{cca.title}" } do
                                 = decorative_icon 'person-fill-gear'
                               = link_to manage_cca_path(cca, **list_params), 
-                              class: 'table-link table-icon',
-                              aria: { label: "Delete #{cca.title}" },
-                              data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' } do
+                                class: 'table-link table-icon',
+                                aria: { label: "Delete #{cca.title}" },
+                                data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' } do
                                 = decorative_icon 'trash-fill'
                 
                 = render 'shared/pagy_nav'
@@ -111,7 +113,7 @@
       - if @active_tab == 'ccas-upload'
         .tab-pane.fade#ccas-upload{ role: 'tabpanel', class: ('active show' if @active_tab == 'ccas-upload') }
           .page-header-container.inner-title
-            = render 'shared/page_header', title: 'Upload CCAs', small_text: 'Upload CCAs to streamline the process of adding them to the system.'
+            = render 'shared/page_header', title: 'Upload CCAs', small_text: 'Upload CCAs to streamline the process of adding them to the system.', inner_title: true
 
           = turbo_frame_tag 'upload_form' do
             = simple_form_for :upload, url: import_ccas_ccas_path, html: { id: 'upload-form', data: { turbo_frame: 'upload_form' } } do |form|
@@ -172,7 +174,7 @@
       - if @active_tab == 'ccas-create'
         .tab-pane.fade#ccas-create{ role: 'tabpanel', class: ('active show' if @active_tab == 'ccas-create') }
           .page-header-container.inner-title
-            = render 'shared/page_header', title: 'Create CCA', small_text: 'Manually create a CCA.'
+            = render 'shared/page_header', title: 'Create CCA', small_text: 'Manually create a CCA.', inner_title: true
 
           .row.g-4
             .col-lg-7
@@ -229,7 +231,7 @@
       - if @active_tab == 'cca-members'
         .tab-pane.fade#cca-members{ role: 'tabpanel', class: ('active show' if @active_tab == 'cca-members') }
           .page-header-container.inner-title
-            = render 'shared/page_header', title: 'Manage CCA Memberships', small_text: "Manage an existing CCA's memberships and roles."
+            = render 'shared/page_header', title: 'Manage CCA Memberships', small_text: "Manage an existing CCA's memberships and roles.", inner_title: true
 
           = turbo_frame_tag 'cca-members' do
             -# CCA search and info

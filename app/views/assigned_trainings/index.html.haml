@@ -42,7 +42,7 @@
       - if @active_tab == 'view-trained'
         .tab-pane.fade#view-trained{ role: 'tabpanel', class: ('active show' if @active_tab == 'view-trained') }
           .page-header-container.inner-title
-            = render 'shared/page_header', title: 'Completed Trainings', small_text: 'Showing users who have completed a training module.'
+            = render 'shared/page_header', title: 'Completed Trainings', small_text: 'Showing users who have completed a training module.', inner_title: true
             = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'trained-table'
           
           = turbo_frame_tag 'trained-table', data: { turbo_action: 'advance' } do
@@ -97,7 +97,7 @@
       - if @active_tab == 'view-untrained'
         .tab-pane.fade#view-untrained{ role: 'tabpanel', class: ('active show' if @active_tab == 'view-untrained') }
           .page-header-container.inner-title
-            = render 'shared/page_header', title: 'Pending Training', small_text: 'Showing users marked as having started training, but have not yet completed it.'
+            = render 'shared/page_header', title: 'Pending Training', small_text: 'Showing users marked as having started training, but have not yet completed it.', inner_title: true
             = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'pending-training-table'
           
           = turbo_frame_tag 'pending-training-table', data: { turbo_action: 'advance' } do
@@ -161,7 +161,7 @@
       - if @active_tab == 'assign'
         .tab-pane.fade#assign{ role: 'tabpanel', class: ('active show' if @active_tab == 'assign') }
           .page-header-container.inner-title
-            = render 'shared/page_header', title: 'Assign Training', small_text: 'Assign pending or completed training to existing users.'
+            = render 'shared/page_header', title: 'Assign Training', small_text: 'Assign pending or completed training to existing users.', inner_title: true
 
           = turbo_frame_tag 'assign-training' do
             .row.g-4
