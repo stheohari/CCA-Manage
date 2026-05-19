@@ -188,7 +188,7 @@
         }
       }
 
-      li, .list-group-item {
+      .list-group-item {
         padding: 0.75rem 0;
         background: transparent;
         border: 0;
@@ -205,6 +205,21 @@
           display: block;
           margin: 0;
           color: #1c1c1c;
+
+          .list-unstyled {
+
+            li {
+              padding: 0.25rem 0;
+
+              &:first-child {
+                padding: 0;
+              }
+
+              &:not(:first-child) {
+                padding-bottom: 0;
+              }
+            }
+          }
         }
 
         &:first-child {

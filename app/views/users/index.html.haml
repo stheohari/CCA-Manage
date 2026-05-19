@@ -37,7 +37,7 @@
       - if @active_tab == 'academics'
         .tab-pane.fade#academics{ role: 'tabpanel', class: ('active show' if @active_tab == 'academics') }
           .page-header-container.inner-title
-            = render 'shared/page_header', title: 'Academic Users', small_text: 'Showing academic users, including students and academic leads.'
+            = render 'shared/page_header', title: 'Academic Users', small_text: 'Showing academic users, including students and academic leads.', inner_title: true
             = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'academics-table'
           
           = turbo_frame_tag 'academics-table', data: { turbo_action: 'advance' } do
@@ -96,7 +96,7 @@
       - if @active_tab == 'staff'
         .tab-pane.fade#staff{ role: 'tabpanel', class: ('active show' if @active_tab == 'staff') }
           .page-header-container.inner-title
-            = render 'shared/page_header', title: 'Staff Users', small_text: 'Showing staff users, including MEE staff and system administrators.'
+            = render 'shared/page_header', title: 'Staff Users', small_text: 'Showing staff users, including MEE staff and system administrators.', inner_title: true
             = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'staff-table'
           
           = turbo_frame_tag 'staff-table', data: { turbo_action: 'advance' } do
@@ -157,7 +157,7 @@
       - if @active_tab == 'unset'
         .tab-pane.fade#unset{ role: 'tabpanel', class: ('active show' if @active_tab == 'unset') }
           .page-header-container.inner-title
-            = render 'shared/page_header', title: 'Unset Users', small_text: 'Showing users who have no assigned user type.'
+            = render 'shared/page_header', title: 'Unset Users', small_text: 'Showing users who have no assigned user type.', inner_title: true
             = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'unset-table'
           
           = turbo_frame_tag 'unset-table', data: { turbo_action: 'advance' } do
@@ -214,7 +214,7 @@
       - if @active_tab == 'deactivated'
         .tab-pane.fade#deactivated{ role: 'tabpanel', class: ('active show' if @active_tab == 'deactivated') }
           .page-header-container.inner-title
-            = render 'shared/page_header', title: 'Deactivated Users', small_text: 'Showing users whose accounts have been deactivated by an admin.'
+            = render 'shared/page_header', title: 'Deactivated Users', small_text: 'Showing users whose accounts have been deactivated by an admin.', inner_title: true
             = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'deactivated-table'
           
           = turbo_frame_tag 'deactivated-table', data: { turbo_action: 'advance' } do
@@ -274,7 +274,7 @@
       - if @active_tab == 'create'
         .tab-pane.fade#create{ role: 'tabpanel', class: ('active show' if @active_tab == 'create') }
           .page-header-container.inner-title
-            = render 'shared/page_header', title: 'Create Users', small_text: 'Create new users of any type.'
+            = render 'shared/page_header', title: 'Create Users', small_text: 'Create new users of any type.', inner_title: true
 
           = turbo_frame_tag 'create' do
             .row.g-4
