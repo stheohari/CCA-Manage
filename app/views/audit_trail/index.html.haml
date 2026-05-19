@@ -1,0 +1,144 @@
+.page-header-container
+  = render 'shared/page_header', title: 'Audit Trail', small_text: 'A system-wide overview'
+  -# timeline chart
+  .card.mb-2#timeline-container{data: {controller: "timeline", timeline_chart_updater_outlet:"#chart_updater_element", timeline_chart_data_value: @chart_data.to_json, timeline_date_bounds_value: @initial_timestamps.to_json, timeline_date_unit_value: @time_unit}}
+    .card-body.d-flex.flex-row.w-100.justify-content-start
+      .d-flex.flex-column{style: "width: 100%;"}
+        .d-flex.flex-row.justify-content-between
+          %h5.fw-bold Events Timeline
+          .d-flex.flex-row.gap-2.mb-2
+            -# presets
+            %button.time-preset.badge.text-primary.bg-primary-subtle.border.border-primary.p-1.pe-2.ps-2.d-flex.align-items-center{data: {action: "click->timeline#presetClickHandler", initial_start: @initial_timestamps[0]&.strftime('%Y-%m-%dT%H:%M'),
+                                                                                                           initial_end: Time.now.strftime('%Y-%m-%dT%H:%M')}} All Time
+            %button.time-preset.badge.text-bg-light.border.border-black.p-1.pe-2.ps-2.d-flex.align-items-center{data: {action: "click->timeline#presetClickHandler", start: 6.months.ago.to_i, end: Time.now.to_i}} Past 6 Months
+            %button.time-preset.badge.text-bg-light.border.border-black.p-1.pe-2.ps-2.d-flex.align-items-center{data: {action: "click->timeline#presetClickHandler", start: 4.weeks.ago.to_i, end: Time.now.to_i}} Past Month
+            %button.time-preset.badge.text-bg-light.border.border-black.p-1.pe-2.ps-2.d-flex.align-items-center{data: {action: "click->timeline#presetClickHandler", start: 7.days.ago.to_i, end: Time.now.to_i}} Past 7 Days
+            %button.time-preset.badge.text-bg-light.border.border-black.p-1.pe-2.ps-2.d-flex.align-items-center{data: {action: "click->timeline#presetClickHandler", start: 24.hours.ago.to_i, end: Time.now.to_i}} Past Day
+
+            %button.time-preset.badge.text-success.bg-success-subtle.border.border-success.p-1.pe-2.ps-2.d-flex.align-items-center.gap-1{data: {action: "click->timeline#presetClickHandler", end: Time.now.to_i}}
+              Until Now
+              = bootstrap_icon "arrow-right-circle"
+            %input.small.rounded-2.border-2.border-black.border#audit-start-date-input{data: {action: "input->timeline#dateInputEvent"}, type: "datetime-local", name: "start-date", value: @initial_timestamps[0]&.strftime('%Y-%m-%dT%H:%M')}
+            .fw-bold &ndash;
+            %input.small.rounded-2.border-2.border-black.border#audit-end-date-input{data: {action: "input->timeline#dateInputEvent"}, type: "datetime-local", name: "end-date", value: Time.now.strftime('%Y-%m-%dT%H:%M')}
+
+        %div.border.border-black.border-2.rounded-2.center-child{style: "height: 8rem;"}
+          -# created in js
+          #interactive-timeline.h-100
+
+  -# and then the default stuff
+  = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'audit-index'
+  -# these 2 attach the timeline values to the existing search form
+  -# fortunately does not need to be nested inside so no code mingling
+  = hidden_field_tag "q[occurred_at_gteq]", params.dig(:q, :occurred_at_gteq), id: "timeline-start-date", form: "search-form"
+  = hidden_field_tag "q[occurred_at_lteq]", params.dig(:q, :occurred_at_lteq), id: "timeline-end-date", form: "search-form"
+
+= turbo_frame_tag 'audit-index', data: { turbo_action: 'advance' } do
+  %div.audit-filters
+    = render 'shared/filter_badges', q: @q
+
+
+  - if @logs.any?
+    .table-container#chart-updater-element{data: {controller: "chart-updater", action: "timeline-selection-complete@window->chart-updater#handleSelectionComplete", chart_updater_data_value: @chart_data.to_json, chart_updater_date_bounds_value: @initial_timestamps.to_json}}
+      %table.table.audit-table
+        %thead
+          %tr
+            %th{style: "width: 13%"}
+              Occurred At
+            %th{style: "width: 10%;"}
+              Actor
+            %th{style: "width: 35%;"}
+              Action
+            %th{style: "width: 30%;"}
+              Context
+            %th{style: "width: 6%"}
+              Details
+            %th.pe-4{style: "width: 6%"}
+              Trace
+        %tbody
+          - @logs.each_with_index do |log, index|
+            %tr.align-middle
+              -# =========
+              -# TIMESTAMP
+              -# =========
+              %td.align-middle.pe-4{style: "white-space: nowrap;"}
+                %code.text-body= log.occurred_at.strftime(" %d/%m/%Y %H:%M")
+              -# =====
+              -# ACTOR
+              -# =====
+              %td.align-middle
+                %div
+                  = log.actor_name
+              -# ======
+              -# ACTION
+              -# ======
+              %td
+                .d-flex.flex-column.align-items-start.h-100.w-100
+                  .d-flex.flex-row.align-items-center
+                    = bootstrap_icon "card-text"
+                    .ms-2.text-black= log.description
+                  .d-flex.flex-column
+                    - log.associated["primary"].each_pair do |key_p, value_p|
+                      %div.me-11{style: "white-space: nowrap;"}
+                        .small.badge.text-white.border.ms-1.fw-bold.primary-context{class: "#{key_p.gsub('_', '-')}-primary"}="#{humanise_effect(key_p)}"
+                        %span.fw-normal.text-body.ps-0{style: "font-size: 0.9rem;", title: value_p}=truncate(value_p, length: 25)
+              -# =======
+              -# CONTEXT
+              -# =======
+              %td.align-top{style: "white-space: nowrap;"}
+                - secondary_items_count = log.associated.count-1
+                - max_items_shown = 2
+                - items_shown = 0
+                - items_hidden = secondary_items_count - max_items_shown
+                - if secondary_items_count > 0
+                  .d-inline-flex.flex-column.row-gap-1.align-items-start.h-100.fit-content{style: "min-width: 1px;"}
+                    - log.associated.each_with_index do |(key, value), associated_index|
+                      - if key == "primary"
+                        - next
+                      - if items_shown < max_items_shown
+                        - items_shown += 1
+                        %div.rounded-2.pb-1.pt-1.me-4.d-flex.align-items-center{style: "background-color: #00000010;"}
+                          .me-2.small.badge.text-black.border-opacity-25.ms-1.secondary-context.fw-normal{class: "#{key.gsub('_', '-')}-secondary"}="#{humanise_effect(key)}"
+                          %span.fw-normal.text-body.ps-0{style: "font-size: 0.9rem;", title: value}=truncate(value, length: 35)
+                          - if associated_index == max_items_shown - 1
+                            - if items_hidden > 0
+                              %div
+                                .small.badge.text-bg-dark.border.h-100.d-flex.align-items-center.justify-content-center{style: "line-height: var(--bs-body-line-height)"}="+#{items_hidden} more"
+
+              -# =======
+              -# DETAILS
+              -# =======
+              %td.align-middle.position-relative
+                - if log.data.empty?
+                  .w-100.d-flex.justify-content-center.text-danger.fw-bold{style: "cursor: pointer;"}
+                    &mdash;
+                - else
+                  %button.custom-hover-button.border-0.d-flex.w-100.flex-row.justify-content-center{style: "background-color: #00000000;", tabindex: "0"}
+                    = bootstrap_icon "three-dots", style: "width: 20px; height: 20px; color: var(--UOS-purple);"
+                  .custom-floating-box.position-absolute.bg-light.border-secondary-subtle.border-1.border.rounded.shadow-lg.p-3.z-3
+                    %h5.fs-6.fw-bold Details
+                    - log.data.each_pair do |key, value|
+                      -# COMMENT
+                      - if key == "comment"
+                        .fst-italic.text-body= "\"#{value}\""
+                        - next
+                      -# CHANGES
+                      .d-flex.flex-column
+                        .d-flex.flex-row.align-items-center
+                          .pe-2= humanise_effect(key)
+                        .d-flex.flex-column.gap-2.mt-1
+                          - if value.has_key?("from") and value["from"].present?
+                            %div.flex-row.d-flex.align-items-start
+                              .small.ms-2.flex-shrink-0{style: "color: #3b4045; width: 2.5rem;"} From:
+                              .small.ms-1.text-body.rounded-1.pt-0.pb-0.bg-danger.bg-opacity-25{style: "padding: 0.35rem;"}= value["from"]
+                          - if value.has_key?("to") and value["to"].present?
+                            %div.flex-row.d-flex.align-items-start{style: "width: fit-content;"}
+                              .small.ms-2.flex-shrink-0{style: "color: #3b4045; width: 2.5rem;"} To:
+                              .small.ms-1.text-body.rounded-1.pt-0.pb-0.bg-success.bg-opacity-25{style: "padding: 0.35rem;"}= value["to"]
+              -# =====
+              -# TRACE
+              -# =====
+              %td.align-middle{data: {controller: "trace"}}
+                %button.d-flex.flex-row.justify-content-center.trace-btn{style: "border: none; background-color: #00000000;", data: { action: "click->trace#clickHandler", **log.effects}}
+                  = bootstrap_icon "search", style: "width: 20px; height: 20px; color: var(--UOS-purple);"
+    = render 'shared/pagy_nav'

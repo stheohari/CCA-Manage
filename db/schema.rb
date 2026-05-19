@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_05_18_100000) do
+ActiveRecord::Schema[8.0].define(version: 2026_05_19_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -58,6 +58,21 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_18_100000) do
     t.index ["marker_id"], name: "index_assigned_trainings_on_marker_id"
     t.index ["training_id"], name: "index_assigned_trainings_on_training_id"
     t.index ["user_id"], name: "index_assigned_trainings_on_user_id"
+  end
+
+  create_table "audit_logs", force: :cascade do |t|
+    t.datetime "occurred_at", precision: nil
+    t.text "description"
+    t.string "actor_name"
+    t.string "actor_type"
+    t.bigint "actor_id"
+    t.string "action"
+    t.string "importance"
+    t.jsonb "effects"
+    t.jsonb "data"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.jsonb "associated", default: {}
   end
 
   create_table "budget_data", force: :cascade do |t|

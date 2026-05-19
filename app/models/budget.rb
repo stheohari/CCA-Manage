@@ -34,6 +34,13 @@
 # Budget history is tracked via BudgetDatum records.
 
 class Budget < ApplicationRecord
+
+  # Audit callbacks
+  after_create_commit :log_created
+  before_destroy :log_destroyed
+  after_update_commit :log_updated
+
+
   belongs_to :cca
   has_many :budget_data
   has_many :purchases
@@ -51,11 +58,15 @@ class Budget < ApplicationRecord
   scope :with_current_value, -> { includes(:budget_data) }
 
   def destroy
-    update_columns(discarded_at: Time.current)
+    run_callbacks(:destroy) do
+      update_columns(discarded_at: Time.current)
+    end
   end
 
   def destroy!
-    update_columns(discarded_at: Time.current)
+    run_callbacks(:destroy) do
+      update_columns(discarded_at: Time.current)
+    end
   end
 
   # "current value" reader. Returns the value held in the
@@ -129,6 +140,74 @@ class Budget < ApplicationRecord
     new_budget.update!(budget_data_id: budget_data.id)
     new_budget
   end
+
+  def log_created
+    AuditLog.create!(
+      occurred_at: Time.zone.now,
+      description: "Budget was created",
+      actor_name: Current.user&.username || "System",
+      actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
+      actor_id: Current.user&.id,
+      action: "CREATE",
+      importance: "MEDIUM",
+      associated: {primary: {budget: cost_code}, cca: self.cca.title},
+      effects: {budget: self.id, cca: self.cca.id},
+      data: {},
+      )
+  end
+
+  def log_destroyed
+    AuditLog.create!(
+      occurred_at: Time.zone.now,
+      description: "Budget was deleted",
+      actor_name: Current.user&.username || "System",
+      actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
+      actor_id: Current.user&.id,
+      action: "DELETE",
+      importance: "MEDIUM",
+      associated: {primary: {budget: cost_code}, cca: self.cca.title},
+      effects: {cca: self.cca.id, budget: self.id},
+      data: {},
+      )
+  end
+
+  def log_updated
+    if saved_change_to_purpose?
+      old_purpose, new_purpose = saved_change_to_purpose
+      AuditLog.create!(
+        occurred_at: Time.zone.now,
+        description: "Budget's purpose was changed",
+        actor_name: Current.user&.username || "System",
+        actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
+        actor_id: Current.user&.id,
+        action: "UPDATE",
+        importance: "LOW",
+        associated: {primary: {budget: cost_code}, cca: self.cca.title},
+        effects: {budget: self.id, cca: self.cca.id},
+        data: {purpose: {from: old_purpose, to: new_purpose}},
+        )
+    end
+    if saved_change_to_budget_data_id?
+      old_budget_data_id, new_budget_data_id = saved_change_to_budget_data_id
+      budget_data = BudgetDatum.where(id: [old_budget_data_id, new_budget_data_id]).index_by(&:id)
+      AuditLog.create!(
+        occurred_at: Time.zone.now,
+        description: "Budget's total amount was changed",
+        actor_name: budget_data[new_budget_data_id]&.changer&.username || "System",
+        actor_type: budget_data[new_budget_data_id]&.changer&.active_staff_accesses&.first&.role || "SYSTEM",
+        actor_id: budget_data[new_budget_data_id]&.changer_id,
+        action: "UPDATE",
+        importance: "LOW",
+        associated: {primary: {budget: cost_code}, cca: self.cca.title},
+        effects: {budget: self.id},
+        data: {amount: {from: ActionController::Base.helpers.number_to_currency(budget_data[old_budget_data_id]&.value, unit: "£"),
+                        to: ActionController::Base.helpers.number_to_currency(budget_data[new_budget_data_id]&.value, unit: "£")},
+               comment: budget_data[new_budget_data_id].comment}.compact_blank,
+        )
+    end
+  end
+
+
 
   # Calculate the total spent amount (ORDER_PLACED purchases only)
   # Delegates to BudgetFigures service

@@ -125,6 +125,9 @@ Rails.application.routes.draw do
     end
   end
 
+  resource :audit_trail, only: [] do
+  end
+
   # Accessibility statement (REQ-43)
   get 'accessibility', to: 'pages#accessibility'
 

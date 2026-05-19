@@ -33,7 +33,6 @@ module Project
     config.rack_cas.server_url = 'https://login.shef.ac.uk/cas' # replace with your server URL
     config.rack_cas.service = '/users/service' # If your user model isn't called User, change this
     config.load_defaults 8.0
-
     config.active_job.queue_adapter = :delayed_job
 
     # Handle invalid MIME types and URIs

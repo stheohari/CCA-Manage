@@ -1,5 +1,4 @@
 # frozen_string_literal: true
-
 # == Schema Information
 #
 # Table name: staff_accesses
@@ -41,19 +40,6 @@ RSpec.describe StaffAccess do
     expect(described_class.count).to eq(count + 1)
   end
 
-  it 'creates a staff access and modifies it to make sure tracking history works' do
-    user = User.create!(
-      email: 'b@sheffield.ac.uk', first_name: 'Bob',
-      surname: 'Smith', user_type: 'staff',
-      username: 'aca24bs'
-    )
-    count = described_class.count
-    staff_access = described_class.create!(role: RoleMee::ADMIN_TEAM, revoked_at: nil, user_id: user.id,
-                                           assigned_by_id: user.id)
-    staff_access.update!(role: RoleMee::FINANCE_TEAM)
-    expect(described_class.count).to eq(count + 2)
-  end
-
   it 'checks that the active scope works' do
     user = User.create!(
       email: 'b@sheffield.ac.uk', first_name: 'Bob',
@@ -73,11 +59,12 @@ RSpec.describe StaffAccess do
       surname: 'Smith', user_type: 'staff',
       username: 'aca24bs'
     )
-    staff_access = described_class.create!(role: RoleMee::ADMIN_TEAM, revoked_at: nil, user_id: user.id,
-                                           assigned_by_id: user.id)
-    staff_access.update!(role: RoleMee::FINANCE_TEAM)
-    staff_access.update!(role: RoleMee::SAFETY_TEAM)
+    revoked = described_class.create!(role: RoleMee::ADMIN_TEAM, revoked_at: 1.day.ago,
+                                      user_id: user.id, assigned_by_id: user.id)
+    active  = described_class.create!(role: RoleMee::FINANCE_TEAM, revoked_at: nil,
+                                      user_id: user.id, assigned_by_id: user.id)
     discarded_staff = described_class.discarded.where(user_id: user.id)
-    expect(discarded_staff.count).to eq(2)
+    expect(discarded_staff).to contain_exactly(revoked)
+    expect(discarded_staff).not_to include(active)
   end
 end

@@ -1,5 +1,13 @@
 # frozen_string_literal: true
-
+# Central user entity. All users authenticate via university SSO (MUSE/epiCAS).
+# Passwords are not stored, authentication is handled by the university.
+# User details (name, email) are populated from LDAP on first login.
+#
+# Users access the system through two role mechanisms:
+# - AcademicAccess: links a user to a CCA with a team role (student, lead, etc.)
+# - StaffAccess: grants MEE staff permissions (safety, finance, admin, etc.)
+#
+# See T05Permissions concern for role-checking methods.
 # == Schema Information
 #
 # Table name: users
@@ -26,20 +34,13 @@
 #  index_users_on_email     (email)
 #  index_users_on_username  (username) UNIQUE
 #
-
-# Central user entity. All users authenticate via university SSO (MUSE/epiCAS).
-# Passwords are not stored, authentication is handled by the university.
-# User details (name, email) are populated from LDAP on first login.
-#
-# Users access the system through two role mechanisms:
-# - AcademicAccess: links a user to a CCA with a team role (student, lead, etc.)
-# - StaffAccess: grants MEE staff permissions (safety, finance, admin, etc.)
-#
-# See T05Permissions concern for role-checking methods.
-
 class User < ApplicationRecord
   include EpiCas::DeviseHelper
   include T05Permissions
+
+  # Audit callbacks
+  after_create_commit :log_created
+  after_update_commit :log_updated
 
   # --- Associations ---
   has_many :staff_accesses, dependent: :restrict_with_error
@@ -100,6 +101,7 @@ class User < ApplicationRecord
   # any exist, so related records cannot be abandoned.
   def destroy
     raise_if_active_dependents!
+    log_destroyed
     update_columns(discarded_at: Time.current)
   end
 
@@ -107,6 +109,7 @@ class User < ApplicationRecord
   # standard destroy! contract still work; both soft delete.
   def destroy!
     raise_if_active_dependents!
+    log_destroyed
     update_columns(discarded_at: Time.current)
   end
 
@@ -310,4 +313,53 @@ class User < ApplicationRecord
   def unread_notifications
     user_notifications.active.includes(:notification)
   end
+
+  def log_created
+    AuditLog.create!(
+      occurred_at: Time.zone.now,
+      description: "User was created",
+      actor_name: "System",
+      actor_type: "SYSTEM",
+      actor_id: nil,
+      action: "CREATE",
+      importance: "LOW",
+      associated: {primary: {user: self.username}},
+      effects: {user: self.id},
+      data: {},
+    )
+  end
+
+  def log_destroyed
+    AuditLog.create!(
+      occurred_at: Time.zone.now,
+      description: "User was deleted",
+      actor_name: Current.user&.username || "System",
+      actor_type: Current.user&.staff_accesses&.first&.role || "SYSTEM",
+      actor_id: Current.user&.id,
+      action: "DELETE",
+      importance: "MEDIUM",
+      associated: {primary: {user: self.username}},
+      effects: {user: self.id},
+      data: {},
+      )
+  end
+
+  def log_updated
+    return unless saved_change_to_user_type?
+    old_type, new_type = saved_change_to_user_type
+    AuditLog.create!(
+      occurred_at: Time.zone.now,
+      description: "User's access type was changed",
+      actor_name: Current.user&.username || "System",
+      actor_type: Current.user&.active_staff_accesses&.first&.role || "SYSTEM",
+      actor_id: Current.user&.id,
+      action: "UPDATE",
+      importance: "MEDIUM",
+      associated: {primary: {user: self.username}},
+      effects: {user: self.id},
+      data: {user_type: {from: old_type, to: new_type}},
+      )
+  end
+
+
 end
