@@ -29,7 +29,7 @@ import "../scripts/audit_utils"
 
 // stimulus setup
 const application = Application.start()
-application.debug = false
+application.debug = true
 window.Stimulus = application
 
 import TimelineController from '../scripts/controllers/timeline_controller'

@@ -1,30 +1,38 @@
-import { Controller } from "@hotwired/stimulus"
+import {Controller} from "@hotwired/stimulus"
+import {jsonDataToChartFormat, jsonDataToNativeChartFormat, setChartByDateInput} from "../audit_utils";
 import SelectDragPlugin from "@01coder/chartjs-plugin-selectdrag";
-import {submitDateForm, dateToDateTimeLocal, dateTimeLocalToDate} from "../audit_utils";
 
 export default class extends Controller {
-    static values = { data: Array, dateBounds: Array }
+    static values = {
+        data: Array, dateBounds: Array,
+        selectionActive: {type: Boolean, default: false}
+    }
 
     connect() {
+
+
         const chart = Chartkick.charts["interactive-timeline"]
-        if (chart) {
-            const parsedDataValue = this.dataValue.map((values) => [new Date(values[0]), values[1]])
+        if (!chart) return
 
-            // const old = chart.data[0].data.map((values) => [dateTimeLocalToDate(values[0]), values[1]])
-            const old = chart.data[0].data
-            //diff them
-            if (this.arraysIdentical(old, parsedDataValue)) {
-                return;
-            }
-            //if we are actually going to set new data, clear the selection before otherwise
-            //the plugin cries about it
-            SelectDragPlugin.clearSelection(chart.getChartObject())
-            //reset the actual filter params to the original value to prevent a desync
-            submitDateForm(new Date(this.dateBoundsValue[0]), new Date(this.dateBoundsValue[1]))
-            chart.updateData(parsedDataValue)
 
+        const parsedDataValue = jsonDataToChartFormat(this.dataValue)
+
+        const old = chart.data[0].data
+        //diff them
+        if (this.arraysIdentical(old, parsedDataValue)) {
+            return;
         }
+
+        chart.getChartObject().data.datasets[0].data = jsonDataToNativeChartFormat(this.dataValue);
+        chart.getChartObject().update();
+        if (this.selectionActiveValue) {
+            setChartByDateInput()
+        }
+        //otherwise let it disappear
+
+
     }
+
     //diff 2 arrays where order does not matter
     arraysIdentical(arr1, arr2) {
         if (arr1.length !== arr2.length) return false;
@@ -40,5 +48,8 @@ export default class extends Controller {
             frequencyMap.set(key, count - 1);
         }
         return true;
+    }
+    handleSelectionComplete(event) {
+        this.selectionActiveValue = true;
     }
 }

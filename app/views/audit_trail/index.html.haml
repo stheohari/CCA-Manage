@@ -1,7 +1,7 @@
 .page-header-container
-  = render 'shared/page_header', title: 'Audit Trail', small_text: 'All information about the system'
+  = render 'shared/page_header', title: 'Audit Trail', small_text: 'A system-wide overview'
   -# timeline chart
-  .card.mb-2#timeline-container{data: {controller: "timeline"}}
+  .card.mb-2#timeline-container{data: {controller: "timeline", timeline_chart_updater_outlet:"#chart_updater_element", timeline_chart_data_value: @chart_data.to_json, timeline_date_bounds_value: @initial_timestamps.to_json, timeline_date_unit_value: @time_unit}}
     .card-body.d-flex.flex-row.w-100.justify-content-start
       .d-flex.flex-column{style: "width: 100%;"}
         .d-flex.flex-row.justify-content-between
@@ -23,19 +23,11 @@
             %input.small.rounded-2.border-2.border-black.border#audit-end-date-input{data: {action: "input->timeline#dateInputEvent"}, type: "datetime-local", name: "end-date", value: Time.now.strftime('%Y-%m-%dT%H:%M')}
 
         %div.border.border-black.border-2.rounded-2.center-child{style: "height: 8rem;"}
-          = line_chart @chart_data, id: "interactive-timeline", dataset: {tension: 0}, height: "100%", library: {borderSkipped: true,
-                                                   plugins: {selectdrag: {enabled: true, output: "value", highlight: true,
-                                                   colors: {selected: "#440099",
-                                                            unselected: "#a8a8a8",
-                                                            selection: "#e8eff6"}}},
-                                                   scales: {x: {suggestedMin: @initial_timestamps[0], suggestedMax: @initial_timestamps[1], type: 'time',
-                                                                time: {stepSize: 1, unit: @time_unit},
-                                                                ticks: {source: 'auto', autoSkip: true, maxRotation: 0, minRotation: 0, autoSkipPadding: 7},
-                                                                },
-                                                            y: {ticks: {display: false}, grace: "2%"}}}
+          -# created in js
+          #interactive-timeline.h-100
 
   -# and then the default stuff
-  = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'audit-index', extend_search: true
+  = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'audit-index'
   -# these 2 attach the timeline values to the existing search form
   -# fortunately does not need to be nested inside so no code mingling
   = hidden_field_tag "q[occurred_at_gteq]", params.dig(:q, :occurred_at_gteq), id: "timeline-start-date", form: "search-form"
@@ -47,7 +39,7 @@
 
 
   - if @logs.any?
-    .table-container{data: {controller: "chart-updater", chart_updater_data_value: @chart_data.to_json, chart_updater_date_bounds_value: @initial_timestamps.to_json}}
+    .table-container#chart-updater-element{data: {controller: "chart-updater", action: "timeline-selection-complete@window->chart-updater#handleSelectionComplete", chart_updater_data_value: @chart_data.to_json, chart_updater_date_bounds_value: @initial_timestamps.to_json}}
       %table.table.audit-table
         %thead
           %tr
@@ -116,35 +108,33 @@
               -# =======
               -# DETAILS
               -# =======
-              %td.align-middle
-                .d-flex.w-100.flex-row.justify-content-center
-                  = bootstrap_icon "three-dots", style: "width: 20px; height: 20px; color: var(--UOS-purple);"
-                -# - if log.data.empty?
-                -#   &mdash;
-                -# - log.data.each_pair do |key, value|
-                -#   -# COMMENT
-                -#   - if key == "comment"
-                -#     .fst-italic.small.text-body= "\"#{truncate(value, length: 40)}\""
-                -#     - next
-                -#   -# CHANGES
-                -#   .d-flex.flex-column
-                -#     .d-flex.flex-row.align-items-center
-                -#       .pe-2= humanise_effect(key)
-                -#       %button.pt-1.pb-1.border-0.d-flex.flex-row.align-items-center.expand-changes-btn.collapsed.rounded-1{style: "background-color: #FFFFFF00;",
-                -#        data: {bs_toggle: "collapse", bs_target: "#collapsible-changes-#{index}"}, aria: {expanded: false, controls: "collapsible-changes-#{index}"}}
-                -#         = bootstrap_icon 'chevron-right', style: "width: 20px; height: 20px;", class: "collapse-icon"
-                -#         .text-secondary.ms-1{style: "font-size: 0.75rem;"} View changes
-                -#     -# COLLAPSIBLE CHANGES
-                -#     .collapse{id: "collapsible-changes-#{index}"}
-                -#       .d-flex.flex-column.gap-2.mt-1
-                -#         - if value.has_key?("from") and value["from"].present?
-                -#           %div.flex-row.d-flex.align-items-start
-                -#             .small.ms-2{style: "color: #3b4045"} From:
-                -#             .small.ms-1.text-body.rounded-1.pt-0.pb-0.bg-danger.bg-opacity-25{style: "padding: 0.25rem;"}= value["from"]
-                -#         - if value.has_key?("to") and value["to"].present?
-                -#           %div.flex-row.d-flex.align-items-start{style: "width: fit-content;"}
-                -#             .small.ms-2{style: "color: #3b4045"} To:
-                -#             .small.ms-1.text-body.rounded-1.pt-0.pb-0.bg-success.bg-opacity-25{style: "padding: 0.25rem;"}= value["to"]
+              %td.align-middle.position-relative
+                - if log.data.empty?
+                  .w-100.d-flex.justify-content-center.text-danger.fw-bold{style: "cursor: pointer;"}
+                    &mdash;
+                - else
+                  %button.custom-hover-button.border-0.d-flex.w-100.flex-row.justify-content-center{style: "background-color: #00000000;", tabindex: "0"}
+                    = bootstrap_icon "three-dots", style: "width: 20px; height: 20px; color: var(--UOS-purple);"
+                  .custom-floating-box.position-absolute.bg-light.border-secondary-subtle.border-1.border.rounded.shadow-lg.p-3.z-3
+                    %h5.fs-6.fw-bold Details
+                    - log.data.each_pair do |key, value|
+                      -# COMMENT
+                      - if key == "comment"
+                        .fst-italic.text-body= "\"#{value}\""
+                        - next
+                      -# CHANGES
+                      .d-flex.flex-column
+                        .d-flex.flex-row.align-items-center
+                          .pe-2= humanise_effect(key)
+                        .d-flex.flex-column.gap-2.mt-1
+                          - if value.has_key?("from") and value["from"].present?
+                            %div.flex-row.d-flex.align-items-start
+                              .small.ms-2.flex-shrink-0{style: "color: #3b4045; width: 2.5rem;"} From:
+                              .small.ms-1.text-body.rounded-1.pt-0.pb-0.bg-danger.bg-opacity-25{style: "padding: 0.35rem;"}= value["from"]
+                          - if value.has_key?("to") and value["to"].present?
+                            %div.flex-row.d-flex.align-items-start{style: "width: fit-content;"}
+                              .small.ms-2.flex-shrink-0{style: "color: #3b4045; width: 2.5rem;"} To:
+                              .small.ms-1.text-body.rounded-1.pt-0.pb-0.bg-success.bg-opacity-25{style: "padding: 0.35rem;"}= value["to"]
               -# =====
               -# TRACE
               -# =====

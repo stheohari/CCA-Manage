@@ -1,8 +1,25 @@
 
+.custom-floating-box {
+  display: none;
+  top: 50%;
+  left: 50%;
+  transform: translateX(-110%) translateY(-50%);
+  max-width: 450px;
+  min-width: 150px;
+  margin-bottom: 8px;
+  width: max-content;
+}
+tr:nth-last-child(-n+2) .custom-floating-box {
+  top: auto;
+  bottom: 0;
+  transform: translateX(-110%);
+}
 
-//.audit-table td:nth-last-child(2), th:nth-last-child(2) {
-//  border: none !important;
-//}
+.custom-hover-button:hover + .custom-floating-box,
+.custom-hover-button:focus-within + .custom-floating-box {
+  display: block;
+}
+
 .audit-table td, th {
   border: none !important;
 }

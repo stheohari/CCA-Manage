@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import {Chart} from "chart.js";
 import SelectDragPlugin from "@01coder/chartjs-plugin-selectdrag";
-import {submitDateForm, dateToDateTimeLocal, dateTimeLocalToDate} from "../audit_utils";
+import {submitDateForm, dateToDateTimeLocal, dateTimeLocalToDate, jsonDataToChartFormat, setSelection} from "../audit_utils";
 
 Chart.register(SelectDragPlugin)
 Chartkick.config.autoDestroy = false;
@@ -24,11 +24,12 @@ Chart.register(AttachDragCallbackPlugin)
 let onSelectCompleteCallback = (event) => {
     const startDate = new Date(event.range[0]);
     const endDate = new Date(event.range[1]);
-
+    const customEvent = new CustomEvent("timeline-selection-complete");
     // set inputs when the values change
     document.getElementById("audit-start-date-input").value = dateToDateTimeLocal(startDate)
     document.getElementById("audit-end-date-input").value = dateToDateTimeLocal(endDate)
     submitDateForm(startDate, endDate)
+    window.dispatchEvent(customEvent)
 };
 
 
@@ -39,12 +40,28 @@ let onSelectCompleteCallback = (event) => {
 // The actual controller
 
 export default class extends Controller {
-    static values = { data: Object }
+    static values = { data: Object, chartData: Array, dateBounds: Array, dateUnit: String }
+    static outlets = [ "chart-updater" ]
+    chart = null
+    // The chart has to be programmatically created due to various turbo race conditions
+    connect() {
+        this.chart = new Chartkick.LineChart("interactive-timeline", jsonDataToChartFormat(this.chartDataValue), {
+            height: "100%", dataset: {tension: 0},
+            library: {
+                borderSkipped: true,
+                plugins: {selectdrag: {enabled: true, output: "value", highlight: true}},
+                scales: {x: {suggestedMin: new Date(this.dateBoundsValue[0]), suggestedMax: new Date(this.dateBoundsValue[0]),
+                             type: "time", time: {stepSize: 1, unit: this.dateUnitValue},
+                             ticks: {source: "auto", autoSkip: true,
+                                     maxRotation: 0, minRotation: 0, autoSkipPadding: 7}},
+                        y: {ticks: {display: false}, grace: "2%"}},
+            }
+        })
 
+    }
 
     disconnect() {
-        const chart = Chartkick.charts["interactive-timeline"]
-        if (chart) chart.destroy()
+        this.chart.destroy()
     }
 
     dateInputEvent(event) {
@@ -56,7 +73,7 @@ export default class extends Controller {
         if (startDate >= endDate) return;
 
         submitDateForm(startDate, endDate)
-        this.setSelection(startDate, endDate)
+        setSelection(startDate, endDate)
     }
 
     presetClickHandler(event) {
@@ -68,6 +85,10 @@ export default class extends Controller {
             this.clearSelection();
             startInput.value = dataset.initialStart
             endInput.value = dataset.initialEnd
+            // explicitly disable the the active selection tracking boolean
+            if (this.hasChartUpdaterOutlet) {
+                this.chartUpdaterOutlet.selectionActiveValue = false;
+            }
             submitDateForm(dateTimeLocalToDate(dataset.initialStart), dateTimeLocalToDate(dataset.initialEnd))
             return;
         }
@@ -89,14 +110,10 @@ export default class extends Controller {
             endDate = dateTimeLocalToDate(endInput.value)
         }
 
-        this.setSelection(startDate, endDate)
+        setSelection(startDate, endDate)
         submitDateForm(startDate, endDate)
     }
 
-    setSelection(start, end) {
-        const chart = Chartkick.charts["interactive-timeline"]?.getChartObject()
-        if (chart) SelectDragPlugin.setSelection(chart, [start.getTime(), end.getTime()])
-    }
 
     clearSelection() {
         const chart = Chartkick.charts["interactive-timeline"]?.getChartObject()

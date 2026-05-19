@@ -1,4 +1,5 @@
 import {Controller} from "@hotwired/stimulus";
+import SelectDragPlugin from "@01coder/chartjs-plugin-selectdrag";
 
 
 export function submitDateForm(startDate, endDate) {
@@ -15,7 +16,7 @@ export function dateToDateTimeLocal(date) {
     // https://stackoverflow.com/a/61082536
     let newDate = new Date(date.getTime())
     newDate.setMinutes(newDate.getMinutes() - newDate.getTimezoneOffset());
-    return newDate.toISOString().slice(0,16)
+    return newDate.toISOString().slice(0, 16)
 }
 
 export function dateTimeLocalToDate(input) {
@@ -49,6 +50,7 @@ document.addEventListener("turbo:load", () => {
     //a touch contrived but this is the only way for it to work with the existing filter code
     const filters = document.querySelectorAll(".audit-filters .filter-badge")
     filters.forEach((filter) => {
+        console.log("Adding Filter")
         const attribute = filter.dataset.filterAttribute
         const value = filter.dataset.filterValue
         if (!attribute || !value) {
@@ -60,3 +62,26 @@ document.addEventListener("turbo:load", () => {
     })
 
 })
+
+export function jsonDataToChartFormat(data) {
+    return data.map((values) => [new Date(values[0]), values[1]])
+}
+export function jsonDataToNativeChartFormat(data) {
+    // we have to sort it as well as chartjs does not do that for you
+    return data.map((values) => {return {x: new Date(values[0]), y: values[1]}}).sort((a, b) => a.x - b.x)
+}
+
+export function setSelection(start, end) {
+    const chart = Chartkick.charts["interactive-timeline"]?.getChartObject()
+    if (chart) SelectDragPlugin.setSelection(chart, [start.getTime(), end.getTime()])
+}
+
+export function setChartByDateInput() {
+    let startString = document.getElementById("audit-start-date-input").value
+    let endString = document.getElementById("audit-end-date-input").value
+    let startDate = dateTimeLocalToDate(startString)
+    let endDate = dateTimeLocalToDate(endString)
+    if (startDate >= endDate) return;
+    setSelection(startDate, endDate)
+
+}

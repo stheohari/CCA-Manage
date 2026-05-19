@@ -115,3 +115,4 @@ class AuditTrailController < ApplicationController
   end
 
 end
+
