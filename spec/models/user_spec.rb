@@ -207,6 +207,13 @@ RSpec.describe User do
       expect { u.destroy! }.not_to change(described_class.unscoped, :count)
       expect(u.reload.discarded_at).to be_present
     end
+
+    it 'a discarded user cannot authenticate' do
+      user = create(:user)
+      expect(user.active_for_authentication?).to be true
+      user.destroy!
+      expect(user.reload.active_for_authentication?).to be false
+    end
   end
 
   describe '#destroy honours restrict_with_error' do
