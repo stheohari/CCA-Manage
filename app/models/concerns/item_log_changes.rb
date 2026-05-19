@@ -1,5 +1,16 @@
 # frozen_string_literal: true
 
+# Adds add/remove audit entries to the Item model.
+# Whenever an item is created or destroyed, writes an ItemLog row with
+# field_changed set to 'item_added' or 'item_removed'.
+#
+# Pairs with the LogChanges concern, which handles field-level updates.
+# Items created as part of the original purchase submission skip the
+# 'item_added' log to avoid noise: set `is_original_purchase = true`
+# on the item before saving.
+#
+# @note Set `log_creator_id` on the item before saving so the audit
+#   entry records who triggered it.
 module ItemLogChanges
   extend ActiveSupport::Concern
 

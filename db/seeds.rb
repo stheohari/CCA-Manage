@@ -43,34 +43,34 @@ end
 # ==========================================================================
 puts '[1/13] real team users...'
 
-james = User.find_or_create_by!(username: 'el1jss') do |u|
-  u.first_name = 'James'; u.surname = 'Screaton'
-  u.email = 'j.screaton@sheffield.ac.uk'; u.user_type = UserType::STAFF
-end
-conrad = User.find_or_create_by!(username: 'aca24cr') do |u|
-  u.first_name = 'Conrad'; u.surname = 'Robinson'
-  u.email = 'crobinson6@sheffield.ac.uk'; u.user_type = UserType::STAFF
-end
-saul = User.find_or_create_by!(username: 'ace23st') do |u|
-  u.first_name = 'Saul'; u.surname = 'Theohari'
-  u.email = 'stheohari@sheffield.ac.uk'; u.user_type = UserType::ACADEMIC
-end
-estella = User.find_or_create_by!(username: 'acb23ep') do |u|
-  u.first_name = 'Estella'; u.surname = 'Perkons'
-  u.email = 'eperkons1@sheffield.ac.uk'; u.user_type = UserType::STAFF
-end
-anna = User.find_or_create_by!(username: 'acd24ap') do |u|
-  u.first_name = 'Anna'; u.surname = 'Pakhaliuk'
-  u.email = 'apakhaliuk1@sheffield.ac.uk'; u.user_type = UserType::ACADEMIC
-end
-owen = User.find_or_create_by!(username: 'acb23ob') do |u|
-  u.first_name = 'Owen'; u.surname = 'Brooks'
-  u.email = 'obrooks1@sheffield.ac.uk'; u.user_type = UserType::NONE
-end
-harry = User.find_or_create_by!(username: 'aca24hej') do |u|
-  u.first_name = 'Harry'; u.surname = 'James'
-  u.email = 'hejames2006@sheffield.ac.uk'; u.user_type = UserType::STAFF
-end
+  james = User.find_or_create_by!(username: 'el1jss') do |u|
+    u.first_name = 'James'; u.surname = 'Screaton'
+    u.email = 'j.screaton@sheffield.ac.uk'; u.user_type = UserType::STAFF
+  end
+  conrad = User.find_or_create_by!(username: 'aca24cr') do |u|
+    u.first_name = 'Conrad'; u.surname = 'Robinson'
+    u.email = 'crobinson6@sheffield.ac.uk'; u.user_type = UserType::STAFF
+  end
+  saul = User.find_or_create_by!(username: 'ace23st') do |u|
+    u.first_name = 'Saul'; u.surname = 'Theohari'
+    u.email = 'stheohari@sheffield.ac.uk'; u.user_type = UserType::ACADEMIC
+  end
+  estella = User.find_or_create_by!(username: 'acb23ep') do |u|
+    u.first_name = 'Estella'; u.surname = 'Perkons'
+    u.email = 'eperkons1@sheffield.ac.uk'; u.user_type = UserType::STAFF
+  end
+  anna = User.find_or_create_by!(username: 'acd24ap') do |u|
+    u.first_name = 'Anna'; u.surname = 'Pakhaliuk'
+    u.email = 'apakhaliuk1@sheffield.ac.uk'; u.user_type = UserType::ACADEMIC
+  end
+  owen = User.find_or_create_by!(username: 'acb23ob') do |u|
+    u.first_name = 'Owen'; u.surname = 'Brooks'
+    u.email = 'obrooks1@sheffield.ac.uk'; u.user_type = UserType::STAFF
+  end
+  harry = User.find_or_create_by!(username: 'aca24hej') do |u|
+    u.first_name = 'Harry'; u.surname = 'James'
+    u.email = 'hejames2006@sheffield.ac.uk'; u.user_type = UserType::STAFF
+  end
 
 # ==========================================================================
 # Section 2: Demo character users
@@ -175,24 +175,26 @@ end
 # ==========================================================================
 puts '[3/13] staff access...'
 
-staff_assignments = [
-  [george.id, RoleMee::FINANCE_COORDINATOR],
-  [bob.id, RoleMee::FINANCE_TEAM],
-  [harry.id, RoleMee::SAFETY_COORDINATOR],
-  [frank.id, RoleMee::SAFETY_TEAM],
-  [david.id, RoleMee::ADMIN_TEAM],
-  [isobel.id, RoleMee::READ_ONLY_REVIEWER],
-  [jordan.id, RoleMee::CCA_TECHNICIAN],
-  [estella.id, RoleMee::ADMIN_TEAM],
-  [james.id, RoleMee::FINANCE_TEAM],
-  [conrad.id, RoleMee::FINANCE_TEAM],
-  [anna.id,    RoleMee::SAFETY_COORDINATOR]
-]
-staff_assignments.each do |user_id, role|
-  StaffAccess.find_or_create_by!(user_id: user_id, role: role) do |sa|
-    sa.assigned_by_id = david.id
+  staff_assignments = [
+    [george.id,  RoleMee::FINANCE_COORDINATOR],
+    [bob.id,     RoleMee::FINANCE_TEAM],
+    [harry.id,   RoleMee::SAFETY_COORDINATOR],
+    [frank.id,   RoleMee::SAFETY_TEAM],
+    [david.id,   RoleMee::ADMIN_TEAM],
+    [isobel.id,  RoleMee::READ_ONLY_REVIEWER],
+    [jordan.id,  RoleMee::CCA_TECHNICIAN],
+    [anna.id,    RoleMee::SAFETY_COORDINATOR],
+    [estella.id, RoleMee::ADMIN_TEAM],
+    [james.id,   RoleMee::FINANCE_TEAM],
+    [conrad.id,  RoleMee::FINANCE_TEAM],
+    [saul.id,    RoleMee::FINANCE_COORDINATOR],
+    [owen.id,    RoleMee::READ_ONLY_REVIEWER]
+  ]
+  staff_assignments.each do |user_id, role|
+    StaffAccess.find_or_create_by!(user_id: user_id, role: role) do |sa|
+      sa.assigned_by_id = david.id
+    end
   end
-end
 
 # ==========================================================================
 # Section 4: Training modules
@@ -418,8 +420,7 @@ filament_uk = Supplier.find_by!(supplier_code: '3DP-2400')
 tektronix = Supplier.find_by!(supplier_code: 'TEK-1000')
 
 # bulk import the engineering_suppliers.csv as background search filler
-# TODO remove the 'a'
-csv_path = 'engineering_suppliers.csva'
+csv_path = 'engineering_suppliers.csv'
 if File.exist?(csv_path) && Supplier.count < 1000
   puts '[10/13] bulk-loading engineering_suppliers.csv...'
   start_time = Time.current

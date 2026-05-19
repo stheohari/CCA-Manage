@@ -1,5 +1,12 @@
 # frozen_string_literal: true
 
+# Helpers for the shared filter/sort/search partials used on
+# every paginated index page (suppliers, items, purchases,
+# users, manage CCAs, assigned trainings).
+#
+# Keeps the Ransack query string consistent across sort clicks,
+# filter changes, and search submissions so a user does not
+# lose their filters when they change the sort.
 module FilterPartialHelper
   # helper to reduce length of code + redundant code
   def get_active_sort_key(q_s)

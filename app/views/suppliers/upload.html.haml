@@ -25,10 +25,10 @@
                   hint: 'Expected CSV headers: supplier_name, supplier_code, trusted',
                   input_html: { accept: 'text/csv', class: 'form-control mt-2' }
               
-              #progress-container.d-none.mt-4
+              #progress-container.d-none.mt-4{ role: 'status', aria: { live: 'polite' } }
                 %span.small.text-primary.fw-bold.mb-2
                   Please wait, processing file...
-                .progress{ style: "height: 10px;" }
+                .progress{ style: "height: 10px;", aria: { hidden: 'true' } }
                   .progress-bar.progress-bar-striped.progress-bar-animated{ role: 'progressbar', style: 'width: 100%' }
 
             .modal-footer.d-flex.justify-content-between

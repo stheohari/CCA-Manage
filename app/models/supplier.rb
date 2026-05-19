@@ -55,6 +55,13 @@ class Supplier < ApplicationRecord
     end
   end
 
+  # Looks up active supplier by prefix of supplier_name or supplier_code.
+  # Powers the autocomplete on the purchase form (REQ-10).
+  # Limited to `rows` results; sanitises the input first.
+  #
+  # @param name [String] the user's typed search prefix
+  # @param rows [Integer] how many results to return
+  # @return [ActiveRecord::Relation<Supplier>] matching active suppliers
   def self.search_name(name, rows)
     safe_name = sanitize_sql_like(name.to_s.strip)
     return [] if safe_name.blank?
@@ -68,6 +75,11 @@ class Supplier < ApplicationRecord
       .limit(rows)
   end
 
+  # The most recently updated purchase that used this supplier (REQ-10D).
+  # Shown on the supplier detail view to indicate recency of use.
+  # Returns nil if no purchase has ever used this supplier.
+  #
+  # @return [Purchase, nil] the most recent purchase, or nil
   def last_used
     purchases.order(updated_at: :desc).first
   end

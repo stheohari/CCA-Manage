@@ -1,3 +1,12 @@
+- if can?(:export, Item)
+  - content_for :extra_icons do
+    = link_to items_path(format: :xlsx), data: { turbo_frame: 'remote_modal' }, id: 'export-btn',
+    class: 'sliding-container' do
+      .icon-btn
+        = bootstrap_icon 'download'
+      .span-container
+        %span Export
+
 .page-header-container
   = render 'shared/page_header', title: 'Global CCA Purchases', small_text: 'Showing items successfully purchased by all (anonymous) CCAs.'
   = render 'shared/page_filter_bar', q: @q, searches: @searches, filters: @filters, sorts: @sorts, frame: 'items-table'
@@ -14,21 +23,21 @@
       %table.table
         %thead
           %tr
-            %th
+            %th(scope="col")
               Description
-            %th
+            %th(scope="col")
               Code
-            %th
+            %th(scope="col")
               Categories
-            %th
+            %th(scope="col")
               Unit Cost
-            %th
+            %th(scope="col")
               .d-flex.gap-2
                 Supplier
                 = render 'shared/tooltip_table_header', text: 'Trusted suppliers are in green, and non-trusted suppliers are in grey.'
             -# %th
             -#   Purchased By
-            %th
+            %th(scope="col")
               Link
         %tbody
           - @items.each do |item|
@@ -40,30 +49,30 @@
               %td
                 = item.product_code
               %td
-                - item.active_item_categories.reject { |c| item.custom_category.present? && c.category == Category::OTHER }.each do |c|
+                - item.active_item_categories.select(&:predefined?).each do |c|
                   %span.badge.text-bg-secondary
-                    = Category.humanise(c.category)
-                - if item.custom_category.present?
-                  %span.badge.text-bg-secondary
-                    = item.custom_category
+                    = c.display_name
+                - item.active_item_categories.select(&:custom?).each do |c|
+                  %span.badge.category-custom
+                    = c.display_name
               %td
                 = format_value_as_gbp(item.unit_cost)
               %td
                 - if supplier.trusted
                   %span.badge.bg-success
-                    = bootstrap_icon 'check-lg', style: 'width: 1rem; height: 1rem;'
+                    = decorative_icon 'check-lg', style: 'width: 1rem; height: 1rem;'
                     = supplier.supplier_name
                 - else
                   %span.badge.bg-secondary
-                    = bootstrap_icon 'x-circle-fill'
+                    = decorative_icon 'x-circle-fill'
                     = supplier.supplier_name
               -# %td
               -#   = bootstrap_icon (supplier.trusted ? 'check' : 'x'), class: 'table-icon'
               -# %td
               -#   = purchase.cca.title
               %td.min-last
-                = link_to item.product_url, target: '_blank', class: 'table-link', rel: 'noopener' do
-                  = bootstrap_icon 'link', class: 'table-icon'
+                = link_to item.product_url, target: '_blank', class: 'table-link', rel: 'noopener', aria: { label: "Open product listing for #{item.description} (opens in new tab)" } do
+                  = decorative_icon 'link', class: 'table-icon'
 
     = render 'shared/pagy_nav'
 

@@ -1,3 +1,11 @@
+- content_for :extra_icons do
+  = link_to global_manager_dashboard_index_path(format: :xlsx), data: { turbo_frame: 'remote_modal' }, id: 'export-btn',
+  class: 'sliding-container' do
+    .icon-btn
+      = bootstrap_icon 'download'
+    .span-container
+      %span Export
+
 .page-header-container
   = render 'shared/page_header', title: "Welcome back, #{current_user.first_name}.",
       small_text: 'Cross-CCA summary of budgets, requests, and spend across all CCAs.'
@@ -48,19 +56,19 @@
       .card-body
         .row.g-3.text-center
           .col-6.col-lg-3
-            .h4.fw-bold.mb-0
+            .h4.fw-bold.mb-0{ aria: { label: "#{@widgets[:pending_count]} in progress" } }
               = @widgets[:pending_count]
-            %small.text-muted In Progress
+            %small.text-muted{ aria: { hidden: 'true' } } In Progress
           .col-6.col-lg-3
-            .h4.fw-bold.mb-0
+            .h4.fw-bold.mb-0{ aria: { label: "#{@widgets[:ordered_count]} ordered" } }
               = @widgets[:ordered_count]
-            %small.text-muted Ordered
+            %small.text-muted{ aria: { hidden: 'true' } } Ordered
           .col-6.col-lg-3
-            .h4.fw-bold.mb-0
+            .h4.fw-bold.mb-0{ aria: { label: "#{@widgets[:declined_count]} declined" } }
               = @widgets[:declined_count]
-            %small.text-muted Declined
+            %small.text-muted{ aria: { hidden: 'true' } } Declined
           .col-6.col-lg-3
-            .h4.fw-bold.mb-0
+            .h4.fw-bold.mb-0{ aria: { label: "#{@widgets[:withdrawn_count]} withdrawn" } }
               = @widgets[:withdrawn_count]
-            %small.text-muted Withdrawn
+            %small.text-muted{ aria: { hidden: 'true' } } Withdrawn
             

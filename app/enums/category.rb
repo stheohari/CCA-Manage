@@ -10,8 +10,7 @@ class Category
     MECHANICAL = 'mechanical',
     SOFTWARE = 'software',
     SYSTEM = 'system',
-    WIRING = 'wiring',   
-    OTHER = 'other'
+    WIRING = 'wiring'
   ].freeze
 
   def self.all
@@ -51,10 +50,8 @@ class Category
       'Circuits'
     when 'software'
       'Software'
-    when 'other'
-      'Other'
     else
-      raise(ArgumentError, "Invalid value for humanisation: #{value}")
+      value.to_s.gsub(/\W/, '').squish.strip.titleize
     end
   end
 end

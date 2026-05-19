@@ -1,9 +1,28 @@
 # frozen_string_literal: true
 
+# Renders the role appropriate landing page after sign in.
+#
+# `#academic` shows the student or academic lead dashboard with their
+# own purchases, the CCA activity feed, training status, and quick
+# links.
+#
+# `#staff` renders the safety, finance, technician, or sysadmin
+# dashboard with role specific stat tiles, pending request lists, and
+# budget warnings.
+#
+# `#none` is the fallback for authenticated users who do not have a
+# role yet. They only see the global purchases page.
+#
+# The home route dispatches to one of these three based on the user's
+# `user_type`.
 class DashboardController < ApplicationController
 
   include CcaActivityHelper
 
+  # GET /dashboard/academic. Redirects users who are not academics, or
+  # academics with no CCA membership, to the appropriate fallback.
+  # Otherwise loads the academic dashboard data via
+  # `init_academic_dashboard_data`.
   def academic
     unless current_user.user_type == 'academic'
       redirect_to root_path
@@ -25,6 +44,9 @@ class DashboardController < ApplicationController
     init_academic_dashboard_data
   end
 
+  # GET /dashboard/staff. Loads role specific tiles, pending request
+  # queues, budget warnings, and the recent staff activity feed. The
+  # tiles a user sees depend on which staff roles they hold.
   def staff
     authorize! :read, :analytics_dashboard
 
@@ -44,10 +66,23 @@ class DashboardController < ApplicationController
   end
 
   def global_manager
-    authorize! :read, :global_manager_dashboard
-    @widgets = init_global_manager_widgets
+    respond_to do |format|
+      format.html {
+        authorize! :read, :global_manager_dashboard
+        @widgets = init_global_manager_widgets
+      }
+      format.xlsx {
+        authorize! :export, :global_manager_report
+        response.headers[
+          'Content-Disposition'
+        ] = 'attachment; filename=manager_report.xlsx'
+      }
+    end
   end
 
+  # GET /dashboard/none. Catch all for users with no assigned role.
+  # Renders a minimal page with a global purchases link and a
+  # "contact a sysadmin" message.
   def none
     return if current_user.user_type == 'none' || @user_cca.nil? || current_user.academic_accesses.none?
 
@@ -260,7 +295,11 @@ class DashboardController < ApplicationController
                            .group(:stage)
                            .count
 
-    pending_count   = ApprovalStep.pending.joins(:purchase).where(id: Purchase.select(:approval_step_id)).count
+    pending_count   = ApprovalStep.pending
+                                   .where.not(stage: Stage::ORDER_PLACED)
+                                   .joins(:purchase)
+                                   .where(id: Purchase.select(:approval_step_id))
+                                   .count
     declined_count  = ApprovalStep.joins(:purchase).where(id: Purchase.select(:approval_step_id), reviewer_action: ReviewerAction::DECLINE).count
     withdrawn_count = ApprovalStep.joins(:purchase).where(id: Purchase.select(:approval_step_id), reviewer_action: ReviewerAction::WITHDRAW).count
     ordered_count   = by_stage[Stage::ORDER_PLACED] || 0
@@ -298,45 +337,35 @@ class DashboardController < ApplicationController
     }
   end
 
-  # Flags CCAs whose in-flight purchase value is approaching their total allocated budget.
+  # Flags CCAs whose in-progress purchase value is approaching their total budget.
   #
-  # Two figures are compared per CCA:
-  #   * budget_total - the CCA's total allocated budget (sum of all active budget rows).
-  #   * open_total   - the value of purchases currently in flight: submitted but not yet
-  #                    placed, declined, or withdrawn (uses ApprovalStep.open_request).
-  #                    Computed from items as quantity * unit_cost * VAT factor.
+  # Uses the REQ-29 figures on Budget:
+  #   * budget_total - sum of each active budget's current_value for the CCA.
+  #   * open_total   - sum of each active budget's committed + pending amounts
+  #                    (in progress: not yet placed, declined, or withdrawn).
   #
-  # Returns the top limit CCAs whose open_total / budget_total is >= `threshold`,
-  # sorted by ratio descending.
-  #
-  # TODO: replace with REQ-29's committed / pending / spent figures once those are
-  # computed on Budget directly.
+  # Returns the top `limit` CCAs whose open_total / budget_total >= `threshold`,
+  # sorted by ratio descending. Shape: { cca:, budget_total:, open_total:, ratio: }.
   def compute_budget_warnings(threshold: 0.8, limit: 5)
-    budget_totals = Budget.active
-                          .joins('INNER JOIN budget_data ON budget_data.id = budgets.budget_data_id')
-                          .group(:cca_id)
-                          .sum('budget_data.value')
+    active_budgets = Budget.active.includes(:budget_data)
+    cca_lookup = Cca.active.where(id: active_budgets.map(&:cca_id).uniq).index_by(&:id)
 
-    open_totals = Purchase.joins(:items, :current_step)
-                          .merge(ApprovalStep.open_request)
-                          .where(items: { discarded_at: nil })
-                          .group(:cca_id)
-                          .sum(<<-SQL.squish)
-                            items.quantity * items.unit_cost *
-                            CASE WHEN items.vat_included THEN 1.0 ELSE 1.2 END
-                          SQL
+    totals = Hash.new { |h, k| h[k] = { budget_total: BigDecimal('0'), open_total: BigDecimal('0') } }
+    active_budgets.each do |budget|
+      next unless cca_lookup.key?(budget.cca_id)
 
-    cca_lookup = Cca.active.where(id: budget_totals.keys).index_by(&:id)
+      totals[budget.cca_id][:budget_total] += budget.current_value
+      totals[budget.cca_id][:open_total]   += budget.committed_amount + budget.pending_amount
+    end
 
-    budget_totals.filter_map { |cca_id, budget_total|
+    totals.filter_map { |cca_id, figures|
+      budget_total = figures[:budget_total]
       next if budget_total.to_d.zero?
-      next unless (cca = cca_lookup[cca_id])
 
-      open_total = open_totals[cca_id] || 0
-      ratio = open_total.to_d / budget_total.to_d
+      ratio = figures[:open_total].to_d / budget_total.to_d
       next if ratio < threshold
 
-      { cca: cca, budget_total: budget_total, open_total: open_total, ratio: ratio }
+      { cca: cca_lookup[cca_id], budget_total: budget_total, open_total: figures[:open_total], ratio: ratio }
     }.sort_by { |w| -w[:ratio] }.first(limit)
   end
 

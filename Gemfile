@@ -64,6 +64,10 @@ gem 'activerecord-import'
 # Pinning to the 1.15 line which is pure Ruby and works on 3.4.
 gem 'smarter_csv', '~> 1.15.0'
 
+# Excel Export
+gem 'caxlsx'
+gem 'caxlsx_rails'
+
 # Excel Import
 gem 'roo', '~> 3.0.0'
 
@@ -124,6 +128,7 @@ group :development do
 end
 
 group :test do
+  gem 'axe-core-rspec'
   gem 'capybara'
   gem 'capybara-lockstep'
   gem 'database_cleaner'

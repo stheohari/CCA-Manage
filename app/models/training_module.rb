@@ -56,10 +56,18 @@ class TrainingModule < ApplicationRecord
     %w[description title training_type created_at updated_at created_date total_trained]
   end
 
+  # Count of users who have actually completed this training.
+  # Used on the training module show page and the staff dashboard.
+  #
+  # @return [Integer]
   def total_trained
     assigned_trainings.active.completed.count
   end
 
+  # The most recently completed assignment of this training.
+  # Used to indicate when the training was last marked off.
+  #
+  # @return [AssignedTraining, nil]
   def last_used
     assigned_trainings.active.completed.order(updated_at: :desc).first
   end

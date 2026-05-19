@@ -1,5 +1,18 @@
 # frozen_string_literal: true
 
+# Base controller for the whole app. Every other controller inherits from
+# this, so anything set up here applies everywhere.
+#
+# It handles:
+#   * Session based SSO authentication via the epiCAS gem
+#   * Loading the currently selected CCA into @user_cca
+#   * Cache busting headers so sensitive data is not stored client side
+#   * A central rescue for CanCan::AccessDenied so users see a friendly
+#     "not authorised" flash instead of a raw 500
+#
+# It also defines the shared list/search/sort/filter helpers that the
+# manage page controllers (users, suppliers, manage CCAs, assigned
+# trainings) use for their Ransack backed pages.
 class ApplicationController < ActionController::Base
   include Pagy::Method
 
@@ -31,6 +44,11 @@ class ApplicationController < ActionController::Base
 
   helper_method :current_unread_notification_count
 
+  # Counts the user's active (unread) notifications. Cached for the request
+  # so the layout can call it without firing a fresh query each time.
+  # Returns 0 when no one is signed in.
+  #
+  # @return [Integer] number of unread notifications
   def current_unread_notification_count
     return 0 unless user_signed_in?
 
@@ -46,7 +64,10 @@ class ApplicationController < ActionController::Base
     response.headers['Expires'] = '-1'
   end
 
-  # used by academic users
+  # Loads the user's currently selected CCA into @user_cca. Picks from the
+  # session first so the choice survives page changes, then falls back to
+  # their first academic access if no session value is set. Staff users
+  # and users with no CCAs end up with @user_cca = nil.
   def set_user_cca
     if current_user&.user_type == UserType::ACADEMIC && 
       current_user.ccas.present? && current_user.academic_accesses.present?
@@ -69,7 +90,12 @@ class ApplicationController < ActionController::Base
     redirect_back_or_to("/404")
   end
   
-  # sorts out issue with multiple search bars on a page (tabs) + reworked search bar
+  # Builds the Ransack query hash for a page that has tabs (and so might
+  # have multiple search bars). Merges typed values from `search_query`
+  # into the right Ransack key, handling both the raw query and a
+  # whitespace stripped version so "12 34" matches "1234" too.
+  #
+  # @return [Hash] Ransack `q` hash ready to pass to `.ransack(...)`
   def global_search_params
     # get existing filters or make a new hash
     base_filters = params.fetch(:q, {}).to_unsafe_h

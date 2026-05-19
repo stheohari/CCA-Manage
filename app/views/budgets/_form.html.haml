@@ -1,28 +1,28 @@
 #budget-form
   = form_with(model: [@cca, @budget],local: true) do |f|
-    - if @budget.errors.any?
-      %ul
-        - @budget.errors.full_messages.each do |message|
-          %li= message
+    = render 'shared/error_summary', model: @budget
 
-    .field
-      = f.label :cost_code
-      = f.text_field :cost_code
+    .budgets-row
+      .budgets-column
+        = f.label :cost_code
+        = f.text_field :cost_code
 
-    .field
-      = f.label :budget_type
-      = f.select :budget_type, BudgetType::VALUES.map { |v| [BudgetType.humanise(v), v] }
+      .budgets-column
+        = f.label :budget_type
+        = f.select :budget_type, BudgetType::VALUES.map { |v| [BudgetType.humanise(v), v] }
 
-    .field
-      = f.label :purpose
-      = f.text_area :purpose
+    .budgets-row
+      .budgets-column
+        = f.label :purpose
+        = f.text_area :purpose
 
-    .field
-      = f.label :initial_amount, "Value"
-      = f.number_field :initial_amount, step: 0.01
+    .budgets-row
+      .budgets-column
+        = f.label :initial_amount, "Value"
+        = f.number_field :initial_amount, step: 0.01
 
     .actions
-      = link_to cca_budgets_path(@cca), class: "btn btn-back" do
+      = link_to cca_budgets_path(@cca), class: "btn" do
         = bootstrap_icon 'arrow-left'
         Back to Budgets
-      = f.submit
+      = f.submit class: "btn"

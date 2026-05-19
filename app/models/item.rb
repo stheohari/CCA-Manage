@@ -8,18 +8,17 @@
 #
 # Table name: items
 #
-#  id              :bigint           not null, primary key
-#  custom_category :string
-#  description     :string           not null
-#  discarded_at    :datetime
-#  product_code    :string           not null
-#  product_url     :string           not null
-#  quantity        :decimal(, )      not null
-#  unit_cost       :decimal(, )      not null
-#  vat_included    :boolean          not null
-#  created_at      :datetime         not null
-#  updated_at      :datetime         not null
-#  purchase_id     :bigint           not null
+#  id           :bigint           not null, primary key
+#  description  :string           not null
+#  discarded_at :datetime
+#  product_code :string           not null
+#  product_url  :string           not null
+#  quantity     :decimal(, )      not null
+#  unit_cost    :decimal(, )      not null
+#  vat_included :boolean          not null
+#  created_at   :datetime         not null
+#  updated_at   :datetime         not null
+#  purchase_id  :bigint           not null
 #
 # Indexes
 #
@@ -53,7 +52,6 @@ class Item < ApplicationRecord
   validates :quantity, presence: true, numericality: { greater_than: 0 }
   validates :unit_cost, presence: true, numericality: { greater_than_or_equal_to: 0 }
   validates :vat_included, inclusion: { in: [true, false] }
-  validates :custom_category, length: { maximum: 50 }, allow_blank: true
 
   scope :active,    -> { where(discarded_at: nil) }
   scope :discarded, -> { where.not(discarded_at: nil) }
@@ -75,12 +73,21 @@ class Item < ApplicationRecord
     end
   end
 
+  # Total cost of this line item.
+  # Multiplies by 1.2 when VAT is not already included in unit_cost.
+  # VAT is fixed at 20% per REQ-31.
+  #
+  # @return [Numeric] line total in pounds
   def total_cost
     return unit_cost * quantity * FIXED_VAT unless vat_included
 
     unit_cost * quantity
   end
 
+  # Returns the hostname portion of the product URL for compact display
+  # in tables and cards (e.g. "amazon.co.uk" instead of the full link).
+  #
+  # @return [String] the hostname of product_url
   def link_without_protocol_and_path
     url = URI(product_url)
     url.hostname

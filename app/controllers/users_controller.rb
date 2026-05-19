@@ -1,13 +1,25 @@
 # frozen_string_literal: true
 
-# User controller defines how the users can be loaded. This includes loading
-# users from MUSE
+# sysadmin-only user management screens.
+#
+# `#index` renders the manage users page, setting up whichever tab is
+# active: the academics, staff, unset (no role yet), and deactivated
+# user lists (each with Ransack search + Pagy pagination), plus the
+# Create Users and Edit Staff Roles tabs (form / lookup, not lists).
+# `#manual_create` looks up an identifier in LDAP and creates a User
+# record if found, copying name and email from MUSE.
+# `#destroy` soft-deletes a user after revoking their training
+# assignments, staff accesses, and academic accesses.
+# Runs inside a transaction so a connection drop cannot half-delete.
+# `#reactivate` clears the `discarded_at` flag on previously
+# soft-deleted user, restoring their account.
 class UsersController < ApplicationController
   include Pagy::Method
   before_action :authenticate_user!
   before_action :set_user, only: %i[show edit update destroy reactivate]
 
-  # GET users/ (manage users page)
+  # GET /users. Branches on the active tab so each one builds its own
+  # Ransack query, sort defaults, and filter list independently.
   def index
     authorize! :read, User
 
@@ -103,14 +115,23 @@ class UsersController < ApplicationController
     end
   end
 
+  # GET /users/:id. Loads the user detail modal with their staff or
+  # academic access info depending on user_type.
   def show
     authorize! :read, @user
   end
 
+  # GET /users/:id/edit. Renders the edit user modal. For academic
+  # users it also lists their CCA memberships with quick links to the
+  # manage CCA members page.
   def edit
     authorize! :edit, User
   end
 
+  # PATCH /users/:id. Saves changes to user_type. When user_type
+  # actually changes, the controller also revokes accesses that no
+  # longer apply (e.g. removing staff accesses when changing to
+  # academic).
   def update
     authorize! :edit, User
     
@@ -145,6 +166,9 @@ class UsersController < ApplicationController
     user.save
   end
 
+  # POST /users/manual_create. Looks up a MUSE username via LDAP and
+  # creates a User row if the lookup succeeds. Falls back with an
+  # alert if the username is not found.
   def manual_create
     authorize! :create, User
 
@@ -161,6 +185,9 @@ class UsersController < ApplicationController
     end
   end
 
+  # DELETE /users/:id. Revokes the user's academic accesses, staff
+  # accesses, and training assignments, then sets discarded_at on the
+  # user. All inside one transaction.
   def destroy
     authorize! :destroy, @user
 
@@ -176,6 +203,9 @@ class UsersController < ApplicationController
                 status: :see_other
   end
 
+  # PATCH /users/:id/reactivate. Clears the discarded_at flag on a
+  # previously deactivated user so they can sign in again. Their
+  # previous accesses are not automatically restored.
   def reactivate
     authorize! :destroy, @user
 

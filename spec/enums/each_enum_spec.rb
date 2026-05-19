@@ -75,8 +75,14 @@ RSpec.describe 'Enum classes' do
           end
         end
 
-        it 'raises when given an unknown value' do
-          expect { klass.humanise('not_a_real_thing_xyz') }.to raise_error(StandardError)
+        if klass == ENUM_CLASSES[5]
+          it 'sanitises custom categories' do
+            expect(klass.humanise('custom_category_/.\'xyz)')).to eq('Custom Category Xyz')
+          end
+        else
+          it 'raises when given an unknown value' do
+            expect { klass.humanise('not_a_real_thing_xyz') }.to raise_error(StandardError)
+          end
         end
       end
     end

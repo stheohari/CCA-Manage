@@ -1,5 +1,41 @@
 # frozen_string_literal: true
 
+# The heart of the workflow: every action on a purchase request runs
+# through here. This is the biggest controller in the project.
+#
+# REQ-09/REQ-14/REQ-17/REQ-21/REQ-24/REQ-25.
+#
+# Standard CRUD:
+# `#new` and `#create` build the purchase request form and persist
+#   the submitted form, including nested items and item categories.
+# `#create` also fires the first ApprovalStep via `Purchase#submit!`.
+# `#show` renders the full purchase detail with timeline, items, and
+#   the role-appropriate action panel.
+# `#edit` and `#update` let the requestor (and only the requestor)
+#   change fields and items before the request is ordered.
+#
+# Reviewer actions (safety, finance):
+# `#approve`, `#decline`, `#request_more_info`, `#send_back`,
+# `#escalate`. Each runs `Purchase#transition_to!` with a
+# ReviewerAction and notifies relevant users via NotificationService
+# and email mailers.
+#
+# Technician actions (at ORDER_APPROVED):
+# `#mark_ordered` closes the request as ORDER_PLACED.
+# `mark_unable_to_order` sends it back to MEE_FINANCE_REVIEW for
+# alternative-supplier requests via finance.
+#
+# Other actions:
+# `#pending` is the role-aware pending requests list (student sees
+# their own, reviewers see what they can act on).
+# `#withdrawn` is the student-only cancel action.
+# `#takeover` lets elevated CCA members (Finance Officer/Safety
+# Officer/Project Lead, finance-trained) take ownership of another
+# student's request inside the same CCA.
+#
+# `block_if_awaiting_student_response` is a before-filter that stops
+# reviewers action on a request when the student has not responded to
+# the most recent "request more info" yet.
 class PurchasesController < ApplicationController
   include Pagy::Method
 
@@ -7,7 +43,7 @@ class PurchasesController < ApplicationController
   # load_and_authorize_resource except: %i[pending]
   before_action :load_purchase,
                 only: %i[approve decline request_more_info send_back withdraw mark_ordered mark_unable_to_order
-                         takeover escalate]
+                         takeover escalate prioritise]
   before_action :block_if_awaiting_student_response, only: %i[approve decline request_more_info send_back]
 
   PURCHASE_FIELDS = %i[
@@ -39,10 +75,13 @@ class PurchasesController < ApplicationController
     :quantity,
     :unit_cost,
     :vat_included,
-    :custom_category,
-    { category: {} }
+    { category: {} },
+    { custom_categories: [] }
   ].freeze
 
+  # GET /purchases/:id. Loads the purchase, its items (active only),
+  # its approval steps, all change logs (purchase, item, item category),
+  # and computes the legal transitions for the current viewer.
   def show
     id = params[:id]
     @purchase = Purchase.find_by(id: id)
@@ -87,6 +126,9 @@ class PurchasesController < ApplicationController
     @item_total_cost = @items.reduce(0) { |sum, item| sum + item.total_cost }
     @total_number_items = @items.reduce(0) { |sum, item| sum + item.quantity }
 
+    # Check for budget overspend warnings during review stages
+    @warning_message = check_and_set_budget_warnings
+
     respond_to do |format|
       format.html
       format.pdf do
@@ -104,7 +146,10 @@ class PurchasesController < ApplicationController
     end
   end
 
-  # GET /purchases/pending
+  # GET /purchases/pending. For students, lists their own ongoing
+  # requests. For reviewers, lists the queue of requests waiting at
+  # their stage. Sorted oldest first with full filter, sort, and
+  # search.
   def pending
     set_searches
 
@@ -154,6 +199,9 @@ class PurchasesController < ApplicationController
     set_sorts(can?(:create, Purchase))
   end
 
+  # GET /purchases/new. Renders the purchase form with empty defaults
+  # for one starter item. Pre populates budget and supplier options
+  # based on the current user's CCA.
   def new
     @cca = session[:user_cca_id].present? ? Cca.where(id: session[:user_cca_id]).first : @user_cca
     unless @cca && can?(:create, Purchase)
@@ -166,10 +214,13 @@ class PurchasesController < ApplicationController
     end
 
     @purchase = Purchase.new
-    load_categories
+    load_categories_budgets
     @form_state = default_form_state
   end
 
+  # GET /purchases/:id/edit. Loads the existing purchase data into the
+  # same form used by new. Only callable on purchases the user has edit
+  # rights on (drafts, returned for more info, etc.).
   def edit
     @purchase = Purchase.find(params[:id])
     authorize! :update, @purchase
@@ -179,14 +230,17 @@ class PurchasesController < ApplicationController
       return
     end
 
-    load_categories
+    load_categories_budgets(@purchase)
     @form_state = build_form_state_from_purchase(@purchase)
   end
 
+  # POST /purchases. Validates the submitted purchase payload, creates
+  # the purchase along with its items and item categories, then either
+  # saves it as a draft or submits it into the approval chain.
   def create
     authorize! :create, Purchase
     @purchase = Purchase.new
-    load_categories
+    load_categories_budgets
 
     errors = []
     budget = fetch_budget_for_current_user(errors)
@@ -229,7 +283,7 @@ class PurchasesController < ApplicationController
 
     if errors.any?
       @form_state = build_form_state_from_params(params)
-      flash.now[:alert] = errors.join("\n")
+      @form_errors = errors
       return render :new, status: :unprocessable_content
     end
 
@@ -254,12 +308,14 @@ class PurchasesController < ApplicationController
                                                       revoked_at: nil })
                              .distinct
       NotificationService.send_to(
+        notifiable: @purchase,
         users: safety_reviewers,
         title: 'New Purchase Request',
         message: 'A new purchase request has been submitted and requires your review.',
         priority: Priority::URGENT
       )
       NotificationService.send_to(
+        notifiable: @purchase,
         users: @purchase.requestor,
         title: 'Purchase Request Submitted',
         message: 'Your purchase request has been submitted and is awaiting safety review.',
@@ -274,13 +330,22 @@ class PurchasesController < ApplicationController
           quantity: item_payload[:quantity],
           unit_cost: item_payload[:unit_cost],
           vat_included: item_payload[:vat_included],
-          custom_category: item_payload[:custom_category],
           is_original_purchase: true
         )
 
         item_payload[:categories].each do |category|
           item.item_categories.create!(
             category: category,
+            kind: 'predefined',
+            log_creator_id: current_user.id,
+            is_original_purchase: true,
+          )
+        end
+
+        item_payload[:custom_categories].each do |custom|
+          item.item_categories.create!(
+            category: custom,
+            kind: 'custom',
             log_creator_id: current_user.id,
             is_original_purchase: true,
           )
@@ -291,10 +356,13 @@ class PurchasesController < ApplicationController
     redirect_to(root_path, notice: 'Purchase request submitted successfully.')
   rescue ActiveRecord::RecordInvalid => e
     @form_state = build_form_state_from_params(params)
-    flash.now[:alert] = e.record.errors.full_messages.to_sentence
+    @form_errors = e.record.errors.full_messages
     render :new, status: :unprocessable_content
   end
 
+  # PATCH /purchases/:id. Persists changes to a purchase. Tracks each
+  # field change via the LogChanges concern with the current user as
+  # the editor.
   def update
     @purchase = Purchase.find(params[:id])
     authorize! :update, @purchase
@@ -304,7 +372,7 @@ class PurchasesController < ApplicationController
       return
     end
 
-    load_categories
+    load_categories_budgets(@purchase)
 
     errors = []
     budget = fetch_budget_for_current_user(errors)
@@ -347,7 +415,7 @@ class PurchasesController < ApplicationController
 
     if errors.any?
       @form_state = build_form_state_from_params(params)
-      flash.now[:alert] = errors.join("\n")
+      @form_errors = errors
       return render :edit, status: :unprocessable_content
     end
 
@@ -384,13 +452,18 @@ class PurchasesController < ApplicationController
             quantity: item_payload[:quantity],
             unit_cost: item_payload[:unit_cost],
             vat_included: item_payload[:vat_included],
-            custom_category: item_payload[:custom_category]
           )
 
-          current_cats = item.item_categories.active.map(&:category)
-          new_cats = item_payload[:categories]
+        # Predefined and custom categories both live in item_categories
+        # now. The (item_id, category) primary key means a category
+        # string is unique per item regardless of kind, so we can still
+        # diff on the string and just set the right kind when adding.
+        desired = item_payload[:categories].map { |c| [c, 'predefined'] } +
+                  item_payload[:custom_categories].map { |c| [c, 'custom'] }
+        desired_strings = desired.map(&:first)
+        current_strings = item.item_categories.active.map(&:category)
 
-          (current_cats - new_cats).each do |cat|
+        (current_strings - desired_strings).each do |cat|
             ic = item.item_categories.active.find_by(category: cat)
             next unless ic
 
@@ -398,8 +471,14 @@ class PurchasesController < ApplicationController
             ic.destroy
           end
 
-          (new_cats - current_cats).each do |cat|
-            item.item_categories.create!(category: cat, log_creator_id: current_user.id)
+        desired.each do |category, kind|
+          next if current_strings.include?(category)
+
+          item.item_categories.create!(
+            category: category,
+            kind: kind,
+            log_creator_id: current_user.id
+          )
           end
         else
           item = @purchase.items.create!(
@@ -409,12 +488,15 @@ class PurchasesController < ApplicationController
             quantity: item_payload[:quantity],
             unit_cost: item_payload[:unit_cost],
             vat_included: item_payload[:vat_included],
-            custom_category: item_payload[:custom_category],
             log_creator_id: current_user.id
           )
 
           item_payload[:categories].each do |category|
-            item.item_categories.create!(category: category, log_creator_id: current_user.id, is_original_purchase: true)
+          item.item_categories.create!(category: category, kind: 'predefined', log_creator_id: current_user.id, is_original_purchase: true)
+        end
+
+        item_payload[:custom_categories].each do |custom|
+          item.item_categories.create!(category: custom, kind: 'custom', log_creator_id: current_user.id, is_original_purchase: true)
           end
         end
       end
@@ -429,7 +511,7 @@ class PurchasesController < ApplicationController
     redirect_to @purchase, notice: 'Purchase request updated successfully.'
   rescue ActiveRecord::RecordInvalid => e
     @form_state = build_form_state_from_params(params)
-    flash.now[:alert] = e.record.errors.full_messages.to_sentence
+    @form_errors = e.record.errors.full_messages
     render :edit, status: :unprocessable_content
   end
 
@@ -437,9 +519,9 @@ class PurchasesController < ApplicationController
   # Approval workflow actions
   # ---------------------------------------------------------------
 
-  # Safety/Finance staff approve a purchase request.
-  # Safety approve -> moves to MEE Finance Review.
-  # Finance approve -> moves to Order Approved.
+  # PATCH /purchases/:id/approve. Advances the purchase to the next
+  # stage in the approval chain. Records the reviewer and optional
+  # comment on the completed approval step.
   def approve
     authorize! :approve, @purchase
 
@@ -450,6 +532,10 @@ class PurchasesController < ApplicationController
       action: ReviewerAction::APPROVE,
       comment: params[:comment].presence
     )
+
+    # Notify finance team if safety approval would cause budget overspend
+    notify_finance_of_budget_overspend(next_stage)
+
     case next_stage
     when Stage::MEE_FINANCE_REVIEW
       finance_reviewers = User.joins(:staff_accesses)
@@ -457,12 +543,14 @@ class PurchasesController < ApplicationController
                                                        revoked_at: nil })
                               .distinct
       NotificationService.send_to(
+        notifiable: @purchase,
         users: finance_reviewers,
         title: 'Purchase Request Awaiting Finance Review',
         message: 'A purchase request has passed safety review and requires your review.',
         priority: Priority::URGENT
       )
       NotificationService.send_to(
+        notifiable: @purchase,
         users: @purchase.requestor,
         title: 'Purchase Request Update',
         message: 'Your purchase request has passed safety review and is now awaiting finance review.',
@@ -472,12 +560,14 @@ class PurchasesController < ApplicationController
       technicians = User.joins(:staff_accesses)
                         .where(staff_accesses: { role: RoleMee::CCA_TECHNICIAN, revoked_at: nil })
       NotificationService.send_to(
+        notifiable: @purchase,
         users: technicians,
         title: 'Purchase Request Approved',
         message: 'A purchase request has been approved and is ready to be ordered.',
         priority: Priority::URGENT
       )
       NotificationService.send_to(
+        notifiable: @purchase,
         users: @purchase.requestor,
         title: 'Purchase Request Approved',
         message: 'Your purchase request has been approved and will be ordered shortly.',
@@ -490,8 +580,8 @@ class PurchasesController < ApplicationController
     redirect_to @purchase, alert: "Could not approve: #{e.message}"
   end
 
-  # Safety/Finance staff decline a purchase request.
-  # Comment required. Request is permanently closed.
+  # PATCH /purchases/:id/decline. Terminally closes the purchase with
+  # a required comment explaining why.
   def decline
     authorize! :decline, @purchase
 
@@ -508,6 +598,7 @@ class PurchasesController < ApplicationController
       comment: comment
     )
     NotificationService.send_to(
+      notifiable: @purchase,
       users: @purchase.requestor,
       title: 'Purchase Request Declined',
       message: 'Your purchase request has been declined. Please review the comments for more information.',
@@ -519,8 +610,9 @@ class PurchasesController < ApplicationController
     redirect_to @purchase, alert: "Could not decline: #{e.message}"
   end
 
-  # Safety/Finance staff request more information.
-  # Comment required. Stays at the same stage with a new pending step.
+  # PATCH /purchases/:id/request_more_info. Sends the purchase back to
+  # the requestor with a required comment. The purchase stays at the
+  # current stage and re-enters review when the student responds.
   def request_more_info
     authorize! :request_more_info, @purchase
 
@@ -538,6 +630,7 @@ class PurchasesController < ApplicationController
     )
 
     NotificationService.send_to(
+      notifiable: @purchase,
       users: @purchase.requestor,
       title: 'More Information Required',
       message: 'A reviewer has requested more information on your purchase request. Please review their comments and update your request.',
@@ -549,8 +642,10 @@ class PurchasesController < ApplicationController
     redirect_to @purchase, alert: "Could not request more info: #{e.message}"
   end
 
-  # Safety/Finance staff send request back to a previous stage.
-  # Comment required. Dropdown selects which stage to return to.
+  # PATCH /purchases/:id/send_back. Routes the purchase
+  # back to an earlier stage chosen via the form, with a required
+  # comment. Used when the scope of the request changes enough that an
+  # earlier review is needed.
   def send_back
     authorize! :send_back, @purchase
 
@@ -581,8 +676,9 @@ class PurchasesController < ApplicationController
     redirect_to @purchase, alert: "Could not send back: #{e.message}"
   end
 
-  # Student withdraws their own request.
-  # Brief reason required. Cannot be reactivated.
+  # PATCH /purchases/:id/withdraw. Soft closes the purchase with a
+  # brief reason. Approvers are not notified. Cannot be
+  # undone.
   def withdraw
     authorize! :withdraw, @purchase
 
@@ -599,13 +695,37 @@ class PurchasesController < ApplicationController
     redirect_to @purchase, alert: "Could not withdraw: #{e.message}"
   end
 
-  # CCA Technician marks an approved purchase as ordered.
+  # REQ-15A: Project Lead sets or raises a request's priority weighting.
+  # Setting log_creator_id before update! makes LogChanges write the
+  # change to the audit trail automatically.
+  def prioritise
+    authorize! :prioritise, @purchase
+
+    weighting = params[:priority_weighting].to_i
+    unless weighting.between?(Purchase::MIN_PRIORITY_WEIGHTING, Purchase::MAX_PRIORITY_WEIGHTING)
+      redirect_to @purchase,
+                  alert: "Priority weighting must be a whole number between #{Purchase::MIN_PRIORITY_WEIGHTING} and #{Purchase::MAX_PRIORITY_WEIGHTING}."
+      return
+    end
+
+    @purchase.log_creator_id = current_user.id
+    @purchase.update!(priority_weighting: weighting)
+
+    redirect_to @purchase, notice: 'Priority weighting updated.'
+  rescue ActiveRecord::RecordInvalid => e
+    redirect_to @purchase, alert: "Could not update priority: #{e.record.errors.full_messages.to_sentence}"
+  end
+
+  # PATCH /purchases/:id/mark_ordered. CCA technician action.
+  # Terminally closes the purchase as ordered, notifies the requestor,
+  # and reflects the spend in budget figures.
   def mark_ordered
     authorize! :mark_ordered, @purchase
 
     @purchase.mark_ordered!(user: current_user)
 
     NotificationService.send_to(
+      notifiable: @purchase,
       users: @purchase.requestor,
       title: 'Purchase Request Ordered',
       message: 'Your purchase request has been ordered.',
@@ -617,8 +737,10 @@ class PurchasesController < ApplicationController
     redirect_to @purchase, alert: "Could not mark as ordered: #{e.message}"
   end
 
-  # CCA Technician marks an approved purchase as unable to order.
-  # Sends request back to student to find alternative supplier.
+  # PATCH /purchases/:id/mark_unable_to_order. CCA technician action
+  # when stock is unavailable. Routes the purchase back to
+  # MEE_FINANCE_REVIEW with a comment so the student can provide an
+  # alternative supplier.
   def mark_unable_to_order
     authorize! :mark_unable_to_order, @purchase
 
@@ -635,12 +757,14 @@ class PurchasesController < ApplicationController
                                                      revoked_at: nil })
                             .distinct
     NotificationService.send_to(
+      notifiable: @purchase,
       users: finance_reviewers,
       title: 'Purchase Unable to be Ordered',
       message: 'A purchase could not be ordered. Please review and request an alternative supplier from the student.',
       priority: Priority::URGENT
     )
     NotificationService.send_to(
+      notifiable: @purchase,
       users: @purchase.requestor,
       title: 'Purchase Unable to be Ordered',
       message: 'Your purchase could not be ordered. Finance review will follow up about an alternative supplier.',
@@ -682,6 +806,7 @@ class PurchasesController < ApplicationController
     @purchase.escalate!(escalator: current_user, comment: comment)
 
     NotificationService.send_to(
+      notifiable: @purchase,
       users: recipients,
       title: "Purchase escalated: #{@purchase.brief_description}",
       message: "#{current_user.full_name} escalated this purchase request. Reason: #{comment}",
@@ -742,9 +867,7 @@ class PurchasesController < ApplicationController
     end
   end
 
-  private
-
-  def load_categories
+  def load_categories_budgets(purchase = nil)
     @categories = Category.all.map do |value|
       {
         value: value,
@@ -759,7 +882,8 @@ class PurchasesController < ApplicationController
                      cost_code: budget.cost_code,
                      budget_type: BudgetType.humanise(budget.budget_type),
                      purpose: budget.purpose,
-                     current_value: budget.current_value
+                     current_value: budget.current_value,
+                     remaining_budget: purchase ? budget.remaining_budget + purchase.total_cost : budget.remaining_budget
                    }
                  end
                else
@@ -849,7 +973,7 @@ class PurchasesController < ApplicationController
       unit_cost = decimal_param(item_params[:unit_cost])
       vat_included = yes_no_param(item_params[:vat_included])
       categories = normalise_categories(item_params[:category])
-      custom_category = normalise_text(item_params[:custom_category], max_length: 50)
+      custom_categories = normalise_custom_categories(item_params[:custom_categories], predefined: categories)
 
       item_errors << "Item #{index}: description is required." if description.blank?
       item_errors << "Item #{index}: product code is required." if product_code.blank?
@@ -859,7 +983,7 @@ class PurchasesController < ApplicationController
         item_errors << "Item #{index}: unit cost must be a valid non-negative number."
       end
       item_errors << "Item #{index}: VAT included must be yes or no." if vat_included.nil?
-      if categories.empty? && custom_category.blank?
+      if categories.empty? && custom_categories.empty?
         item_errors << "Item #{index}: at least one category must be selected, or a custom category provided."
       end
 
@@ -877,7 +1001,7 @@ class PurchasesController < ApplicationController
         unit_cost: unit_cost,
         vat_included: vat_included,
         categories: categories,
-        custom_category: custom_category
+        custom_categories: custom_categories
       }
     end
 
@@ -918,6 +1042,27 @@ class PurchasesController < ApplicationController
       .compact
       .select { |category| Category.valid?(category) }
       .uniq
+  end
+
+  # Cleans the free-text custom categories from the tag input: strips
+  # whitespace, drops blanks, caps each at 50 chars, removes duplicates,
+  # and drops any value that exactly matches a selected predefined
+  # category.
+  #
+  # That last step is a storage requirement, not the "reject if it
+  # matches a predefined value" validation. 
+  # The item_categories primary key is (item_id, category), so a custom row
+  # whose text is identical to an already selected predefined value
+  # would collide. Predefined values are lowercase enum strings, so a
+  # student typing "Electrical" still keeps it as a separate custom tag;
+  # only an exact string match is dropped.
+  def normalise_custom_categories(raw_value, predefined: [])
+    Array(raw_value)
+      .map { |value| normalise_text(value, max_length: 50) }
+      .compact
+      .reject(&:blank?)
+      .uniq
+      .reject { |value| predefined.include?(value) }
   end
 
   def category_selected?(value)
@@ -1019,7 +1164,7 @@ class PurchasesController < ApplicationController
           index: 1,
           description: nil,
           categories: [],
-          custom_category: nil,
+          custom_categories: [],
           item_cost: nil,
           item_url: nil,
           quantity: nil,
@@ -1057,10 +1202,11 @@ class PurchasesController < ApplicationController
     state[:items] = item_indices.map do |index|
       item_params = item_params_for_index(permitted_nested_items, index)
       {
+        id: item_params[:id].presence,
         index: index.to_i,
         description: normalise_text(item_params[:description], max_length: 1000),
         categories: normalise_categories(item_params[:category]),
-        custom_category: normalise_text(item_params[:custom_category], max_length: 50),
+        custom_categories: normalise_custom_categories(item_params[:custom_categories], predefined: normalise_categories(item_params[:category])),
         item_cost: normalise_text(item_params[:item_cost], max_length: 255),
         item_url: normalise_text(item_params[:item_url], max_length: 2000),
         quantity: normalise_text(item_params[:quantity], max_length: 50),
@@ -1097,8 +1243,8 @@ class PurchasesController < ApplicationController
           id: item.id,
           index: i + 1,
           description: item.description,
-          categories: item.item_categories.active.map(&:category),
-          custom_category: item.custom_category,
+          categories: item.item_categories.active.predefined.map(&:category),
+          custom_categories: item.item_categories.active.custom.map(&:category),
           item_cost: item.product_code,
           item_url: item.product_url,
           quantity: item.quantity.to_s,
@@ -1236,6 +1382,7 @@ class PurchasesController < ApplicationController
                ]
              else
                [
+                 ['Highest Priority', 'priority_weighting desc'],
                  ['Waiting Longest', 'updated_at asc'],
                  ['Waiting Shortest', 'updated_at desc'],
                  ['Recently Submitted', 'created_at desc'],
@@ -1258,6 +1405,7 @@ class PurchasesController < ApplicationController
 
   def notify_displaced_requestor(displaced_requestor_id, reason)
     NotificationService.send_to(
+      notifiable: @purchase,
       users: User.find(displaced_requestor_id),
       title: 'Purchase request taken over',
       message: "Your purchase request \"#{@purchase.brief_description.truncate(80)}\" " \
@@ -1274,11 +1422,13 @@ class PurchasesController < ApplicationController
             else return
             end
 
-    reviewers = User.joins(:staff_accesses)
-                    .where(staff_accesses: { role: roles, revoked_at: nil })
-                    .distinct
+    reviewers = User
+                  .joins(:staff_accesses)
+                  .where(staff_accesses: { role: roles, revoked_at: nil })
+                  .distinct
 
     NotificationService.send_to(
+      notifiable: @purchase,
       users: reviewers,
       title: 'Purchase Request Returned to Your Stage',
       message: "A purchase request has been sent back to #{Stage.humanise(stage)} and requires your attention.",
@@ -1286,4 +1436,65 @@ class PurchasesController < ApplicationController
     )
   end
 
+  # Check if the current purchase would cause the CCA to overspend when reviewed.
+  # Sets warning badge in view if overspend detected.
+  # Also check if approving a purchase to ORDER_APPROVED would cause budget overspend
+  # and give warning message about other pending requests that won't fit.
+  def check_and_set_budget_warnings
+    return unless @purchase&.budget
+
+    budget = @purchase.budget
+    @overage = budget.would_overspend?(@purchase.total_cost, @purchase)
+    message = []
+
+    if @overage
+      message.push("Budget Warning:",  "Approving this purchase would cause the budget to be exceeded by £#{format_currency(@overage)}.")
+      affected_requests = budget.other_pending_requests(@purchase.total_cost, @purchase)
+      if affected_requests[:count].positive?
+        message.push(
+          " This would prevent #{affected_requests[:count]} pending request(s)" \
+                  " (total: £#{format_currency(affected_requests[:total])}) from fitting in the remaining budget."
+        )
+      end
+      message.push("Current budget remaining: #{format_currency(@purchase.budget.remaining_budget(@purchase))}.")
+    end
+    message
+  end
+
+  # Send notification to finance staff if a safety-approved purchase would cause budget overspend
+  # This alerts finance reviewers to the budget impact of the safety team's approval
+  def notify_finance_of_budget_overspend(next_stage)
+    return unless next_stage == Stage::MEE_FINANCE_REVIEW
+    return unless @purchase && @purchase.budget
+
+    budget = @purchase.budget
+    overage = budget.would_overspend?(@purchase.total_cost, @purchase)
+
+    return unless overage
+
+    finance_reviewers = User.joins(:staff_accesses)
+                            .where(
+                              staff_accesses:
+                                {
+                                  role: [RoleMee::FINANCE_TEAM, RoleMee::FINANCE_COORDINATOR],
+                                  revoked_at: nil
+                                }
+                            )
+                            .distinct
+
+    NotificationService.send_to(
+      users: finance_reviewers,
+      title: "⚠️ Budget Alert: Overspend Risk on Purchase #{@purchase.brief_description}",
+      message: "A purchase request (#{@purchase.brief_description.truncate(50)}) approved by safety will cause " \
+               "the CCA's budget to overspend by £#{format_currency(overage)} if financial approval is granted. " \
+               "Remaining budget available: £#{format_currency(budget.remaining_budget(@purchase))}",
+      priority: Priority::HIGH
+    )
+  end
+
+  # Format a numeric value as currency string
+  def format_currency(value)
+    return '0.00' if value.nil? || value.zero?
+    sprintf('%.2f', value)
+  end
 end

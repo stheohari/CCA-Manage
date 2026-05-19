@@ -1,0 +1,92 @@
+# frozen_string_literal: true
+
+# Worth noting that the "method could produce NoMethodError" is handled
+# the controller, rather than here
+
+wb = xlsx_package.workbook
+
+wb.add_worksheet(name: 'CCA Overview') do |sheet|
+  sheet.add_row ['CCA Title', 'Description', 'Risk Assessment URL']
+  sheet.add_row [
+    @cca.title, @cca.description, @cca.risk_assessment_url
+  ]
+end
+
+wb.add_worksheet(name: 'Roles') do |sheet|
+  sheet.add_row ['Role Title', 'Role Type']
+
+  AcademicAccess.where(cca_id: @cca.id).find_each do |access|
+    tr = TeamRole.where(id: access.id)
+    sheet.add_row [tr.role_name, tr.role_type]
+  end
+end
+
+# Don't allow a member of staff to export the budget data from a CCA if
+# they don't have permission to read it
+if can?(:read, Budget) && !@budgets.nil?
+  wb.add_worksheet(name: 'Budgets') do |sheet|
+    sheet.add_row ['Cost Code', 'Budget Type', 'Purpose', 'Value']
+    @budgets.each do |budget|
+      sheet.add_row [
+        budget.cost_code,
+        BudgetType.humanise(budget.budget_type),
+        budget.purpose,
+        budget.budget_data.last.value,
+      ]
+    end
+  end
+end
+
+wb.add_worksheet(name: 'Members') do |sheet|
+  sheet.add_row ['Member Email', 'Role', 'Member Name', 'Member Since']
+
+  @cca_members.each do |member|
+    sheet.add_row [
+      member.email,
+      RoleTypeAcademic.humanise(member.cca_role(@cca.id)),
+      member.full_name,
+      member.created_at
+    ]
+  end
+end
+
+wb.add_worksheet(name: 'Purchases') do |sheet|
+  @purchases.each do |purchase|
+    sheet.add_row [
+      'Name', 'Purpose', 'Risk Assessment URL',
+      'Technical File URL', 'Supplier', 'Supplier Trusted?',
+      'Untrusted Supplier Reason', 'Approval Stage', 'Budget Cost Code',
+      'Purcchase Total', 'Requestor'
+    ]
+
+    supplier = purchase.supplier
+    sheet.add_row [
+      purchase.brief_description, purchase.purpose,
+      purchase.risk_assessment_url, purchase.technical_file_url,
+      supplier.nil? ? 'No Supplier Associated' : supplier.supplier_name,
+      supplier.nil? ? 'No Supplier Associated' : supplier.trusted,
+      purchase.untrusted_supplier_reason, Stage.humanise(purchase.current_stage),
+      purchase.budget.nil? ? 'No Budget Associated' : purchase.budget.cost_code,
+      purchase.total_cost,
+      purchase.requestor.full_name
+    ]
+
+    # Display each item in the purchase underneath, indented by one
+    sheet.add_row []
+    sheet.add_row [
+      "Purchase's Items", 'Description', 'Product Code', 'Category', 'Product URL', 'Quantity',
+      'Unit Cost', 'VAT Included?',
+    ]
+    # cannot for the life of me figure out how to preload item categories
+    purchase.items.each do |item|
+      sheet.add_row [
+        '', item.description, item.product_code,
+        item.item_categories.map(&:category).join(', '), item.product_url,
+        item.quantity, item.unit_cost, item.vat_included
+      ]
+    end
+
+    # Blank line between purchases
+    sheet.add_row []
+  end
+end

@@ -1,8 +1,22 @@
 # frozen_string_literal: true
 
+# Helpers that gather "recent activity" feeds shown on the CCA overview
+# page and the staff dashboard. Pulls from `PurchaseLog`, `ApprovalStep`,
+# `BudgetDatum`, and `ItemLog`.
 module CcaActivityHelper
+  # How far back the activity feeds look. 30 days keeps the feed fresh
+  # without ballooning the row count on long-running CCAs.
   ACTIVITY_WINDOW = 30.days
 
+  # Returns the most recent `num_rows` activity events for a specific
+  # CCA, combining purchase logs, approval step transitions, budget
+  # changes, and item logs. Sorted newest first. Records older than
+  # {ACTIVITY_WINDOW} are skipped. Budget data is filtered through
+  # CanCanCan so users without budget access do not see budget rows.
+  #
+  # @param cca_id [Integer] the CCA whose activity to load
+  # @param num_rows [Integer] how many events to return (default 10)
+  # @return [Array] activity records, newest first
   def get_recent_activity_for_cca(cca_id, num_rows = 10)
     window = num_rows * 4
     since = ACTIVITY_WINDOW.ago
@@ -38,6 +52,13 @@ module CcaActivityHelper
       .take(num_rows)
   end
 
+  # Returns the most recent `num_rows` activity events across ALL CCAs
+  # for the staff dashboard. Only includes completed approval step
+  # reviewer actions (i.e. excludes pending steps), so the feed shows
+  # actions taken rather than rows merely created.
+  #
+  # @param num_rows [Integer] how many events to return (default 10)
+  # @return [Array] activity records, newest first
   def get_recent_staff_activity(num_rows = 10)
     window = num_rows * 3
     since = ACTIVITY_WINDOW.ago

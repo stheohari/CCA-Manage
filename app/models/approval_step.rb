@@ -1,11 +1,3 @@
-# Represents a single step in the purchase approval workflow.
-# Each purchase has many approval steps, forming a chronological audit trail.
-# The purchase's current_step points to the latest pending step.
-#
-# A step is "pending" when reviewer_action is nil (awaiting review).
-# A step is "completed" when a reviewer has taken an action.
-#
-# See Stage enum for valid stages, ReviewerAction enum for valid actions.
 # == Schema Information
 #
 # Table name: approval_steps
@@ -31,6 +23,16 @@
 #  fk_rails_...  (purchase_id => purchases.id)
 #  fk_rails_...  (reviewer_id => users.id)
 #
+
+# Represents a single step in the purchase approval workflow.
+# Each purchase has many approval steps, forming a chronological audit trail.
+# The purchase's current_step points to the latest pending step.
+#
+# A step is "pending" when reviewer_action is nil (awaiting review).
+# A step is "completed" when a reviewer has taken an action.
+#
+# See Stage enum for valid stages, ReviewerAction enum for valid actions.
+
 class ApprovalStep < ApplicationRecord
   def self.ransackable_attributes(_auth_object = nil)
     %w[stage reviewer_action created_at updated_at]
@@ -49,12 +51,13 @@ class ApprovalStep < ApplicationRecord
   validates :stage, presence: true, inclusion: { in: Stage.values }
   validates :reviewer_action, inclusion: { in: ReviewerAction.values }, allow_nil: true
 
-  scope :pending, -> { where(reviewer_action: nil) }
+  scope :pending,         -> { where(reviewer_action: nil) }
   scope :pending_without_awaiting_response, -> { where(reviewer_action: nil).and(where()) }
-  scope :completed, -> { where.not(reviewer_action: nil) }
+  scope :completed,       -> { where.not(reviewer_action: nil) }
   scope :terminal_action, -> { where(reviewer_action: Purchase::TERMINAL_ACTIONS) }
-  scope :terminal_stage, -> { where(stage: Stage::ORDER_PLACED) }
-  scope :terminal_action_without_withdraw, -> { where(reviewer_action: ReviewerAction::DECLINE) }
+  scope :terminal_stage,  -> { where(stage: Stage::ORDER_PLACED) }
+  scope :terminal_action_without_withdraw, -> { where(reviewer_action: ReviewerAction::DECLINE)}
+
 
   scope :open_request, -> {
     where.not(reviewer_action: Purchase::TERMINAL_ACTIONS)
@@ -92,10 +95,18 @@ class ApprovalStep < ApplicationRecord
     %w[stage reviewer_action computed_status]
   end
 
+  # True while this step is still waiting on a reviewer decision.
+  # A pending step means the purchase is sitting at this stage for review.
+  #
+  # @return [Boolean]
   def pending?
     reviewer_action.nil?
   end
 
+  # True once a reviewer has actioned this step (approve, decline,
+  # request more info, and so on), so the purchase has moved past it.
+  #
+  # @return [Boolean]
   def completed?
     reviewer_action.present?
   end

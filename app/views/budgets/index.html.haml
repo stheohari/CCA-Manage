@@ -8,13 +8,15 @@
       .budgets-column{ style: 'padding-left: 0.5rem;' }
         %h4 Initial Budget Make Up
         %p Make up of overall initial budget from each of this CCA's budgets, value not including spent or pending amounts.
-        = pie_chart @budget_data, prefix: "£", donut: true, thousands: ",", colors: @pie_colours, height: "30vh"
+        = pie_chart @budget_data, prefix: "£", donut: true, thousands: ",", colors: @pie_colours, height: "30vh", download: { filename: "#{@cca.title.gsub(/\s+/, "")}_Budgets_InitialMakeup" }
+        = chart_data_table caption: 'Initial budget make-up by cost code', headers: ['Cost code', 'Initial value'], rows: @budget_data.map { |code, value| [code, number_to_currency(value, unit: '£')] }
         %p Total Initial Budget: £#{@total_budget}
 
       .budgets-column
         %h4 Budgets Amount Remaining
         %p Including complete and pending purchases.
-        = column_chart @budgets_spending, prefix: '£', thousands: ',', colors: @pie_colours, xtitle: 'Cost Code', ytitle: 'Value Remaining'
+        = column_chart @budgets_spending, prefix: '£', thousands: ',', colors: @pie_colours, xtitle: 'Cost Code', ytitle: 'Net Value Remaining', download: { filename: "#{@cca.title.gsub(/\s+/, "")}_Budgets_RemainingValues" }
+        = chart_data_table caption: 'Net value remaining by cost code', headers: ['Cost code', 'Net remaining'], rows: @budgets_spending.map { |code, value| [code, number_to_currency(value, unit: '£')] }
     - else
       .budgets-column{ style: 'width: 100%' }
         %p This CCA currently has no related budgets.
@@ -26,33 +28,33 @@
         %table.table.budget-table
           %thead
             %tr
-              %th Cost Code
-              %th Type
-              %th Purpose
-              %th Value (£)
-              %th Actions
+              %th(scope="col") Cost Code
+              %th(scope="col") Type
+              %th(scope="col") Purpose
+              %th(scope="col") Initial Value
+              %th(scope="col") Actions
           %tbody
             - @budgets.each do |budget|
               %tr
                 %td= budget.cost_code
                 %td= BudgetType.humanise budget.budget_type
                 %td= budget.purpose.presence || '--'
-                %td= budget.current_value
-                %td
+                %td= number_to_currency(budget.current_value, unit: '£')
+                %td{ style: 'width: 10%;' }
                   .actions
-                    = link_to cca_budget_path(@cca, budget), class: 'badge badge-info btn' do
-                      = bootstrap_icon 'eye-fill'
-                    = link_to edit_cca_budget_path(@cca, budget), class: 'badge badge-warning btn' do
-                      = bootstrap_icon 'pencil'
-                    = link_to cca_budget_path(@cca, budget), class: 'badge badge-danger btn', data: { turbo_method: :delete, turbo_confirm: 'Are you sure you want to delete this budget?' } do
-                      = bootstrap_icon 'trash'
+                    = link_to cca_budget_path(@cca, budget), class: 'table-link', aria: { label: "View budget #{budget.cost_code}" } do
+                      = decorative_icon 'eye-fill', class: 'table-icon'
+                    = link_to edit_cca_budget_path(@cca, budget), class: 'table-link', aria: { label: "Edit budget #{budget.cost_code}" } do
+                      = decorative_icon 'pencil-square', class: 'table-icon'
+                    = link_to cca_budget_path(@cca, budget), class: 'table-link', data: { turbo_method: :delete, turbo_confirm: 'Are you sure you want to delete this budget?' }, aria: { label: "Delete budget #{budget.cost_code}" } do
+                      = decorative_icon 'trash-fill', class: 'table-icon'
 
   .budgets-row
     .budgets-column#bottom-left
-      = link_to cca_path(@cca), class: "btn btn-back half" do
+      = link_to cca_path(@cca), class: "btn half" do
         = bootstrap_icon 'arrow-left'
         Back to CCA
     .budgets-column#bottom-right
-      = link_to new_cca_budget_path(@cca), class: "btn btn-edit half" do
+      = link_to new_cca_budget_path(@cca), class: "btn half" do
         New Budget
         = bootstrap_icon 'plus-lg'

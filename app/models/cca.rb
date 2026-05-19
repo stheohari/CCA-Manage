@@ -89,6 +89,10 @@ class Cca < ApplicationRecord
     end
   end
 
+  # Sum of every active budget's most recent BudgetDatum value.
+  # Used on the CCA show page and dashboards as the headline figure.
+  #
+  # @return [Numeric] total allocated budget for this CCA, zero if none
   def total_budget
     total = 0
     budgets.active.each do |b|

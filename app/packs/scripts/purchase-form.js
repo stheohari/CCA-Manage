@@ -2,7 +2,7 @@ function addFlashMessage(type, message) {
     const body = document.querySelector('body');
     const flashContainer = document.querySelector('.flash-messages');
 
-    const alertClass = type === 'notice' ? 'alert-success' : 'alert-danger';
+    const alertClass = type === 'notice' ? 'alert-success' : (type === 'warning' ? 'alert-warning' : 'alert-danger');
 
     const alertDiv = document.createElement('div');
     alertDiv.className = `alert ${alertClass} alert-dismissible fade show`;
@@ -17,6 +17,8 @@ function addFlashMessage(type, message) {
     } else {
         const newFlashContainer = document.createElement('div');
         newFlashContainer.className = 'flash-messages';
+        newFlashContainer.setAttribute('role', 'alert');
+        newFlashContainer.setAttribute('aria-live', 'polite');
         newFlashContainer.appendChild(alertDiv);
         body.appendChild(newFlashContainer);
     }
@@ -66,10 +68,10 @@ function addItemPanel() {
             <div class="form-row">
                 <div class="form-column">
                     <label for="description_${index}">Brief Item Description:</label>
-                    <textarea class="form-textarea-sm" name="item_${index}[description]" id="description_${index}" placeholder="Enter item description"></textarea>
+                    <textarea class="form-textarea-sm" name="item_${index}[description]" id="description_${index}" placeholder="Enter item description" aria-required="true"></textarea>
                 </div>
-                <div class="form-column">
-                    <label id="category-select">Item Categories (select all that apply):</label>
+                <fieldset class="form-column">
+                    <legend>Item Categories (select all that apply):</legend>
                     <div class="categories" id="categories_${index}">
                         ${window.categories.map(category => `
                             <input class="btn-check" type="checkbox" name="item_${index}[category][${category.value}]"
@@ -77,30 +79,42 @@ function addItemPanel() {
                             <label class="btn" for="item_${index}_${category.value}">${category.text}</label>
                         `).join('')}
                     </div>
+                </fieldset>
+            </div>
+            <div class="form-row">
+                <div class="form-column">
+                    <label for="custom_category_input_${index}">Custom categories (optional):</label>
+                    <div class="custom-category-field" id="custom_category_field_${index}">
+                        <div class="custom-category-chips" id="custom_category_chips_${index}"></div>
+                        <input class="form-input-sm custom-category-entry" type="text"
+                               id="custom_category_input_${index}" data-index="${index}"
+                               placeholder="Type a category and press Enter" maxlength="50">
+                        <small class="text-muted">Press Enter or comma to add. Custom categories show alongside the predefined ones.</small>
+                    </div>
                 </div>
             </div>
             <div class="form-row">
                 <div class="form-column">
                     <label for="item_cost_${index}">Product code:</label>
-                    <input class="form-input-sm" type="text" name="item_${index}[item_cost]" id="item_cost_${index}" placeholder="Enter product code">
+                    <input class="form-input-sm" type="text" name="item_${index}[item_cost]" id="item_cost_${index}" placeholder="Enter product code" aria-required="true">
                 </div>
                 <div class="form-column">
                     <label for="item_url_${index}">Item URL:</label>
-                    <input class="form-input-sm" type="text" name="item_${index}[item_url]" id="item_url_${index}" placeholder="Enter item URL">
+                    <input class="form-input-sm" type="text" name="item_${index}[item_url]" id="item_url_${index}" placeholder="Enter item URL" aria-required="true">
                 </div>
             </div>
             <div class="form-row">
                 <div class="form-column">
                     <label for="quantity_${index}">Quantity:</label>
-                    <input class="form-input-sm" type="number" name="item_${index}[quantity]" id="quantity_${index}" placeholder="Enter quantity" min="0" step="any">
+                    <input class="form-input-sm" type="number" name="item_${index}[quantity]" id="quantity_${index}" placeholder="Enter quantity" min="0" step="any" aria-required="true">
                 </div>
                 <div class="form-column">
                     <label for="unit_cost_${index}">Unit cost (£):</label>
-                    <input class="form-input-sm" type="number" name="item_${index}[unit_cost]" id="unit_cost_${index}" placeholder="Enter unit cost" min="0" step="any">
+                    <input class="form-input-sm" type="number" name="item_${index}[unit_cost]" id="unit_cost_${index}" placeholder="Enter unit cost" min="0" step="any" aria-required="true">
                 </div>
                 <div class="form-column">
                     <label for="vat_included_${index}">VAT included in unit cost (or not necessary for this item):</label>
-                    <select class="form-select-sm" name="item_${index}[vat_included]" id="vat_included_${index}">
+                    <select class="form-select-sm" name="item_${index}[vat_included]" id="vat_included_${index}" aria-required="true">
                         <option value="" selected>Choose option</option>
                         <option value="yes">Yes</option>
                         <option value="no">No</option>
@@ -325,6 +339,105 @@ function bindOnceForElement(element, eventName, handler, key) {
 
 let delegatedRemoveHandlerBound = false;
 
+// Calculate total cost from all items in the form
+function calculateTotalCost() {
+    const form = document.getElementById("new-purchase-form");
+    if (!form) return 0;
+
+    let total = 0;
+    const itemPanels = form.querySelectorAll('.item-panel');
+
+    itemPanels.forEach(panel => {
+        const match = panel.id.match(/item-panel-(\d+)/);
+        if (!match) return;
+
+        const index = match[1];
+        const quantity = parseFloat(document.getElementById(`quantity_${index}`)?.value || 0);
+        const unitCost = parseFloat(document.getElementById(`unit_cost_${index}`)?.value || 0);
+        const vatIncluded = document.getElementById(`vat_included_${index}`)?.value;
+
+        if (!isNaN(quantity) && !isNaN(unitCost) && quantity > 0 && unitCost >= 0) {
+            let itemTotal = quantity * unitCost;
+            // Apply VAT multiplier if not included
+            if (vatIncluded === 'no') {
+                itemTotal *= 1.2;
+            }
+            total += itemTotal;
+        }
+    });
+
+    return total;
+}
+
+// Check if submitting the form would overspend the selected budget
+function checkBudgetOverspend() {
+    const form = document.getElementById("new-purchase-form");
+    if (!form) return null;
+
+    const budgetSelect = document.getElementById("budget");
+    if (!budgetSelect || !budgetSelect.value) return null;
+
+    const selectedBudgetId = budgetSelect.value;
+    const budgetsData = form.dataset.budgets;
+    if (!budgetsData) return null;
+
+    try {
+        const budgets = JSON.parse(budgetsData);
+        const budget = budgets[selectedBudgetId];
+        if (!budget) return null;
+
+        const totalCost = calculateTotalCost();
+        const remainingBudget = budget.remaining;
+
+        if (totalCost > remainingBudget) {
+            return {
+                overage: totalCost - remainingBudget,
+                remaining: remainingBudget,
+                cost: totalCost
+            };
+        }
+    } catch (e) {
+        console.error("Error parsing budgets data:", e);
+    }
+
+    return null;
+}
+
+// Handle form submission with overspend confirmation
+function handleFormSubmit(e) {
+    const overspend = checkBudgetOverspend();
+
+    if (overspend) {
+        e.preventDefault();
+
+        const formattedOverage = new Intl.NumberFormat('en-GB', {
+            style: 'currency',
+            currency: 'GBP'
+        }).format(overspend.overage);
+
+        const formattedRemaining = new Intl.NumberFormat('en-GB', {
+            style: 'currency',
+            currency: 'GBP'
+        }).format(overspend.remaining);
+
+        const formattedCost = new Intl.NumberFormat('en-GB', {
+            style: 'currency',
+            currency: 'GBP'
+        }).format(overspend.cost);
+
+        const message = `⚠️ Budget Warning!\n\n` +
+                       `This purchase (${formattedCost}) would exceed your selected budget by ${formattedOverage}.\n` +
+                       `Remaining budget available: ${formattedRemaining}\n\n` +
+                       `Do you want to continue anyway?`;
+
+        if (confirm(message)) {
+            // User confirmed, submit the form
+            e.target.removeEventListener('submit', handleFormSubmit);
+            e.target.submit();
+        }
+    }
+}
+
 // Initialize event listeners for the purchase form, ensuring each is only bound once.
 function initializePurchaseForm() {
     const addItemButton = document.getElementById("add-item-btn");
@@ -364,6 +477,13 @@ function initializePurchaseForm() {
             }
         });
 
+    // Add submit handler for overspend check
+    const form = document.getElementById("new-purchase-form");
+    if (form && !form.dataset.overspendCheckBound) {
+        form.addEventListener("submit", handleFormSubmit);
+        form.dataset.overspendCheckBound = "true";
+    }
+
     updateTotalQuantity();
 }
 
@@ -385,27 +505,90 @@ function updateTotalQuantity() {
 document.addEventListener("turbo:load", initializePurchaseForm);
 document.addEventListener("turbo:render", initializePurchaseForm)
 
-// REQ-09A: show/hide the custom category row when "Other" is toggled
-document.addEventListener('change', (event) => {
+// REQ-09A: tag-style custom category input. Type a value, press Enter
+// or comma, and it becomes a chip. Each chip carries a hidden input so
+// it submits as item_<index>[custom_categories][].
+function addCustomCategoryChip(index, rawValue) {
+  const value = rawValue.trim().slice(0, 50);
+  if (!value) return false;
+
+  const chips = document.getElementById(`custom_category_chips_${index}`);
+  if (!chips) return false;
+
+  // no exact duplicates within the same item
+  const existing = Array.from(
+    chips.querySelectorAll('input[type="hidden"]')
+  ).map((input) => input.value);
+  if (existing.includes(value)) return false;
+
+  const chip = document.createElement('span');
+  chip.className = 'custom-category-chip';
+
+  const label = document.createElement('span');
+  label.className = 'chip-label';
+  label.textContent = value;
+
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'chip-remove';
+  remove.setAttribute('aria-label', `Remove ${value}`);
+  remove.textContent = '\u00D7';
+
+  const hidden = document.createElement('input');
+  hidden.type = 'hidden';
+  hidden.name = `item_${index}[custom_categories][]`;
+  hidden.value = value;
+
+  chip.appendChild(label);
+  chip.appendChild(remove);
+  chip.appendChild(hidden);
+  chips.appendChild(chip);
+  return true;
+}
+
+// Enter or comma turns the typed text into a chip.
+document.addEventListener('keydown', (event) => {
   const target = event.target;
   if (!(target instanceof HTMLInputElement)) return;
-  if (target.type !== 'checkbox') return;
+  if (!target.classList.contains('custom-category-entry')) return;
+  if (event.key !== 'Enter' && event.key !== ',') return;
 
-  const match = target.id.match(/^item_(\d+)_other$/);
-  if (!match) return;
-
-  const index = match[1];
-  const row = document.getElementById(`custom_category_row_${index}`);
-  if (!row) return;
-
-  if (target.checked) {
-    row.style.display = '';
-  } else {
-    row.style.display = 'none';
-    const input = document.getElementById(`custom_category_${index}`);
-    if (input) input.value = '';
+  event.preventDefault();
+  const index = target.dataset.index;
+  if (addCustomCategoryChip(index, target.value)) {
+    target.value = '';
   }
 });
+
+// Clicking the x on a chip removes it.
+document.addEventListener('click', (event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLElement)) return;
+  const removeBtn = target.closest('.chip-remove');
+  if (!removeBtn) return;
+
+  const chip = removeBtn.closest('.custom-category-chip');
+  if (chip) chip.remove();
+});
+
+// If the student typed a value but did not press Enter, keep it instead
+// of silently dropping it on submit. Capture phase so this runs before
+// Turbo serialises the form.
+document.addEventListener(
+  'submit',
+  (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement)) return;
+
+    form.querySelectorAll('.custom-category-entry').forEach((entry) => {
+      if (entry.value.trim()) {
+        addCustomCategoryChip(entry.dataset.index, entry.value);
+        entry.value = '';
+      }
+    });
+  },
+  true
+);
 
 // Clear stale tech-file / risk-ass URL when the user toggles the dropdown back
 document.addEventListener('change', (event) => {

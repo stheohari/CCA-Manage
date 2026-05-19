@@ -29,8 +29,8 @@ class BudgetsController < ApplicationController
     @budgets_spending = @budgets.map do |budget|
       all_data = get_data_for_budget budget
       [
-        all_data[:CostCode],
-        all_data[:Remaining]
+        budget.cost_code,
+        all_data[3][:data].values[0]
       ]
     end
   end
@@ -38,7 +38,7 @@ class BudgetsController < ApplicationController
   def show
     @budget = @cca.budgets.find(params[:id])
 
-    @pie_colours = %w[#440099 #A31621 #DB222A #8B8BAE #526760]
+    @pie_colours = %w[#440099 #DB222A #8B8BAE #A31621 #526760]
     @budget_data = get_data_for_budget @budget
 
     @purchases = Purchase
@@ -155,23 +155,32 @@ class BudgetsController < ApplicationController
   #   - amount pending approval
   #   - remaining amount (if negative, don't display on chart?)
   def get_data_for_budget(budget)
-    completed_purchases = Purchase.includes(:items).where(cca_id: @cca.id, budget_id: budget.id).completed.all
-    pending_stages = Stage::MEE_FINANCE_REVIEW, Stage::MEE_SAFETY_REVIEW, Stage::ORDER_APPROVED, Stage::REQUESTED
-    active_actions = ReviewerAction::APPROVE, ReviewerAction::REQUEST_MORE_INFO, ReviewerAction::SEND_TO_PREVIOUS_STAGE, nil
     budget_total = budget.current_value
-    pending_purchases = Purchase
-                          .includes(:items)
-                          .where(cca_id: @cca.id, budget_id: budget.id)
-                          .joins(:current_step)
-                          .where(approval_steps: { reviewer_action: active_actions })
-                          .where(approval_steps: { stage: pending_stages })
-                          .all
-    {
-      "CostCode": budget.cost_code,
-      "Total": budget_total,
-      "Spent": completed_purchases.map(&:total_cost).sum,
-      "Pending": pending_purchases.map(&:total_cost).sum,
-      "Remaining": budget_total ? budget_total - completed_purchases.map(&:total_cost).sum - pending_purchases.map(&:total_cost).sum : 0
-    }
+    spent = budget.spent_amount
+    pending = budget.pending_amount + budget.committed_amount
+    remaining = budget.remaining_budget
+
+    [
+      {
+        name: "Total",
+        data: { 'Total vs. Spent/Pending' => budget_total },
+        stack: '1'
+      },
+      {
+        name: "Spent",
+        data: { 'Total vs. Spent/Pending' => spent },
+        stack: '2'
+      },
+      {
+        name: "Pending",
+        data: { 'Total vs. Spent/Pending' => pending },
+        stack: '2'
+      },
+      {
+        name: 'Net Remaining',
+        data: { 'Total vs. Spent/Pending' => remaining },
+        stack: '3'
+      }
+    ]
   end
 end

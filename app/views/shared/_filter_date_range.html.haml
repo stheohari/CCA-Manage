@@ -3,10 +3,10 @@
 .date-container
   %span.text-muted
     Date From
-  = f.date_field "#{filter[:attribute]}_gteq", id: "#{safe_id}_gteq", class: 'form-control date-input'
+  = f.date_field "#{filter[:attribute]}_gteq", id: "#{safe_id}_gteq", class: 'form-control date-input', aria: { label: "#{filter[:label]} from" }
   %span.text-muted.mt-2
     Date To
-  = f.date_field "#{filter[:attribute]}_lteq", id: "#{safe_id}_lteq", class: 'form-control date-input'
+  = f.date_field "#{filter[:attribute]}_lteq", id: "#{safe_id}_lteq", class: 'form-control date-input', aria: { label: "#{filter[:label]} to" }
 
 %hr.mb-0.mt-2
 

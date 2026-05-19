@@ -205,9 +205,9 @@ RSpec.describe Purchase do
   end
 
   describe '.ransackable_attributes' do
-    it 'whitelists description, timestamps and the date and cost ransackers' do
+    it 'whitelists description, timestamps, cost and the priority weighting ransackers' do
       expect(described_class.ransackable_attributes)
-        .to match_array(%w[brief_description updated_at created_at created_at_date total_cost])
+        .to match_array(%w[brief_description updated_at created_at created_at_date total_cost priority_weighting])
     end
   end
 
