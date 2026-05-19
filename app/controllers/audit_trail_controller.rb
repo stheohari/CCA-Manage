@@ -126,11 +126,7 @@ class AuditTrailController < ApplicationController
         if duration.in_weeks < 50
           @time_unit = "week"
         else
-          if duration.in_months < 30
-            @time_unit = "month"
-          else
-            @time_unit = "year"
-          end
+          @time_unit = "month"
         end
       end
     end

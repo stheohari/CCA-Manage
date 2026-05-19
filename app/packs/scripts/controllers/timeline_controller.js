@@ -1,7 +1,13 @@
-import { Controller } from "@hotwired/stimulus"
+import {Controller} from "@hotwired/stimulus"
 import {Chart} from "chart.js";
 import SelectDragPlugin from "@01coder/chartjs-plugin-selectdrag";
-import {submitDateForm, dateToDateTimeLocal, dateTimeLocalToDate, jsonDataToChartFormat, setSelection} from "../audit_utils";
+import {
+    submitDateForm,
+    dateToDateTimeLocal,
+    dateTimeLocalToDate,
+    jsonDataToChartFormat,
+    setSelection
+} from "../audit_utils";
 
 Chart.register(SelectDragPlugin)
 Chartkick.config.autoDestroy = false;
@@ -33,29 +39,41 @@ let onSelectCompleteCallback = (event) => {
 };
 
 
-
-
-
-
 // The actual controller
 
 export default class extends Controller {
-    static values = { data: Object, chartData: Array, dateBounds: Array, dateUnit: String }
-    static outlets = [ "chart-updater" ]
+    static values = {data: Object, chartData: Array, dateBounds: Array, dateUnit: String}
+    static outlets = ["chart-updater"]
     chart = null
+
     // The chart has to be programmatically created due to various turbo race conditions
     connect() {
-        console.log(this.dateUnitValue)
         this.chart = new Chartkick.LineChart("interactive-timeline", jsonDataToChartFormat(this.chartDataValue), {
-            height: "100%", dataset: {tension: 0},
+            height: "100%",
+            dataset: {type: "bar"},
             library: {
                 borderSkipped: true,
-                plugins: {selectdrag: {enabled: true, output: "value", highlight: true}},
-                scales: {x: {min: new Date(this.dateBoundsValue[0]), max: new Date(this.dateBoundsValue[1]),
-                             type: "time", time: {stepSize: 1, unit: this.dateUnitValue},
-                             ticks: {source: "auto", autoSkip: true,
-                                     maxRotation: 0, minRotation: 0, autoSkipPadding: 7}},
-                        y: {ticks: {display: false}, grace: "2%"}},
+                plugins: {
+                    selectdrag: {
+                        colors: {
+                            selection: "#e8eff6",
+                            selected: "#440099",
+                            unselected: "#cccccc"
+                        },
+                        enabled: true, output: "value", highlight: true
+                    }
+                },
+                scales: {
+                    x: {
+                        min: new Date(this.dateBoundsValue[0]), max: new Date(this.dateBoundsValue[1]),
+                        type: "time", time: {stepSize: 1, unit: this.dateUnitValue},
+                        ticks: {
+                            source: "auto", autoSkip: true,
+                            maxRotation: 0, minRotation: 0, autoSkipPadding: 7
+                        }
+                    },
+                    y: {ticks: {display: false}, grace: "2%"}
+                },
             }
         })
     }
