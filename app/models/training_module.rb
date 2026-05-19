@@ -22,7 +22,7 @@
 class TrainingModule < ApplicationRecord
 
   after_create_commit :log_created
-  before_destroy :log_destroyed
+  before_destroy :log_deleted
   after_update_commit :log_updated
 
   has_many :assigned_trainings, foreign_key: :training_id, dependent: :restrict_with_error

@@ -65,7 +65,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_18_100000) do
     t.text "description"
     t.string "actor_name"
     t.string "actor_type"
-    t.integer "actor_id"
+    t.bigint "actor_id"
     t.string "action"
     t.string "importance"
     t.jsonb "effects"
@@ -207,14 +207,12 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_18_100000) do
     t.bigint "escalated_by_id"
     t.string "escalation_reason"
     t.bigint "withdrawn_by_id"
-    t.integer "priority_weighting", default: 1, null: false
     t.index ["approval_step_id"], name: "index_purchases_on_approval_step_id"
     t.index ["brief_description"], name: "index_purchases_on_brief_description_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["budget_id"], name: "index_purchases_on_budget_id"
     t.index ["cca_id"], name: "index_purchases_on_cca_id"
     t.index ["escalated_by_id"], name: "index_purchases_on_escalated_by_id"
     t.index ["previous_requestor_id"], name: "index_purchases_on_previous_requestor_id"
-    t.index ["priority_weighting"], name: "index_purchases_on_priority_weighting"
     t.index ["requestor_id"], name: "index_purchases_on_requestor_id"
     t.index ["supplier_id"], name: "index_purchases_on_supplier_id"
     t.index ["withdrawn_by_id"], name: "index_purchases_on_withdrawn_by_id"

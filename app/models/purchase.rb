@@ -7,7 +7,6 @@
 #  brief_description         :string           not null
 #  escalated_at              :datetime
 #  escalation_reason         :string
-#  priority_weighting        :integer          default(1), not null
 #  purpose                   :string           not null
 #  risk_assessment_url       :string
 #  technical_file_url        :string
@@ -31,7 +30,6 @@
 #  index_purchases_on_cca_id                  (cca_id)
 #  index_purchases_on_escalated_by_id         (escalated_by_id)
 #  index_purchases_on_previous_requestor_id   (previous_requestor_id)
-#  index_purchases_on_priority_weighting      (priority_weighting)
 #  index_purchases_on_requestor_id            (requestor_id)
 #  index_purchases_on_supplier_id             (supplier_id)
 #  index_purchases_on_withdrawn_by_id         (withdrawn_by_id)
@@ -465,7 +463,7 @@ class Purchase < ApplicationRecord
       description: "Purchase has been created",
       actor_name: self.requestor&.username || "System",
       actor_type: self.requestor&.active_academic_accesses&.
-        find_by(cca_id: self.cca_id)&.team_role.role_type || "SYSTEM",
+        find_by(cca_id: self.cca_id)&.team_role&.role_type || "SYSTEM",
       actor_id: self.requestor_id,
       action: "CREATE",
       importance: "LOW",
@@ -603,7 +601,7 @@ class Purchase < ApplicationRecord
         occurred_at: Time.zone.now,
         description: "Purchase was taken over",
         actor_name: self.requestor.username || "System",
-        actor_type: self.requestor.active_academic_accesses&.first&.team_role.role_type || "SYSTEM",
+        actor_type: self.requestor&.active_academic_accesses&.first&.team_role&.role_type || "SYSTEM",
         actor_id: self.requestor.id,
         action: "UPDATE",
         importance: "LOW",
@@ -616,7 +614,7 @@ class Purchase < ApplicationRecord
     if saved_change_to_escalated_by_id?
       escalator_type = "SYSTEM"
       if self.escalated_by.user_type == UserType::ACADEMIC
-        escalator_type = self.escalated_by.active_academic_accesses&.first&.team_role.role_type
+        escalator_type = self.escalated_by&.active_academic_accesses&.first&.team_role&.role_type
       end
       if self.escalated_by.user_type == UserType::STAFF
         escalator_type = self.escalated_by.active_staff_accesses&.first&.role

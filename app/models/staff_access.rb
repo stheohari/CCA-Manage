@@ -32,6 +32,8 @@
 #  fk_rails_...  (user_id => users.id)
 #
 class StaffAccess < ApplicationRecord
+  include TrackableHistory
+
   # Audit callbacks
   after_create_commit :log_created
   before_destroy :log_destroyed
@@ -93,7 +95,7 @@ class StaffAccess < ApplicationRecord
 
   def log_updated
     return unless saved_change_to_role?
-    old_role, new_role = saved_change_to_role?
+    old_role, new_role = saved_change_to_role
     AuditLog.create!(
       occurred_at: Time.zone.now,
       description: "Staff member's role was changed",
@@ -108,4 +110,3 @@ class StaffAccess < ApplicationRecord
     )
   end
 end
-

@@ -40,7 +40,6 @@ class User < ApplicationRecord
 
   # Audit callbacks
   after_create_commit :log_created
-  before_destroy :log_destroyed
   after_update_commit :log_updated
 
   # --- Associations ---
@@ -102,18 +101,16 @@ class User < ApplicationRecord
   # any exist, so related records cannot be abandoned.
   def destroy
     raise_if_active_dependents!
-    run_callbacks(:destroy) do
-      update_columns(discarded_at: Time.current)
-    end
+    log_destroyed
+    update_columns(discarded_at: Time.current)
   end
 
   # Same as #destroy. The form exists so callers expecting the
   # standard destroy! contract still work; both soft delete.
   def destroy!
     raise_if_active_dependents!
-    run_callbacks(:destroy) do
-      update_columns(discarded_at: Time.current)
-    end
+    log_destroyed
+    update_columns(discarded_at: Time.current)
   end
 
   # LDAP password check, overriden so development mode skips the

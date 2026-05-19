@@ -63,9 +63,9 @@ class UserNotification < ApplicationRecord
   def log_destroyed
     receiver_type = "SYSTEM"
     if self.receiver.user_type == UserType::ACADEMIC
-      receiver_type = self.receiver.active_academic_accesses&.first&.team_role.role_type
+      receiver_type = self.receiver&.active_academic_accesses&.first&.team_role&.role_type
     end
-    if self.escalated_by.user_type == UserType::STAFF
+    if self.receiver.user_type == UserType::STAFF
       receiver_type = self.receiver.active_staff_accesses&.first&.role
     end
     AuditLog.create!(

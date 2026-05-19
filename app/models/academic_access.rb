@@ -33,6 +33,7 @@
 #  fk_rails_...  (user_id => users.id)
 #
 class AcademicAccess < ApplicationRecord
+  include TrackableHistory
 
   # Audit callbacks
   after_create_commit :log_created

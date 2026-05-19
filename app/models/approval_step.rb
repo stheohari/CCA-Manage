@@ -197,9 +197,9 @@ class ApprovalStep < ApplicationRecord
       AuditLog.create!(
         occurred_at: Time.zone.now,
         description: "Purchase was withdrawn",
-        actor_name: self.requestor&.username || "System",
-        actor_type: self.requestor&.active_academic_accesses&.first&.team_role.role_type || "SYSTEM",
-        actor_id: self.requestor&.id,
+        actor_name: self.purchase&.requestor&.username || "System",
+        actor_type: self.purchase&.requestor&.active_academic_accesses&.first&.team_role&.role_type || "SYSTEM",
+        actor_id: self.purchase&.requestor&.id,
         action: "DELETE",
         importance: "LOW",
         associated: {primary: {purchase: self.purchase.brief_description}, cca: self.purchase.cca.title, stage: Stage.humanise(self.stage)},

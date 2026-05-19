@@ -14,7 +14,7 @@
 #  occurred_at :datetime
 #  created_at  :datetime         not null
 #  updated_at  :datetime         not null
-#  actor_id    :integer
+#  actor_id    :bigint
 #
 require 'rails_helper'
 
