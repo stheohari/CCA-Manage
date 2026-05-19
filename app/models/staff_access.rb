@@ -32,7 +32,6 @@
 #  fk_rails_...  (user_id => users.id)
 #
 class StaffAccess < ApplicationRecord
-  include TrackableHistory
 
   # Audit callbacks
   after_create_commit :log_created
