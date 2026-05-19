@@ -116,6 +116,12 @@ class Ability
     can :takeover, Purchase do |purchase|
       elevated_ids.include?(purchase.cca_id) && !purchase.terminal?
     end
+
+    # REQ-15A: a Project Lead can change the priority weighting of a
+    # request in their own CCA, while it is still active.
+    can :prioritise, Purchase do |purchase|
+      user.project_lead_cca_ids.include?(purchase.cca_id) && !purchase.terminal?
+    end
   end
 
   # =================================================================
@@ -187,6 +193,10 @@ class Ability
     can :decline,           Purchase, current_step: { stage: Stage::MEE_FINANCE_REVIEW }
     can :request_more_info, Purchase, current_step: { stage: Stage::MEE_FINANCE_REVIEW }
     can :send_back,         Purchase, current_step: { stage: Stage::MEE_FINANCE_REVIEW }
+    # edge case: finance can pull an approved, but not yet ordered
+    # request back to finance review to free committed budget for a more
+    # valuable request.
+    can :send_back, Purchase, current_step: { stage: Stage::ORDER_APPROVED }
     can :escalate,          Purchase, current_step: { stage: Stage::MEE_FINANCE_REVIEW }
 
     # Budget management — no coordinator approval needed (REQ-28, REQ-30)

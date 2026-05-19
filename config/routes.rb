@@ -66,6 +66,7 @@ Rails.application.routes.draw do
       patch :mark_ordered
       patch :mark_unable_to_order
       patch :takeover
+      patch :prioritise
     end
 
     collection do

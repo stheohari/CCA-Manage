@@ -14,7 +14,7 @@
 #  untrusted_supplier_reason :string
 #  created_at                :datetime         not null
 #  updated_at                :datetime         not null
-#  appd          :bigint
+#  approval_step_id          :bigint
 #  budget_id                 :bigint           not null
 #  cca_id                    :bigint           not null
 #  escalated_by_id           :bigint
@@ -45,8 +45,8 @@
 #  fk_rails_...  (requestor_id => users.id)
 #  fk_rails_...  (supplier_id => suppliers.id)
 #  fk_rails_...  (withdrawn_by_id => users.id)
-#
-# A purchase request submitted by a student for their CCA.
+
+## A purchase request submitted by a student for their CCA.
 # Tracks the request from submission through approval to ordering.
 #
 # The workflow is a state machine that uses two column together:
@@ -94,7 +94,7 @@ class Purchase < ApplicationRecord
   end
 
   def self.ransackable_attributes(_auth_object = nil)
-    %w[brief_description updated_at created_at created_at_date total_cost]
+    %w[brief_description updated_at created_at created_at_date total_cost priority_weighting]
   end
 
   def self.ransackable_associations(_auth_object = nil)
@@ -119,6 +119,17 @@ class Purchase < ApplicationRecord
 
   validates :brief_description, presence: true
   validates :purpose, presence: true
+
+  # REQ-15A: Project Lead priority weighting is bounded 1..10
+  MIN_PRIORITY_WEIGHTING = 1
+  MAX_PRIORITY_WEIGHTING = 10
+
+  validates :priority_weighting,
+            numericality: {
+              only_integer: true,
+              greater_than_or_equal_to: MIN_PRIORITY_WEIGHTING,
+              less_than_or_equal_to: MAX_PRIORITY_WEIGHTING
+            }
 
   scope :open_or_recently_closed, -> {
     joins(:current_step).merge(ApprovalStep.open_or_recently_closed)

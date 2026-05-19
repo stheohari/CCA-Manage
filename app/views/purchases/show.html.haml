@@ -123,6 +123,28 @@
                 %small.text-muted Budget Description
                 %p.m-0= @purchase.budget.purpose
 
+          -# priority weighting (REQ-15A)
+          .card.mb-4{ style: "border: 1px solid #6c757d55;" }
+            .card-body.container
+              .card-title{ style: "color: #495057; font-weight: 600;" }
+                = bootstrap_icon 'flag'
+                Priority
+              - if can?(:prioritise, @purchase)
+                = form_with url: prioritise_purchase_path(@purchase), method: :patch do
+                  .d-flex.flex-wrap.align-items-end.gap-2
+                    .form-column
+                      %label.text-muted.small{ for: 'priority_weighting' } Priority weighting
+                    %input.form-input-sm#priority_weighting{ type: 'number', name: 'priority_weighting', min: Purchase::MIN_PRIORITY_WEIGHTING, max: Purchase::MAX_PRIORITY_WEIGHTING, step: 1, value: @purchase.priority_weighting, aria: { describedby: 'priority-weighting-help' } }
+                    %button.btn.btn-primary.btn-sm{ type: 'submit' } Update
+                %small#priority-weighting-help.text-muted.d-block.mt-1
+                As Project Lead you can raise this (1 to 10) to push the request higher in the reviewers' list.
+              - else
+                .row
+                  .col
+                    %small.text-muted Priority weighting
+                    %br
+                    %span.fw-bold.text-black= @purchase.priority_weighting
+
           .row.mb-5
             .col.ps-4.rounded-2.ms-4.me-4.pb-4.pt-2{style: "background-color: #f8f8f8"}
               %small.text-muted Total Items
@@ -189,7 +211,7 @@
         = render partial: "purchases/partials/comments_thread/#{item.class.name.underscore}", locals: { item: item }
 
   -# if the purchase is terminal or you don't have permissions to do actions then don't display the actions panel
-  - if not @purchase.terminal? and (can?(:withdraw, @purchase) or can?(:mark_ordered, @purchase) or can?(:approve, @purchase) or can?(:escalate, @purchase) or (can?(:takeover, @purchase) && @purchase.current_stage.in?(Purchase.takeoverable_statuses)))
+  - if not @purchase.terminal? and (can?(:withdraw, @purchase) or can?(:mark_ordered, @purchase) or can?(:approve, @purchase) or can?(:send_back, @purchase) or can?(:escalate, @purchase) or (can?(:takeover, @purchase) && @purchase.current_stage.in?(Purchase.takeoverable_statuses)))
     .col-3.position-relative.actions-panel-container.mb-2{style: "padding-left: 0.75rem; padding-right: 0.75rem;"}
       - if @purchase.awaiting_student_response? && can?(:approve, @purchase)
         .alert.alert-info.mb-3{ role: 'alert' }

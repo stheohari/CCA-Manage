@@ -74,6 +74,7 @@
           button_text: "Decline",
           placeholder: "Reason for declining",
           path: decline_purchase_path(purchase),
+          confirmation_message: "Declining is final. The student's request will be closed and cannot be reopened. Continue?",
           icon: 'x-lg'
         = render "purchases/partials/actions_panel/actions_text_input",
           background: "neutral",
@@ -81,16 +82,20 @@
           placeholder: "What information is needed?",
           path: request_more_info_purchase_path(purchase),
           icon: 'chat-left'
-        - unless completed_stages.empty?
-          = render "purchases/partials/actions_panel/actions_text_input_with_dropdown",
-            background: "neutral",
-            button_text: "Send Back",
-            placeholder: "Reason to send back",
-            path: send_back_purchase_path(purchase),
-            values: completed_stages,
-            human_values: completed_stages.map{ |v| Stage.humanise(v)},
-            dropdown_placeholder: "Send back to...",
-            icon: 'arrow-90deg-left'
+
+    -# Send back to a previous stage. Gated by send_back permission so it also
+    -# covers finance pulling an approved request back to free budget. Hidden
+    -# while we are waiting on the student.
+    - if can?(:send_back, purchase) && completed_stages.any? && !purchase.awaiting_student_response?
+      = render "purchases/partials/actions_panel/actions_text_input_with_dropdown",
+        background: "neutral",
+        button_text: "Send Back",
+        placeholder: "Reason to send back",
+        path: send_back_purchase_path(purchase),
+        values: completed_stages,
+        human_values: completed_stages.map { |v| Stage.humanise(v) },
+        dropdown_placeholder: "Send back to...",
+        icon: 'arrow-90deg-left'
 
     -# Escalation is available to reviewers even while waiting on the student.
     - if can?(:escalate, purchase) && !purchase.escalated?

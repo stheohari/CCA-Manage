@@ -89,8 +89,9 @@ class BudgetFigures
                         .where(reviewer_action: ACTIVE_ACTIONS)
                         .pluck(:id)
     
-    pending_purchases = excluded_purchase ? @budget.purchases.where(approval_step_id: pending_stage_ids).where.not(id: excluded_purchase.id) : @budget.purchases.where(approval_step_id: pending_stage_ids)
-    
+    pending_purchases = @budget.purchases.where(approval_step_id: pending_stage_ids)
+    pending_purchases = pending_purchases.where.not(id: excluded_purchase.id) if excluded_purchase
+
     affected = []
     pending_purchases.each do |purchase|
       if purchase.total_cost > space_after_commit
