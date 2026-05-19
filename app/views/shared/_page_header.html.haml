@@ -1,5 +1,5 @@
--# locals: (title:, small_text: '', extra_icons_count: 0)
-- margin_class = "mr-icons-#{extra_icons_count}"
+-# locals: (title:, small_text: '', extra_icons_count: 0, inner_title: false)
+- margin_class = inner_title ? '' : "mr-icons-#{extra_icons_count}"
 .top-container.page-top
   .title-container
     %h1.title

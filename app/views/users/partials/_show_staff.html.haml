@@ -32,7 +32,7 @@
         = decorative_icon 'clock-history', class: 'me-2'
         Staff Roles
 
-    .card-body
+    .card-body.pt-1
       .mt-1.mb-2
         = link_to users_path(user_lookup: @user.username, tab: 'staff-roles'),
           target: '_blank',
@@ -59,17 +59,3 @@
                         Assigned by #{access.assigned_by.full_name}
             - else
               No active staff roles.
-
-        - if user.staff_accesses.discarded.size.positive?
-          .list-group-item
-            %dt.list-title Inactive Roles
-            %dd.list-info
-              %ul.list-unstyled.mb-0
-                - user.staff_accesses.discarded.each do |access|
-                  %li
-                    .access-card.bg-light.border
-                      .access-header
-                        %span.main-text
-                          = RoleMee.humanise(access.role)
-                      %span.access-info
-                        Revoked on #{get_date_numerical(access.revoked_at)}
