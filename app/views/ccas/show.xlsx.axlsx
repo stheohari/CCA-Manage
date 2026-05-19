@@ -15,8 +15,9 @@ end
 wb.add_worksheet(name: 'Roles') do |sheet|
   sheet.add_row ['Role Title', 'Role Type']
 
-  AcademicAccess.where(cca_id: @cca.id).find_each do |access|
-    tr = TeamRole.where(id: access.id)
+  AcademicAccess.where(cca_id: @cca.id).includes(:team_role).find_each do |access|
+    tr = access.team_role
+    next if tr.nil?
     sheet.add_row [tr.role_name, tr.role_type]
   end
 end
