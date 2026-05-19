@@ -799,12 +799,6 @@ RSpec.describe 'Dashboards' do
     end
     let(:plain_academic) { create(:user, user_type: UserType::ACADEMIC) }
 
-    it 'is visible to a READ_ONLY_REVIEWER / Global Manager' do
-      login_as(global_manager, scope: :user)
-      get global_manager_dashboard_index_path
-      expect(response.body).to include('Global Dashboard')
-    end
-
     it 'is not visible to a plain academic user' do
       academic_with_cca = create(:user, user_type: UserType::ACADEMIC)
       cca = create(:cca)

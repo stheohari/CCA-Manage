@@ -54,7 +54,8 @@
       = link_to cca_path(@cca), class: "btn half" do
         = bootstrap_icon 'arrow-left'
         Back to CCA
-    .budgets-column#bottom-right
-      = link_to new_cca_budget_path(@cca), class: "btn half" do
-        New Budget
-        = bootstrap_icon 'plus-lg'
+    -if can?(:manage, Budget)
+      .budgets-column#bottom-right
+        = link_to new_cca_budget_path(@cca), class: "btn half" do
+          New Budget
+          = bootstrap_icon 'plus-lg'

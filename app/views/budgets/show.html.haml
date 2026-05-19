@@ -109,10 +109,11 @@
       = link_to cca_path(@cca), class: 'btn half' do
         = bootstrap_icon 'arrow-left', size: 'lg'
         Back to CCA
-    .budgets-column#bottom-right
-      = link_to edit_cca_budget_path(@cca, @budget), class: 'btn btn-edit half' do
-        Edit
-        = bootstrap_icon 'pencil', size: 'lg'
-      = link_to cca_budget_path(@cca, @budget), data: { turbo_method: :delete, turbo_confirm: 'Are you sure you want to delete this budget?' }, class: 'btn btn-discard half' do
-        Delete
-        = bootstrap_icon 'trash', size: 'lg'
+    - if can?(:manage, Budget)
+      .budgets-column#bottom-right
+        = link_to edit_cca_budget_path(@cca, @budget), class: 'btn btn-edit half' do
+          Edit
+          = bootstrap_icon 'pencil', size: 'lg'
+        = link_to cca_budget_path(@cca, @budget), data: { turbo_method: :delete, turbo_confirm: 'Are you sure you want to delete this budget?' }, class: 'btn btn-discard half' do
+          Delete
+          = bootstrap_icon 'trash', size: 'lg'

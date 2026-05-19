@@ -616,6 +616,7 @@ DEPENDENCIES
   hamlit-rails
   launchy
   letter_opener
+  matrix
   mutex_m
   pagy
   pg (~> 1.1)

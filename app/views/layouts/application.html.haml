@@ -75,8 +75,7 @@
 
             -# DASHBOARD
             %li.nav-item
-              - user_dashboard_path = (@user_cca.present? && current_user.academic_accesses.any?) || (current_user.user_type == UserType::STAFF && current_user.staff_accesses.any?) ? "/dashboard/#{current_user.user_type}" : "/dashboard/none"
-              = link_to root_path, class: get_nav_link_active(user_dashboard_path) do
+              = link_to root_path, class: get_nav_link_active(dashboard_path) do
                 = bootstrap_icon 'house'
                 Dashboard
 
@@ -171,13 +170,6 @@
                     Manage Suppliers
                   - else
                     View Suppliers
-
-            -# GLOBAL DASHBOARD - read_only_reviewer / global manager
-            - if can?(:read, :global_manager_dashboard)
-              %li.nav-item
-                = link_to global_manager_dashboard_index_path, class: get_nav_link_active(global_manager_dashboard_index_path) do
-                  = bootstrap_icon 'bar-chart'
-                  Global Dashboard
 
             -# AUDIT TRAIL
             - if can?(:read, :audit_trail)

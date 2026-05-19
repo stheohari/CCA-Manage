@@ -113,6 +113,17 @@ class User < ApplicationRecord
     update_columns(discarded_at: Time.current)
   end
 
+  # A soft-deleted (discarded) user must not be able to authenticate.
+  # epiCAS and Devise both honour active_for_authentication?, so this
+  # closes both the MUSE/CAS path and the dev LDAP login path.
+  def active_for_authentication?
+    super && discarded_at.nil?
+  end
+
+  def inactive_message
+    discarded_at.present? ? :account_deactivated : super
+  end
+
   # LDAP password check, overriden so development mode skips the
   # university LDAP and accepts any password for any allowlisted dev
   # username. In production this falls through to the standard Devise

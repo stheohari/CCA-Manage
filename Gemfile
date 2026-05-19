@@ -88,6 +88,7 @@ gem 'turbo-rails'
 gem 'prawn'
 gem 'prawn-table'
 gem 'stimulus-rails'
+gem 'matrix' # prawn needds matrix; removed from Ruby default gems in 3.1+
 
 group :development, :test do
   gem 'factory_bot_rails'
