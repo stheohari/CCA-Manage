@@ -45,19 +45,19 @@ export default class extends Controller {
     chart = null
     // The chart has to be programmatically created due to various turbo race conditions
     connect() {
+        console.log(this.dateUnitValue)
         this.chart = new Chartkick.LineChart("interactive-timeline", jsonDataToChartFormat(this.chartDataValue), {
             height: "100%", dataset: {tension: 0},
             library: {
                 borderSkipped: true,
                 plugins: {selectdrag: {enabled: true, output: "value", highlight: true}},
-                scales: {x: {suggestedMin: new Date(this.dateBoundsValue[0]), suggestedMax: new Date(this.dateBoundsValue[0]),
+                scales: {x: {min: new Date(this.dateBoundsValue[0]), max: new Date(this.dateBoundsValue[1]),
                              type: "time", time: {stepSize: 1, unit: this.dateUnitValue},
                              ticks: {source: "auto", autoSkip: true,
                                      maxRotation: 0, minRotation: 0, autoSkipPadding: 7}},
                         y: {ticks: {display: false}, grace: "2%"}},
             }
         })
-
     }
 
     disconnect() {
