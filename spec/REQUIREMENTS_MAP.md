@@ -5,8 +5,8 @@ implements it and the RSpec files that exercise it.
 
 Baseline: signed Requirements Specification v3 (26/03/2026). Entries
 suffixed A/B (REQ-04B, 09A, 15A, 27A) are client-agreed additions made
-after the v3 (priority weighting, cumulative budget warning,
-custom categories, bulk CCA import). The one CCA per student wording in
+after the v3 signing (priority weighting, cumulative budget warning,
+custom categories, bulk CCA import). The one-CCA-per-student wording in
 v3 was relaxed by the client; the system allows multiple memberships.
 
 ## How to read this document
@@ -24,7 +24,7 @@ Status labels:
 
 ## Coverage summary
 
-- Suite at time of writing: 1268 examples, 0 failures, 84% line coverage.
+Suite at time of writing: 1268 examples, 0 failures, 84% line coverage.
 
 - Covered: 43
 - Partial: 4
@@ -41,7 +41,7 @@ Status labels:
 
 ### REQ-02 - All pages require login, unauthenticated redirected, no-role users see limited view
 - Code: app/controllers/application_controller.rb, app/models/ability.rb
-- Tests: spec/models/ability_spec.rb
+- Tests: spec/models/ability_spec.rb (unauthenticated user, no-role user)
 - Status: Covered
 
 ### REQ-03 - Role-based access control, role changes logged
@@ -104,7 +104,7 @@ Status labels:
 - Status: Covered
 
 ### REQ-12 - Students view CCA requests, filterable/sortable/searchable
-- Code: app/controllers/purchases_controller.rb#purchases
+- Code: app/controllers/ccas_controller.rb#purchases
 - Tests: spec/requests/ccas_spec.rb
 - Status: Covered
 
@@ -210,7 +210,7 @@ Status labels:
 - Tests: spec/models/ability_spec.rb
 - Status: Covered
 
-### REQ-31 - VAT fixed at 20%, incl/excl per item, post-order import duty adjustable
+### REQ-31 - VAT fixed at 20%, incl/excl per item
 - Code: app/models/item.rb, app/models/purchase.rb
 - Tests: spec/models/item_spec.rb (VAT calculations)
 - Status: Covered (post-order import-duty adjustment explicitly descoped by the client)
@@ -229,7 +229,7 @@ Status labels:
 
 ### REQ-34 - Training types managed centrally, sysadmin creates new types
 - Code: app/controllers/training_modules_controller.rb, app/models/training_module.rb
-- Tests: spec/models/training_module_spec.rb, spec/models/ability_spec.rb (system administrator), spec/requests/training_modules_spec.rb
+- Tests: spec/models/training_module_spec.rb, spec/models/ability_spec.rb, spec/requests/training_modules_spec.rb
 - Status: Covered
 
 ## Notifications
@@ -296,6 +296,14 @@ Status labels:
 - Tests: search behaviour covered by spec/requests/ccas_spec.rb and spec/requests/suppliers_spec.rb; raw latency not load-tested
 - Status: Partial (functional search tested; performance not benchmarked, load testing out of scope)
 
+## Remaining gaps before final submission
+
+1. REQ-41 - the dedicated searchable audit-trail page is on the
+   audit-page branch; needs its bugs fixed (empty-table guard,
+   date-filter), specs, and merge. Owned by Conrad.
+2. REQ-36 - add an explicit assertion for urgency-then-date ordering.
+3. REQ-04B - add a feature spec for the full multi-file CCA import flow.
+
 ## Out of scope (agreed)
 
 - REQ-37 (per-user email preferences) - stretch goal, cut.
@@ -308,4 +316,5 @@ Status labels:
 
 Update this file whenever a spec is added or a requirement changes
 status. Keep the coverage summary in sync with the per-REQ entries, and
-only cite spec files that actually exist.
+only cite spec files that actually exist (the previous version cited
+several that did not - do not reintroduce that).
