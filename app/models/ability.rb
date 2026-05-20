@@ -291,6 +291,10 @@ class Ability
     can :read, Budget
     can :read, :cca_budget
     can :read, Supplier
+    can :read, User
+    can :read, TrainingModule
+    can :read, AssignedTraining
+    can :read, :audit_trail
 
     export_permissions
   end

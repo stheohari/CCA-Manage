@@ -155,7 +155,7 @@
                   Manage Users
 
             -# MANAGE TRAINING - staff
-            - if can?(:mark_complete, AssignedTraining)
+            - if can?(:mark_complete, AssignedTraining) || can?(:read, AssignedTraining)
               %li.nav-item
                 = link_to assigned_trainings_path, class: get_nav_link_active(assigned_trainings_path) do
                   = bootstrap_icon 'mortarboard'
