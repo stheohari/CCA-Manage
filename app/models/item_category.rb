@@ -30,6 +30,10 @@
 class ItemCategory < ApplicationRecord
   include ItemCategoryLogChanges
 
+  # Audit callbacks
+  after_create_commit :log_created
+  before_destroy :log_destroyed
+
   KINDS = %w[predefined custom].freeze
   CUSTOM_MAX_LENGTH = 50
 
@@ -83,4 +87,37 @@ class ItemCategory < ApplicationRecord
   def self.ransackable_attributes(_auth_object = nil)
     %w[category kind]
   end
+
+
+  def log_created
+    AuditLog.create!(
+      occurred_at: Time.zone.now,
+      description: "Category was added",
+      actor_name: self.item.purchase.requestor.username || "System",
+      actor_type: self.item&.purchase&.requestor&.active_academic_accesses&.first&.team_role&.role_type || "SYSTEM",
+      actor_id: self.item.purchase.requestor.id,
+      action: "CREATE",
+      importance: "LOW",
+      associated: {primary: {category: Category.humanise(self.category), item: self.item.description}, purchase: self.item.purchase.brief_description, cca: self.item.purchase.cca.title},
+      effects: {item: self.item.id, purchase: self.item.purchase_id},
+      data: {},
+      )
+  end
+
+  def log_destroyed
+    AuditLog.create!(
+      occurred_at: Time.zone.now,
+      description: "Category was removed",
+      actor_name: self.item.purchase.requestor.username || "System",
+      actor_type: self.item&.purchase&.requestor&.active_academic_accesses&.first&.team_role&.role_type || "SYSTEM",
+      actor_id: self.item.purchase.requestor.id,
+      action: "DELETE",
+      importance: "LOW",
+      associated: {primary: {category: Category.humanise(self.category), item: self.item.description}, purchase: self.item.purchase.brief_description, cca: self.item.purchase.cca.title},
+      effects: {item: self.item.id, purchase: self.item.purchase_id},
+      data: {},
+      )
+  end
+
+
 end

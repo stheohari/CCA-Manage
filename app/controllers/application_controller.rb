@@ -34,7 +34,7 @@ class ApplicationController < ActionController::Base
   before_action :authenticate_user!
 
   before_action :set_user_cca
-
+  before_action :set_current
   # Catch CanCanCan authorisation failures centrally so individual actions
   # don't each need their own rescue, and users don't see a raw 500.
   rescue_from CanCan::AccessDenied do |_exception|
@@ -80,6 +80,12 @@ class ApplicationController < ActionController::Base
     session[:user_cca_id] = @user_cca&.id
   end
 
+  # Set the model Current's user attribute so the user can be accessed in models
+  # Read more about it in Model#Current
+  def set_current
+    Current.user = current_user
+  end
+
   def not_found
     redirect_back_or_to("/404")
   end
@@ -101,7 +107,6 @@ class ApplicationController < ActionController::Base
       clean_query = params[:search_query].delete(' ')
       base_filters[ransack_key] = [raw_query, clean_query].uniq
     end
-
     base_filters
   end
 end

@@ -1,6 +1,6 @@
-import Rails from "@rails/ujs";
 import "@hotwired/turbo-rails";
-import "@popperjs/core";
+import {Application} from "@hotwired/stimulus";
+
 import "bootstrap";
 
 // layout / partials
@@ -25,9 +25,23 @@ import '../scripts/upload_handler';
 import '../scripts/persist_pagy_limit';
 import "chartkick/chart.js";
 import '../scripts/turbo_confirm';
+import "../scripts/audit_utils"
 
+
+// stimulus setup
+const application = Application.start()
+application.debug = true
+window.Stimulus = application
+
+import TimelineController from '../scripts/controllers/timeline_controller'
+import ChartUpdaterController from '../scripts/controllers/chart_updater_controller'
+import TraceController from "../scripts/controllers/trace_controller";
+application.register("timeline", TimelineController)
+application.register("chart-updater", ChartUpdaterController)
+application.register("trace", TraceController)
 // page-specific scripts
 import '../scripts/purchase-form';
 import '../scripts/manage_roles';
+import {Chart} from "chart.js";
 
-Rails.start();
+// Rails.start();

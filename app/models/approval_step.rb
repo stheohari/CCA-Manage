@@ -42,6 +42,10 @@ class ApprovalStep < ApplicationRecord
     %w[purchase reviewer]
   end
 
+  # Audit callbacks
+  after_create_commit :log_created
+  after_update_commit :log_updated
+
   belongs_to :purchase
   belongs_to :reviewer, class_name: 'User', foreign_key: :reviewer_id, optional: true
   validates :stage, presence: true, inclusion: { in: Stage.values }
@@ -53,6 +57,7 @@ class ApprovalStep < ApplicationRecord
   scope :terminal_action, -> { where(reviewer_action: Purchase::TERMINAL_ACTIONS) }
   scope :terminal_stage,  -> { where(stage: Stage::ORDER_PLACED) }
   scope :terminal_action_without_withdraw, -> { where(reviewer_action: ReviewerAction::DECLINE)}
+
 
   scope :open_request, -> {
     where.not(reviewer_action: Purchase::TERMINAL_ACTIONS)
@@ -104,5 +109,118 @@ class ApprovalStep < ApplicationRecord
   # @return [Boolean]
   def completed?
     reviewer_action.present?
+  end
+
+  def log_created
+    # check to see if the stage we were just on is the same stage
+    previous_step = ApprovalStep.where(purchase_id: self.purchase_id).where('id < ?', self.id).order(id: :desc).first
+    return if previous_step&.stage == self.stage
+
+    AuditLog.create!(
+      occurred_at: Time.zone.now,
+      description: "Purchase advanced to stage #{Stage.humanise(self.stage)}",
+      actor_name: "System",
+      actor_type: "SYSTEM",
+      actor_id: nil,
+      action: "CREATE",
+      importance: "LOW",
+      associated: {primary: {purchase: self.purchase.brief_description}, cca: self.purchase.cca.title},
+      effects: { purchase: self.purchase_id },
+      data: {},
+    )
+  end
+
+  def log_updated
+    return unless saved_change_to_reviewer_action?
+    # reviewer_action is assumed to go nil -> state
+    if self.reviewer_action == ReviewerAction::APPROVE
+      AuditLog.create!(
+        occurred_at: Time.zone.now,
+        description: "Purchase was approved",
+        actor_name: self.reviewer&.username || "System",
+        actor_type: self.reviewer&.active_staff_accesses&.first&.role || "SYSTEM",
+        actor_id: self.reviewer&.id,
+        action: "UPDATE",
+        importance: "LOW",
+        associated: {primary: {purchase: self.purchase.brief_description}, cca: self.purchase.cca.title, stage: Stage.humanise(self.stage)},
+        effects: { purchase: self.purchase_id },
+        data: {comment: self.comment}.compact_blank,
+      )
+    end
+
+    if self.reviewer_action == ReviewerAction::DECLINE
+      AuditLog.create!(
+        occurred_at: Time.zone.now,
+        description: "Purchase was declined",
+        actor_name: self.reviewer&.username || "System",
+        actor_type: self.reviewer&.active_staff_accesses&.first&.role || "SYSTEM",
+        actor_id: self.reviewer&.id,
+        action: "DELETE",
+        importance: "LOW",
+        associated: {primary: {purchase: self.purchase.brief_description}, cca: self.purchase.cca.title, stage: Stage.humanise(self.stage)},
+        effects: { purchase: self.purchase_id },
+        data: {comment: self.comment}.compact_blank,
+      )
+    end
+
+    if self.reviewer_action == ReviewerAction::REQUEST_MORE_INFO
+      AuditLog.create!(
+        occurred_at: Time.zone.now,
+        description: "Purchase required additional information",
+        actor_name: self.reviewer&.username || "System",
+        actor_type: self.reviewer&.active_staff_accesses&.first&.role || "SYSTEM",
+        actor_id: self.reviewer&.id,
+        action: "UPDATE",
+        importance: "LOW",
+        associated: {primary: {purchase: self.purchase.brief_description}, cca: self.purchase.cca.title, stage: Stage.humanise(self.stage)},
+        effects: { purchase: self.purchase_id },
+        data: {comment: self.comment}.compact_blank,
+        )
+    end
+
+    if self.reviewer_action == ReviewerAction::SEND_TO_PREVIOUS_STAGE
+      AuditLog.create!(
+        occurred_at: Time.zone.now,
+        description: "Purchase was sent to a previous stage",
+        actor_name: self.reviewer&.username || "System",
+        actor_type: self.reviewer&.active_staff_accesses&.first&.role || "SYSTEM",
+        actor_id: self.reviewer&.id,
+        action: "UPDATE",
+        importance: "LOW",
+        associated: {primary: {purchase: self.purchase.brief_description}, cca: self.purchase.cca.title, stage: Stage.humanise(self.stage)},
+        effects: { purchase: self.purchase_id },
+        data: {comment: self.comment}.compact_blank,
+        )
+    end
+
+    if self.reviewer_action == ReviewerAction::WITHDRAW
+      AuditLog.create!(
+        occurred_at: Time.zone.now,
+        description: "Purchase was withdrawn",
+        actor_name: self.purchase&.requestor&.username || "System",
+        actor_type: self.purchase&.requestor&.active_academic_accesses&.first&.team_role&.role_type || "SYSTEM",
+        actor_id: self.purchase&.requestor&.id,
+        action: "DELETE",
+        importance: "LOW",
+        associated: {primary: {purchase: self.purchase.brief_description}, cca: self.purchase.cca.title, stage: Stage.humanise(self.stage)},
+        effects: { purchase: self.purchase_id },
+        data: {comment: self.comment}.compact_blank,
+        )
+    end
+
+    if self.reviewer_action == ReviewerAction::UNABLE_TO_ORDER
+      AuditLog.create!(
+        occurred_at: Time.zone.now,
+        description: "Purchase was unable to be ordered",
+        actor_name: self.reviewer&.username || "System",
+        actor_type: self.reviewer&.active_staff_accesses&.first&.role || "SYSTEM",
+        actor_id: self.reviewer&.id,
+        action: "UPDATE",
+        importance: "LOW",
+        associated: {primary: {purchase: self.purchase.brief_description}, cca: self.purchase.cca.title},
+        effects: { purchase: self.purchase_id },
+        data: {comment: self.comment}.compact_blank,
+        )
+    end
   end
 end

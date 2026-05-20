@@ -4,7 +4,6 @@ Sentry.init do |config|
   # Sentry is only enabled when the dsn is set.
   config.dsn = 'https://0088e814c573688cd1f5a53b8ea2a498@sentry.shefcompsci.org.uk/36' unless Rails.env.local?
   config.breadcrumbs_logger = %i[active_support_logger http_logger]
-  config.before_send = ->(event, _hint) { ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters).filter(event.to_hash) }
   config.excluded_exceptions += [
     'ActionController::BadRequest',
     'ActionController::UnknownFormat',
