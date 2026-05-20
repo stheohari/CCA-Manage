@@ -4,7 +4,7 @@
 CCAmanage is a purchase request management system for the Faculty of Engineering at the University of Sheffield. It replaces a manual Google Docs/Spreadsheets workflow with a structured web application.
 
 ## Tech Stack
-- Ruby on Rails 8.0.5 / Ruby 3.4.5
+- Ruby on Rails 8.0.x / Ruby 3.4.5
 - PostgreSQL 16
 - Shakapacker 9.5.0 (webpack for frontend assets)
 - Bootstrap 5.3.3 + Bootstrap Icons
@@ -117,28 +117,29 @@ spec/
 
 ## Common Tasks
 
-### Running locally
+### Running Locally
 ```bash
 bundle exec rails s       # Terminal 1: Rails server
 bin/shakapacker           # Terminal 2: Webpack dev server
 ```
 
-### Running tests
+### Running Tests
 ```bash
-bundle exec rspec                                  # Full suite
-bundle exec rspec spec/models/purchase_spec.rb     # single file
+bundle exec rspec                                  # full suite
+bundle exec rspec path/to/spec.rb                  # single file, eg bundle exec rspec spec/models/purchase_spec.rb
+bundle exec rspec path/to/spec.rb:42               # single example at a given line, eg bundle exec rspec spec/models/purchase_spec.rb:42
 ```
 
-### Seeding data
+### Seeding Data
 ```bash
 bundle exec rails db:seed
 ```
 
-### Importing suppliers
+### Importing Suppliers
 Upload a CSV at `/suppliers/upload` with columns:
     supplier name, supplier_code, trusted.
 
-### Continuous integration
+### Continuous Integration
 
 The GitLab pipeline (`.gitlab-ci.yml`) runs four blocking stages on every push:
 
