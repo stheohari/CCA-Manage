@@ -148,18 +148,24 @@
                   Manage CCAs
 
             -# MANAGE USERS - admins
-            - if can?(:manage, User)
+            - if can?(:manage, User) || can?(:read, User)
               %li.nav-item
                 = link_to users_path, class: get_nav_link_active(users_path) do
                   = bootstrap_icon 'person-gear'
-                  Manage Users
+                  - if can?(:manage, User)
+                    Manage Users
+                  - else
+                    View Users
 
             -# MANAGE TRAINING - staff
             - if can?(:mark_complete, AssignedTraining) || can?(:read, AssignedTraining)
               %li.nav-item
                 = link_to assigned_trainings_path, class: get_nav_link_active(assigned_trainings_path) do
                   = bootstrap_icon 'mortarboard'
-                  Manage Training
+                  - if can?(:mark_complete, AssignedTraining) || can?(:manage, AssignedTraining)
+                    Manage Training
+                  - else
+                    View Training
 
             -# SUPPLIERS - staff
             - if can?(:read, Supplier)
