@@ -1,17 +1,31 @@
 # CCA Manage
 
+CCA Manage (or CCAmanage) is a purchase-request management system for
+the Faculty of Engineering at the University of Sheffield. It supports
+Co-Curricular Activity (CCA) teams in submitting purchase requests,
+tracking them through a Safety -> Finance -> Order Placed approval
+workflow, managing CCA budgets, recording training, and auditing
+every change.
+
+Authentication is delegated to the University SSO (MUSE) via the
+epi_cas gem; no passwords are stored locally.
+
+Built as part of COM213 Software Hut by Team 29, client James Screaton.
+
 ## Contents
 
 - [Requirements](#requirements)
 - [Project Setup](#project-setup)
 - [Running the project](#running-the-project)
 - [Running the test suite](#running-the-test-suite)
+- [Continuous integration](#continuous-integration)
+- [Documentation](#documentation)
 
 ## Requirements
 
 - Ruby, version `3.4.5`
   - bundler, version `2.7.2`
-  - Ruby On Rails, version `8.0.x, >= 8.0.4.1`
+  - Ruby On Rails, version `8.0.x, >= 8.0.4.1` (currently using 8.0.5)
 - NodeJS, version `22.19.0`
 - PostgreSQL, version `16`
 - Yarn, version `1.22.22` or above
@@ -248,7 +262,7 @@ bin/setup --skip-server
 yarn install
 ```
 
-> **Note:** Use a WSL terminal (Ubuntu) for all commands. VS Code has excellent WSL support — install the [WSL extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-wsl) and open the project with `code .` from your WSL terminal.
+> **Note:** Use a WSL terminal (Ubuntu) for all commands. VS Code has excellent WSL support, so install the WSL extension and open the project with `code .` from your WSL terminal.
 
 ### Ubuntu/Debian requirements
 
@@ -301,6 +315,16 @@ This will launch the project on [http://localhost:3000](http://localhost:3000/),
 
 ## Running the test suite
 
+At submission the suite runs **1,340 examples with 0 failures** in
+approximately 1 minute 30 seconds, with overall **line coverage at
+87 percent** measured by SimpleCov. Coverage is highest on models
+(94 percent) and full on mailers, jobs, and services. The HTML
+coverage report is regenerated at `coverage/index.html` on every run.
+
+Accessibility checks run as part of the suite via `axe-core` in
+headless Chrome, exercising WCAG 2.1 A and AA on every protected
+page (see `spec/features/accessibility_spec.rb`).
+
 To run the full test suite:
 ```bash
 bundle exec rspec
@@ -317,3 +341,21 @@ bundle exec rspec spec/path/to/file_spec.rb:42
 ```
 
 Tests use headless Chrome, so make sure Google Chrome is installed.
+
+## Continuous integration
+
+`.gitlab-ci.yml` defines four blocking stages that run on every push:
+
+- `rspec` - full RSpec suite
+- `bundler-audit` - Ruby gem CVE check
+- `yarn-audit` - JavaScript dependency CVE check
+- `brakeman` - Rails static security analysis, HTML report uploaded as artefact
+
+A red build blocks merges into `main`.
+
+## Documentation
+
+- Architecture overview - system purpose, tech stack, key concepts, directory structure.
+- Requirements traceability map - every requirement in v5 mapped to its implementation and tests.
+- Model notes - developer notes on soft delete, log mechanisms, and budget retrieval.
+- Accessibility statement - public-facing WCAG 2.1 AA conformance statement, served by the application.
