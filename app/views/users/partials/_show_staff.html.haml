@@ -34,12 +34,13 @@
 
     .card-body.pt-1
       .mt-1.mb-2
-        = link_to users_path(user_lookup: @user.username, tab: 'staff-roles'),
-          target: '_blank',
-          class: 'access-card-link',
-          rel: 'noopener' do
-          Edit Staff Accesses
-          = decorative_icon 'box-arrow-right', class: 'icon'
+        - if can?(:manage, StaffAccess)
+          = link_to users_path(user_lookup: @user.username, tab: 'staff-roles'),
+            target: '_blank',
+            class: 'access-card-link',
+            rel: 'noopener' do
+            Edit Staff Accesses
+            = decorative_icon 'box-arrow-right', class: 'icon'
 
       %dl.list-group.list-group-flush.mb-0
         .list-group-item

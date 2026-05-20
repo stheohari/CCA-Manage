@@ -12,10 +12,11 @@
       %li.nav-item{ role: 'presentation' }
         = link_to url_for(only_path: true, tab: 'view-untrained'), class: "nav-link #{'active' if @active_tab == 'view-untrained'}" do
           Pending
-      
-      %li.nav-item{ role: 'presentation' }
-        = link_to url_for(only_path: true, tab: 'assign'), class: "nav-link #{'active' if @active_tab == 'assign'}" do
-          Assign
+
+      - if can?(:manage, AssignedTraining)
+        %li.nav-item{ role: 'presentation' }
+          = link_to url_for(only_path: true, tab: 'assign'), class: "nav-link #{'active' if @active_tab == 'assign'}" do
+            Assign
 
       %li.nav-item{ role: 'presentation' }
         = link_to url_for(only_path: true, tab: 'modules'), class: "nav-link #{'active' if @active_tab == 'modules'}" do

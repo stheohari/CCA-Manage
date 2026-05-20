@@ -22,14 +22,15 @@
       %li.nav-item{ role: 'presentation' }
         = link_to url_for(only_path: true, tab: 'deactivated'), class: "nav-link #{'active' if @active_tab == 'deactivated'}" do
           Deactivated Users
-      
-      %li.nav-item{ role: 'presentation' }
-        = link_to url_for(only_path: true, tab: 'create'), class: "nav-link #{'active' if @active_tab == 'create'}" do
-          Create User
 
-      %li.nav-item{ role: 'presentation' }
-        = link_to url_for(only_path: true, tab: 'staff-roles'), class: "nav-link #{'active' if @active_tab == 'staff-roles'}" do
-          Edit Staff Roles
+      - if can?(:manage, User)
+        %li.nav-item{ role: 'presentation' }
+          = link_to url_for(only_path: true, tab: 'create'), class: "nav-link #{'active' if @active_tab == 'create'}" do
+            Create User
+
+        %li.nav-item{ role: 'presentation' }
+          = link_to url_for(only_path: true, tab: 'staff-roles'), class: "nav-link #{'active' if @active_tab == 'staff-roles'}" do
+            Edit Staff Roles
           
   .card-body.pt-2
     .tab-content
