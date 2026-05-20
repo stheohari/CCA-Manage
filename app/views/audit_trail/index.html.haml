@@ -8,19 +8,19 @@
           %h5.fw-bold Events Timeline
           .d-flex.flex-row.gap-2.mb-2
             -# presets
-            %button.time-preset.badge.text-primary.bg-primary-subtle.border.border-primary.p-1.pe-2.ps-2.d-flex.align-items-center{data: {action: "click->timeline#presetClickHandler", initial_start: @initial_timestamps[0]&.strftime('%Y-%m-%dT%H:%M'),
+            %button.time-preset.badge.bg-primary-subtle.border.border-primary.p-1.pe-2.ps-2.d-flex.align-items-center{style: "color: #06449e;", data: {action: "click->timeline#presetClickHandler", initial_start: @initial_timestamps[0]&.strftime('%Y-%m-%dT%H:%M'),
                                                                                                            initial_end: Time.now.strftime('%Y-%m-%dT%H:%M')}} All Time
             %button.time-preset.badge.text-bg-light.border.border-black.p-1.pe-2.ps-2.d-flex.align-items-center{data: {action: "click->timeline#presetClickHandler", start: 6.months.ago.to_i, end: Time.now.to_i}} Past 6 Months
             %button.time-preset.badge.text-bg-light.border.border-black.p-1.pe-2.ps-2.d-flex.align-items-center{data: {action: "click->timeline#presetClickHandler", start: 4.weeks.ago.to_i, end: Time.now.to_i}} Past Month
             %button.time-preset.badge.text-bg-light.border.border-black.p-1.pe-2.ps-2.d-flex.align-items-center{data: {action: "click->timeline#presetClickHandler", start: 7.days.ago.to_i, end: Time.now.to_i}} Past 7 Days
             %button.time-preset.badge.text-bg-light.border.border-black.p-1.pe-2.ps-2.d-flex.align-items-center{data: {action: "click->timeline#presetClickHandler", start: 24.hours.ago.to_i, end: Time.now.to_i}} Past Day
 
-            %button.time-preset.badge.text-success.bg-success-subtle.border.border-success.p-1.pe-2.ps-2.d-flex.align-items-center.gap-1{data: {action: "click->timeline#presetClickHandler", end: Time.now.to_i}}
+            %button.time-preset.badge.bg-success-subtle.border.border-success.p-1.pe-2.ps-2.d-flex.align-items-center.gap-1{style: "color: #10633d;",data: {action: "click->timeline#presetClickHandler", end: Time.now.to_i}}
               Until Now
               = bootstrap_icon "arrow-right-circle"
-            %input.small.rounded-2.border-2.border-black.border#audit-start-date-input{data: {action: "input->timeline#dateInputEvent"}, type: "datetime-local", name: "start-date", value: @initial_timestamps[0]&.strftime('%Y-%m-%dT%H:%M')}
+            %input.small.rounded-2.border-2.border-black.border#audit-start-date-input{aria: {label: "Audit Start Date"}, data: {action: "input->timeline#dateInputEvent"}, type: "datetime-local", name: "start-date", value: @initial_timestamps[0]&.strftime('%Y-%m-%dT%H:%M')}
             .fw-bold &ndash;
-            %input.small.rounded-2.border-2.border-black.border#audit-end-date-input{data: {action: "input->timeline#dateInputEvent"}, type: "datetime-local", name: "end-date", value: Time.now.strftime('%Y-%m-%dT%H:%M')}
+            %input.small.rounded-2.border-2.border-black.border#audit-end-date-input{aria: {label: "Audit End Date"}, data: {action: "input->timeline#dateInputEvent"}, type: "datetime-local", name: "end-date", value: Time.now.strftime('%Y-%m-%dT%H:%M')}
 
         %div.border.border-black.border-2.rounded-2.center-child{style: "height: 8rem;"}
           -# created in js

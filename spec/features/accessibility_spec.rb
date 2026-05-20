@@ -73,4 +73,10 @@ describe 'Accessibility (axe-core, WCAG 2.1 AA)', js: true do
     visit new_purchase_path
     expect(page).to axe_aa
   end
+
+  it 'audit trail is axe-clean' do
+    login_as create(:user, :system_admin), scope: :user
+    visit '/audit_trail'
+    expect(page).to axe_aa
+  end
 end

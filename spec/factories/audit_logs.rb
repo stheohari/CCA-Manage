@@ -18,6 +18,11 @@
 #
 FactoryBot.define do
   factory :audit_log do
-    
+    action { 'Created' }
+    actor_name { 'Test User' }
+    actor_type { 'User' }
+    description { 'Created a new resource' }
+    importance { 'low' }
+    occurred_at { Time.current }
   end
 end
