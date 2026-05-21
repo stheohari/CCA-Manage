@@ -301,6 +301,22 @@ bin/setup
 ```
 This script is provided to make setup easy and automatic.
 
+You will also need to create a file in the root of the project called
+`production.env`. This should contain the MUSE username of any users
+that you want to have as the first admins of the project.
+
+> Note: This file should match the Rails Environment variable, so for a
+> development server you'd set it to `development.env`.
+
+An example of the file contents is shown below:
+```
+acb23ob
+```
+
+> Note: If you want multiple people to be set as the initial admins, you should
+> put each of their usernames on a new line. Nothing is needed to mark the end
+> of a line.
+
 ## Running the project
 
 You will need two terminal windows to run the project. In the first window, run:
