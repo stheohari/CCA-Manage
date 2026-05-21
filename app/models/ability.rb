@@ -248,7 +248,7 @@ class Ability
   end
 
   # =================================================================
-  # System Administrator (Section 3.3)
+  # MEE Admin / System Administrator (Section 3.3)
   # =================================================================
   def system_admin_permissions
     # Admin management
@@ -281,7 +281,7 @@ class Ability
   end
 
   # =================================================================
-  # Global Manager (Section 3.4, REQ-40)
+  # Global Read-Only Manager (Section 3.4, REQ-40)
   # =================================================================
   def global_manager_permissions
     can :read, :global_manager_dashboard
@@ -291,6 +291,10 @@ class Ability
     can :read, Budget
     can :read, :cca_budget
     can :read, Supplier
+    can :read, User
+    can :read, TrainingModule
+    can :read, AssignedTraining
+    can :read, :audit_trail
 
     export_permissions
   end
