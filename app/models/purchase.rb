@@ -462,7 +462,7 @@ class Purchase < ApplicationRecord
   def log_created
     AuditLog.create!(
       occurred_at: Time.zone.now,
-      description: "Purchase has been created",
+      description: "Purchase was created",
       actor_name: self.requestor&.username || "System",
       actor_type: self.requestor&.active_academic_accesses&.
         find_by(cca_id: self.cca_id)&.team_role&.role_type || "SYSTEM",
@@ -508,7 +508,7 @@ class Purchase < ApplicationRecord
         importance: "LOW",
         associated: {primary: {purchase: self.brief_description}, cca: self.cca.title},
         effects: {user: self.requestor_id, purchase: self.id},
-        data: {description: {from: old_description, to: new_description}},
+        data: {title: {from: old_description, to: new_description}},
         )
     end
 
