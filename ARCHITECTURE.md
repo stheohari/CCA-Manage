@@ -74,7 +74,7 @@ Purchases are linked to CCAs, suppliers, and budget codes.
 Logs track changes to purchases, items, and suppliers. Budget data tracks historical budget figures for each CCA.
 We spent a lot of time initially designing the database to support the creation of auditable data in various forms,
 including the aforementioned logs as well as discarded_at and revoked_at indicators.
-![Database schema for CCAmanage (users, CCAs, purchases, items, approval steps, budgets, audit logs)](DB_diagram.png)
+![Database schema for CCAmanage (users, CCAs, purchases, items, approval steps, budgets, audit logs)](Database_diagram.png)
 
 
 ## Directory Structure
