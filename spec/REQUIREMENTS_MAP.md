@@ -20,8 +20,8 @@ Status labels:
 
 ## Coverage summary
 
-- Covered: 50
-- Partial: 2
+- Covered: 51
+- Partial: 1
 - Not implemented: 1
 - Not applicable: 1
 - Total: 54 (45 original requirements + 9 client additions through v4 and v5)
@@ -292,9 +292,9 @@ Status labels:
 ## Audit Trail
 
 ### REQ-41 - Complete audit trail per request: initiator, timestamps, items, CCA, budget code, all actions with reviewer identity, conversations, attachments, revisions; non-deletable, searchable
-- Code: app/controllers/audit_trail_controller.rb, app/views/audit_trail/index.html.haml, app/models/audit_log.rb, app/models/concerns/log_changes.rb, app/models/purchase_log.rb, app/models/item_log.rb, app/models/supplier_log.rb, app/models/approval_step.rb, app/jobs/update_audit_logs_job.rb
-- Tests: spec/models/audit_log_spec.rb, spec/jobs/update_audit_logs_job_spec.rb, spec/models/concerns/log_changes_spec.rb, spec/models/concerns/item_log_changes_spec.rb, spec/models/purchase_log_spec.rb, spec/models/item_log_spec.rb, spec/models/supplier_log_spec.rb, spec/models/approval_step_spec.rb, spec/models/purchase_transition_spec.rb (audit trail of all steps)
-- Status: Partial
+- Code: app/controllers/audit_trail_controller.rb, app/views/audit_trail/index.html.haml, app/models/audit_log.rb, app/models/concerns/log_changes.rb, app/models/concerns/item_log_changes.rb, app/models/purchase_log.rb, app/models/item_log.rb, app/models/supplier_log.rb, app/models/approval_step.rb, app/jobs/update_audit_logs_job.rb
+- Tests: spec/requests/audit_trail_spec.rb (index render, search, sort, date range, primary/secondary associated filters, auth paths for admin / student / guest), spec/features/audit_trail_feature_spec.rb (timeline presets, trace functionality, hover details, contextual filters), spec/models/audit_log_spec.rb (ransack scopes plus integration tests asserting AuditLog rows are created by Purchase, Item, Supplier, CCA, Budget, AcademicAccess, StaffAccess, ItemCategory, ApprovalStep, AssignedTraining), spec/jobs/update_audit_logs_job_spec.rb, spec/models/concerns/log_changes_spec.rb, spec/models/concerns/item_log_changes_spec.rb, spec/models/purchase_log_spec.rb, spec/models/item_log_spec.rb, spec/models/supplier_log_spec.rb, spec/models/approval_step_spec.rb, spec/models/purchase_transition_spec.rb (audit trail of all steps)
+- Status: Covered
 
 ## Non-Functional Requirements
 
