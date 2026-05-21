@@ -95,14 +95,8 @@ rspec:
   script:
     - RAILS_ENV=test bundle exec rake
 
-# jest:
-#   stage: test
-#   interruptible: true
-#   needs:
-#     - yarn
-#   script:
-#     - yarn check --integrity
-#     - yarn test
+# JS unit tests (Jest) are intentionally out of scope. Stimulus controllers
+# are exercised via the Capybara feature specs running under headless Chrome.
 
 .security-stage-rules:
   rules:
@@ -154,7 +148,7 @@ brakeman:
       - brakeman
   # Run `brakeman -I` on your machine to generate an ignore file.
   # For any false positives choose the 'n' option and explain why it's a false positive.
-  # Once you commit the updated ingnore files they will no longer brake the build
+  # Once you commit the updated ignore files they will no longer break the build
   script:
     - bundle config --local path 'vendor/gems'
     - bundle check --path vendor/gems
